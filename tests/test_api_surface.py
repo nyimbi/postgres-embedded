@@ -284,6 +284,8 @@ def test_unbuilt_checkout_still_imports():
     match = re.search(r'from \._commands import \(([^)]*)\)', source)
     assert match, 'expected a parenthesised import from ._commands'
     imported = {name.strip() for name in match.group(1).replace('\n', ' ').split(',') if name.strip()}
-    # POSTGRES_BIN_PATH is a module constant, defined whether or not the tree exists.
-    missing = imported - set(_commands._ALWAYS) - {'POSTGRES_BIN_PATH'}
+    # Constants and helpers are defined unconditionally; only per-binary
+    # callables are conditional, and those must be declared in _ALWAYS.
+    unconditional = {'POSTGRES_BIN_PATH', 'executable'}
+    missing = imported - set(_commands._ALWAYS) - unconditional
     assert not missing, f'imported but not in _ALWAYS: {sorted(missing)}'

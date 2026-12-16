@@ -28,8 +28,8 @@ import fasteners
 import platformdirs
 import psutil
 
-from ._commands import (POSTGRES_BIN_PATH, initdb, pg_checksums, pg_ctl, pg_dump,
-                        pg_dumpall, pg_restore, pg_upgrade)
+from ._commands import (POSTGRES_BIN_PATH, executable, initdb, pg_checksums, pg_ctl,
+                        pg_dump, pg_dumpall, pg_restore, pg_upgrade)
 from .build import package_version
 from .extensions import get_extension_create_name
 from .utils import (
@@ -140,7 +140,7 @@ def _bundled_pg_major() -> int:
     """Major version of the bundled postgres binary (cached)."""
     global _BUNDLED_PG_MAJOR
     if _BUNDLED_PG_MAJOR is None:
-        out = subprocess.check_output([str(POSTGRES_BIN_PATH / 'postgres'), '-V'], text=True)
+        out = subprocess.check_output([str(executable('postgres')), '-V'], text=True)
         # "postgres (PostgreSQL) 18.6" -- the parenthesis sits between the name
         # and the number, so allow it.
         m = re.search(r'PostgreSQL\)?\s+(\d+)', out)
@@ -758,8 +758,8 @@ class PostgresServer:
         Returns stdout. SQL errors go to psql's stderr and, unless
         ``on_error_stop`` is set, do not change the exit status.
         """
-        executable = POSTGRES_BIN_PATH / 'psql'
-        args = [str(executable), '-X', '-d', self.get_uri(database=database)]
+        psql_exe = executable('psql')
+        args = [str(psql_exe), '-X', '-d', self.get_uri(database=database)]
         if tuples_only:
             args.append('-tA')
         if on_error_stop:
@@ -1117,7 +1117,7 @@ class PostgresServer:
         target = database or 'postgres'
         self.psql('create extension if not exists amcheck;', database=target)
         result = subprocess.run(
-            [str(POSTGRES_BIN_PATH / 'pg_amcheck'),
+            [str(executable('pg_amcheck')),
              f'--database={target}'],
             env={**os.environ, **self.env(database)},
             text=True, capture_output=True, timeout=timeout)
@@ -1207,7 +1207,7 @@ def _load_driver(name : str, errors : List[str]):
 def checksums_enabled(pgdata : Union[Path, str]) -> bool:
     """Whether data page checksums are on for this cluster (read from pg_controldata)."""
     output = subprocess.check_output(
-        [str(POSTGRES_BIN_PATH / 'pg_controldata'), '-D', str(Path(pgdata))],
+        [str(executable('pg_controldata')), '-D', str(Path(pgdata))],
         text=True, stderr=subprocess.STDOUT)
     for line in output.splitlines():
         if 'checksum version' in line:

@@ -58,7 +58,7 @@ testpaths = ["tests"]
 build = "cp312-*"
 skip = "*-musllinux*"
 before-all = "make"
-test-extras = "test"
+test-extras = "test,connect"
 test-command = "bash -x {project}/cibuildwheel_test.bash {project}"
 
 [tool.cibuildwheel.linux]

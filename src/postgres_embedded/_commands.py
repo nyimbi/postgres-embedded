@@ -49,6 +49,20 @@ _BUILD_HINT = (
 )
 
 
+_WINDOWS = sys.platform == 'win32'
+
+
+def executable(name : str) -> Path:
+    """Path of one bundled executable, with the platform's suffix.
+
+    The generated callables get this from the directory listing; code that
+    builds a path by hand would otherwise look for ``pg_config`` on Windows,
+    where the file is ``pg_config.exe`` and ``Path.exists()`` says no.
+    """
+    name = name.removesuffix('.exe')
+    return POSTGRES_BIN_PATH / (f'{name}.exe' if _WINDOWS else name)
+
+
 def create_command_function(pg_exe_name: str) -> Callable:
     """Wrap one bundled executable as a callable returning its stdout.
 

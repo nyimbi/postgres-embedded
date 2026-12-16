@@ -19,11 +19,11 @@ import platform
 import subprocess
 import sys
 
-from ._commands import POSTGRES_BIN_PATH
+from ._commands import POSTGRES_BIN_PATH, executable
 from .extensions import list_extensions
 
 PGINSTALL = Path(__file__).parent / 'pginstall'
-PG_CONFIG_BIN = POSTGRES_BIN_PATH / 'pg_config'
+PG_CONFIG_BIN = executable('pg_config')
 _MISSING = (
     f'pg_config is missing from {POSTGRES_BIN_PATH}. This checkout has not been '
     'built: run `make` at the repository root, or install the wheel.'
