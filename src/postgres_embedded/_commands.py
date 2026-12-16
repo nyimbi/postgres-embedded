@@ -36,6 +36,10 @@ _NON_EXECUTABLE_SUFFIXES = frozenset(
 _ALWAYS = (
     'initdb', 'pg_ctl', 'pg_dump', 'pg_restore', 'psql',
     'postgres', 'createdb', 'dropdb', 'pg_isready',
+    # Imported by postgres_server for the durability APIs. They have to exist
+    # as names even in an unbuilt checkout, or `import postgres_embedded`
+    # fails with ImportError instead of the build hint below.
+    'pg_checksums', 'pg_dumpall', 'pg_upgrade',
 )
 
 _BUILD_HINT = (

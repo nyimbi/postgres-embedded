@@ -266,3 +266,24 @@ def test_dsn_quoting_survives_awkward_passwords():
     assert _quote_dsn_value('password=plain') == 'password=plain'
     assert _quote_dsn_value("password=a b") == "password='a b'"
     assert _quote_dsn_value("password=it's") == "password='it\\'s'"
+
+
+def test_unbuilt_checkout_still_imports():
+    """`import postgres_embedded` must work before `make` has run.
+
+    _commands only creates a callable for a binary it can see, so every name
+    postgres_server imports from it has to be declared in _ALWAYS -- otherwise
+    a fresh clone fails with ImportError instead of the "run make" hint.
+    """
+    import re
+    from pathlib import Path
+
+    from postgres_embedded import _commands
+
+    source = (Path(_commands.__file__).parent / 'postgres_server.py').read_text()
+    match = re.search(r'from \._commands import \(([^)]*)\)', source)
+    assert match, 'expected a parenthesised import from ._commands'
+    imported = {name.strip() for name in match.group(1).replace('\n', ' ').split(',') if name.strip()}
+    # POSTGRES_BIN_PATH is a module constant, defined whether or not the tree exists.
+    missing = imported - set(_commands._ALWAYS) - {'POSTGRES_BIN_PATH'}
+    assert not missing, f'imported but not in _ALWAYS: {sorted(missing)}'
