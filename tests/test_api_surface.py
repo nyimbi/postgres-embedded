@@ -246,7 +246,7 @@ def test_pg_config_reads_the_bundled_binary():
 
 def test_pgxs_env_points_make_at_this_wheel():
     env = postgres_embedded.pgxs_env({'PATH': '/usr/bin'})
-    assert env['PG_CONFIG'].endswith('pg_config')
+    assert Path(env['PG_CONFIG']).stem == 'pg_config'
     assert env['PATH'].startswith(str(Path(env['PG_CONFIG']).parent))
     assert '/usr/bin' in env['PATH']
 

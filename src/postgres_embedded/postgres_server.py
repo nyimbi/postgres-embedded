@@ -38,6 +38,8 @@ from .utils import (
 )
 
 if platform.system() != 'Windows':
+    import pwd  # look up the unprivileged user initdb runs as when we are root
+
     from .utils import ensure_user_exists, ensure_prefix_permissions, ensure_folder_permissions
 
 _logger = logging.getLogger('postgres_embedded')
@@ -559,7 +561,6 @@ class PostgresServer:
         """ Initializes the pgdata directory if it is not already initialized.
         """
         if platform.system() != 'Windows' and os.geteuid() == 0:
-            import pwd
             import stat
             assert self.system_user is not None
             ensure_prefix_permissions(self.pgdata)
@@ -605,6 +606,12 @@ class PostgresServer:
                 handle, pwfile = tempfile.mkstemp(prefix='postgres-embedded-pw-', suffix='.pw')
                 os.write(handle, (self.password + '\n').encode())
                 os.close(handle)
+                os.chmod(pwfile, 0o600)
+                if self.system_user is not None:
+                    # initdb runs as system_user when we are root; a root-owned
+                    # 0600 file is unreadable to it ("Permission denied").
+                    entry = pwd.getpwnam(self.system_user)
+                    os.chown(pwfile, entry.pw_uid, entry.pw_gid)
                 initdb_args.append(f'--pwfile={pwfile}')
             try:
                 initdb([*initdb_args, '-U', self.postgres_user], pgdata=self.pgdata,
