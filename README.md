@@ -1,13 +1,13 @@
-# embedded-postgres
+# postgres-embedded
 
 PostgreSQL server binaries as a pip-installable wheel, plus a small Python
 layer that runs `initdb`, starts and stops the server, and hands you a
 connection URI. No system PostgreSQL, no root, no Docker.
 
 ```python
-import embedded_postgres
+import postgres_embedded
 
-with embedded_postgres.get_server() as pg:
+with postgres_embedded.get_server() as pg:
     print(pg.get_uri())     # postgresql://postgres:@/postgres?host=/tmp/...
     pg.create_extension("pgvector")
 ```
@@ -17,14 +17,14 @@ with embedded_postgres.get_server() as pg:
 **A throwaway cluster** (created in the temp directory, deleted on exit):
 
 ```python
-with embedded_postgres.get_server() as pg:
+with postgres_embedded.get_server() as pg:
     ...
 ```
 
 **A persistent one** (kept, stopped on exit):
 
 ```python
-with embedded_postgres.get_server("/var/lib/app/pgdata") as pg:
+with postgres_embedded.get_server("/var/lib/app/pgdata") as pg:
     ...
 ```
 
@@ -76,7 +76,7 @@ Options:
 `--pg-extension` preloads what needs preloading, so
 `pytest --pg-extension=pgvector --pg-extension=pg_cron` is enough.
 
-`pg_conn` needs a driver — `pip install 'embedded-postgres[connect]'` pulls in
+`pg_conn` needs a driver — `pip install 'postgres-embedded[connect]'` pulls in
 psycopg 3; psycopg2 works too.
 
 ## Server settings
@@ -85,7 +85,7 @@ Anything in `postgresql.conf` can be set at start, which is what extensions with
 a background worker or a preload requirement need:
 
 ```python
-with embedded_postgres.get_server(
+with postgres_embedded.get_server(
     preload=["pg_cron", "pg_stat_kcache"],     # merged into shared_preload_libraries
     config={"max_connections": "200", "fsync": "off"},
 ) as pg:
@@ -106,7 +106,7 @@ A POSIX server uses a Unix socket and no TCP port. To reach it from another
 container or a GUI client:
 
 ```python
-with embedded_postgres.get_server(host="127.0.0.1", port=5433) as pg:
+with postgres_embedded.get_server(host="127.0.0.1", port=5433) as pg:
     pg.get_uri()     # postgresql://postgres:@127.0.0.1:5433/postgres
 ```
 
@@ -120,7 +120,7 @@ path is too long for `sun_path`.
 existing one:
 
 ```python
-with embedded_postgres.get_server(
+with postgres_embedded.get_server(
     locale="C",          # deterministic sort order, independent of $LANG
     checksums=True,      # data checksums
     encoding="utf8",
@@ -141,7 +141,7 @@ Password authentication needs a password at `initdb` time, which is why `auth`
 alone is not enough:
 
 ```python
-with embedded_postgres.get_server(
+with postgres_embedded.get_server(
     "/srv/app/pgdata",
     auth="scram-sha-256",
     password=os.environ["PG_SUPERUSER_PASSWORD"],
@@ -192,7 +192,7 @@ pg.env()                                       # PG* variables for psql, alembic
 pg.log_text(); pg.log_tail(50); pg.log_path    # the server log
 ```
 
-`embedded_postgres.list_servers()` returns the servers open in this process.
+`postgres_embedded.list_servers()` returns the servers open in this process.
 
 Identifier and value handling is not string interpolation: database names are
 quoted (and percent-encoded into the URI) and settings are validated, so a name
@@ -201,15 +201,15 @@ containing quotes or a semicolon is a name, not SQL.
 ## Command line
 
 ```console
-$ python -m embedded_postgres --print-uri
+$ python -m postgres_embedded --print-uri
 postgresql://postgres:@/postgres?host=/var/folders/...
 
-$ python -m embedded_postgres ./pgdata --database app --json
+$ python -m postgres_embedded ./pgdata --database app --json
 {"uri": "...", "pgdata": "...", "pid": 12345, "database": "app", "version": "18.6"}
 ```
 
 ```console
-$ eval "$(python -m embedded_postgres --env)"   # exports PGHOST/PGPORT/...
+$ eval "$(python -m postgres_embedded --env)"   # exports PGHOST/PGPORT/...
 $ psql -c 'select 1'
 ```
 
@@ -224,7 +224,7 @@ A process that starts this once and runs for years needs a few things a test
 does not. `profile="durable"` turns them on:
 
 ```python
-with embedded_postgres.get_server("/srv/app/pgdata", profile="durable") as pg:
+with postgres_embedded.get_server("/srv/app/pgdata", profile="durable") as pg:
     ...
 ```
 
@@ -275,8 +275,8 @@ them. A cluster created with `checksums=False` (or by an older build) can gain
 them offline:
 
 ```python
-embedded_postgres.checksums_enabled("/srv/app/pgdata")   # False
-embedded_postgres.enable_checksums("/srv/app/pgdata")    # server must be stopped
+postgres_embedded.checksums_enabled("/srv/app/pgdata")   # False
+postgres_embedded.enable_checksums("/srv/app/pgdata")    # server must be stopped
 ```
 
 ### Moving to a new PostgreSQL major
@@ -286,9 +286,9 @@ appears, existing data needs `pg_upgrade` — which drives *both* clusters, and 
 wheel carries one of them. Keep the old wheel installed somewhere:
 
 ```python
-embedded_postgres.upgrade_check("/srv/app/pgdata",
+postgres_embedded.upgrade_check("/srv/app/pgdata",
                                 old_bindir="/opt/ep-18/pginstall/bin")  # dry run
-new_pgdata = embedded_postgres.upgrade("/srv/app/pgdata",
+new_pgdata = postgres_embedded.upgrade("/srv/app/pgdata",
                                        old_bindir="/opt/ep-18/pginstall/bin")
 ```
 
@@ -298,7 +298,7 @@ copies rather than moves, so the old cluster stays readable if you abandon the
 upgrade.
 
 While a cluster is open, the package stamps its version into
-`pgdata/.embedded-postgres-version`. Upgrading the wheel underneath a *running*
+`pgdata/.postgres-embedded-version`. Upgrading the wheel underneath a *running*
 server replaces the binaries it has mapped, so stop the server, upgrade, then
 start: a mismatch is logged as a warning on the next start, not prevented.
 
@@ -320,7 +320,7 @@ start: a mismatch is logged as a warning on the next start, not prevented.
   `proj.db`, and GeoJSON works through a bundled json-c.
 
 ```python
-with embedded_postgres.get_server() as pg:
+with postgres_embedded.get_server() as pg:
     pg.psql("create extension postgis; create extension pgrouting;")
     pg.psql("create extension h3; create extension pg_uuidv7;")
     pg.psql("select ST_AsText(ST_Transform(ST_Point(13.4, 52.5), 4326, 3857));")
@@ -349,11 +349,11 @@ What is bundled is a property of the wheel, so it can be read without starting
 a server:
 
 ```python
-import embedded_postgres
+import postgres_embedded
 
-embedded_postgres.list_extensions()                        # {'age': '1.8.0', 'postgis': '3.6.4', ...}
-embedded_postgres.has_extension('pgvector')                # True
-embedded_postgres.get_extension_create_name('pgvector')    # 'vector'
+postgres_embedded.list_extensions()                        # {'age': '1.8.0', 'postgis': '3.6.4', ...}
+postgres_embedded.has_extension('pgvector')                # True
+postgres_embedded.get_extension_create_name('pgvector')    # 'vector'
 ```
 
 `CREATE EXTENSION` takes the control filename, which is not always the name the
@@ -361,7 +361,7 @@ project goes by — pgvector installs `vector`, h3-pg installs `h3`. Both names
 are accepted, in any case, and `create_extension` is idempotent by default:
 
 ```python
-with embedded_postgres.get_server() as pg:
+with postgres_embedded.get_server() as pg:
     pg.create_extension('pgvector')            # CREATE EXTENSION vector
     pg.create_extension('h3-pg')               # CREATE EXTENSION h3
     pg.psql('create schema if not exists gis;')
@@ -373,7 +373,7 @@ relaying psql's `unrecognized configuration parameter`:
 
 ```text
 ValueError: 'pg_cron' must be loaded before it can be enabled. Pass
-config={'shared_preload_libraries': 'pg_cron'} to embedded_postgres.get_server();
+config={'shared_preload_libraries': 'pg_cron'} to postgres_embedded.get_server();
 it cannot be set on a running server.
 ```
 
@@ -400,28 +400,40 @@ headers and a `libpq` `.pc` file, so a third-party extension compiles against
 the wheel with no system PostgreSQL:
 
 ```python
-import subprocess, embedded_postgres
+import subprocess, postgres_embedded
 
-embedded_postgres.pg_config("pkglibdir")      # .../pginstall/lib
+postgres_embedded.pg_config("pkglibdir")      # .../pginstall/lib
 subprocess.run(["make", "USE_PGXS=1"], cwd="my_extension",
-               env=embedded_postgres.pgxs_env(), check=True)
+               env=postgres_embedded.pgxs_env(), check=True)
 subprocess.run(["make", "install", "USE_PGXS=1"], cwd="my_extension",
-               env=embedded_postgres.pgxs_env(), check=True)
+               env=postgres_embedded.pgxs_env(), check=True)
 ```
 
 `pgxs_env()` matters: `pgxs.mk` defaults `PG_CONFIG` to whatever `pg_config` is
 first on `PATH`, which is the *system* PostgreSQL if one is installed. The
 helper points it at the bundled binary and prefixes `PATH`.
 
-`embedded_postgres.build_info()` reports the wheel version, the bundled
+`postgres_embedded.build_info()` reports the wheel version, the bundled
 PostgreSQL version, the platform and the extension inventory in one dict —
 enough for a bug report.
 
 ## Status
 
-Early. This project started on 2026-09-07 as a fork of
-[pgserver](https://github.com/orm011/pgserver), which had stopped at
-PostgreSQL 16.2 in mid-2024. The goals that justify a separate project:
+Early. This is a fork of
+[embedded-postgres](https://github.com/kainpl/embedded-postgres) (Apache-2.0,
+Copyright 2026 Valeriy V. Pushkar), which is itself derived from
+[pgserver](https://github.com/orm011/pgserver). The fork exists because the two
+projects now diverge on what a wheel should contain; see `NOTICE` for the full
+attribution chain. What it adds:
+
+- **the geo stack and 50+ extensions** in one artifact -- PostGIS, pgRouting,
+  h3, Apache AGE, pg_cron, pg_partman and the rest -- where upstream ships
+  PostgreSQL, contrib and pgvector only;
+- **durability and identity APIs** (`profile='durable'`, `health()`,
+  `backup()`/`verify_backup()`, `upgrade()`, scram users and HBA control);
+- **32-bit ARM** and a macOS 11 floor next to the usual targets.
+
+The goals that justify keeping it separate:
 
 - **current PostgreSQL** (18.6 today), with minor releases picked up as they ship;
 - **Linux aarch64 and armv7l** wheels next to x86_64, macOS and Windows;
@@ -435,7 +447,7 @@ dependency-free smoke test instead of the full suite), macOS 11+ arm64 and
 x86_64, and Windows AMD64. Wheels are 20–30 MB compressed and 64–98 MB
 installed; CI prints both numbers per target.
 
-Releases go to GitHub Releases and PyPI: `pip install embedded-postgres`. The
+Releases go to GitHub Releases and PyPI: `pip install postgres-embedded`. The
 published release predates the geo stack, so a wheel installed from PyPI today
 is older than this README — the extension list above describes `main`.
 
@@ -450,7 +462,7 @@ exactly such directories (SYSTEM, Administrators and the owner; for an
 administrator the owner *is* Administrators). Symptom:
 
 ```
-invalid binary "...\embedded_postgres\pginstall\initdb.exe": Permission denied
+invalid binary "...\postgres_embedded\pginstall\initdb.exe": Permission denied
 initdb: error: program "postgres" is needed by initdb but was not found in the same directory as "initdb"
 ```
 
@@ -471,7 +483,7 @@ PostgreSQL version. `18.6.0` is the first packaging of PostgreSQL 18.6.
 `pgbuild/Makefile` downloads the sources (PostgreSQL, pgvector, AGE, the PGXS
 extensions, and for the geo stack SQLite, libxml2, json-c, GEOS, PROJ, PostGIS,
 Boost headers, pgRouting and h3), builds them with `configure`/`make` or CMake,
-and installs the result into `src/embedded_postgres/pginstall/`. `cibuildwheel`
+and installs the result into `src/postgres_embedded/pginstall/`. `cibuildwheel`
 runs that build once per platform in CI and packages the tree into a wheel.
 Nothing is compiled on the user's machine.
 

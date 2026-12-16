@@ -140,4 +140,4 @@ pgbuild/*
 !pgbuild/Makefile
 !pgbuild/prepare.sh
 !pgbuild/prune_install.py
-src/embedded_postgres/pginstall
+src/postgres_embedded/pginstall

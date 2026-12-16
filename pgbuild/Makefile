@@ -10,7 +10,7 @@ JOBS := $(shell nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 4)
 # 18.6.0/18.6.1 Windows wheels shipped without share/timezone. Use the native
 # form (D:/a/...) wherever cygpath exists; autoconf accepts a drive-letter prefix.
 PWD_NATIVE := $(shell cygpath -m "$$(pwd)" 2>/dev/null || pwd)
-INSTALL_PREFIX := $(PWD_NATIVE)/../src/embedded_postgres/pginstall/
+INSTALL_PREFIX := $(PWD_NATIVE)/../src/postgres_embedded/pginstall/
 BUILD := $(shell pwd)/pgbuild/
 
 # True on Git Bash and on a plain MSYS prompt: both drive MinGW tools.
@@ -364,7 +364,7 @@ pgxs-exts: $(INSTALL_PREFIX)/share/extension/pg_cron.control \
 DEPS_PREFIX := $(PWD_NATIVE)/deps
 
 # macOS: an absolute install name such as
-# /Users/someone/build/src/embedded_postgres/pginstall/lib/libpq.5.dylib is
+# /Users/someone/build/src/postgres_embedded/pginstall/lib/libpq.5.dylib is
 # worthless once the wheel is unpacked into site-packages, which is why the
 # extensions below rewrite it to @rpath/<name>. The PG binaries get the same
 # treatment (they find lib/ through @loader_path/../lib); absolute rpaths are

@@ -4,7 +4,7 @@ The install tree is relocatable and carries ``pg_config``, ``pgxs.mk`` and the
 server headers, so a third-party extension can be compiled against the wheel
 without any system PostgreSQL::
 
-    env = embedded_postgres.pgxs_env()
+    env = postgres_embedded.pgxs_env()
     subprocess.run(['make', 'USE_PGXS=1'], env=env)
 
 ``pgxs_env()`` is needed because ``pgxs.mk`` defaults ``PG_CONFIG`` to whatever
@@ -37,7 +37,7 @@ def package_version() -> Optional[str]:
     except ImportError:  # pragma: no cover
         return None
     try:
-        return version('embedded-postgres')
+        return version('postgres-embedded')
     except PackageNotFoundError:
         return None
 

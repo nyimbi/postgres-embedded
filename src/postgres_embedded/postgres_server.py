@@ -40,11 +40,11 @@ from .utils import (
 if platform.system() != 'Windows':
     from .utils import ensure_user_exists, ensure_prefix_permissions, ensure_folder_permissions
 
-_logger = logging.getLogger('embedded_postgres')
+_logger = logging.getLogger('postgres_embedded')
 
 # Runtime directory for lock files and (when pgdata paths are too long for
 # AF_UNIX) the domain sockets.
-_RUNTIME_PATH = platformdirs.user_runtime_path('embedded-postgres')
+_RUNTIME_PATH = platformdirs.user_runtime_path('postgres-embedded')
 
 # A GUC name: letters, digits, underscores, plus the dots of extension-defined
 # settings (e.g. pg_stat_statements.max).
@@ -82,7 +82,7 @@ DURABLE_PROFILE = {
 
 #: Written into pgdata at initdb: a wheel upgrade under a running server
 #: replaces the binaries, and that is worth a warning when it is noticed.
-_VERSION_STAMP = '.embedded-postgres-version'
+_VERSION_STAMP = '.postgres-embedded-version'
 _CLEANUP_MODES = (None, 'stop', 'delete')
 
 # PostGIS transforms coordinates through PROJ, which reads proj.db from a
@@ -119,7 +119,7 @@ def _new_ephemeral_pgdata() -> Path:
     PostgreSQL's restricted token cannot traverse when running as
     Administrator.
     """
-    root = Path(tempfile.gettempdir()) / 'embedded-postgres'
+    root = Path(tempfile.gettempdir()) / 'postgres-embedded'
     root.mkdir(parents=True, exist_ok=True)
     path = root / uuid.uuid4().hex
     path.mkdir()
@@ -211,7 +211,7 @@ def prepare_pgdata(pgdata : Union[Path, str], expected_major : Optional[int] = N
         if found.split('.')[0] != expected:
             raise RuntimeError(
                 f'pgdata at {pgdata} was initialized by PostgreSQL {found}, but this '
-                f'embedded-postgres bundles PostgreSQL {expected}. Move the old pgdata '
+                f'postgres-embedded bundles PostgreSQL {expected}. Move the old pgdata '
                 f'aside (or delete it) and retry, or upgrade with pg_upgrade.')
     else:
         entries = sorted(p.name for p in pgdata.iterdir())
@@ -343,7 +343,7 @@ class PostgresServer:
         if platform.system() != 'Windows' and os.geteuid() == 0:
             # running as root
             # need a different system user to run as
-            self.system_user = 'embedded_postgres'
+            self.system_user = 'postgres_embedded'
             ensure_user_exists(self.system_user)
 
         self.postgres_user = "postgres"
@@ -602,7 +602,7 @@ class PostgresServer:
             initdb_args = list(self.initdb_args)
             pwfile = None
             if self.password is not None:
-                handle, pwfile = tempfile.mkstemp(prefix='embedded-postgres-pw-', suffix='.pw')
+                handle, pwfile = tempfile.mkstemp(prefix='postgres-embedded-pw-', suffix='.pw')
                 os.write(handle, (self.password + '\n').encode())
                 os.close(handle)
                 initdb_args.append(f'--pwfile={pwfile}')
@@ -623,7 +623,7 @@ class PostgresServer:
                 now = package_version()
                 if now is not None and was != now:
                     _logger.warning(
-                        'this cluster was created by embedded-postgres %s and is being '
+                        'this cluster was created by postgres-embedded %s and is being '
                         'opened by %s: a wheel upgrade replaced the binaries under it',
                         was, now)
 
@@ -787,7 +787,7 @@ class PostgresServer:
             return module.connect(dsn, **kwargs)
         raise ImportError(
             'connecting needs a PostgreSQL driver. Install one, e.g. '
-            "`pip install 'embedded-postgres[connect]'` (psycopg 3) or psycopg2-binary. "
+            "`pip install 'postgres-embedded[connect]'` (psycopg 3) or psycopg2-binary. "
             f'Tried: {", ".join(errors)}')
 
     def create_database(self, name : str, *, template : Optional[str] = 'template0',
@@ -810,7 +810,7 @@ class PostgresServer:
 
         Accepts the project name or the extension name, so
         ``create_extension('pgvector')`` and ``create_extension('vector')`` are
-        the same call; see :mod:`embedded_postgres.extensions` for the bundled
+        the same call; see :mod:`postgres_embedded.extensions` for the bundled
         set. Idempotent by default.
 
         Extensions that must be preloaded (pg_cron, pg_stat_statements,
@@ -853,7 +853,7 @@ class PostgresServer:
                 raise ValueError(
                     f'{extension!r} must be loaded before it can be enabled. Pass '
                     f"config={{'shared_preload_libraries': {extension!r}}} to "
-                    'embedded_postgres.get_server(); it cannot be set on a running server. '
+                    'postgres_embedded.get_server(); it cannot be set on a running server. '
                     f'psql said: {stderr.strip()}') from exc
             raise
         return extension
@@ -872,7 +872,7 @@ class PostgresServer:
     def installed_extensions(self, *, database : Optional[str] = None) -> Dict[str, str]:
         """Extension name -> installed version, for the extensions enabled here.
 
-        The counterpart of :func:`embedded_postgres.list_extensions`, which
+        The counterpart of :func:`postgres_embedded.list_extensions`, which
         reports what the wheel *ships*.
         """
         out = self.psql(
@@ -962,7 +962,7 @@ class PostgresServer:
         line = (f'local {database} {user} {method}' if kind == 'local'
                 else f'{kind} {database} {user} {address} {method}')
         with (self.pgdata / 'pg_hba.conf').open('a') as handle:
-            handle.write(f'\n# added by embedded-postgres\n{line}\n')
+            handle.write(f'\n# added by postgres-embedded\n{line}\n')
         self.reload()
         return line
 
@@ -1303,9 +1303,9 @@ def upgrade(pgdata : Union[Path, str], *, old_bindir : Union[Path, str],
     Needs the *old* wheel's binaries: pg_upgrade drives both clusters, and this
     wheel carries one. Keep the previous wheel installed somewhere::
 
-        embedded_postgres.upgrade(
+        postgres_embedded.upgrade(
             '/srv/app/pgdata',
-            old_bindir='/opt/embedded-postgres-18/pginstall/bin')
+            old_bindir='/opt/postgres-embedded-18/pginstall/bin')
 
     The old cluster is copied, not moved -- pg_upgrade's default, so it stays
     readable if the upgrade is abandoned. Returns the new data directory.
@@ -1386,13 +1386,13 @@ def get_server(pgdata : Optional[Union[Path, str]] = None,
 
     Typical uses::
 
-        with embedded_postgres.get_server() as pg:      # throwaway
+        with postgres_embedded.get_server() as pg:      # throwaway
             print(pg.get_uri())
 
-        with embedded_postgres.get_server('/var/lib/app') as pg:  # persistent
+        with postgres_embedded.get_server('/var/lib/app') as pg:  # persistent
             ...
 
-        with embedded_postgres.get_server(preload=['pg_cron'],
+        with postgres_embedded.get_server(preload=['pg_cron'],
                                           port=5433, host='127.0.0.1') as pg:
             pg.create_extension('pg_cron')
     """

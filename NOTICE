@@ -1,10 +1,16 @@
-embedded-postgres
-Copyright 2026 Valeriy V. Pushkar
+postgres-embedded
+Copyright 2026 Datacraft CloudOps
 
-This product is derived from pgserver (https://github.com/orm011/pgserver),
-licensed under the Apache License, Version 2.0. Files inherited from pgserver
-have been modified in this project.
+This product is a derivative of embedded-postgres
+(https://github.com/kainpl/embedded-postgres, Copyright 2026 Valeriy V.
+Pushkar), which is itself derived from pgserver
+(https://github.com/orm011/pgserver). Both are licensed under the Apache
+License, Version 2.0. Files inherited from them have been modified here, and
+the geo stack, the durability and identity APIs and the extension packaging
+are additions of this project.
 
 This product bundles binaries of the PostgreSQL Database Management System
-and of the pgvector extension, both built from source and distributed under
-the PostgreSQL License. See THIRD_PARTY_NOTICES.md for the full texts.
+and of the extensions listed in THIRD_PARTY_NOTICES.md (including PostGIS,
+pgRouting, GEOS, PROJ, Apache AGE and pgvector), built from source and
+distributed under their respective licenses. See THIRD_PARTY_NOTICES.md for
+the full texts.

@@ -1,15 +1,15 @@
 [project]
-name = "embedded-postgres"
+name = "postgres-embedded"
 # Versioning mirrors the bundled PostgreSQL release: MAJOR.MINOR of PostgreSQL,
 # third number is this package's own counter for a given PostgreSQL version.
 version = "18.6.3"
-description = "PostgreSQL server binaries as a pip-installable wheel, with a small Python layer to init, start and stop it"
+description = "PostgreSQL server binaries as a pip-installable wheel -- with PostGIS, pgRouting, Apache AGE and 50+ extensions -- plus a small Python layer to init, start and stop it"
 readme = "README.md"
 requires-python = ">=3.9"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"]
-authors = [{ name = "Valeriy V. Pushkar" }]
-keywords = ["postgresql", "postgres", "embedded", "pgvector", "wheel"]
+authors = [{ name = "Datacraft CloudOps", email = "oss@datacraft.cloud" }]
+keywords = ["postgresql", "postgres", "embedded", "postgis", "pgvector", "wheel"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
@@ -26,14 +26,14 @@ dependencies = [
 ]
 
 [project.urls]
-Repository = "https://github.com/kainpl/embedded-postgres"
-Issues = "https://github.com/kainpl/embedded-postgres/issues"
+Repository = "https://github.com/nyimbi/postgres-embedded"
+Issues = "https://github.com/nyimbi/postgres-embedded/issues"
 
 [project.entry-points.pytest11]
 # Registers the pg / pg_uri / pg_database / pg_conn fixtures and the
 # --pgdata / --pg-cleanup-mode / --pg-config options. Only pytest reads this
 # entry point, so non-test installs are unaffected.
-embedded_postgres = "embedded_postgres.pytest_plugin"
+postgres_embedded = "postgres_embedded.pytest_plugin"
 
 [project.optional-dependencies]
 connect = ["psycopg[binary]>=3.1"]
@@ -47,7 +47,7 @@ test = [
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["embedded_postgres*"]
+include = ["postgres_embedded*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

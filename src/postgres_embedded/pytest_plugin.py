@@ -8,9 +8,9 @@ the package is enough::
 
 Fixtures:
 
-``pg``            session-scoped :class:`~embedded_postgres.PostgresServer`
+``pg``            session-scoped :class:`~postgres_embedded.PostgresServer`
 ``pg_uri``        session-scoped connection URI for the default database
-``pg_database``   function-scoped fresh :class:`~embedded_postgres.Database`
+``pg_database``   function-scoped fresh :class:`~postgres_embedded.Database`
 ``pg_conn``       function-scoped DBAPI connection to that database
 
 Options:
@@ -34,7 +34,7 @@ _CLEANUP_CHOICES = ('auto', 'stop', 'delete', 'none')
 
 
 def pytest_addoption(parser) -> None:
-    group = parser.getgroup('embedded-postgres')
+    group = parser.getgroup('postgres-embedded')
     group.addoption(
         '--pgdata', dest='pgdata', default=None, metavar='PATH',
         help='cluster directory for the pg fixture (default: a temporary one, deleted afterwards)')

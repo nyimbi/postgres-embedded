@@ -7,7 +7,7 @@ not always the name the project is known by -- pgvector installs ``vector``,
 the h3-pg project installs ``h3`` -- so those aliases are resolved here, before
 any SQL is written.
 
-    >>> import embedded_postgres as ep
+    >>> import postgres_embedded as ep
     >>> ep.has_extension('pgvector')          # the project name
     True
     >>> ep.get_extension_create_name('pgvector')
@@ -28,7 +28,7 @@ import difflib
 import logging
 import re
 
-_logger = logging.getLogger('embedded_postgres')
+_logger = logging.getLogger('postgres_embedded')
 
 # The control files the server itself reads at CREATE EXTENSION time.
 EXTENSION_DIR = Path(__file__).parent / 'pginstall' / 'share' / 'extension'
@@ -134,7 +134,7 @@ def get_extension_create_name(name : str) -> str:
         raise ValueError(
             f'no extension directory at {EXTENSION_DIR}: this checkout has not '
             'been built. Run `make` at the repository root, or install the '
-            'prebuilt wheel with `pip install embedded-postgres`.')
+            'prebuilt wheel with `pip install postgres-embedded`.')
     resolved = _resolve(name, names)
     if resolved is not None:
         return resolved
@@ -143,4 +143,4 @@ def get_extension_create_name(name : str) -> str:
     hint = f' Did you mean {" or ".join(repr(c) for c in close)}?' if close else ''
     raise ValueError(
         f'{name!r} is not bundled in this wheel.{hint} '
-        f'{len(names)} extension(s) ship; see embedded_postgres.list_extensions().')
+        f'{len(names)} extension(s) ship; see postgres_embedded.list_extensions().')

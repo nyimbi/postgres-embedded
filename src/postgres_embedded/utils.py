@@ -11,7 +11,7 @@ import stat
 import psutil
 import datetime
 
-_logger = logging.getLogger('embedded_postgres')
+_logger = logging.getLogger('postgres_embedded')
 
 # postmaster.pid, in order. PostgreSQL writes exactly these; a partial file
 # (a read racing the server's write, seen on Windows) fails to parse and is

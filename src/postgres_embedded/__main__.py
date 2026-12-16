@@ -1,9 +1,9 @@
-"""``python -m embedded_postgres``: start a server, print its URI, block.
+"""``python -m postgres_embedded``: start a server, print its URI, block.
 
 Useful as a CI service step or a local demo::
 
-    python -m embedded_postgres --print-uri
-    python -m embedded_postgres /var/lib/app --database app --json
+    python -m postgres_embedded --print-uri
+    python -m postgres_embedded /var/lib/app --database app --json
 
 Without ``--print-uri`` the process stays in the foreground until SIGINT or
 SIGTERM, then stops the server (and deletes the cluster if it created one).
@@ -16,12 +16,12 @@ import signal
 import sys
 import threading
 
-import embedded_postgres
+import postgres_embedded
 
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog='python -m embedded_postgres',
+        prog='python -m postgres_embedded',
         description='Start a PostgreSQL server and print its connection URI.')
     parser.add_argument('pgdata', nargs='?', default=None,
                         help='cluster directory (default: a temporary one, deleted on exit)')
@@ -61,7 +61,7 @@ def main(argv=None) -> int:
     args = _parser().parse_args(argv)
     cleanup_mode = None if args.cleanup_mode == 'none' else args.cleanup_mode
 
-    with embedded_postgres.get_server(
+    with postgres_embedded.get_server(
         args.pgdata, cleanup_mode=cleanup_mode, config=_parse_config(args.config) or None,
         preload=args.extension or None, port=args.port, host=args.host,
     ) as server:

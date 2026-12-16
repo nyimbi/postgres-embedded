@@ -12,7 +12,7 @@ import struct
 import sys
 import tempfile
 
-import embedded_postgres
+import postgres_embedded
 
 
 def main() -> int:
@@ -20,7 +20,7 @@ def main() -> int:
         # Every executable must start with a bare PATH (MinGW runtime DLLs ship in bin/).
         import subprocess
 
-        import embedded_postgres._commands as commands
+        import postgres_embedded._commands as commands
 
         bare = {"PATH": os.path.join(os.environ["SYSTEMROOT"], "System32"), "SYSTEMROOT": os.environ["SYSTEMROOT"]}
         for exe in ("postgres.exe", "initdb.exe", "pg_ctl.exe"):
@@ -29,8 +29,8 @@ def main() -> int:
                 print(f"{exe} does not start with a bare PATH: {r.returncode:#x}", file=sys.stderr)
                 return 1
         print("bare-PATH start: OK")
-    pgdata = tempfile.mkdtemp(prefix="embedded-postgres-smoke-")
-    with embedded_postgres.get_server(pgdata) as server:
+    pgdata = tempfile.mkdtemp(prefix="postgres-embedded-smoke-")
+    with postgres_embedded.get_server(pgdata) as server:
         version = server.psql("select version();")
         print(version.strip())
         if "PostgreSQL 18." not in version:
@@ -39,8 +39,8 @@ def main() -> int:
         # Extension discovery is pure control-file reading, and on the 32-bit
         # target this smoke test is the only coverage there is: exercise it
         # before psql has to guess what is installed.
-        bundled = embedded_postgres.list_extensions()
-        if len(bundled) < 40 or not embedded_postgres.has_extension("pgvector"):
+        bundled = postgres_embedded.list_extensions()
+        if len(bundled) < 40 or not postgres_embedded.has_extension("pgvector"):
             print(f"extension discovery looks wrong: {len(bundled)} bundled", file=sys.stderr)
             return 1
         print("extensions discovered:", len(bundled))
@@ -66,7 +66,7 @@ def main() -> int:
             if "ERROR" in out:
                 print(f"{ext} did not load", file=sys.stderr)
                 return 1
-        from embedded_postgres._commands import POSTGRES_BIN_PATH
+        from postgres_embedded._commands import POSTGRES_BIN_PATH
 
         ext_dir = POSTGRES_BIN_PATH.parent / "share" / "extension"
         for ext in ("pg_cron", "pg_stat_kcache"):

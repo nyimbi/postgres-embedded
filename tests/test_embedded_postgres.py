@@ -1,14 +1,14 @@
 import pytest
-import embedded_postgres
+import postgres_embedded
 import subprocess
 import tempfile
 from typing import Optional, Union
 import multiprocessing as mp
 import shutil
 from pathlib import Path
-import embedded_postgres.utils
+import postgres_embedded.utils
 import socket
-from embedded_postgres.utils import find_suitable_port, process_is_running
+from postgres_embedded.utils import find_suitable_port, process_is_running
 import psutil
 import platform
 import sqlalchemy as sa
@@ -18,7 +18,7 @@ import logging
 import os
 from urllib.parse import quote
 
-def _check_sqlalchemy_works(srv : embedded_postgres.PostgresServer):
+def _check_sqlalchemy_works(srv : postgres_embedded.PostgresServer):
     database_name = 'testdb'
     # get_uri() is a plain libpq URI on purpose; the driver is the test's choice. Name the one the
     # `test` extra installs: SQLAlchemy 2.1 maps a bare postgresql:// to psycopg (3), not psycopg2.
@@ -42,7 +42,7 @@ def _check_sqlalchemy_works(srv : embedded_postgres.PostgresServer):
         assert result
         assert result[0] == 1
 
-def _check_postmaster_info(pgdata : Path, postmaster_info : embedded_postgres.utils.PostmasterInfo):
+def _check_postmaster_info(pgdata : Path, postmaster_info : postgres_embedded.utils.PostmasterInfo):
     assert postmaster_info is not None
     assert postmaster_info.pgdata is not None
     assert postmaster_info.pgdata == pgdata
@@ -56,9 +56,9 @@ def _check_postmaster_info(pgdata : Path, postmaster_info : embedded_postgres.ut
         assert postmaster_info.socket_path.is_socket()
 
 
-def _check_server(pg : embedded_postgres.PostgresServer) -> int:
+def _check_server(pg : postgres_embedded.PostgresServer) -> int:
     assert pg.pgdata.exists()
-    postmaster_info = embedded_postgres.utils.PostmasterInfo.read_from_pgdata(pg.pgdata)
+    postmaster_info = postgres_embedded.utils.PostmasterInfo.read_from_pgdata(pg.pgdata)
     assert postmaster_info is not None
     assert postmaster_info.pid is not None
     _check_postmaster_info(pg.pgdata, postmaster_info)
@@ -124,14 +124,14 @@ def test_get_server():
         pid = None
         try:
             # check case when initializing the pgdata dir
-            with embedded_postgres.get_server(tmpdir) as pg:
+            with postgres_embedded.get_server(tmpdir) as pg:
                 pid = _check_server(pg)
 
             assert _wait_pid_gone(pid)
             assert pg.pgdata.exists()
 
             # check case when pgdata dir is already initialized
-            with embedded_postgres.get_server(tmpdir) as pg:
+            with postgres_embedded.get_server(tmpdir) as pg:
                 pid = _check_server(pg)
 
             assert _wait_pid_gone(pid)
@@ -143,9 +143,9 @@ def test_reentrant():
     with tempfile.TemporaryDirectory() as tmpdir:
         pid = None
         try:
-            with embedded_postgres.get_server(tmpdir) as pg:
+            with postgres_embedded.get_server(tmpdir) as pg:
                 pid = _check_server(pg)
-                with embedded_postgres.get_server(tmpdir) as pg2:
+                with postgres_embedded.get_server(tmpdir) as pg2:
                     assert pg2 is pg
                     _check_server(pg)
 
@@ -157,7 +157,7 @@ def test_reentrant():
             _kill_server(pid)
 
 def _start_server_in_separate_process(pgdata, queue_in : Optional[mp.Queue], queue_out : mp.Queue, cleanup_mode : Optional[str]):
-    with embedded_postgres.get_server(pgdata, cleanup_mode=cleanup_mode) as pg:
+    with postgres_embedded.get_server(pgdata, cleanup_mode=cleanup_mode) as pg:
         pid = _check_server(pg)
         queue_out.put(pid)
 
@@ -177,7 +177,7 @@ def test_unix_domain_socket():
         with tempfile.TemporaryDirectory(dir='/tmp/', prefix=prefix) as tmpdir:
             pid = None
             try:
-                with embedded_postgres.get_server(tmpdir) as pg:
+                with postgres_embedded.get_server(tmpdir) as pg:
                     pid = _check_server(pg)
 
                 assert _wait_pid_gone(pid)
@@ -193,14 +193,14 @@ def test_pg_ctl():
     if platform.system() != 'Windows' and os.geteuid() == 0:
         # on Linux root, this test would fail.
         # we'd need to create a user etc to run the command, which is not worth it
-        # embedded_postgres does this internally, but not worth it for this test
+        # postgres_embedded does this internally, but not worth it for this test
         pytest.skip("This test is not run as root on Linux.")
 
     with tempfile.TemporaryDirectory() as tmpdir:
         pid = None
         try:
-            with embedded_postgres.get_server(tmpdir) as pg:
-                output = embedded_postgres.pg_ctl(['status'], str(pg.pgdata))
+            with postgres_embedded.get_server(tmpdir) as pg:
+                output = postgres_embedded.pg_ctl(['status'], str(pg.pgdata))
                 assert 'server is running' in output.splitlines()[0]
 
         finally:
@@ -222,7 +222,7 @@ def test_stale_postmaster():
         pid2 = None
 
         try:
-            with embedded_postgres.get_server(tmpdir, cleanup_mode='stop') as pg:
+            with postgres_embedded.get_server(tmpdir, cleanup_mode='stop') as pg:
                 pid = _check_server(pg)
                 pgdata = pg.pgdata
                 postmaster_pid = pgdata / 'postmaster.pid'
@@ -232,7 +232,7 @@ def test_stale_postmaster():
 
             # restore the backup to gurantee a stale postmaster.pid file
             shutil.copy2(str(postmaster_pid) + '.bak', str(postmaster_pid))
-            with embedded_postgres.get_server(tmpdir) as pg:
+            with postgres_embedded.get_server(tmpdir) as pg:
                 pid2 = _check_server(pg)
         finally:
             _kill_server(pid)
@@ -243,7 +243,7 @@ def test_cleanup_delete():
     with tempfile.TemporaryDirectory() as tmpdir:
         pid = None
         try:
-            with embedded_postgres.get_server(tmpdir, cleanup_mode='delete') as pg:
+            with postgres_embedded.get_server(tmpdir, cleanup_mode='delete') as pg:
                 pid = _check_server(pg)
 
             assert _wait_pid_gone(pid)
@@ -255,7 +255,7 @@ def test_cleanup_none():
     with tempfile.TemporaryDirectory() as tmpdir:
         pid = None
         try:
-            with embedded_postgres.get_server(tmpdir, cleanup_mode=None) as pg:
+            with postgres_embedded.get_server(tmpdir, cleanup_mode=None) as pg:
                 pid = _check_server(pg)
 
             assert process_is_running(pid)
@@ -266,7 +266,7 @@ def test_cleanup_none():
 @pytest.fixture
 def tmp_postgres():
     tmp_pg_data = tempfile.mkdtemp()
-    with embedded_postgres.get_server(tmp_pg_data, cleanup_mode='delete') as pg:
+    with postgres_embedded.get_server(tmp_pg_data, cleanup_mode='delete') as pg:
         yield pg
 
 @pytest.mark.skipif(platform.system() != "Windows", reason="Windows DLL resolution")
@@ -274,7 +274,7 @@ def test_windows_binaries_need_nothing_from_path():
     """Every shipped executable must start with a bare PATH: the MinGW runtime
     DLLs travel in bin/ (18.6.0–18.6.2 lacked libwinpthread-1.dll and died
     with 0xC0000135 outside Git Bash)."""
-    import embedded_postgres._commands as commands
+    import postgres_embedded._commands as commands
 
     bin_dir = Path(commands.POSTGRES_BIN_PATH)
     bare = {"PATH": str(Path(os.environ["SYSTEMROOT"]) / "System32"), "SYSTEMROOT": os.environ["SYSTEMROOT"]}
@@ -327,7 +327,7 @@ def test_start_failure_log(caplog):
     """ Test server log contents are shown in python log when failures
     """
     with tempfile.TemporaryDirectory() as tmpdir:
-        with embedded_postgres.get_server(tmpdir) as _:
+        with postgres_embedded.get_server(tmpdir) as _:
             pass
 
         ## now delete some files to make it fail
@@ -335,7 +335,7 @@ def test_start_failure_log(caplog):
             f.unlink()
 
         with pytest.raises(subprocess.CalledProcessError):
-            with embedded_postgres.get_server(tmpdir) as _:
+            with postgres_embedded.get_server(tmpdir) as _:
                 pass
 
         assert 'postgres: could not access the server configuration file' in caplog.text
@@ -348,7 +348,7 @@ def test_no_conflict():
     pid2 = None
     try:
         with tempfile.TemporaryDirectory() as tmpdir1, tempfile.TemporaryDirectory() as tmpdir2:
-            with embedded_postgres.get_server(tmpdir1) as pg1, embedded_postgres.get_server(tmpdir2) as pg2:
+            with postgres_embedded.get_server(tmpdir1) as pg1, postgres_embedded.get_server(tmpdir2) as pg2:
                 pid1 = _check_server(pg1)
                 pid2 = _check_server(pg2)
     finally:
@@ -381,7 +381,7 @@ def _reuse_deleted_datadir(prefix: str):
             server_proc = psutil.Process(curr_pid)
             assert server_proc.is_running()
             server_processes.append(server_proc)
-            postmaster = embedded_postgres.utils.PostmasterInfo.read_from_pgdata(pgdata)
+            postmaster = postgres_embedded.utils.PostmasterInfo.read_from_pgdata(pgdata)
 
             if postmaster.shmget_id is not None:
                 shmem_ids.append(postmaster.shmget_id)
@@ -445,7 +445,7 @@ def test_multiprocess_shared():
             # wait for child to start server
             server_pid_child = queue_from_child.get()
 
-            with embedded_postgres.get_server(tmpdir) as pg:
+            with postgres_embedded.get_server(tmpdir) as pg:
                 server_pid_parent = _check_server(pg)
                 assert server_pid_child == server_pid_parent
 
@@ -465,7 +465,7 @@ def test_multiprocess_shared():
 
 def test_ephemeral_server():
     """get_server() with no arguments: a temporary cluster, deleted on exit."""
-    with embedded_postgres.get_server() as pg:
+    with postgres_embedded.get_server() as pg:
         pgdata = pg.pgdata
         _check_server(pg)
         assert pgdata.exists()
@@ -473,7 +473,7 @@ def test_ephemeral_server():
 
 
 def test_config_applied(tmp_path):
-    with embedded_postgres.get_server(tmp_path / 'pgdata',
+    with postgres_embedded.get_server(tmp_path / 'pgdata',
                                       config={'max_connections': '37', 'fsync': 'off'}) as pg:
         assert pg.psql('show max_connections;', tuples_only=True).strip() == '37'
         assert pg.psql('show fsync;', tuples_only=True).strip() == 'off'
@@ -481,33 +481,33 @@ def test_config_applied(tmp_path):
 
 def test_config_conflict_raises(tmp_path):
     pgdata = tmp_path / 'pgdata'
-    first = embedded_postgres.get_server(pgdata, config={'max_connections': '40'})
+    first = postgres_embedded.get_server(pgdata, config={'max_connections': '40'})
     try:
         with pytest.raises(ValueError, match='already open with settings'):
-            embedded_postgres.get_server(pgdata, config={'max_connections': '41'})
+            postgres_embedded.get_server(pgdata, config={'max_connections': '41'})
     finally:
         first.cleanup()
 
 
 def test_cleanup_mode_conflict_raises(tmp_path):
     pgdata = tmp_path / 'pgdata'
-    first = embedded_postgres.get_server(pgdata, cleanup_mode='stop')
+    first = postgres_embedded.get_server(pgdata, cleanup_mode='stop')
     try:
         with pytest.raises(ValueError, match='already open with cleanup_mode'):
-            embedded_postgres.get_server(pgdata, cleanup_mode='delete')
+            postgres_embedded.get_server(pgdata, cleanup_mode='delete')
     finally:
         first.cleanup()
 
 
 def test_get_uri_driver(tmp_path):
-    with embedded_postgres.get_server(tmp_path / 'pgdata') as pg:
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         assert pg.get_uri(driver='psycopg2').startswith('postgresql+psycopg2://')
         with pytest.raises(ValueError):
             pg.get_uri(driver='psycopg2; rm -rf /')
 
 
 def test_new_database(tmp_path):
-    with embedded_postgres.get_server(tmp_path / 'pgdata') as pg:
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         with pg.new_database() as db:
             assert str(db) == db.name
             assert db.name in pg.psql('select datname from pg_database;')
@@ -520,7 +520,7 @@ def test_odd_database_name(tmp_path):
     """Database names with quotes, spaces and semicolons go through quoting,
     not string interpolation."""
     name = 'odd"; drop database postgres; -- name'
-    with embedded_postgres.get_server(tmp_path / 'pgdata') as pg:
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         pg.create_database(name)
         try:
             assert pg.database_exists(name)
@@ -530,7 +530,7 @@ def test_odd_database_name(tmp_path):
 
 
 def test_dump_and_restore(tmp_path):
-    with embedded_postgres.get_server(tmp_path / 'pgdata') as pg:
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         pg.create_database('src')
         pg.psql('create table t (id int); insert into t values (7);', database='src')
         dump = pg.dump(tmp_path / 'src.dump', database='src')
@@ -542,7 +542,7 @@ def test_dump_and_restore(tmp_path):
 
 
 def test_restart_and_reload(tmp_path):
-    with embedded_postgres.get_server(tmp_path / 'pgdata') as pg:
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         first_pid = pg.get_pid()
         pg.restart()
         assert pg.get_pid() != first_pid
@@ -551,7 +551,7 @@ def test_restart_and_reload(tmp_path):
 
 
 def test_psql_return_code_and_error_text(tmp_path):
-    with embedded_postgres.get_server(tmp_path / 'pgdata') as pg:
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         with pytest.raises(subprocess.CalledProcessError):
             pg.psql('select * from no_such_table;', on_error_stop=True)
         # without on_error_stop psql reports the error and exits 0
@@ -568,13 +568,13 @@ def _free_port():
 
 def test_port_is_honoured(tmp_path):
     port = _free_port()
-    with embedded_postgres.get_server(tmp_path / 'pgdata', port=port) as pg:
+    with postgres_embedded.get_server(tmp_path / 'pgdata', port=port) as pg:
         assert pg.get_postmaster_info().port == port
 
 
 def test_tcp_host_gives_a_tcp_uri(tmp_path):
     port = _free_port()
-    with embedded_postgres.get_server(tmp_path / 'pgdata', host='127.0.0.1', port=port) as pg:
+    with postgres_embedded.get_server(tmp_path / 'pgdata', host='127.0.0.1', port=port) as pg:
         uri = pg.get_uri()
         assert '127.0.0.1' in uri and str(port) in uri
         assert pg.psql('select 1;', tuples_only=True).strip() == '1'
@@ -587,12 +587,12 @@ def test_busy_port_is_rejected_before_starting(tmp_path):
         sock.listen(1)
         busy = sock.getsockname()[1]
         with pytest.raises(ValueError, match='already in use'):
-            embedded_postgres.get_server(tmp_path / 'pgdata', host='127.0.0.1', port=busy)
+            postgres_embedded.get_server(tmp_path / 'pgdata', host='127.0.0.1', port=busy)
 
 
 def test_initdb_locale_is_honoured(tmp_path):
     """Collation is otherwise inherited from the caller's environment."""
-    with embedded_postgres.get_server(tmp_path / 'pgdata', locale='C') as pg:
+    with postgres_embedded.get_server(tmp_path / 'pgdata', locale='C') as pg:
         got = pg.psql(
             "select datcollate from pg_database where datname = 'postgres';",
             tuples_only=True).strip()
@@ -600,12 +600,12 @@ def test_initdb_locale_is_honoured(tmp_path):
 
 
 def test_initdb_checksums_can_be_enabled(tmp_path):
-    with embedded_postgres.get_server(tmp_path / 'pgdata', checksums=True) as pg:
+    with postgres_embedded.get_server(tmp_path / 'pgdata', checksums=True) as pg:
         assert pg.psql('show data_checksums;', tuples_only=True).strip() == 'on'
 
 
 def test_preload_enables_the_extensions_that_need_it(tmp_path):
-    with embedded_postgres.get_server(tmp_path / 'pgdata', preload=['pg_cron']) as pg:
+    with postgres_embedded.get_server(tmp_path / 'pgdata', preload=['pg_cron']) as pg:
         assert pg.create_extension('pg_cron') == 'pg_cron'
         assert 'pg_cron' in pg.installed_extensions()
 
@@ -618,7 +618,7 @@ def test_create_extensions_returns_the_resolved_names(tmp_postgres):
 def test_dsn_and_env_reach_the_server(tmp_postgres):
     import os
     env = dict(os.environ, **tmp_postgres.env())
-    from embedded_postgres._commands import POSTGRES_BIN_PATH
+    from postgres_embedded._commands import POSTGRES_BIN_PATH
     out = subprocess.run(
         [str(Path(POSTGRES_BIN_PATH) / 'psql'), '-tA', '-c', 'select 42'],
         env=env, capture_output=True, text=True, check=True)
@@ -657,7 +657,7 @@ def test_info_and_log_path(tmp_postgres):
 
 
 def test_reconfigure_applies_after_restart(tmp_path):
-    with embedded_postgres.get_server(tmp_path / 'pgdata', config={'max_connections': '50'}) as pg:
+    with postgres_embedded.get_server(tmp_path / 'pgdata', config={'max_connections': '50'}) as pg:
         assert pg.psql('show max_connections;', tuples_only=True).strip() == '50'
         pg.reconfigure(max_connections=123)
         assert pg.psql('show max_connections;', tuples_only=True).strip() == '123'
@@ -665,14 +665,14 @@ def test_reconfigure_applies_after_restart(tmp_path):
 
 
 def test_list_servers_reports_the_open_one(tmp_path):
-    with embedded_postgres.get_server(tmp_path / 'pgdata') as pg:
-        assert pg in embedded_postgres.list_servers()
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        assert pg in postgres_embedded.list_servers()
 
 
 # -- durability: health, backups, checksums, upgrades ------------------------
 
 def test_durable_profile_sets_what_a_long_run_needs(tmp_path):
-    with embedded_postgres.get_server(tmp_path / 'pgdata', profile='durable') as pg:
+    with postgres_embedded.get_server(tmp_path / 'pgdata', profile='durable') as pg:
         assert pg.psql('show logging_collector;', tuples_only=True).strip() == 'on'
         assert pg.psql('show fsync;', tuples_only=True).strip() == 'on'
         assert pg.psql('show log_rotation_size;', tuples_only=True).strip() == '100MB'
@@ -683,19 +683,19 @@ def test_durable_profile_sets_what_a_long_run_needs(tmp_path):
 
 
 def test_durable_profile_yields_to_explicit_settings(tmp_path):
-    with embedded_postgres.get_server(tmp_path / 'pgdata', profile='durable',
+    with postgres_embedded.get_server(tmp_path / 'pgdata', profile='durable',
                                       config={'log_rotation_size': '7MB'}) as pg:
         assert pg.psql('show log_rotation_size;', tuples_only=True).strip() == '7MB'
 
 
 def test_durable_profile_rejects_typos(tmp_path):
     with pytest.raises(ValueError, match='profile must be'):
-        embedded_postgres.get_server(tmp_path / 'pgdata', profile='production')
+        postgres_embedded.get_server(tmp_path / 'pgdata', profile='production')
 
 
 def test_cluster_records_the_package_version(tmp_path):
-    with embedded_postgres.get_server(tmp_path / 'pgdata', cleanup_mode='stop') as pg:
-        stamp = pg.pgdata / '.embedded-postgres-version'
+    with postgres_embedded.get_server(tmp_path / 'pgdata', cleanup_mode='stop') as pg:
+        stamp = pg.pgdata / '.postgres-embedded-version'
         assert stamp.exists() and stamp.read_text().strip()
 
 
@@ -724,13 +724,13 @@ def test_amcheck_passes_on_a_healthy_database(tmp_postgres):
 def test_enable_checksums_offline_and_idempotent(tmp_path):
     """PostgreSQL 18 turns checksums on by default; opt out, then turn them back on."""
     data = tmp_path / 'pgdata'
-    with embedded_postgres.get_server(data, cleanup_mode='stop', checksums=False) as pg:
+    with postgres_embedded.get_server(data, cleanup_mode='stop', checksums=False) as pg:
         assert pg.psql('show data_checksums;', tuples_only=True).strip() == 'off'
-    assert embedded_postgres.checksums_enabled(data) is False
-    assert embedded_postgres.enable_checksums(data) is True
-    assert embedded_postgres.checksums_enabled(data) is True
-    assert embedded_postgres.enable_checksums(data) is False
-    with embedded_postgres.get_server(data, cleanup_mode='stop') as pg:
+    assert postgres_embedded.checksums_enabled(data) is False
+    assert postgres_embedded.enable_checksums(data) is True
+    assert postgres_embedded.checksums_enabled(data) is True
+    assert postgres_embedded.enable_checksums(data) is False
+    with postgres_embedded.get_server(data, cleanup_mode='stop') as pg:
         assert pg.psql('show data_checksums;', tuples_only=True).strip() == 'on'
 
 
@@ -755,35 +755,35 @@ def test_backup_prunes_beyond_retention(tmp_postgres, tmp_path):
 
 def test_upgrade_refuses_the_same_major(tmp_path):
     data = tmp_path / 'pgdata'
-    with embedded_postgres.get_server(data, cleanup_mode='stop'):
+    with postgres_embedded.get_server(data, cleanup_mode='stop'):
         pass
     with pytest.raises(RuntimeError, match='moves between majors'):
-        embedded_postgres.upgrade(data, old_bindir=embedded_postgres.pg_config('bindir'))
+        postgres_embedded.upgrade(data, old_bindir=postgres_embedded.pg_config('bindir'))
 
 
 def test_upgrade_refuses_a_running_cluster(tmp_postgres):
     with pytest.raises(RuntimeError, match='running'):
-        embedded_postgres.upgrade(tmp_postgres.pgdata,
-                                  old_bindir=embedded_postgres.pg_config('bindir'))
+        postgres_embedded.upgrade(tmp_postgres.pgdata,
+                                  old_bindir=postgres_embedded.pg_config('bindir'))
 
 
 def test_upgrade_needs_the_old_binaries(tmp_path):
     data = tmp_path / 'pgdata'
-    with embedded_postgres.get_server(data, cleanup_mode='stop'):
+    with postgres_embedded.get_server(data, cleanup_mode='stop'):
         pass
     with pytest.raises(ValueError, match='does not exist'):
-        embedded_postgres.upgrade(data, old_bindir=tmp_path / 'missing')
+        postgres_embedded.upgrade(data, old_bindir=tmp_path / 'missing')
 
 
 # -- identity and access -----------------------------------------------------
 
 def test_scram_auth_requires_a_password(tmp_path):
     with pytest.raises(ValueError, match='needs a superuser password'):
-        embedded_postgres.get_server(tmp_path / 'pgdata', auth='scram-sha-256')
+        postgres_embedded.get_server(tmp_path / 'pgdata', auth='scram-sha-256')
 
 
 def test_scram_auth_works_when_a_password_is_given(tmp_path):
-    with embedded_postgres.get_server(tmp_path / 'pgdata', auth='scram-sha-256',
+    with postgres_embedded.get_server(tmp_path / 'pgdata', auth='scram-sha-256',
                                       password='s3cret') as pg:
         assert pg.psql('select current_user;', tuples_only=True).strip() == 'postgres'
         assert 's3cret' in pg.get_uri()
@@ -795,7 +795,7 @@ def test_scram_auth_works_when_a_password_is_given(tmp_path):
 
 def test_wrong_password_is_rejected(tmp_path):
     import psycopg
-    with embedded_postgres.get_server(tmp_path / 'pgdata', auth='scram-sha-256',
+    with postgres_embedded.get_server(tmp_path / 'pgdata', auth='scram-sha-256',
                                       password='right') as pg:
         uri = pg.get_uri().replace('right', 'wrong')
         with pytest.raises(psycopg.OperationalError):
@@ -820,7 +820,7 @@ def test_set_password_changes_it(tmp_postgres):
 
 
 def test_add_hba_entry_is_written_and_reloaded(tmp_path):
-    with embedded_postgres.get_server(tmp_path / 'pgdata', auth='scram-sha-256',
+    with postgres_embedded.get_server(tmp_path / 'pgdata', auth='scram-sha-256',
                                       password='pw') as pg:
         line = pg.add_hba_entry(address='127.0.0.1/32', method='scram-sha-256')
         assert line in pg.hba_lines()

@@ -18,7 +18,7 @@ present, so a bad rule fails the build instead of producing a wheel whose
 ``CREATE EXTENSION`` cannot find its SQL.
 
 Usage:
-    python3 pgbuild/prune_install.py --root src/embedded_postgres/pginstall
+    python3 pgbuild/prune_install.py --root src/postgres_embedded/pginstall
     python3 pgbuild/prune_install.py --root ... --dry-run
 """
 
@@ -95,7 +95,7 @@ def check_invariant(versions, keep, drop):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument('--root', default='src/embedded_postgres/pginstall',
+    parser.add_argument('--root', default='src/postgres_embedded/pginstall',
                         help='installed tree (the directory holding share/)')
     parser.add_argument('--dry-run', action='store_true',
                         help='report what would go, remove nothing')

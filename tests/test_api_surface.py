@@ -11,15 +11,15 @@ from pathlib import Path
 
 import pytest
 
-import embedded_postgres
-from embedded_postgres import extensions
-from embedded_postgres.postgres_server import (
+import postgres_embedded
+from postgres_embedded import extensions
+from postgres_embedded.postgres_server import (
     _quote_ident,
     _resolve_cleanup_mode,
     render_postgres_opts,
 )
-from embedded_postgres.pytest_plugin import parse_config_items
-from embedded_postgres.utils import DiskList
+from postgres_embedded.pytest_plugin import parse_config_items
+from postgres_embedded.utils import DiskList
 
 
 # -- settings rendering ------------------------------------------------------
@@ -140,7 +140,7 @@ def test_parse_config_items_rejects_malformed(bad):
 @pytest.mark.parametrize('name', ['initdb', 'pg_ctl', 'psql', 'pg_dump', 'pg_restore'])
 def test_command_names_exist(name):
     """Present even when the binaries are not built, so imports keep working."""
-    assert hasattr(embedded_postgres, name)
+    assert hasattr(postgres_embedded, name)
 
 
 # -- extension discovery -----------------------------------------------------
@@ -232,20 +232,20 @@ def test_the_shipped_wheel_bundles_what_the_readme_claims():
 # -- build and integration introspection -------------------------------------
 
 def test_build_info_describes_the_wheel_without_a_server():
-    info = embedded_postgres.build_info()
+    info = postgres_embedded.build_info()
     assert info['postgres_version'] == '18.6'
     assert info['platform'] == sys.platform
     assert isinstance(info['extensions'], dict) and len(info['extensions']) > 40
 
 
 def test_pg_config_reads_the_bundled_binary():
-    libdir = embedded_postgres.pg_config('pkglibdir')
+    libdir = postgres_embedded.pg_config('pkglibdir')
     assert libdir.endswith('lib')
-    assert embedded_postgres.pg_config('pgxs').endswith('pgxs.mk')
+    assert postgres_embedded.pg_config('pgxs').endswith('pgxs.mk')
 
 
 def test_pgxs_env_points_make_at_this_wheel():
-    env = embedded_postgres.pgxs_env({'PATH': '/usr/bin'})
+    env = postgres_embedded.pgxs_env({'PATH': '/usr/bin'})
     assert env['PG_CONFIG'].endswith('pg_config')
     assert env['PATH'].startswith(str(Path(env['PG_CONFIG']).parent))
     assert '/usr/bin' in env['PATH']
@@ -253,16 +253,16 @@ def test_pgxs_env_points_make_at_this_wheel():
 
 def test_pgxs_env_does_not_mutate_the_base_mapping():
     base = {'PATH': '/usr/bin'}
-    embedded_postgres.pgxs_env(base)
+    postgres_embedded.pgxs_env(base)
     assert base == {'PATH': '/usr/bin'}
 
 
 def test_list_servers_is_empty_before_anything_starts():
-    assert embedded_postgres.list_servers() == []
+    assert postgres_embedded.list_servers() == []
 
 
 def test_dsn_quoting_survives_awkward_passwords():
-    from embedded_postgres.postgres_server import _quote_dsn_value
+    from postgres_embedded.postgres_server import _quote_dsn_value
     assert _quote_dsn_value('password=plain') == 'password=plain'
     assert _quote_dsn_value("password=a b") == "password='a b'"
     assert _quote_dsn_value("password=it's") == "password='it\\'s'"

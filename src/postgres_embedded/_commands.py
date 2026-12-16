@@ -1,8 +1,8 @@
 """One Python callable per bundled PostgreSQL executable.
 
 The set of callables is derived from the contents of ``pginstall/bin`` at
-import time, so ``embedded_postgres.psql(...)``, ``embedded_postgres.pg_dump``,
-``embedded_postgres.createdb`` and the rest exist without being enumerated by
+import time, so ``postgres_embedded.psql(...)``, ``postgres_embedded.pg_dump``,
+``postgres_embedded.createdb`` and the rest exist without being enumerated by
 hand. If the binaries are missing (a source checkout that has not been built
 yet), the names still exist but raise a clear error when called -- importing
 the package, and therefore ``prepare_pgdata`` and the pure helpers, keeps
@@ -19,7 +19,7 @@ from typing import Callable, List, Optional
 
 POSTGRES_BIN_PATH = Path(__file__).parent / "pginstall" / "bin"
 
-_logger = logging.getLogger('embedded_postgres')
+_logger = logging.getLogger('postgres_embedded')
 
 # Executables that take the data directory as ``-D``. Everything else (psql,
 # pg_dump, createdb, pg_isready, ...) finds the server through -d/--dbname.
@@ -41,7 +41,7 @@ _ALWAYS = (
 _BUILD_HINT = (
     'PostgreSQL binaries are missing from {path}. This source checkout has not '
     'been built: run `make` at the repository root (see README, "How it is '
-    'built"), or install the prebuilt wheel with `pip install embedded-postgres`.'
+    'built"), or install the prebuilt wheel with `pip install postgres-embedded`.'
 )
 
 

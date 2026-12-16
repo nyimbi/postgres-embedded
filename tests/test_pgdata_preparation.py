@@ -9,7 +9,7 @@ import stat
 
 import pytest
 
-from embedded_postgres.postgres_server import prepare_pgdata
+from postgres_embedded.postgres_server import prepare_pgdata
 
 
 def test_creates_missing_parents(tmp_path):

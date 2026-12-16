@@ -1,1 +1,1 @@
-graft src/embedded_postgres/pginstall
+graft src/postgres_embedded/pginstall

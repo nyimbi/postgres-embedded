@@ -95,7 +95,7 @@ jobs:
         with:
           path: |
             pgbuild
-            src/embedded_postgres/pginstall
+            src/postgres_embedded/pginstall
           key: ${{ runner.os }}-${{ runner.arch }}-postgres-${{ hashFiles('Makefile', 'pgbuild/Makefile', 'pgbuild/prepare.sh', '.github/workflows/build-and-test.yml') }}
 
       - name: Build PostgreSQL and the extensions on the host
@@ -109,7 +109,7 @@ jobs:
         with:
           path: |
             pgbuild
-            src/embedded_postgres/pginstall
+            src/postgres_embedded/pginstall
           key: ${{ runner.os }}-${{ runner.arch }}-postgres-${{ hashFiles('Makefile', 'pgbuild/Makefile', 'pgbuild/prepare.sh', '.github/workflows/build-and-test.yml') }}
 
       - name: Build wheels
@@ -133,7 +133,7 @@ jobs:
         run: |
           python -m venv "$RUNNER_TEMP/smoke"
           "$RUNNER_TEMP/smoke/Scripts/python" -m pip install --quiet wheelhouse/*.whl
-          BIN=$("$RUNNER_TEMP/smoke/Scripts/python" -c "import embedded_postgres._commands as c; print(c.POSTGRES_BIN_PATH)")
+          BIN=$("$RUNNER_TEMP/smoke/Scripts/python" -c "import postgres_embedded._commands as c; print(c.POSTGRES_BIN_PATH)")
           "$BIN/initdb.exe" --version && "$BIN/postgres.exe" --version && "$BIN/pg_ctl.exe" --version
           "$BIN/initdb.exe" -D "$RUNNER_TEMP/pgdata-smoke" --auth=trust -U postgres -E utf8 >/dev/null && echo "initdb OK"
 
@@ -175,7 +175,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/project/embedded-postgres/
+      url: https://pypi.org/project/postgres-embedded/
     permissions:
       id-token: write
     steps:

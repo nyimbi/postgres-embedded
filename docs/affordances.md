@@ -1,7 +1,7 @@
 # Affordances: what to add, and why
 
 **Status:** proposal, 2026-12-16.
-**Context:** `embedded-postgres` 18.6.3 — PostgreSQL 18.6, 57 bundled
+**Context:** `postgres-embedded` 18.6.3 — PostgreSQL 18.6, 57 bundled
 extensions, six wheel targets, build matrix green, nothing tagged yet.
 
 This is a plan, not a spec. Each item names the user job it serves, the
@@ -69,7 +69,7 @@ Landed, tested:
 | D3 | `pg.reconfigure(max_connections=200)` |
 | D4 (part) | `pg.dumpall()`; `basebackup()` and `verify()` still absent |
 | D5 | `pg.dump_sql()`, `pg.load_sql()`, `pg.execute_file()` |
-| D7 | `embedded_postgres.list_servers()` |
+| D7 | `postgres_embedded.list_servers()` |
 | E1 | `pg_config(name)`, `pgxs_env()` + README recipe |
 | E2, E3 | `pg.get_dsn()`, `pg.env()`, `__main__ --env` |
 | E4–E6 | `pg.installed_extensions()`, `build_info()`, `pg.info()` |
@@ -97,7 +97,7 @@ Still open, with the reason:
 
 Not from a wishlist. Each entry below is one of:
 
-1. a gap found by reading `src/embedded_postgres/*.py` (`get_server`,
+1. a gap found by reading `src/postgres_embedded/*.py` (`get_server`,
    `PostgresServer`, `pytest_plugin`, `__main__`, `utils`) against what people
    actually do with a database in a Python process;
 2. a capability the wheel already ships but never exposes (the binaries in
@@ -185,10 +185,10 @@ Verified by unzipping the macOS arm64 wheel to a temp directory and running the
 shipped `pg_config`:
 
 ```
-bindir             .../pgc/embedded_postgres/pginstall/bin
-pkglibdir          .../pgc/embedded_postgres/pginstall/lib
-includedir-server  .../pgc/embedded_postgres/pginstall/include/server
-pgxs               .../pgc/embedded_postgres/pginstall/lib/pgxs/src/makefiles/pgxs.mk
+bindir             .../pgc/postgres_embedded/pginstall/bin
+pkglibdir          .../pgc/postgres_embedded/pginstall/lib
+includedir-server  .../pgc/postgres_embedded/pginstall/include/server
+pgxs               .../pgc/postgres_embedded/pginstall/lib/pgxs/src/makefiles/pgxs.mk
 ```
 
 All four paths resolve under the extraction point, and `pgxs.mk` ships. So
@@ -259,7 +259,7 @@ uncovered. The items below are about what it cannot do.
 |---|---|---|---|
 | **E1. `pg_config(name)` / `pgxs_env()`** | wraps the shipped binary; returns `{PG_CONFIG, PGXS, PATH, ...}` | S | Closes **Finding 3**. Ship a README section: build a third-party extension against the wheel. No competitor can do this. |
 | **E2. `get_dsn()` and `env()`** | libpq `key=value` form; `{PGHOST, PGPORT, PGUSER, PGDATABASE, ...}` | XS | `get_uri()` covers Python. Shell tools (`pg_dump`, `psql`, `alembic`, `django-admin`) need env vars. |
-| **E3. `--env` on the CLI** | `eval "$(python -m embedded_postgres --env)"` | XS | The natural companion to E2, and how CI service steps are wired. |
+| **E3. `--env` on the CLI** | `eval "$(python -m postgres_embedded --env)"` | XS | The natural companion to E2, and how CI service steps are wired. |
 | **E4. `installed_extensions()`** | `{name: version}` from `pg_extension` | XS | Pairs with `list_extensions()` to answer bundled vs enabled. |
 | **E5. `build_info()`** | PG version, extension map, platform, wheel version | XS | Turns every bug report into a reproducible one; cheap to compute lazily. |
 | **E6. `info()`** | one dict: version, port, socket, pid, pgdata, databases, extensions | XS | Replaces the four-call dance people write by hand; the CLI's `--json` is already 80% of it. |
@@ -367,6 +367,6 @@ Commands run during this review, so the claims above are checkable:
 | `pgxs.mk` needs `PG_CONFIG` | `grep PG_CONFIG pgxs.mk` → `PG_CONFIG = pg_config` default (line 13) |
 | no ICU, no readline, no OpenSSL | `pg_config --configure` |
 | upgrade binaries ship but are unexposed | `ls pginstall/bin` → `pg_upgrade`, `pg_dumpall`, `pg_basebackup`, `pg_rewind`, `pg_checksums`, `pg_verifybackup`, `pg_combinebackup`, `pg_createsubscriber`, `pgbench`, `pg_amcheck`; none appear in `PostgresServer` or `__init__` |
-| no async anywhere | `grep -rn async src/embedded_postgres/*.py` → no matches |
+| no async anywhere | `grep -rn async src/postgres_embedded/*.py` → no matches |
 | pytest plugin surface | read `pytest_plugin.py`: `pg`, `pg_uri`, `pg_database`, `pg_conn`; options `--pgdata`, `--pg-cleanup-mode`, `--pg-config` |
 | competitors advertise what they do not ship | `pypi.org/simple/pgembed-pgvector/` etc. → 404; `duckdb` file count in `pgembed-0.2.0` manylinux wheel → 0 |

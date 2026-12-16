@@ -1,6 +1,6 @@
 """Packaging glue.
 
-The wheel carries the PostgreSQL binaries under embedded_postgres/pginstall and
+The wheel carries the PostgreSQL binaries under postgres_embedded/pginstall and
 no compiled Python extension, so it must be tagged as a *platform* wheel
 (``py3-none-<platform>``) rather than a pure-Python one — one wheel per
 platform, valid for every CPython version. setuptools only does that for
