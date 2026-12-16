@@ -7,6 +7,46 @@ URI. No system PostgreSQL, no root, no Docker.
 
 Machine-readable summary for implementing agents: [`llms.txt`](llms.txt).
 
+## Install
+
+Download the wheel for your platform from
+[GitHub Releases](https://github.com/nyimbi/postgres-embedded/releases) and
+install it:
+
+```console
+pip install postgres_embedded-18.6.3-py3-none-macosx_11_0_arm64.whl
+```
+
+A wheel carries PostgreSQL and every extension listed below; nothing is
+compiled on install. PyPI publication is pending, after which
+`pip install postgres-embedded` is the short form.
+
+Extras: `[connect]` adds psycopg 3 for `pg.connect()`; `[test]` adds pytest,
+psycopg2, SQLAlchemy and sqlalchemy-utils.
+
+### Installing from a git checkout does not work
+
+The binaries live in `src/postgres_embedded/pginstall`, which is a build
+artifact and deliberately not in the repository (89 MB, and platform-specific).
+So
+
+```console
+pip install "git+https://github.com/nyimbi/postgres-embedded.git"
+```
+
+installs the Python layer alone — about 276 KB — and `get_server()` then fails
+with *"PostgreSQL binaries are missing"*. To build from source:
+
+```console
+git clone https://github.com/nyimbi/postgres-embedded
+cd postgres-embedded
+make            # ~20 minutes; needs a C toolchain, bison, flex and cmake
+pip install .
+```
+
+`make` builds the tree in place, so `pip install -e .` also works afterwards
+for development.
+
 ```python
 import postgres_embedded
 
@@ -450,9 +490,9 @@ dependency-free smoke test instead of the full suite), macOS 11+ arm64 and
 x86_64, and Windows AMD64. Wheels are 20–30 MB compressed and 64–98 MB
 installed; CI prints both numbers per target.
 
-Releases go to GitHub Releases and PyPI: `pip install postgres-embedded`. The
-published release predates the geo stack, so a wheel installed from PyPI today
-is older than this README — the extension list above describes `main`.
+Wheels are attached to GitHub Releases for every target. PyPI publication is
+pending: it needs a trusted publisher registered for this repository, and
+until then `pip install postgres-embedded` resolves nothing.
 
 ## Windows and Administrator accounts
 

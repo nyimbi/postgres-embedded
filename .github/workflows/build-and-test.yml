@@ -170,7 +170,11 @@ jobs:
   # (pending) publisher of the project — configured once on pypi.org.
   publish-pypi:
     name: Publish to PyPI
-    if: startsWith(github.ref, 'refs/tags/v')
+    # Opt-in while the trusted publisher is not yet registered for this
+    # repository: set the repository variable PYPI_READY=true to enable it.
+    # Tagging without it still produces the GitHub release below, instead of
+    # a run that is red for a reason unrelated to the code.
+    if: startsWith(github.ref, 'refs/tags/v') && vars.PYPI_READY == 'true'
     needs: [build_wheels]
     runs-on: ubuntu-latest
     environment:
