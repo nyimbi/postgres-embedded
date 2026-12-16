@@ -1,8 +1,11 @@
 # postgres-embedded
 
-PostgreSQL server binaries as a pip-installable wheel, plus a small Python
-layer that runs `initdb`, starts and stops the server, and hands you a
-connection URI. No system PostgreSQL, no root, no Docker.
+PostgreSQL server binaries as a pip-installable wheel — with PostGIS,
+pgRouting, Apache AGE, pgvector and 50+ extensions — plus a small Python layer
+that runs `initdb`, starts and stops the server, and hands you a connection
+URI. No system PostgreSQL, no root, no Docker.
+
+Machine-readable summary for implementing agents: [`llms.txt`](llms.txt).
 
 ```python
 import postgres_embedded

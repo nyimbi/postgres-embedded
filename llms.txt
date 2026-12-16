@@ -1,0 +1,220 @@
+# postgres-embedded
+
+> PostgreSQL 18 server binaries as a pip-installable wheel — PostGIS, pgRouting, Apache AGE, pgvector and 50+ extensions — plus a Python API to initialise, start, stop, back up and upgrade a real server, with no system PostgreSQL, no Docker and no root.
+
+This file is the machine-readable summary for implementing agents. Everything
+below is verified against the shipped package; the README holds the prose
+version and `docs/affordances.md` holds design rationale.
+
+## Facts to establish before writing code
+
+- Distribution: `postgres-embedded`. Import: `postgres_embedded`. Requires Python >= 3.9.
+- One wheel per platform, tag `py3-none-<platform>`: Linux x86_64 / aarch64 / armv7l, macOS 11+ arm64 / x86_64, Windows AMD64.
+- Bundles PostgreSQL 18.6 and 57 extensions. Nothing is compiled at install time; the binaries are in the wheel.
+- The server is a **real out-of-process postmaster**, reached over a Unix socket (POSIX) or `127.0.0.1` (Windows). It is not in-process like SQLite, and it is not a downloader — the binaries are already there.
+- Download 20–30 MB; installed 64–98 MB depending on platform.
+- Package version mirrors PostgreSQL: `18.6.x` = PostgreSQL 18.6, `x` counts packaging revisions.
+
+## Install
+
+```console
+pip install postgres-embedded              # server only
+pip install 'postgres-embedded[connect]'   # + psycopg 3, for .connect()
+pip install 'postgres-embedded[test]'      # + pytest, psycopg2, sqlalchemy, sqlalchemy-utils
+```
+
+## Minimal use
+
+```python
+import postgres_embedded
+
+with postgres_embedded.get_server() as pg:
+    print(pg.get_uri())            # postgresql://postgres:@/postgres?host=/tmp/...
+    pg.psql("select 1")
+```
+
+`get_server()` has already run `initdb` and started the server when it returns.
+Every handle is counted across processes; the last one closed stops the server.
+
+## get_server
+
+```python
+get_server(
+    pgdata=None, cleanup_mode='auto', *,
+    config=None, startup_timeout=30.0, profile=None, preload=None,
+    port=None, host=None, socket_dir=None,
+    locale=None, encoding=None, checksums=None, auth=None, password=None,
+) -> PostgresServer
+```
+
+| Argument | Meaning |
+|---|---|
+| `pgdata` | Data directory. Omitted = a fresh temp directory that is deleted on exit. |
+| `cleanup_mode` | `'auto'` (delete when ephemeral, stop when `pgdata` given), `'stop'`, `'delete'`, or `None` (leave running). |
+| `config` | PostgreSQL settings applied at start: `{'shared_preload_libraries': 'pg_cron', 'max_connections': '200'}`. |
+| `profile` | `'durable'` — log rotation into `pgdata/pg_log`, explicit `fsync`/`full_page_writes`/`synchronous_commit`, `restart_after_crash`, data checksums, `locale='C'`. Explicit arguments win. |
+| `preload` | Extensions to add to `shared_preload_libraries`, e.g. `['pg_cron']`. Aliases resolve. |
+| `port` / `host` | `host` turns on TCP and makes `get_uri()` return a TCP URI. `port` is range-checked and refused if busy. |
+| `socket_dir` | Where the Unix socket lives, when the default path is too long. |
+| `locale` / `encoding` / `checksums` / `auth` / `password` | `initdb` options; applied only when this call **creates** the cluster. |
+
+Cluster-creation semantics for agents:
+
+- `auth` other than `'trust'` (e.g. `'scram-sha-256'`) **requires** `password`; `initdb` refuses otherwise and this raises `ValueError`.
+- `locale` is inherited from the caller's `LANG` when omitted, so sort order and text-index behaviour vary by machine. Pass `locale='C'` for reproducible ordering.
+- `checksums` is tri-state: `None` keeps initdb's default (**on** since PostgreSQL 18), `True` forces it, `False` opts out.
+- `initdb` options are ignored (with a warning) when the cluster already exists.
+
+## PostgresServer
+
+Connection and SQL:
+
+```python
+pg.get_uri(database=None, *, driver=None)   # postgresql://… ; driver='psycopg2' → SQLAlchemy URL
+pg.get_dsn(database=None)                   # libpq key=value form
+pg.env(database=None)                       # {'PGHOST','PGPORT','PGUSER','PGDATABASE','PGPASSWORD'?}
+pg.connect(database=None, *, driver=None)   # DBAPI connection (psycopg 3, then psycopg2)
+pg.psql(sql, *, database=None, check=True, on_error_stop=False,
+         tuples_only=False, variables=None, timeout=None)   # returns stdout
+pg.execute_file(path, *, database=None)
+pg.load_sql(sql, *, database=None)
+```
+
+Lifecycle and settings:
+
+```python
+pg.start(); pg.stop(); pg.restart(); pg.reload()
+pg.reconfigure(max_connections=200)         # change settings and restart
+pg.get_pid(); pg.get_postmaster_info(); pg.cleanup()
+pg.ensure_pgdata_inited(); pg.ensure_postgres_running()
+```
+
+Databases:
+
+```python
+pg.create_database(name, *, template='template0', owner=None, if_not_exists=False)
+pg.database_exists(name); pg.drop_database(name, *, if_exists=True, force=True)
+with pg.new_database(template='template0', prefix='test') as db:   # Database: .name .uri .connect() .psql()
+    ...
+```
+
+Extensions:
+
+```python
+pg.create_extension(name, *, database=None, schema=None, version=None,
+                    if_not_exists=True, cascade=False) -> str   # returns the name created
+pg.create_extensions(['pgvector', 'h3-pg'])                      # {'pgvector': 'vector', 'h3-pg': 'h3'}
+pg.installed_extensions(*, database=None)                        # {'plpgsql': '1.0', 'vector': '0.8.6'}
+```
+
+Module-level extension discovery, no server needed:
+
+```python
+postgres_embedded.list_extensions()                     # {'age': '1.8.0', 'postgis': '3.6.4', …}
+postgres_embedded.has_extension('pgvector')             # True
+postgres_embedded.get_extension_create_name('pgvector') # 'vector'
+postgres_embedded.get_extension_path('vector')          # …/share/extension/vector.control
+```
+
+Backup and verification:
+
+```python
+pg.dump(path, *, database=None, format='custom', extra_args=None)   # custom|plain|tar|directory
+pg.dump_sql(*, database=None, schema_only=False, data_only=False)   # str
+pg.dumpall(path)                                                    # every database + roles
+pg.restore(path, *, database=None, clean=True, extra_args=None)
+pg.backup(directory, *, retention=7)      # per-database dumps + globals.sql + manifest.json
+pg.verify_backup(path)                    # restores into a throwaway cluster → {database: tables}
+```
+
+Operations and identity:
+
+```python
+pg.health()     # running, ready, pid, port, version, uptime_seconds, connections,
+                # disk_free_mb, disk_used_percent, log_size_mb
+pg.info()       # version, uri, port, socket_dir, pid, pgdata, databases, extensions
+pg.log_text(); pg.log_tail(50); pg.log_path
+pg.amcheck(*, database=None, timeout=3600)          # pg_amcheck; creates the amcheck extension
+pg.create_user(name, *, password=None, superuser=False, createdb=False, login=True)
+pg.set_password(name, password)
+pg.add_hba_entry(*, kind='host', database='all', user='all',
+                 address='127.0.0.1/32', method='scram-sha-256')
+pg.hba_lines()
+```
+
+Module-level durability helpers:
+
+```python
+postgres_embedded.checksums_enabled(pgdata) -> bool
+postgres_embedded.enable_checksums(pgdata) -> bool      # cluster must be stopped
+postgres_embedded.upgrade_check(pgdata, *, old_bindir, to=None) -> str
+postgres_embedded.upgrade(pgdata, *, old_bindir, to=None, analyze=False) -> Path
+postgres_embedded.list_servers() -> list[PostgresServer]
+postgres_embedded.build_info() -> dict
+postgres_embedded.pg_config(name) -> str                # 'pkglibdir', 'pgxs', 'includedir-server', …
+postgres_embedded.pgxs_env(base=None) -> dict           # PG_CONFIG + PATH for PGXS builds
+postgres_embedded.prepare_pgdata(pgdata, expected_major=None) -> Path
+```
+
+## pytest
+
+Installing the package registers fixtures through the `pytest11` entry point; no `conftest.py` needed.
+
+| Fixture | Scope | Value |
+|---|---|---|
+| `pg` | session | `PostgresServer` |
+| `pg_uri` | session | connection URI for the default database |
+| `pg_database` | function | a fresh database, dropped afterwards |
+| `pg_conn` | function | DBAPI connection to it, rolled back and closed |
+
+Options: `--pgdata=PATH`, `--pg-cleanup-mode={auto,stop,delete,none}`, `--pg-config=K=V` (repeatable), `--pg-extension=NAME` (repeatable, preloads what needs preloading), `--pg-port=PORT`, `--pg-host=HOST`.
+
+## Command line
+
+```console
+python -m postgres_embedded --print-uri
+python -m postgres_embedded ./pgdata --database app --json
+python -m postgres_embedded --env                    # export PG* for psql/pg_dump/alembic
+python -m postgres_embedded --extension pgvector --port 5433 --host 127.0.0.1
+```
+
+Without `--print-uri` it stays in the foreground until SIGINT/SIGTERM.
+
+## Constraints and failure modes
+
+Read these before designing around the package.
+
+1. **Extension names differ from project names.** `CREATE EXTENSION pgvector` fails; the name is `vector`. Use `create_extension()`, which resolves aliases (`pgvector`→`vector`, `h3-pg`→`h3`).
+2. **Four extensions need preloading**: `pg_cron`, `pg_stat_statements`, `pg_stat_kcache`, `pg_qualstats`. Use `get_server(preload=[...])` or `config={'shared_preload_libraries': ...}`; `create_extension` raises a `ValueError` naming the setting if you forget.
+3. **No TLS.** The build is `--without-openssl`. Keep it on the Unix socket or loopback; listening on a wider `host` with `auth='trust'` logs a warning because anyone who can reach the port is superuser over plaintext.
+4. **`cleanup_mode='delete'` really deletes** the `pgdata` directory at the last handle close, including a real one you passed in. Use `'stop'` for data you want to keep.
+5. **Trust auth is the default.** For passwords, pass `auth='scram-sha-256'` **and** `password=` at creation, then `create_user(..., password=...)`.
+6. **Extension upgrade paths are pruned at build time.** `ALTER EXTENSION … UPDATE` works within the version the wheel ships; a cluster or dump created by another PostgreSQL distribution is recreated, not upgraded in place.
+7. **Cross-major upgrades need the old wheel.** `upgrade()` drives `pg_upgrade`, which needs both clusters, so `old_bindir` must point at the previous wheel's `pginstall/bin`. Same-major clusters are refused (use `dumpall` + restore).
+8. **`psql()` does not raise on SQL errors by default** — psql reports them on stderr and exits 0. Pass `on_error_stop=True` for exceptions.
+9. **`connect()` needs a driver**; install the `connect` or `test` extra.
+10. **A source checkout must be built.** Import works without binaries, but every call that starts a server raises `FileNotFoundError` with a "run `make`" hint until the tree exists.
+11. **Do not fork after `get_server()`.** Handles and the inter-process lock are per-process; create the server after forking or in a supervisor process.
+12. **Upgrading the wheel under a running server replaces mapped binaries.** Stop first. A package-version stamp in `pgdata` logs a warning on the next start if it changed.
+
+## Bundled extensions (57)
+
+PostgreSQL contrib (`amcheck` `autoinc` `bloom` `btree_gin` `btree_gist` `citext` `cube` `dblink` `dict_int` `dict_xsyn` `earthdistance` `file_fdw` `fuzzystrmatch` `hstore` `insert_username` `intagg` `intarray` `isn` `lo` `ltree` `moddatetime` `pageinspect` `pg_buffercache` `pg_freespacemap` `pg_logicalinspect` `pg_prewarm` `pg_stat_statements` `pg_surgery` `pg_trgm` `pg_visibility` `pg_walinspect` `pgrowlocks` `pgstattuple` `postgres_fdw` `refint` `seg` `tablefunc` `tcn` `tsm_system_rows` `tsm_system_time` `unaccent`), `plpgsql` (installed in every database by default), plus:
+
+- **PostGIS 3.6.4** (vector core: no raster, topology, SFCGAL, address standardizer or tiger), **pgRouting 3.8.0**, **h3 4.5.0**, GEOS 3.14, PROJ 9.6. `ST_Transform` works because `proj.db` ships; PROJ grids (~775 MB) do not.
+- **pgvector 0.8.6**, **Apache AGE 1.8.0** (openCypher), **pg_cron 1.6**, **pg_partman**, **pg_uuidv7**, `hypopg`, `pg_qualstats`, `pg_stat_kcache`, `rum`, `ip4r`, `semver`, `pgtap`.
+
+Control names for the prose entries above: `postgis`, `pgrouting`, `h3`,
+`vector` (pgvector), `age` (Apache AGE), `pg_cron`, `pg_partman`, `pg_uuidv7`.
+
+PostGIS and pgRouting are GPL-2.0+ — see `THIRD_PARTY_NOTICES.md` before redistributing.
+
+## Provenance
+
+A fork of [embedded-postgres](https://github.com/kainpl/embedded-postgres) (Apache-2.0, Copyright 2026 Valeriy V. Pushkar), itself derived from [pgserver](https://github.com/orm011/pgserver). See `NOTICE`.
+
+## Where to read more
+
+- [README.md](README.md) — narrative guide, per-platform sizes, build recipe.
+- [docs/affordances.md](docs/affordances.md) — why the API looks like this, and what is deliberately missing.
+- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) — licences of everything bundled.
