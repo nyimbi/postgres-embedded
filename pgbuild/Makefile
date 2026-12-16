@@ -782,6 +782,9 @@ clean:
 	rm -rf $(DEPS_PREFIX)
 	rm -rf $(SQLITE_DIR) $(GEOS_SRC) $(PROJ_SRC) $(POSTGIS_SRC)
 	rm -rf $(H3_DIR) $(PGR_DIR) $(BOOST_DIR)
+	# CMake caches embed absolute source paths: a moved checkout fails to
+	# build unless these go too (libxml2 and json-c both use CMake).
+	rm -rf $(LIBXML2_SRC) $(JSONC_DIR)
 
 clean-all: clean
 	rm -rf *.tar.gz *.tar.bz2 *.tar.xz *.zip
