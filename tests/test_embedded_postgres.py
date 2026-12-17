@@ -1342,3 +1342,35 @@ def test_locale_inherit_uses_libc(tmp_path):
         provider = pg.psql("select datlocprovider from pg_database where datname = 'postgres';",
                            tuples_only=True).strip()
         assert provider == 'c'
+
+
+def test_parallel_dump_round_trip(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        pg.create_database('src')
+        pg.psql('create table a as select generate_series(1, 1000) id;'
+                'create table b as select generate_series(1, 500) id;',
+                database='src', on_error_stop=True)
+        dump = pg.dump(tmp_path / 'src.dir', database='src', format='directory', jobs=2)
+        assert dump.is_dir()
+        pg.create_database('dst')
+        pg.restore(dump, database='dst', jobs=2)
+        assert pg.rows('select (select count(*) from a) as a, (select count(*) from b) as b',
+                       database='dst') == [{'a': 1000, 'b': 500}]
+
+
+def test_parallel_dump_needs_directory_format(tmp_postgres, tmp_path):
+    with pytest.raises(ValueError, match="format='directory'"):
+        tmp_postgres.dump(tmp_path / 'x.dump', jobs=2)
+
+
+def test_parallel_restore_refuses_sql(tmp_postgres, tmp_path):
+    script = tmp_path / 'seed.sql'
+    script.write_text('select 1;')
+    with pytest.raises(ValueError, match='psql'):
+        tmp_postgres.restore(script, jobs=2)
+
+
+@pytest.mark.parametrize('jobs', [0, -1, 1.5, True, '2'])
+def test_jobs_must_be_a_positive_int(tmp_postgres, tmp_path, jobs):
+    with pytest.raises(ValueError, match='jobs'):
+        tmp_postgres.dump(tmp_path / 'x', format='directory', jobs=jobs)

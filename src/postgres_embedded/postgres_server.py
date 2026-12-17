@@ -275,6 +275,15 @@ def _locale_initdb_args(locale : Optional[str], encoding : Optional[str]) -> Lis
     return [f'--locale={locale}']
 
 
+def _validate_jobs(jobs : Optional[int]) -> int:
+    """``jobs=`` for dump/restore: None means 1; anything but a positive int raises."""
+    if jobs is None:
+        return 1
+    if isinstance(jobs, bool) or not isinstance(jobs, int) or jobs < 1:
+        raise ValueError(f'jobs must be a positive int, got {jobs!r}')
+    return jobs
+
+
 def _quote_dsn_value(part : str) -> str:
     """Quote the value of one ``key=value`` libpq DSN element when needed."""
     key, _, value = part.partition('=')
@@ -1216,29 +1225,52 @@ class PostgresServer:
     # -- backup -------------------------------------------------------------
 
     def dump(self, path : Union[Path, str], *, database : Optional[str] = None,
-             format : str = 'custom', extra_args : Optional[List[str]] = None) -> Path:
-        """Dump a database with the bundled pg_dump. Returns the written path."""
+             format : str = 'custom', extra_args : Optional[List[str]] = None,
+             jobs : Optional[int] = None) -> Path:
+        """Dump a database with the bundled pg_dump. Returns the written path.
+
+        ``jobs`` dumps that many tables at once; pg_dump supports it only for
+        ``format='directory'``, which writes a directory at ``path``.
+        """
         formats = {'custom': 'c', 'plain': 'p', 'directory': 'd', 'tar': 't'}
         if format not in formats:
             raise ValueError(f"format must be one of {sorted(formats)}, got {format!r}")
+        jobs = _validate_jobs(jobs)
+        if jobs > 1 and format != 'directory':
+            raise ValueError(
+                f"parallel dump (jobs={jobs}) needs format='directory'; "
+                f'pg_dump cannot write {format!r} from several workers')
         target = Path(path)
         args = ['-F', formats[format], '-f', str(target), '-d', self.get_uri(database=database)]
+        if jobs > 1:
+            args.extend(['-j', str(jobs)])
         args.extend(extra_args or [])
         pg_dump(args)
         return target
 
     def restore(self, path : Union[Path, str], *, database : Optional[str] = None,
-                clean : bool = True, extra_args : Optional[List[str]] = None) -> None:
+                clean : bool = True, extra_args : Optional[List[str]] = None,
+                jobs : Optional[int] = None) -> None:
         """Restore a dump made by :meth:`dump`.
+
+        ``jobs`` restores that many tables at once (custom and directory
+        formats).
 
         ``.sql`` files (a plain-text dump) are fed to psql; anything else goes
         through pg_restore.
         """
         source = Path(path)
+        jobs = _validate_jobs(jobs)
         if source.suffix == '.sql':
+            if jobs > 1:
+                raise ValueError(
+                    f'a .sql dump is replayed by psql, which cannot run it with jobs={jobs}; '
+                    "dump with format='custom' or 'directory' to restore in parallel")
             self.psql(source.read_text(), database=database, on_error_stop=True)
             return
         args = ['-d', self.get_uri(database=database)]
+        if jobs > 1:
+            args.extend(['-j', str(jobs)])
         if clean:
             args.extend(['--clean', '--if-exists'])
         args.extend(extra_args or [])
