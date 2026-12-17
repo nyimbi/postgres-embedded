@@ -32,7 +32,7 @@ from ._commands import (POSTGRES_BIN_PATH, executable, initdb, pg_basebackup,
                         pg_checksums, pg_ctl, pg_dump, pg_dumpall, pg_restore,
                         pg_upgrade)
 from .build import package_version
-from .errors import PortInUseError, UpgradeRequiredError
+from .errors import BackupVerificationError, NotBuiltError, PortInUseError, UpgradeRequiredError
 from .extensions import get_extension_create_name
 from .utils import (
     DiskList, PostmasterInfo, find_suitable_port, find_suitable_socket_dir,
@@ -1444,19 +1444,67 @@ class PostgresServer:
         self.restart()
         return target
 
-    def basebackup(self, directory : Union[Path, str], *, checkpoint : str = 'fast') -> Path:
+    def basebackup(self, directory : Union[Path, str], *, checkpoint : str = 'fast',
+                   incremental : Optional[Union[Path, str]] = None,
+                   wal_summaries : bool = True) -> Path:
         """Take a physical base backup with pg_basebackup. Returns the path.
 
         Physical, unlike :meth:`backup`, so it can be the starting point of a
         point-in-time restore.
+
+        Args:
+            incremental: an earlier base backup of this server (its directory
+                or its ``backup_manifest``). The result then holds only the
+                blocks changed since; :func:`combine_backups` turns a chain
+                back into a full backup.
+            wal_summaries: turn on ``summarize_wal`` first if it is off (a
+                reload, not a restart). Incremental backups need WAL summaries
+                reaching back to the parent backup, so this makes every full
+                backup usable as the start of a chain. PostgreSQL keeps
+                summaries for ``wal_summary_keep_time`` (10 days by default);
+                an incremental with an older parent fails.
         """
         target = Path(directory).expanduser().resolve()
         if target.exists() and any(target.iterdir()):
             raise ValueError(f'{target} is not empty')
+        manifest = None
+        if incremental is not None:
+            manifest = Path(incremental).expanduser().resolve()
+            if manifest.is_dir():
+                manifest = manifest / 'backup_manifest'
+            if not manifest.is_file():
+                raise ValueError(
+                    f'{manifest} does not exist: incremental= takes an earlier base backup '
+                    'directory or its backup_manifest')
+        if wal_summaries:
+            self._ensure_wal_summaries()
         target.parent.mkdir(parents=True, exist_ok=True)
-        pg_basebackup(['-D', str(target), '-X', 'stream', '-c', checkpoint,
-                       '-d', self.get_uri(), '-U', self.postgres_user])
+        args = ['-D', str(target), '-X', 'stream', '-c', checkpoint,
+                '-d', self.get_uri(), '-U', self.postgres_user]
+        if manifest is not None:
+            args.append(f'--incremental={manifest}')
+        pg_basebackup(args)
+        # The copied lock file names the source postmaster: a server started on
+        # this backup would refuse with "lock file already exists".
+        _remove_socket_files(target)
         return target
+
+    def _ensure_wal_summaries(self, timeout : float = 10.0) -> None:
+        """Turn on summarize_wal (reloadable) and wait until it is in effect."""
+        if self.psql('show summarize_wal;', tuples_only=True, on_error_stop=True).strip() == 'on':
+            return
+        _logger.info('turning on summarize_wal at %s so later incremental backups can '
+                     'build on this one', self.pgdata)
+        self.psql('alter system set summarize_wal = on;', on_error_stop=True)
+        self.psql('select pg_reload_conf();', on_error_stop=True)
+        # pg_reload_conf() only signals; new sessions see the value once the
+        # postmaster has reread the file.
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if self.psql('show summarize_wal;', tuples_only=True).strip() == 'on':
+                return
+            time.sleep(0.1)
+        raise TimeoutError(f'summarize_wal did not take effect within {timeout}s')
 
     def check_disk(self, *, threshold : float = 90.0,
                    path : Optional[Union[Path, str]] = None) -> Dict[str, object]:
@@ -1539,6 +1587,10 @@ class PostgresServer:
         source = Path(basebackup).expanduser().resolve()
         if not (source / 'PG_VERSION').exists():
             raise ValueError(f'{source} is not a base backup')
+        if _is_incremental(source):
+            raise ValueError(
+                f'{source} is an incremental backup: rebuild a full one first with '
+                'postgres_embedded.combine_backups([full, incremental, ...], output)')
         target = Path(pgdata).expanduser().resolve()
         if target.exists() and any(target.iterdir()):
             raise ValueError(f'{target} is not empty')
@@ -1547,8 +1599,7 @@ class PostgresServer:
         # The base backup carries the source cluster's socket and its lock
         # file; the lock names the still-running source postmaster, so the
         # restored one would refuse to start ("lock file already exists").
-        for stale in target.glob('.s.PGSQL.*'):
-            stale.unlink()
+        _remove_socket_files(target)
 
         archive = Path(archive_dir).expanduser().resolve()
         if "'" in str(target_time):
@@ -1656,6 +1707,92 @@ def _load_driver(name : str, errors : List[str]):
     except ImportError as err:
         errors.append(f'{name}: {err}')
         return None
+
+
+def _remove_socket_files(path : Path) -> None:
+    """Delete ``.s.PGSQL.*`` sockets and lock files copied from another cluster."""
+    for stale in path.glob('.s.PGSQL.*'):
+        stale.unlink()
+
+
+def _read_backup_label(path : Path) -> Dict[str, str]:
+    """``backup_label`` of a base backup as ``{KEY: value}``."""
+    label = path / 'backup_label'
+    if not label.is_file():
+        raise ValueError(f'{path} has no backup_label: it is not a base backup')
+    fields = {}
+    for line in label.read_text().splitlines():
+        key, sep, value = line.partition(': ')
+        if sep:
+            fields[key] = value
+    return fields
+
+
+def _lsn(text : str) -> int:
+    """A WAL location such as ``0/6000028`` as a number, for ordering."""
+    high, low = text.split()[0].split('/')
+    return (int(high, 16) << 32) | int(low, 16)
+
+
+def _is_incremental(path : Path) -> bool:
+    return (path / 'backup_label').is_file() and \
+        'INCREMENTAL FROM LSN' in _read_backup_label(path)
+
+
+def _bundled_tool(name : str) -> Path:
+    path = executable(name)
+    if not path.exists():
+        raise NotBuiltError(f'{name} is missing from {path.parent}; this checkout is not built')
+    return path
+
+
+def combine_backups(backups : Iterable[Union[Path, str]],
+                    output : Union[Path, str]) -> Path:
+    """Rebuild a full base backup from a full backup and its incrementals.
+
+    ``backups`` may come in any order: they are sorted by where their WAL
+    starts. Runs ``pg_combinebackup`` in copy mode, so the inputs stay intact.
+    The result is an ordinary base backup that :func:`get_server` and
+    :meth:`PostgresServer.restore_to_point` accept. No server is needed.
+
+    If the cluster's checksum state changed inside the chain, the result can
+    hold pages with invalid checksums (pg_combinebackup does not recompute
+    them): take a new full backup after :func:`enable_checksums`.
+    """
+    paths = [Path(item).expanduser().resolve() for item in backups]
+    if not paths:
+        raise ValueError('combine_backups needs at least a full backup')
+    labels = {path: _read_backup_label(path) for path in paths}
+    fulls = [path for path in paths if 'INCREMENTAL FROM LSN' not in labels[path]]
+    if not fulls:
+        raise ValueError('no full backup among the inputs; a chain starts with one')
+    if len(fulls) > 1:
+        raise ValueError(f'more than one full backup among the inputs: {fulls}')
+    target = Path(output).expanduser().resolve()
+    if target.exists() and any(target.iterdir()):
+        raise ValueError(f'{target} is not empty')
+    ordered = sorted(paths, key=lambda path: _lsn(labels[path]['START WAL LOCATION']))
+    result = subprocess.run(
+        [str(_bundled_tool('pg_combinebackup')), *map(str, ordered), '-o', str(target)],
+        text=True, capture_output=True)
+    if result.returncode != 0:
+        raise RuntimeError(f'pg_combinebackup failed: {(result.stderr or result.stdout).strip()}')
+    return target
+
+
+def verify_basebackup(path : Union[Path, str]) -> None:
+    """Check a base backup against its manifest with ``pg_verifybackup``.
+
+    Works on full, incremental and combined backups, and checks that the WAL
+    the backup needs is present and parses. Raises
+    :class:`BackupVerificationError` with pg_verifybackup's report.
+    """
+    source = Path(path).expanduser().resolve()
+    result = subprocess.run([str(_bundled_tool('pg_verifybackup')), str(source)],
+                            text=True, capture_output=True)
+    if result.returncode != 0:
+        raise BackupVerificationError(
+            f'{source} failed verification:\n{(result.stderr or result.stdout).strip()}')
 
 
 def checksums_enabled(pgdata : Union[Path, str]) -> bool:

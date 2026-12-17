@@ -1374,3 +1374,71 @@ def test_parallel_restore_refuses_sql(tmp_postgres, tmp_path):
 def test_jobs_must_be_a_positive_int(tmp_postgres, tmp_path, jobs):
     with pytest.raises(ValueError, match='jobs'):
         tmp_postgres.dump(tmp_path / 'x', format='directory', jobs=jobs)
+
+
+def _summarize_wal(pg) -> str:
+    return pg.psql('show summarize_wal;', tuples_only=True).strip()
+
+
+def test_incremental_backup_chain_combines_and_starts(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata', cleanup_mode='stop') as pg:
+        pg.psql('create table t (id int); insert into t values (1);', on_error_stop=True)
+        full = pg.basebackup(tmp_path / 'full')
+        pg.psql('insert into t values (2);', on_error_stop=True)
+        inc1 = pg.basebackup(tmp_path / 'inc1', incremental=full)
+        pg.psql('insert into t values (3);', on_error_stop=True)
+        inc2 = pg.basebackup(tmp_path / 'inc2', incremental=inc1 / 'backup_manifest')
+
+    assert not list(full.glob('.s.PGSQL.*'))
+    # any order: they are sorted by start LSN
+    combined = postgres_embedded.combine_backups([inc2, full, inc1], tmp_path / 'combined')
+    postgres_embedded.verify_basebackup(combined)
+    with postgres_embedded.get_server(combined, cleanup_mode='delete') as restored:
+        assert restored.psql('select id from t order by 1;', tuples_only=True).split() == \
+            ['1', '2', '3']
+
+
+def test_basebackup_enables_wal_summaries(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        assert _summarize_wal(pg) == 'off'
+        pg.basebackup(tmp_path / 'full')
+        assert _summarize_wal(pg) == 'on'
+
+
+def test_basebackup_can_leave_wal_summaries_off(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        pg.basebackup(tmp_path / 'full', wal_summaries=False)
+        assert _summarize_wal(pg) == 'off'
+        with pytest.raises(ValueError, match='backup_manifest'):
+            pg.basebackup(tmp_path / 'inc', incremental=tmp_path / 'nowhere')
+
+
+def test_combine_backups_validates_its_inputs(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        full = pg.basebackup(tmp_path / 'full')
+        other_full = pg.basebackup(tmp_path / 'other_full')
+        inc = pg.basebackup(tmp_path / 'inc', incremental=full)
+        with pytest.raises(ValueError, match='combine_backups'):
+            pg.restore_to_point(inc, '2026-01-01 00:00:00', pgdata=tmp_path / 'r',
+                                archive_dir=tmp_path / 'wal')
+    with pytest.raises(ValueError, match='no full backup'):
+        postgres_embedded.combine_backups([inc], tmp_path / 'out1')
+    with pytest.raises(ValueError, match='more than one full'):
+        postgres_embedded.combine_backups([full, other_full, inc], tmp_path / 'out2')
+    busy = tmp_path / 'busy'
+    busy.mkdir()
+    (busy / 'file').write_text('x')
+    with pytest.raises(ValueError, match='not empty'):
+        postgres_embedded.combine_backups([full, inc], busy)
+    with pytest.raises(ValueError, match='backup_label'):
+        postgres_embedded.combine_backups([full, tmp_path / 'pgdata'], tmp_path / 'out3')
+
+
+def test_verify_basebackup_detects_a_changed_file(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        full = pg.basebackup(tmp_path / 'full')
+    postgres_embedded.verify_basebackup(full)
+    version = full / 'PG_VERSION'
+    version.write_text('99\n')
+    with pytest.raises(postgres_embedded.BackupVerificationError, match='PG_VERSION'):
+        postgres_embedded.verify_basebackup(full)

@@ -31,3 +31,7 @@ class ExtensionNotBundledError(EmbeddedPostgresError, ValueError):
 
 class PortInUseError(EmbeddedPostgresError, ValueError):
     """A requested TCP port is already bound."""
+
+
+class BackupVerificationError(EmbeddedPostgresError, RuntimeError):
+    """pg_verifybackup found a physical backup damaged or incomplete."""
