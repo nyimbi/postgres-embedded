@@ -45,6 +45,9 @@ jobs:
             arch: arm64
             deployment-target: "11.0"
             platform-tag: ""
+            # A second PostgreSQL major, so upgrade() can be tested for real.
+            # Only this lane pays for it; the prefix is cached between runs.
+            old-bindir: "pg-old/install/bin"
           - os: macos-15-intel
             arch: x86_64
             deployment-target: "11.0"
@@ -56,7 +59,9 @@ jobs:
     env:
       MACOSX_DEPLOYMENT_TARGET: ${{ matrix.deployment-target }}
       # Empty for non-Linux; setup.py ignores it unless the platform is Linux.
-      CIBW_ENVIRONMENT: PG_MANYLINUX_TAG=${{ matrix.platform-tag }}
+      CIBW_ENVIRONMENT: >-
+        PG_MANYLINUX_TAG=${{ matrix.platform-tag }}
+        PG_OLD_BINDIR=${{ matrix.old-bindir && format('{0}/{1}', github.workspace, matrix.old-bindir) || '' }}
       # PostgreSQL >= 17 needs Bison and Flex even from a release tarball. On
       # Windows they come from winflexbison (installed below) under these names;
       # PostgreSQL's configure honours BISON/FLEX. Empty on other platforms.
@@ -96,6 +101,37 @@ jobs:
       # On macOS and Windows the PostgreSQL build runs on the host, so it can be
       # cached between runs. On Linux cibuildwheel builds inside the manylinux
       # container, where the host cache is not visible.
+      # The upgrade test needs another major's binaries; pg_upgrade drives both
+      # clusters. Built from the GitHub mirror because ftp.postgresql.org is
+      # not always reachable, and cached so only the first run pays for it.
+      - name: Restore PostgreSQL 17 for the upgrade test
+        if: matrix.old-bindir != ''
+        id: restore-old-pg
+        uses: actions/cache/restore@v6
+        with:
+          path: pg-old/install
+          key: ${{ runner.os }}-${{ runner.arch }}-pgold-17.9
+
+      - name: Build PostgreSQL 17 for the upgrade test
+        if: matrix.old-bindir != '' && steps.restore-old-pg.outputs.cache-hit != 'true'
+        run: |
+          set -e
+          mkdir -p pg-old && cd pg-old
+          curl -sSL -o pg.tar.gz https://github.com/postgres/postgres/archive/refs/tags/REL_17_9.tar.gz
+          tar xzf pg.tar.gz
+          cd postgres-REL_17_9
+          ./configure --prefix="$GITHUB_WORKSPACE/pg-old/install" \
+            --without-readline --without-icu --without-openssl
+          make -j"$(sysctl -n hw.ncpu)"
+          make install
+
+      - name: Save PostgreSQL 17 for the upgrade test
+        if: matrix.old-bindir != '' && steps.restore-old-pg.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: pg-old/install
+          key: ${{ runner.os }}-${{ runner.arch }}-pgold-17.9
+
       - name: Restore PostgreSQL build from cache
         if: runner.os != 'Linux'
         id: restore-postgres
