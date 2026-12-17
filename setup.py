@@ -7,9 +7,27 @@ platform, valid for every CPython version. setuptools only does that for
 distributions with extension modules, hence the two overrides below.
 """
 
+import importlib.util
+from pathlib import Path
+
 from setuptools import Distribution, setup
 
-from wheel_tag import platform_tag
+
+def _load_platform_tag():
+    """platform_tag() from wheel_tag.py, loaded by path.
+
+    An isolated build (``python -m build``) does not put the project root on
+    sys.path, so a plain ``from wheel_tag import ...`` fails there even though
+    the file is present.
+    """
+    spec = importlib.util.spec_from_file_location(
+        'wheel_tag', Path(__file__).resolve().with_name('wheel_tag.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.platform_tag
+
+
+platform_tag = _load_platform_tag()
 
 try:
     from setuptools.command.bdist_wheel import bdist_wheel as _bdist_wheel
