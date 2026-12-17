@@ -14,5 +14,6 @@ from .postgres_server import (
 )
 # Importing these attaches their methods to PostgresServer.
 from . import graph, vector
+from .doctor import doctor
 from .text import chunk_text, html_to_text
 from .web import FetchedPage, fetch_page, fetch_sitemap

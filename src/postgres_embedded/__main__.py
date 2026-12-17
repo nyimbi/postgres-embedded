@@ -5,6 +5,8 @@ Useful as a CI service step or a local demo::
     python -m postgres_embedded --print-uri
     python -m postgres_embedded /var/lib/app --database app --json
 
+``--doctor`` checks the machine instead of starting a server.
+
 Without ``--print-uri`` the process stays in the foreground until SIGINT or
 SIGTERM, then stops the server (and deletes the cluster if it created one).
 """
@@ -52,6 +54,9 @@ def _parser() -> argparse.ArgumentParser:
                         help='write the connection URI here once the server is ready')
     parser.add_argument('--check', action='store_true',
                         help='exit with pg_isready\'s status (0 ready) after starting')
+    parser.add_argument('--doctor', action='store_true',
+                        help='check that this machine can run the server, print a report '
+                             'and exit (status 1 if a check fails)')
     parser.add_argument('--follow-log', action='store_true',
                         help='stream the server log to stderr while running in the foreground')
     return parser
@@ -83,6 +88,11 @@ def _parse_config(items) -> dict:
 
 def main(argv=None) -> int:
     args = _parser().parse_args(argv)
+    if args.doctor:
+        from postgres_embedded.doctor import doctor, exit_code, format_report
+        results = doctor()
+        print(json.dumps(results, indent=2) if args.json else format_report(results))
+        return exit_code(results)
     cleanup_mode = None if args.cleanup_mode == 'none' else args.cleanup_mode
 
     with postgres_embedded.get_server(

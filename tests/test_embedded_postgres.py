@@ -1891,3 +1891,29 @@ def test_restore_option_conflicts(tmp_postgres, tmp_path):
     with pytest.raises(postgres_embedded.PsqlError):
         tmp_postgres.restore(sql, single_transaction=True)
     assert tmp_postgres.rows("select to_regclass('plain') is null as gone") == [{'gone': True}]
+
+
+def test_doctor_reports_a_healthy_machine():
+    results = postgres_embedded.doctor()
+    assert {result['status'] for result in results} <= {'ok', 'warn'}, results
+    names = [result['check'] for result in results]
+    assert names[0] == 'binaries' and names[-1] == 'server start'
+    assert all(set(result) == {'check', 'status', 'detail', 'hint'} for result in results)
+    assert len(postgres_embedded.doctor(start=False)) == len(results) - 1
+
+
+def test_doctor_exit_code_and_report():
+    from postgres_embedded.doctor import exit_code, format_report
+    healthy = [{'check': 'a', 'status': 'ok', 'detail': 'fine', 'hint': ''},
+               {'check': 'b', 'status': 'warn', 'detail': 'meh', 'hint': 'do x'}]
+    broken = healthy + [{'check': 'c', 'status': 'fail', 'detail': 'bad', 'hint': 'do y'}]
+    assert exit_code(healthy) == 0 and exit_code(broken) == 1
+    report = format_report(broken)
+    assert 'FAIL  c  bad' in report and 'hint: do y' in report and 'hint: do x' in report
+
+
+def test_cli_doctor_exits_zero_here():
+    result = subprocess.run([sys.executable, '-m', 'postgres_embedded', '--doctor'],
+                            capture_output=True, text=True, timeout=120)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert 'binaries' in result.stdout and 'server start' in result.stdout
