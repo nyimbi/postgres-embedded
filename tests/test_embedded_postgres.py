@@ -1088,3 +1088,136 @@ def test_upgrade_moves_a_cluster_to_this_major(tmp_path):
     assert (old_data / 'PG_VERSION').exists()
     with postgres_embedded.get_server(new_data, cleanup_mode='stop') as pg:
         assert pg.psql('select id from keep;', tuples_only=True).strip() == '42'
+
+
+# -- process-wide default, reaping, rows, transactions, CLI ------------------
+
+def test_default_server_is_shared_per_process():
+    first = postgres_embedded.get_server()
+    try:
+        second = postgres_embedded.get_server()
+        assert first is second
+    finally:
+        first.cleanup()
+
+
+def test_isolated_server_is_separate():
+    shared = postgres_embedded.get_server()
+    isolated = postgres_embedded.get_server(isolated=True)
+    try:
+        assert shared is not isolated
+        assert shared.pgdata != isolated.pgdata
+    finally:
+        isolated.cleanup()
+        shared.cleanup()
+
+
+def test_a_fresh_default_after_cleanup(tmp_path, monkeypatch):
+    import postgres_embedded.postgres_server as module
+    monkeypatch.setattr(module, '_DEFAULT_PGDATA', None)
+    first = postgres_embedded.get_server()
+    path = first.pgdata
+    first.cleanup()
+    second = postgres_embedded.get_server()
+    try:
+        assert second.pgdata != path
+    finally:
+        second.cleanup()
+
+
+def test_stale_servers_and_reap(tmp_path, monkeypatch):
+    import json
+    import postgres_embedded.postgres_server as module
+
+    root = tmp_path / 'postgres-embedded'
+    monkeypatch.setattr(module, '_ephemeral_root', lambda: root)
+
+    dead = root / 'dead'
+    (dead / 'base').mkdir(parents=True)
+    (dead / 'PG_VERSION').write_text('18\n')
+    (dead / 'base' / 'blob').write_bytes(b'x' * 1000)
+    (dead / '.handle_pids.json').write_text(json.dumps([999999999]))   # not a pid
+
+    live = root / 'live'
+    live.mkdir(parents=True)
+    (live / 'PG_VERSION').write_text('18\n')
+    (live / '.handle_pids.json').write_text(json.dumps([os.getpid()]))
+
+    found = {entry['pgdata'].name for entry in postgres_embedded.stale_servers()}
+    assert found == {'dead'}
+
+    planned = postgres_embedded.reap(dry_run=True)
+    assert [entry['deleted'] for entry in planned] == [False]
+    assert dead.exists()
+
+    done = postgres_embedded.reap()
+    assert done[0]['deleted'] is True
+    assert not dead.exists() and live.exists()
+
+
+def test_rows_returns_dicts(tmp_postgres):
+    rows = tmp_postgres.rows("select 1 as a, 'x' as b union all select 2, 'y' order by 1")
+    assert rows == [{'a': 1, 'b': 'x'}, {'a': 2, 'b': 'y'}]
+
+
+def test_rows_accepts_psql_variables(tmp_postgres):
+    rows = tmp_postgres.rows("select :'value' as v;", variables={'value': "it's"})
+    assert rows == [{'v': "it's"}]
+
+
+def test_rows_reports_sql_errors(tmp_postgres):
+    with pytest.raises(subprocess.CalledProcessError):
+        tmp_postgres.rows('select nope from nothing')
+
+
+def test_execute_and_transaction_commit_and_rollback(tmp_postgres):
+    tmp_postgres.execute('create table tx (id int)')
+    with tmp_postgres.transaction() as cursor:
+        cursor.execute('insert into tx values (%s)', (1,))
+        cursor.execute('insert into tx values (%s)', (2,))
+    assert [row['id'] for row in tmp_postgres.execute('select id from tx order by 1')] == [1, 2]
+
+    with pytest.raises(RuntimeError):
+        with tmp_postgres.transaction() as cursor:
+            cursor.execute('insert into tx values (%s)', (3,))
+            raise RuntimeError('roll back this one')
+    assert [row['id'] for row in tmp_postgres.execute('select id from tx order by 1')] == [1, 2]
+
+
+def test_execute_returns_no_rows_for_ddl(tmp_postgres):
+    assert tmp_postgres.execute('create table ddl_only (id int)') == []
+
+
+def test_metrics_is_prometheus_text(tmp_postgres):
+    text = tmp_postgres.metrics()
+    assert 'postgres_embedded_up 1' in text
+    assert text.count('# TYPE') >= 3
+    assert all(line.startswith(('#', 'postgres_embedded_')) for line in text.splitlines())
+
+
+def test_cli_ready_file_and_check(tmp_path):
+    ready = tmp_path / 'ready'
+    result = subprocess.run(
+        [sys.executable, '-m', 'postgres_embedded', '--print-uri',
+         '--ready-file', str(ready), '--check'],
+        capture_output=True, text=True, timeout=300)
+    assert result.returncode == 0, result.stderr
+    assert ready.read_text().startswith('postgresql://')
+    assert 'accepting connections' in result.stderr
+
+
+def test_pytest_plugin_writes_a_dump_on_failure(tmp_path):
+    suite = tmp_path / 'suite'
+    suite.mkdir()
+    (suite / 'test_dump.py').write_text(
+        'def test_fails(pg):\n'
+        '    assert pg.psql("select 1;", tuples_only=True).strip() == "2"\n')
+    out = tmp_path / 'out'
+    result = subprocess.run(
+        [sys.executable, '-m', 'pytest', '-q', '-p', 'no:cacheprovider',
+         f'--pg-dump-on-failure={out}'],
+        cwd=suite, capture_output=True, text=True, timeout=300)
+    assert result.returncode == 1
+    files = sorted(entry.name for entry in out.iterdir())
+    assert any(name.endswith('.sql') for name in files)
+    assert any(name.endswith('.log') for name in files)

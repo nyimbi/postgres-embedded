@@ -21,13 +21,17 @@ Options:
 ``--pg-extension=NAME`` enable this extension once per session; repeatable
 ``--pg-port=PORT``     TCP port for the session server
 ``--pg-host=HOST``     listen on this host (TCP) instead of the Unix socket
+``--pg-dump-on-failure=DIR``
+                      write a cluster dump and the log tail for each failing test
 ``--pg-template-extension=NAME``
                       install this extension once into a template database
                       that every test database is cloned from; repeatable
 """
 
 from contextlib import suppress
+from pathlib import Path
 from typing import Dict, Optional
+import re
 
 import pytest
 
@@ -59,6 +63,9 @@ def pytest_addoption(parser) -> None:
         default=[], metavar='NAME',
         help='install this extension into a template every test database is cloned '
              'from, e.g. postgis; repeatable')
+    group.addoption(
+        '--pg-dump-on-failure', dest='pg_dump_on_failure', default=None, metavar='DIR',
+        help='on failure, write pg_dumpall output and the server log to DIR')
     group.addoption(
         '--pg-port', dest='pg_port', type=int, default=None, metavar='PORT',
         help='TCP port for the session server')
@@ -139,3 +146,28 @@ def pg_conn(pg_database: Database):
             connection.rollback()
         with suppress(Exception):
             connection.close()
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_makereport(item, call):
+    """Write a dump and the log tail when a test using the pg fixture fails.
+
+    Waiting until `call` (not setup) means a server that failed to start is
+    diagnosed by its own traceback, not by an empty dump.
+    """
+    report = yield
+    target = item.config.getoption('pg_dump_on_failure')
+    if not target or report.when != 'call' or not report.failed:
+        return report
+    server = getattr(item, 'funcargs', {}).get('pg')
+    if server is None:
+        return report
+    out = Path(target)
+    out.mkdir(parents=True, exist_ok=True)
+    stem = re.sub(r'[^A-Za-z0-9_.-]+', '_', item.nodeid).strip('_')[:150]
+    try:
+        server.dumpall(out / f'{stem}.sql')
+    except Exception as error:  # a dump failure must not mask the test failure
+        (out / f'{stem}.dump-error').write_text(str(error))
+    (out / f'{stem}.log').write_text(server.log_text()[-200_000:])
+    return report

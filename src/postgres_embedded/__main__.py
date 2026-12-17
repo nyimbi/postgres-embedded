@@ -11,12 +11,16 @@ SIGTERM, then stops the server (and deletes the cluster if it created one).
 
 import argparse
 import json
+import os
 import shlex
 import signal
+import subprocess
 import sys
 import threading
+from pathlib import Path
 
 import postgres_embedded
+from postgres_embedded._commands import executable
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -44,7 +48,27 @@ def _parser() -> argparse.ArgumentParser:
                         help='listen on HOST instead of a Unix socket')
     parser.add_argument('--print-uri', action='store_true',
                         help='print the URI and exit instead of staying in the foreground')
+    parser.add_argument('--ready-file', default=None, metavar='PATH',
+                        help='write the connection URI here once the server is ready')
+    parser.add_argument('--check', action='store_true',
+                        help='exit with pg_isready\'s status (0 ready) after starting')
+    parser.add_argument('--follow-log', action='store_true',
+                        help='stream the server log to stderr while running in the foreground')
     return parser
+
+
+def _follow_log(server, stop) -> None:
+    """Copy new lines of the server log to stderr until ``stop`` is set."""
+    position = 0
+    while not stop.wait(0.5):
+        try:
+            text = server.log_path.read_text(errors='replace')
+        except FileNotFoundError:
+            continue
+        if len(text) > position:
+            sys.stderr.write(text[position:])
+            sys.stderr.flush()
+            position = len(text)
 
 
 def _parse_config(items) -> dict:
@@ -89,6 +113,14 @@ def main(argv=None) -> int:
             print(f"pgdata={details['pgdata']} pid={details['pid']} "
                   f"version={details['version']}", file=sys.stderr, flush=True)
 
+        if args.ready_file:
+            Path(args.ready_file).write_text(uri + '\n')
+        if args.check:
+            status = subprocess.run(
+                [str(executable('pg_isready'))], env={**os.environ, **server.env(database)},
+                capture_output=True, text=True)
+            print(status.stdout.strip() or status.stderr.strip(), file=sys.stderr)
+            return status.returncode
         if args.print_uri:
             return 0
 
@@ -103,6 +135,11 @@ def main(argv=None) -> int:
             except (ValueError, OSError):  # non-main thread, or unsupported on this platform
                 pass
 
+        follower = None
+        if args.follow_log:
+            follower = threading.Thread(target=_follow_log, args=(server, stop),
+                                        daemon=True)
+            follower.start()
         try:
             while not stop.wait(1):
                 pass

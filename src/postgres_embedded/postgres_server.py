@@ -6,7 +6,7 @@ the last handle in the process tree is closed.
 """
 
 from pathlib import Path
-from typing import Dict, Iterable, Iterator, List, Mapping, Optional, Union
+from typing import Any, Dict, Iterable, Iterator, List, Mapping, Optional, Sequence, Union
 import atexit
 import contextlib
 import hashlib
@@ -31,6 +31,7 @@ import psutil
 from ._commands import (POSTGRES_BIN_PATH, executable, initdb, pg_checksums, pg_ctl,
                         pg_dump, pg_dumpall, pg_restore, pg_upgrade)
 from .build import package_version
+from .errors import PortInUseError, UpgradeRequiredError
 from .extensions import get_extension_create_name
 from .utils import (
     DiskList, PostmasterInfo, find_suitable_port, find_suitable_socket_dir,
@@ -111,6 +112,10 @@ def _lock_for(pgdata : Path) -> 'fasteners.InterProcessLock':
             lock = fasteners.InterProcessLock(_RUNTIME_PATH / f'.pgdata-{digest}.lock')
             _locks[pgdata] = lock
         return lock
+
+
+#: pgdata of the process-wide ephemeral server (see get_server(isolated=False)).
+_DEFAULT_PGDATA : Optional[Path] = None
 
 
 def _new_ephemeral_pgdata() -> Path:
@@ -211,7 +216,7 @@ def prepare_pgdata(pgdata : Union[Path, str], expected_major : Optional[int] = N
         found = version_file.read_text().strip()
         expected = str(expected_major if expected_major is not None else _bundled_pg_major())
         if found.split('.')[0] != expected:
-            raise RuntimeError(
+            raise UpgradeRequiredError(
                 f'pgdata at {pgdata} was initialized by PostgreSQL {found}, but this '
                 f'postgres-embedded bundles PostgreSQL {expected}. Move the old pgdata '
                 f'aside (or delete it) and retry, or upgrade with pg_upgrade.')
@@ -359,6 +364,10 @@ class PostgresServer:
         # and tests read the URI after the context manager exits).
         self._last_postmaster_info : Optional[PostmasterInfo] = None
         self._count = 0
+        # Cached DBAPI connection for execute()/transaction(), created lazily.
+        self._conn = None
+        self._conn_pid : Optional[int] = None
+        self._conn_lock = threading.Lock()
 
         atexit.register(self._cleanup)
         with self._lock:
@@ -742,6 +751,11 @@ class PostgresServer:
 
                 if self.cleanup_mode == 'delete':
                     shutil.rmtree(str(self.pgdata))
+                    global _DEFAULT_PGDATA
+                    # self.pgdata is resolved; the stored path may not be
+                    # (/var vs /private/var on macOS).
+                    if _DEFAULT_PGDATA is not None and self.pgdata == _DEFAULT_PGDATA.resolve():
+                        _DEFAULT_PGDATA = None
             finally:
                 atexit.unregister(self._cleanup)
 
@@ -796,6 +810,104 @@ class PostgresServer:
             'connecting needs a PostgreSQL driver. Install one, e.g. '
             "`pip install 'postgres-embedded[connect]'` (psycopg 3) or psycopg2-binary. "
             f'Tried: {", ".join(errors)}')
+
+    def rows(self, sql : str, *, variables : Optional[Mapping[str, str]] = None,
+             database : Optional[str] = None) -> List[Dict[str, object]]:
+        """Run one SELECT and return its rows as dicts, without a driver.
+
+        The query is wrapped in ``json_agg``, so it must be a single SELECT
+        (not DDL, not several statements) whose columns can be cast to JSON --
+        AGE's ``agtype`` cannot, and fails with PostgreSQL's cast error.
+
+        Args:
+            sql: the SELECT, with or without a trailing semicolon.
+            variables: psql variables, referenced as ``:'name'`` in the SQL.
+            database: defaults to the postgres database.
+        """
+        body = sql.strip().rstrip(';')
+        if not body:
+            raise ValueError('rows() needs a query')
+        out = self.psql(
+            f"select coalesce(json_agg(row_to_json(t))::text, '[]') from ({body}) t;",
+            variables=variables, database=database, tuples_only=True,
+            on_error_stop=True)
+        return json.loads(out.strip() or '[]')
+
+    def _driver_connection(self):
+        """The cached DBAPI connection, created on first use.
+
+        Refuses to lend it to a forked child: the inherited socket would be
+        shared between processes, and closing it in the child would terminate
+        the parent's session.
+        """
+        if self._conn is not None and self._conn_pid != os.getpid():
+            raise RuntimeError(
+                'this server handle was used before a fork; the cached connection '
+                'cannot be shared with the child. Call get_server() in the child.')
+        if self._conn is None:
+            self._conn = self.connect()
+            self._conn.autocommit = True
+            self._conn_pid = os.getpid()
+        return self._conn
+
+    def execute(self, sql : str, params : Optional[Sequence[object]] = None) -> List[Dict[str, object]]:
+        """Run SQL on a cached connection; returns rows as dicts.
+
+        Needs a DB driver (``pip install 'postgres-embedded[connect]'``).
+        Statements commit immediately -- use :meth:`transaction` for atomicity.
+        Placeholders are the driver's, ``%s`` for both psycopg 3 and 2.
+        """
+        with self._conn_lock:
+            connection = self._driver_connection()
+            cursor = connection.cursor()
+            try:
+                cursor.execute(sql, params)
+                if cursor.description is None:
+                    return []
+                columns = [column[0] for column in cursor.description]
+                return [dict(zip(columns, row)) for row in cursor.fetchall()]
+            finally:
+                cursor.close()
+
+    @contextlib.contextmanager
+    def transaction(self) -> Iterator[Any]:
+        """A transaction on the cached connection: commit, or roll back on error.
+
+        >>> with pg.transaction() as cursor:
+        ...     cursor.execute("insert into t values (%s)", (1,))
+        ...     cursor.execute("insert into t values (%s)", (2,))
+        """
+        with self._conn_lock:
+            connection = self._driver_connection()
+            previous = connection.autocommit
+            connection.autocommit = False
+            cursor = connection.cursor()
+            try:
+                yield cursor
+                connection.commit()
+            except BaseException:
+                connection.rollback()
+                raise
+            finally:
+                cursor.close()
+                connection.autocommit = previous
+
+    def metrics(self) -> str:
+        """Health as Prometheus text exposition format, for a scrape endpoint."""
+        health = self.health()
+        lines = [
+            '# HELP postgres_embedded_up 1 when the server answers queries.',
+            '# TYPE postgres_embedded_up gauge',
+            f"postgres_embedded_up {int(bool(health['ready']))}",
+        ]
+        for key in ('disk_used_percent', 'disk_free_mb', 'log_size_mb', 'connections',
+                    'uptime_seconds'):
+            value = health.get(key)
+            if value is None:
+                continue
+            lines.append(f'# TYPE postgres_embedded_{key} gauge')
+            lines.append(f'postgres_embedded_{key} {value}')
+        return '\n'.join(lines) + '\n'
 
     def create_database(self, name : str, *, template : Optional[str] = 'template0',
                         owner : Optional[str] = None, if_not_exists : bool = False) -> str:
@@ -1435,6 +1547,88 @@ def upgrade(pgdata : Union[Path, str], *, old_bindir : Union[Path, str],
     return new_path
 
 
+def _ephemeral_root() -> Path:
+    return Path(tempfile.gettempdir()) / 'postgres-embedded'
+
+
+def stale_servers() -> List[Dict[str, object]]:
+    """Ephemeral clusters left behind by dead processes.
+
+    A cluster under the ephemeral root counts as stale when no process is
+    holding it: every pid in its handle list is dead, or there is no handle
+    list at all. A server can still be *running* while stale -- that is what a
+    ``SIGKILL``ed test run leaves, and enough of them exhaust the machine's
+    shared memory. ``reap()`` deals with them.
+
+    Returns:
+        One dict per cluster: ``pgdata``, ``pid``, ``running``, ``size_mb``.
+    """
+    root = _ephemeral_root()
+    found : List[Dict[str, object]] = []
+    if not root.is_dir():
+        return found
+    for path in sorted(entry for entry in root.iterdir() if entry.is_dir()):
+        handles = path / '.handle_pids.json'
+        live = []
+        if handles.exists():
+            try:
+                live = [pid for pid in json.loads(handles.read_text() or '[]')
+                        if psutil.pid_exists(pid)]
+            except (ValueError, OSError):
+                live = []
+        if live:
+            continue
+        info = PostmasterInfo.read_from_pgdata(path)
+        running = bool(info is not None and info.is_running())
+        size = sum(entry.stat().st_size for entry in path.rglob('*') if entry.is_file())
+        found.append({
+            'pgdata': path,
+            'pid': info.pid if info is not None else None,
+            'running': running,
+            'size_mb': round(size / 1e6, 1),
+        })
+    return found
+
+
+def reap(*, stop : bool = True, delete : bool = True,
+         dry_run : bool = False) -> List[Dict[str, object]]:
+    """Stop and remove ephemeral clusters left behind by dead processes.
+
+    Only directories under the ephemeral root that this package created are
+    touched, and only when no live process holds them, so a concurrently
+    running suite is safe. A deliberately left-running server
+    (``cleanup_mode=None``) has no handles either, so it *is* reaped --
+    that is the point of calling this explicitly.
+
+    Args:
+        stop: stop a still-running postmaster first.
+        delete: remove the data directory afterwards.
+        dry_run: report only.
+
+    Returns:
+        The :func:`stale_servers` entries, with ``stopped`` and ``deleted``.
+    """
+    results = []
+    for entry in stale_servers():
+        path = Path(entry['pgdata'])
+        entry = {**entry, 'stopped': False, 'deleted': False}
+        if dry_run:
+            results.append(entry)
+            continue
+        with _lock_for(path):
+            if entry['running'] and stop:
+                try:
+                    pg_ctl(['-w', '-m', 'immediate', 'stop'], pgdata=path)
+                    entry['stopped'] = True
+                except subprocess.CalledProcessError as err:
+                    _logger.warning('could not stop the stale server at %s: %s', path, err)
+            if delete:
+                shutil.rmtree(path, ignore_errors=True)
+                entry['deleted'] = not path.exists()
+        results.append(entry)
+    return results
+
+
 def list_servers() -> List['PostgresServer']:
     """Servers currently open in this process (not other processes)."""
     return list(PostgresServer._instances.values())
@@ -1450,6 +1644,7 @@ def get_server(pgdata : Optional[Union[Path, str]] = None,
                port : Optional[int] = None,
                host : Optional[str] = None,
                socket_dir : Optional[Union[Path, str]] = None,
+               isolated : bool = False,
                locale : Optional[str] = None,
                encoding : Optional[str] = None,
                checksums : Optional[bool] = None,
@@ -1483,6 +1678,12 @@ def get_server(pgdata : Optional[Union[Path, str]] = None,
             POSIX default (socket only) and the Windows default (loopback).
         socket_dir: directory for the Unix socket, instead of the pgdata
             directory or the runtime fallback.
+        isolated: give this call its own throwaway cluster instead of the
+            process-wide one. The default shares it, so repeated
+            ``get_server()`` calls in one process return the same server --
+            which is what an application with several libraries embedding
+            PostgreSQL wants. Tests that need two independent servers pass
+            ``isolated=True`` (or an explicit pgdata).
         locale, encoding, checksums, auth: ``initdb`` options, applied only when
             this call creates the cluster. ``locale`` is inherited from the
             caller's environment when omitted, which makes sort order depend on
@@ -1532,7 +1733,7 @@ def get_server(pgdata : Optional[Union[Path, str]] = None,
         if not 1 <= port <= 65535:
             raise ValueError(f'port must be between 1 and 65535, got {port}')
         if host is not None and not _port_is_free(host, port):
-            raise ValueError(f'port {port} is already in use on {host}; pick another one')
+            raise PortInUseError(f'port {port} is already in use on {host}; pick another one')
 
     if auth not in (None, 'trust') and password is None:
         raise ValueError(
@@ -1548,7 +1749,16 @@ def get_server(pgdata : Optional[Union[Path, str]] = None,
 
     ephemeral = pgdata is None
     if ephemeral:
-        pgdata = _new_ephemeral_pgdata()
+        if isolated:
+            pgdata = _new_ephemeral_pgdata()
+        else:
+            # One throwaway cluster per process: two libraries embedding this
+            # package must not start two postmasters. isolated=True restores
+            # the old one-per-call behaviour.
+            global _DEFAULT_PGDATA
+            if _DEFAULT_PGDATA is None:
+                _DEFAULT_PGDATA = _new_ephemeral_pgdata()
+            pgdata = _DEFAULT_PGDATA
     resolved = prepare_pgdata(pgdata)
     mode = _resolve_cleanup_mode(cleanup_mode, ephemeral=ephemeral)
 

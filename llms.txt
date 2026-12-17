@@ -51,6 +51,7 @@ get_server(
     config=None, startup_timeout=30.0, profile=None, preload=None,
     port=None, host=None, socket_dir=None,
     locale=None, encoding=None, checksums=None, auth=None, password=None,
+    isolated=False,
 ) -> PostgresServer
 ```
 
@@ -63,6 +64,7 @@ get_server(
 | `preload` | Extensions to add to `shared_preload_libraries`, e.g. `['pg_cron']`. Aliases resolve. |
 | `port` / `host` | `host` turns on TCP and makes `get_uri()` return a TCP URI. `port` is range-checked and refused if busy. |
 | `socket_dir` | Where the Unix socket lives, when the default path is too long. |
+| `isolated` | Give this call its own throwaway cluster. The default reuses one per process, so repeated `get_server()` calls return the same server. |
 | `locale` / `encoding` / `checksums` / `auth` / `password` | `initdb` options; applied only when this call **creates** the cluster. |
 
 Cluster-creation semantics for agents:
@@ -85,6 +87,10 @@ pg.psql(sql, *, database=None, check=True, on_error_stop=False,
          tuples_only=False, variables=None, timeout=None)   # returns stdout
 pg.execute_file(path, *, database=None)
 pg.load_sql(sql, *, database=None)
+pg.rows(sql, *, variables=None, database=None)      # -> list[dict], no driver needed (SELECT only)
+pg.execute(sql, params=None)                        # cached connection -> list[dict]; needs a driver
+with pg.transaction() as cursor: ...                # commit, or roll back on error
+pg.metrics()                                       # Prometheus text from health()
 ```
 
 Lifecycle and settings:
@@ -203,6 +209,9 @@ postgres_embedded.enable_checksums(pgdata) -> bool      # cluster must be stoppe
 postgres_embedded.upgrade_check(pgdata, *, old_bindir, to=None) -> str
 postgres_embedded.upgrade(pgdata, *, old_bindir, to=None, analyze=False) -> Path  # copies; old cluster kept
 postgres_embedded.list_servers() -> list[PostgresServer]
+postgres_embedded.stale_servers() -> list[dict]     # ephemeral clusters no live process holds
+postgres_embedded.reap(*, stop=True, delete=True, dry_run=False) -> list[dict]
+postgres_embedded.capabilities() -> dict           # what this wheel can do, without exceptions
 postgres_embedded.build_info() -> dict
 postgres_embedded.pg_config(name) -> str                # 'pkglibdir', 'pgxs', 'includedir-server', …
 postgres_embedded.pgxs_env(base=None) -> dict           # PG_CONFIG + PATH for PGXS builds
@@ -220,7 +229,7 @@ Installing the package registers fixtures through the `pytest11` entry point; no
 | `pg_database` | function | a fresh database, dropped afterwards |
 | `pg_conn` | function | DBAPI connection to it, rolled back and closed |
 
-Options: `--pgdata=PATH`, `--pg-cleanup-mode={auto,stop,delete,none}`, `--pg-config=K=V` (repeatable), `--pg-extension=NAME` (repeatable, preloads what needs preloading), `--pg-template-extension=NAME` (repeatable; installed once into a template that every test database is cloned from), `--pg-port=PORT`, `--pg-host=HOST`.
+Options: `--pgdata=PATH`, `--pg-cleanup-mode={auto,stop,delete,none}`, `--pg-config=K=V` (repeatable), `--pg-extension=NAME` (repeatable, preloads what needs preloading), `--pg-template-extension=NAME` (repeatable; installed once into a template that every test database is cloned from), `--pg-port=PORT`, `--pg-host=HOST`, `--pg-dump-on-failure=DIR`.
 
 ## Command line
 
@@ -229,6 +238,8 @@ python -m postgres_embedded --print-uri
 python -m postgres_embedded ./pgdata --database app --json
 python -m postgres_embedded --env                    # export PG* for psql/pg_dump/alembic
 python -m postgres_embedded --extension pgvector --port 5433 --host 127.0.0.1
+python -m postgres_embedded --ready-file /tmp/pg.ready --check   # CI wait step
+python -m postgres_embedded --follow-log                         # stream the log
 ```
 
 Without `--print-uri` it stays in the foreground until SIGINT/SIGTERM.
@@ -248,6 +259,10 @@ Read these before designing around the package.
 9. **`psql()` does not raise on SQL errors by default** — psql reports them on stderr and exits 0. Pass `on_error_stop=True` for exceptions.
 10. **`connect()` needs a driver**; install the `connect` or `test` extra.
 11. **A source checkout must be built.** Import works without binaries, but every call that starts a server raises `FileNotFoundError` with a "run `make`" hint until the tree exists.
+Errors: `EmbeddedPostgresError` is the base; `NotBuiltError` (FileNotFoundError),
+`ExtensionNotBundledError` and `PortInUseError` (ValueError),
+`UpgradeRequiredError` (RuntimeError) subclass both it and the builtin.
+
 12. **Do not fork after `get_server()`.** Handles and the inter-process lock are per-process; create the server after forking or in a supervisor process.
 13. **Upgrading the wheel under a running server replaces mapped binaries.** Stop first. A package-version stamp in `pgdata` logs a warning on the next start if it changed.
 

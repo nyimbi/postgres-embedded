@@ -37,6 +37,137 @@ Two things this pass corrected in the plan:
   at `pgdata/pg_log`, and `log_path`/`log_text`/`health()` follow the collector
   when it is on.
 
+## Use-case review and plan (2026-12-17)
+
+Three ways this package is used, with different failure modes: **CI** (flake,
+silent hangs, undebuggable red runs), **embedded** (duplicate servers,
+per-query latency, thread/fork hazards), **persistence** (upgrade walls, disk,
+corruption, unsupervised death). Implementing agents add a fourth: they need
+deterministic behaviour, structured errors and introspection.
+
+Two measurements frame the whole review:
+
+- two `get_server()` calls in one process start **two separate clusters**
+  (`1b9a6ddc…`, `5ec350ff…`) -- a footgun when two libraries both embed;
+- one `pg.psql` round trip costs **8.9 ms**, because it spawns a process.
+
+### Needs, and what exists
+
+**CI**
+
+| Need | Today | Proposal |
+|---|---|---|
+| reproducible server | `port=`, `host=`, `--env`, `--json` | done |
+| debug a failure | `log_text()`, `log_tail()` | `--follow-log` streams the server log; `--pg-dump-on-failure` writes dumpall + log tail per failing test |
+| fast isolation | `pg_database`, `pg_conn` (transactional), `--pg-template-extension` | done |
+| parallel workers | shared server across processes | untested under xdist; needs a test and a documented contract |
+| readiness | foreground prints URI | `--ready-file PATH` sentinel, `--check` (pg_isready, exit status) |
+| cleanup after SIGKILL | dead pids dropped from the handle list | `stale_servers()` + `reap()`: orphans accumulate -- observed twice, exhausting the machine's 32 shared-memory segments so nothing could start |
+
+**Embedded**
+
+| Need | Today | Proposal |
+|---|---|---|
+| one server per process | every call makes a cluster | reuse a process-wide default when `pgdata` is omitted (with `isolated=True` to opt out) |
+| low-latency queries | 8.9 ms per call | `pg.rows(sql)` -> `list[dict]` through psql's JSON (no driver); `pg.execute(sql, params)` and `pg.transaction()` on a cached DBAPI connection |
+| threads | process-per-call is safe | document, and hold a lock around the cached connection |
+| fork | documented as unsafe | detect it: record the owner pid, raise in a child |
+| async | none | deferred -- no user with a use case yet |
+
+**Persistence**
+
+| Need | Today | Proposal |
+|---|---|---|
+| survive a wheel upgrade | `upgrade()`/`upgrade_check()`, tested against 17.9 in CI | done |
+| disk exhaustion | `health()['disk_used_percent']`, rotated collector log | nothing acts on it: `check_disk(threshold)`; `pg_ctl`'s own log is not rotated |
+| postmaster death | `restart_after_crash` covers backends only | `supervise()` loop driven by `health()`, or a documented systemd recipe |
+| point-in-time recovery | logical backups only | `archive_mode` config, `basebackup()`, `restore_to_point()` -- the biggest remaining gap, deferred: it needs a real restore test |
+| corruption detection | checksums on by default, `amcheck()`, `checksums_enabled()` | done |
+| backup hygiene | `backup(retention=)`, `verify_backup()` | scheduling composes with `pg.schedule`; document it |
+| monitoring | `health()`, `info()` | `metrics()` as Prometheus text |
+
+**Implementing agents**
+
+| Need | Today | Proposal |
+|---|---|---|
+| machine-readable docs | `llms.txt` | done |
+| discoverability | `list_extensions`, `build_info`, `pg_config` | `capabilities()` |
+| idempotency | `create_extension(s)`, `create_vector_store`, `create_graph` | done |
+| structured errors | `ValueError`/`RuntimeError`/`CalledProcessError` | exception hierarchy subclassing the builtins |
+| structured output | text from psql | `pg.rows()` |
+| types for generated commands | `py.typed`, but callables built at import | `_commands.pyi` declaring `__getattr__` |
+
+### Plan
+
+**Revision 1 (initial).** Do everything in the order listed: errors, reaping,
+singleton, rows, cached connection, dump-on-failure, follow-log, ready-file,
+check, metrics, capabilities, pyi, PITR, supervise, xdist, disk guard. One wave,
+no acceptance criteria.
+
+*Critique:* unordered by risk; it puts PITR (days, needs restore tests) beside
+`rows()` (an hour); it changes a default (`get_server()` sharing) without
+saying how to reverse it; and it has no definition of done, so "implemented"
+would mean "the code exists".
+
+**Revision 2 (corrected and extended).** Split into waves by
+value/risk; add acceptance criteria; make every behaviour change reversible:
+
+- Wave 1 is additive only -- nothing existing changes meaning: errors,
+  `rows()`, `execute()`/`transaction()`, `reap()`/`stale_servers()`,
+  `metrics()`, `capabilities()`, `_commands.pyi`.
+- The singleton default is the one behavioural change: `isolated=True`
+  restores today's semantics exactly, and a test pins both.
+- Cached connection must hold a lock and must not leak a transaction; the
+  fallback when no driver is installed is the psql path, tested both ways.
+- `reap()` may delete only directories it created: ephemeral clusters are
+  marked with a file, and a supplied `pgdata` is never removed.
+- PITR, supervise, xdist and the disk guard move to Wave 3 with their open
+  questions written down, because each needs infrastructure (a restore test,
+  a second process, a full disk) this pass cannot honestly provide.
+- Acceptance: full suite green, one test per new function, README and llms.txt
+  updated, and a note here for anything that could not be verified.
+
+*Critique:* still missing -- what "no driver" means for `transaction()`;
+whether `rows()` can serialise every column type; that `reap()` needs a lock
+so it cannot race a live `get_server()`; that the CLI flags must be tested
+through a subprocess, not just their parser.
+
+**Revision 3 (final, implemented).** Additions from the second critique:
+
+- `execute()`/`transaction()` raise `ImportError` with the install hint when
+  no driver exists; they never silently fall back to something with different
+  semantics (no parameters, no atomicity).
+- `rows()` wraps the query in `json_agg`, so it is for SELECTs; a non-JSON
+  column type (AGE's `agtype`) raises PostgreSQL's cast error, documented.
+- `reap()` takes the same per-pgdata lock `get_server()` uses, and skips any
+  cluster whose handle list names a live process.
+- CLI flags are tested by running `python -m postgres_embedded` as a
+  subprocess.
+- Fork detection: `execute()` records the owning pid and raises
+  `RuntimeError` in a child instead of sharing a socket.
+
+Waves:
+
+| Wave | Items | Done when |
+|---|---|---|
+| 1 | errors, `rows`, `execute`/`transaction`, `reap`/`stale_servers`, `metrics`, `capabilities`, `_commands.pyi` | **done**: each has a test; suite green |
+| 2 | singleton default (+`isolated=True`), `--follow-log`, `--ready-file`, `--check`, `--pg-dump-on-failure` | **done**: subprocess tests for the CLI; both singleton modes pinned |
+| 3 | PITR, `supervise()`, xdist contract, disk guard, async | needs a restore test, a second process, a full disk, or a user -- not this pass |
+
+Verification: `185 passed, 2 skipped` (the skipped ones are the upgrade test
+without `PG_OLD_BINDIR` and a platform-specific check). What Wave 3 still owes
+is written down above rather than implied.
+
+Corrections found while implementing:
+
+- the default-server reset compared unresolved with resolved paths and never
+  matched on macOS (`/var` vs `/private/var`); it now resolves before comparing.
+- `rows()` serialises through `json_agg`, so a column type without a JSON cast
+  (AGE's `agtype`) fails -- documented in the docstring rather than worked
+  around.
+- the cached connection is refused in a forked child instead of being shared,
+  because closing the inherited socket there would end the parent's session.
+
 ## Upgrade pass (2026-12-17)
 
 `upgrade()` now has a real test: `test_upgrade_moves_a_cluster_to_this_major`,

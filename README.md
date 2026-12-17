@@ -77,6 +77,11 @@ with postgres_embedded.get_server("/var/lib/app/pgdata") as pg:
     ...
 ```
 
+Calling `get_server()` again in the same process returns the **same** throwaway
+server -- an application with several libraries embedding PostgreSQL should
+not run several postmasters. `get_server(isolated=True)` gives a call its own
+cluster, as every call used to.
+
 `get_server()` returns a server that has already been initialised and started,
 and that stops — or is deleted — when the last handle in every process is
 closed. The directory passed in is created, if needed, and tightened to `0700`
@@ -123,6 +128,8 @@ Options:
                         test database is cloned from; repeatable
 --pg-port=PORT          TCP port for the session server
 --pg-host=HOST          listen on HOST (TCP) instead of a Unix socket
+--pg-dump-on-failure=DIR
+                        write pg_dumpall output and the log tail when a test fails
 ```
 
 `--pg-extension` preloads what needs preloading, so
@@ -242,6 +249,11 @@ pg.database_exists("app")
 with pg.new_database() as db:      # Database: .name, .uri, .connect(), .psql()
     ...
 
+pg.rows("select id, name from t where id > %s", )   # (psql variables via variables=)
+pg.execute("insert into t values (%s)", (1,))       # cached connection, needs [connect]
+with pg.transaction() as cur:                       # commit, or roll back on error
+    cur.execute("insert into t values (%s)", (2,))
+pg.metrics()                                       # Prometheus text
 pg.dump("app.dump", database="app")            # bundled pg_dump
 pg.restore("app.dump", database="app")         # bundled pg_restore, or psql for .sql
 pg.dump_sql()                                  # the same dump, as a string
@@ -276,8 +288,10 @@ $ eval "$(python -m postgres_embedded --env)"   # exports PGHOST/PGPORT/...
 $ psql -c 'select 1'
 ```
 
-Without `--print-uri` it stays in the foreground until `SIGINT`/`SIGTERM`, then
-shuts the server down — a service step for CI, or a local database with no
+`--ready-file PATH` writes the URI once the server is up (for a CI wait step),
+`--check` exits with `pg_isready`'s status, and `--follow-log` streams the server
+log to stderr while it runs. Without `--print-uri` it stays in the foreground
+until `SIGINT`/`SIGTERM`, then shuts the server down — a service step for CI, or a local database with no
 Docker in sight. `--extension NAME` enables extensions at start, and `--port` /
 `--host` mirror the Python parameters.
 

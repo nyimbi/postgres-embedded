@@ -395,3 +395,57 @@ def test_fetch_sitemap_lists_locations(served):
     from postgres_embedded.web import fetch_sitemap
     assert fetch_sitemap(f'{served}/sitemap.xml') == [
         'https://example.test/a', 'https://example.test/b']
+
+
+# -- errors and capabilities -------------------------------------------------
+
+def test_errors_stay_catchable_as_their_builtin():
+    import postgres_embedded.errors as errors
+    for specific, builtin in (
+            (errors.NotBuiltError, FileNotFoundError),
+            (errors.ExtensionNotBundledError, ValueError),
+            (errors.PortInUseError, ValueError),
+            (errors.UpgradeRequiredError, RuntimeError)):
+        assert issubclass(specific, errors.EmbeddedPostgresError)
+        assert issubclass(specific, builtin)
+
+
+def test_unbundled_extension_raises_the_specific_error():
+    from postgres_embedded import extensions
+    from postgres_embedded.errors import ExtensionNotBundledError
+    if not extensions.EXTENSION_DIR.is_dir():
+        pytest.skip('extension tree not built')
+    with pytest.raises(ExtensionNotBundledError):
+        extensions.get_extension_create_name('definitely_not_an_extension')
+
+
+def test_capabilities_reports_what_is_bundled():
+    caps = postgres_embedded.capabilities()
+    assert caps['postgres_version'] == '18.6'
+    assert caps['vector'] and caps['postgis'] and caps['age'] and caps['pg_cron']
+    assert 'pg_cron' in caps['preload_required']
+    assert caps['windows'] == (sys.platform == 'win32')
+
+
+def test_follow_log_streams_new_lines(tmp_path, capsys):
+    import threading
+    from postgres_embedded.__main__ import _follow_log
+
+    class FakeServer:
+        log_path = tmp_path / 'log'
+
+    FakeServer.log_path.write_text('first\n')
+    stop = threading.Event()
+    thread = threading.Thread(target=_follow_log, args=(FakeServer(), stop))
+    thread.start()
+    try:
+        FakeServer.log_path.write_text('first\nsecond\n')
+        import time
+        time.sleep(1.2)
+    finally:
+        stop.set()
+        thread.join(timeout=5)
+    err = capsys.readouterr().err
+    assert 'second' in err
+    # each byte is emitted once, not re-read on every poll
+    assert err.count('first') == 1

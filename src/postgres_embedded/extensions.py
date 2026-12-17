@@ -28,6 +28,8 @@ import difflib
 import logging
 import re
 
+from .errors import ExtensionNotBundledError
+
 _logger = logging.getLogger('postgres_embedded')
 
 # The control files the server itself reads at CREATE EXTENSION time.
@@ -131,7 +133,7 @@ def get_extension_create_name(name : str) -> str:
     """
     names = _control_files()
     if not names:
-        raise ValueError(
+        raise ExtensionNotBundledError(
             f'no extension directory at {EXTENSION_DIR}: this checkout has not '
             'been built. Run `make` at the repository root, or install the '
             'prebuilt wheel with `pip install postgres-embedded`.')
@@ -141,6 +143,6 @@ def get_extension_create_name(name : str) -> str:
     known = sorted(set(names) | set(_ALIASES))
     close = difflib.get_close_matches(_normalize(name), known, n=2, cutoff=0.6)
     hint = f' Did you mean {" or ".join(repr(c) for c in close)}?' if close else ''
-    raise ValueError(
+    raise ExtensionNotBundledError(
         f'{name!r} is not bundled in this wheel.{hint} '
         f'{len(names)} extension(s) ship; see postgres_embedded.list_extensions().')

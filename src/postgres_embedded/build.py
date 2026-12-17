@@ -20,6 +20,7 @@ import subprocess
 import sys
 
 from ._commands import POSTGRES_BIN_PATH, executable
+from .errors import NotBuiltError
 from .extensions import list_extensions
 
 PGINSTALL = Path(__file__).parent / 'pginstall'
@@ -44,7 +45,7 @@ def package_version() -> Optional[str]:
 
 def _run_pg_config(name : str) -> str:
     if not PG_CONFIG_BIN.exists():
-        raise FileNotFoundError(_MISSING)
+        raise NotBuiltError(_MISSING)
     out = subprocess.check_output([str(PG_CONFIG_BIN), f'--{name}'], text=True)
     return out.strip()
 
@@ -91,4 +92,28 @@ def build_info() -> Dict[str, object]:
         'platform': sys.platform,
         'machine': platform.machine(),
         'python': platform.python_version(),
+    }
+
+
+def capabilities() -> Dict[str, object]:
+    """What this wheel can do, for branching on facts instead of exceptions.
+
+    >>> postgres_embedded.capabilities()['vector']
+    True
+    """
+    extensions = list_extensions()
+    return {
+        'postgres_version': (build_info()['postgres_version']),
+        'platform': sys.platform,
+        'windows': sys.platform == 'win32',
+        'extensions': sorted(extensions),
+        'vector': 'vector' in extensions,
+        'postgis': 'postgis' in extensions,
+        'age': 'age' in extensions,
+        'pg_cron': 'pg_cron' in extensions,
+        'preload_required': [name for name in
+                             ('pg_cron', 'pg_stat_statements', 'pg_stat_kcache', 'pg_qualstats')
+                             if name in extensions],
+        # PostgreSQL 18 enables data checksums at initdb by default.
+        'data_checksums_default': True,
     }
