@@ -34,7 +34,8 @@ from ._commands import (POSTGRES_BIN_PATH, executable, initdb, pg_basebackup,
                         pg_upgrade)
 from .build import package_version
 from .errors import (
-    BackupVerificationError, NotBuiltError, PortInUseError, PsqlError, UpgradeRequiredError,
+    BackupVerificationError, MigrationError, NotBuiltError, PortInUseError, PsqlError,
+    UpgradeRequiredError,
 )
 from .extensions import get_extension_create_name
 from .utils import (
@@ -989,6 +990,70 @@ class PostgresServer:
             sql += f' TEMPLATE {_quote_ident(template)}'
         self.psql(sql + ';', on_error_stop=True)
         return name
+
+    def migrate(self, directory : Union[Path, str], *, database : Optional[str] = None,
+                table : str = 'schema_migrations', dry_run : bool = False) -> List[str]:
+        """Apply the ``*.sql`` files in ``directory`` that have not run yet.
+
+        Files run in name order (zero-pad them: ``001_init.sql``), each once,
+        each in its own transaction together with its row in ``table``
+        (name, SHA-256, time). Two processes migrating at once are safe: every
+        file's transaction takes an advisory lock and checks ``table`` again
+        inside it.
+
+        A file that was applied and has since been edited raises
+        :class:`MigrationError` before anything runs. A failing file raises
+        :class:`PsqlError`; the files before it stay applied. Files must not
+        contain their own ``BEGIN``/``COMMIT`` or ``CONCURRENTLY`` statements,
+        which cannot run inside a transaction.
+
+        Returns the names applied by this call, or with ``dry_run`` the names
+        that would be.
+        """
+        folder = Path(directory)
+        if not folder.is_dir():
+            raise ValueError(f'{folder} is not a directory of migrations')
+        files = sorted(folder.glob('*.sql'), key=lambda path: path.name)
+        digests = {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in files}
+        exists = self.rows('select to_regclass(quote_ident(:\'t\')) is not null as present',
+                           variables={'t': table}, database=database)[0]['present']
+        applied : Dict[str, str] = {}
+        if exists:
+            applied = {row['name']: row['sha256'] for row in self.rows(
+                f'select name, sha256 from {_quote_ident(table)}', database=database)}
+        edited = [name for name, digest in applied.items()
+                  if name in digests and digests[name] != digest]
+        if edited:
+            raise MigrationError(
+                f'already applied but edited since: {", ".join(sorted(edited))}. Add a new '
+                'migration instead of changing one that has run')
+        pending = [path for path in files if path.name not in applied]
+        if dry_run:
+            return [path.name for path in pending]
+
+        ident = _quote_ident(table)
+        done = []
+        for path in pending:
+            script = '\n'.join([
+                'begin;',
+                "select pg_advisory_xact_lock(hashtext(:'lock'));",
+                f'create table if not exists {ident} (name text primary key, '
+                'sha256 text not null, applied_at timestamptz not null default now());',
+                f"select not exists (select 1 from {ident} where name = :'name') as todo \\gset",
+                '\\if :todo',
+                path.read_text(),
+                ';',
+                f"insert into {ident} (name, sha256) values (:'name', :'digest');",
+                '\\echo postgres_embedded:applied',
+                '\\endif',
+                'commit;',
+            ])
+            out = self.psql(script, database=database, variables={
+                'lock': f'postgres_embedded.migrate.{table}',
+                'name': path.name, 'digest': digests[path.name]})
+            if 'postgres_embedded:applied' in out.splitlines():
+                done.append(path.name)
+        return done
 
     def create_extension(self, name : str, *, database : Optional[str] = None,
                          schema : Optional[str] = None, version : Optional[str] = None,

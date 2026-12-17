@@ -1,7 +1,7 @@
 from ._commands import *
 from .build import build_info, capabilities, pg_config, pgxs_env
 from .errors import (
-    BackupVerificationError, EmbeddedPostgresError, ExtensionNotBundledError, NotBuiltError, PortInUseError, PsqlError,
+    BackupVerificationError, EmbeddedPostgresError, ExtensionNotBundledError, MigrationError, NotBuiltError, PortInUseError, PsqlError,
     UpgradeRequiredError,
 )
 from .extensions import (

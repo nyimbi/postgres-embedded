@@ -58,3 +58,7 @@ class PsqlError(EmbeddedPostgresError, subprocess.CalledProcessError):
 
     def __reduce__(self):
         return (type(self), (self.returncode, self.cmd, self.output, self.stderr))
+
+
+class MigrationError(EmbeddedPostgresError, RuntimeError):
+    """A migration that was already applied has been edited since."""

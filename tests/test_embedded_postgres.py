@@ -1579,3 +1579,70 @@ def test_psql_can_continue_past_errors(tmp_postgres):
                             tuples_only=True)
     assert out.strip() == '7'
     assert tmp_postgres.psql('select * from missing;', check=False) == ''
+
+
+def _migrations(root : Path, files : dict) -> Path:
+    root.mkdir(parents=True, exist_ok=True)
+    for name, sql in files.items():
+        (root / name).write_text(sql)
+    return root
+
+
+def test_migrate_applies_in_order_once(tmp_postgres, tmp_path):
+    folder = _migrations(tmp_path / "mig dir's", {
+        '002_rows.sql': "insert into items values (1), (2);",
+        '001_table.sql': "create table items (id int primary key);",
+    })
+    assert tmp_postgres.migrate(folder, dry_run=True) == ['001_table.sql', '002_rows.sql']
+    assert tmp_postgres.rows("select to_regclass('items') is null as missing") == [{'missing': True}]
+    assert tmp_postgres.migrate(folder) == ['001_table.sql', '002_rows.sql']
+    assert tmp_postgres.migrate(folder) == []
+    assert tmp_postgres.rows('select count(*) as n from items') == [{'n': 2}]
+    applied = tmp_postgres.rows('select name from schema_migrations order by name')
+    assert [row['name'] for row in applied] == ['001_table.sql', '002_rows.sql']
+
+
+def test_migrate_refuses_an_edited_migration(tmp_postgres, tmp_path):
+    folder = _migrations(tmp_path / 'm', {'001.sql': 'create table e (id int);'})
+    tmp_postgres.migrate(folder)
+    (folder / '001.sql').write_text('create table e (id bigint);')
+    (folder / '002.sql').write_text('create table later (id int);')
+    with pytest.raises(postgres_embedded.MigrationError, match='001.sql'):
+        tmp_postgres.migrate(folder)
+    assert tmp_postgres.rows("select to_regclass('later') is null as missing") == [{'missing': True}]
+
+
+def test_migrate_stops_at_a_failing_migration(tmp_postgres, tmp_path):
+    folder = _migrations(tmp_path / 'm', {
+        '001.sql': 'create table f (id int);',
+        '002.sql': 'insert into f values (1); select * from missing;',
+        '003.sql': 'create table never (id int);',
+    })
+    with pytest.raises(postgres_embedded.PsqlError, match='missing'):
+        tmp_postgres.migrate(folder)
+    assert tmp_postgres.rows('select count(*) as n from f') == [{'n': 0}]    # 002 rolled back
+    assert tmp_postgres.migrate(folder, dry_run=True) == ['002.sql', '003.sql']
+
+
+def test_migrate_is_safe_under_concurrency(tmp_postgres, tmp_path):
+    import threading
+    folder = _migrations(tmp_path / 'm', {
+        '001.sql': 'create table c (id int); select pg_sleep(0.3);',
+        '002.sql': 'insert into c values (1); select pg_sleep(0.3);',
+    })
+    results, errors = [], []
+
+    def run():
+        try:
+            results.append(tmp_postgres.migrate(folder, table='concurrent_log'))
+        except Exception as error:            # surfaced below
+            errors.append(error)
+
+    threads = [threading.Thread(target=run) for _ in range(3)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert not errors
+    assert sorted(name for applied in results for name in applied) == ['001.sql', '002.sql']
+    assert tmp_postgres.rows('select count(*) as n from c') == [{'n': 1}]
