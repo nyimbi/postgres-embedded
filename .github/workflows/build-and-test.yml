@@ -30,25 +30,33 @@ jobs:
           - os: ubuntu-latest
             arch: x86_64
             deployment-target: ""
+            platform-tag: manylinux_2_28_x86_64
           - os: ubuntu-24.04-arm
             arch: aarch64
             deployment-target: ""
+            platform-tag: manylinux_2_28_aarch64
           # 32-bit ARM built natively on the arm64 runner (the kernel runs
           # 32-bit containers without emulation). Experimental in cibuildwheel.
           - os: ubuntu-24.04-arm
             arch: armv7l
             deployment-target: ""
+            platform-tag: manylinux_2_31_armv7l
           - os: macos-latest
             arch: arm64
             deployment-target: "11.0"
+            platform-tag: ""
           - os: macos-15-intel
             arch: x86_64
             deployment-target: "11.0"
+            platform-tag: ""
           - os: windows-2022
             arch: AMD64
             deployment-target: ""
+            platform-tag: ""
     env:
       MACOSX_DEPLOYMENT_TARGET: ${{ matrix.deployment-target }}
+      # Empty for non-Linux; setup.py ignores it unless the platform is Linux.
+      CIBW_ENVIRONMENT: PG_MANYLINUX_TAG=${{ matrix.platform-tag }}
       # PostgreSQL >= 17 needs Bison and Flex even from a release tarball. On
       # Windows they come from winflexbison (installed below) under these names;
       # PostgreSQL's configure honours BISON/FLEX. Empty on other platforms.

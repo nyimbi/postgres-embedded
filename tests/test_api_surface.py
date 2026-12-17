@@ -289,3 +289,17 @@ def test_unbuilt_checkout_still_imports():
     unconditional = {'POSTGRES_BIN_PATH', 'executable'}
     missing = imported - set(_commands._ALWAYS) - unconditional
     assert not missing, f'imported but not in _ALWAYS: {sorted(missing)}'
+
+
+def test_platform_tag_is_pinned_only_for_linux(monkeypatch):
+    """A bare linux_* tag claims no glibc floor; CI passes the manylinux one."""
+    import wheel_tag
+
+    monkeypatch.setenv('PG_MANYLINUX_TAG', 'manylinux_2_28_x86_64')
+    assert wheel_tag.platform_tag('linux_x86_64') == 'manylinux_2_28_x86_64'
+    # macOS and Windows tags are bdist_wheel's business, never overridden.
+    assert wheel_tag.platform_tag('macosx_11_0_arm64') == 'macosx_11_0_arm64'
+    assert wheel_tag.platform_tag('win_amd64') == 'win_amd64'
+
+    monkeypatch.setenv('PG_MANYLINUX_TAG', '')
+    assert wheel_tag.platform_tag('linux_x86_64') == 'linux_x86_64'

@@ -18,9 +18,10 @@ pip install postgres_embedded-18.6.3-py3-none-macosx_11_0_arm64.whl
 ```
 
 The file is `postgres_embedded-<version>-py3-none-<platform>.whl`, one per
-platform. The Linux wheels carry no `manylinux` tag, so they make no claim
-about a minimum glibc: they are built against manylinux_2_28, and pip will
-install them on older systems without warning.
+platform. The Linux wheels are tagged with the manylinux image they are built
+in -- `manylinux_2_28` for x86_64 and aarch64, `manylinux_2_31` for armv7l --
+so pip refuses them on a system with an older glibc instead of installing a
+wheel that fails at load time.
 
 A wheel carries PostgreSQL and every extension listed below; nothing is
 compiled on install. PyPI publication is pending, after which

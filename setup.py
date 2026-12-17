@@ -9,6 +9,8 @@ distributions with extension modules, hence the two overrides below.
 
 from setuptools import Distribution, setup
 
+from wheel_tag import platform_tag
+
 try:
     from setuptools.command.bdist_wheel import bdist_wheel as _bdist_wheel
 except ImportError:  # setuptools < 70.1
@@ -27,7 +29,7 @@ class bdist_wheel(_bdist_wheel):
 
     def get_tag(self):
         _python, _abi, plat = super().get_tag()
-        return "py3", "none", plat
+        return "py3", "none", platform_tag(plat)
 
 
 setup(
