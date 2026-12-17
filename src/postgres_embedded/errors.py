@@ -10,6 +10,7 @@ new code can be specific::
         ...
 """
 
+import subprocess
 from typing import Optional
 
 
@@ -35,3 +36,25 @@ class PortInUseError(EmbeddedPostgresError, ValueError):
 
 class BackupVerificationError(EmbeddedPostgresError, RuntimeError):
     """pg_verifybackup found a physical backup damaged or incomplete."""
+
+
+class PsqlError(EmbeddedPostgresError, subprocess.CalledProcessError):
+    """psql exited non-zero: a SQL error (exit 3), a failed connection (2) or a
+    fatal psql error (1). The message carries psql's own error text.
+
+    Also a :class:`subprocess.CalledProcessError`, so code that caught that
+    before keeps working. The command line is left out of the message on
+    purpose: its connection URI can carry a password.
+    """
+
+    def __init__(self, returncode : int, cmd, output : Optional[str] = None,
+                 stderr : Optional[str] = None):
+        subprocess.CalledProcessError.__init__(self, returncode, cmd, output, stderr)
+
+    def __str__(self) -> str:
+        detail = (self.stderr or '').strip()
+        summary = f'psql exited with status {self.returncode}'
+        return f'{summary}:\n{detail}' if detail else summary
+
+    def __reduce__(self):
+        return (type(self), (self.returncode, self.cmd, self.output, self.stderr))

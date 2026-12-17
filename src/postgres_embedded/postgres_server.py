@@ -33,7 +33,9 @@ from ._commands import (POSTGRES_BIN_PATH, executable, initdb, pg_basebackup,
                         pg_checksums, pg_ctl, pg_dump, pg_dumpall, pg_restore,
                         pg_upgrade)
 from .build import package_version
-from .errors import BackupVerificationError, NotBuiltError, PortInUseError, UpgradeRequiredError
+from .errors import (
+    BackupVerificationError, NotBuiltError, PortInUseError, PsqlError, UpgradeRequiredError,
+)
 from .extensions import get_extension_create_name
 from .utils import (
     DiskList, PostmasterInfo, find_suitable_port, find_suitable_socket_dir,
@@ -824,22 +826,24 @@ class PostgresServer:
     # -- SQL ----------------------------------------------------------------
 
     def psql(self, command : str, *, database : Optional[str] = None, check : bool = True,
-             on_error_stop : bool = False, tuples_only : bool = False,
+             on_error_stop : bool = True, tuples_only : bool = False,
              variables : Optional[Mapping[str, str]] = None,
              timeout : Optional[float] = None) -> str:
         """ Run a psql command on this server. The command is passed to psql via stdin.
 
         Args:
             database: database to connect to; defaults to the postgres database.
-            check: raise subprocess.CalledProcessError on a non-zero exit.
-            on_error_stop: stop at the first SQL error and exit non-zero (psql
-                otherwise reports the error and carries on).
+            check: raise :class:`PsqlError` (a subprocess.CalledProcessError)
+                on a non-zero exit; False returns stdout whatever happened.
+            on_error_stop: stop at the first SQL error, so it raises (the
+                default). False lets psql report the error on stderr and carry
+                on with the next statement, exiting 0.
             tuples_only: -tA, i.e. values only, no headers or row counts.
             variables: psql -v variables, referenced in SQL as :'name'.
             timeout: seconds.
 
-        Returns stdout. SQL errors go to psql's stderr and, unless
-        ``on_error_stop`` is set, do not change the exit status.
+        Returns stdout. With the defaults, a failing statement raises
+        :class:`PsqlError` carrying psql's error text.
         """
         psql_exe = executable('psql')
         args = [str(psql_exe), '-X', '-d', self.get_uri(database=database)]
@@ -851,7 +855,9 @@ class PostgresServer:
             args.extend(['-v', f'{key}={value}'])
 
         result = subprocess.run(args, input=command, text=True, capture_output=True,
-                                check=check, timeout=timeout)
+                                timeout=timeout)
+        if check and result.returncode != 0:
+            raise PsqlError(result.returncode, args, result.stdout, result.stderr)
         return result.stdout
 
     def connect(self, database : Optional[str] = None, *, driver : Optional[str] = None, **kwargs):

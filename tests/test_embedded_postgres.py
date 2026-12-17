@@ -554,9 +554,9 @@ def test_restart_and_reload(tmp_path):
 def test_psql_return_code_and_error_text(tmp_path):
     with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         with pytest.raises(subprocess.CalledProcessError):
-            pg.psql('select * from no_such_table;', on_error_stop=True)
-        # without on_error_stop psql reports the error and exits 0
-        assert pg.psql('select * from no_such_table;') == ''
+            pg.psql('select * from no_such_table;')
+        # on_error_stop=False: psql reports the error and exits 0
+        assert pg.psql('select * from no_such_table;', on_error_stop=False) == ''
 
 # -- transport, initdb options, integration affordances ----------------------
 
@@ -1557,3 +1557,25 @@ def test_move_pgdata_warns_about_its_old_path_in_auto_conf(tmp_path, caplog):
     with caplog.at_level(logging.WARNING, logger='postgres_embedded'):
         postgres_embedded.move_pgdata(src, tmp_path / 'dst')
     assert 'postgresql.auto.conf' in caplog.text
+
+
+def test_psql_raises_on_sql_error(tmp_postgres):
+    with pytest.raises(postgres_embedded.PsqlError, match='relation "missing" does not exist') as info:
+        tmp_postgres.psql('select * from missing;')
+    assert 'postgresql://' not in str(info.value)       # the URI can carry a password
+
+
+def test_psql_error_is_a_called_process_error(tmp_postgres):
+    import pickle
+    with pytest.raises(subprocess.CalledProcessError) as info:
+        tmp_postgres.psql('select 1/0;')
+    assert info.value.returncode == 3
+    again = pickle.loads(pickle.dumps(info.value))
+    assert isinstance(again, postgres_embedded.PsqlError) and 'division by zero' in str(again)
+
+
+def test_psql_can_continue_past_errors(tmp_postgres):
+    out = tmp_postgres.psql('select * from missing; select 7;', on_error_stop=False,
+                            tuples_only=True)
+    assert out.strip() == '7'
+    assert tmp_postgres.psql('select * from missing;', check=False) == ''
