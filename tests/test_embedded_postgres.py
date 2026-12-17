@@ -1727,3 +1727,48 @@ def test_pytest_plugin_builds_the_template_from_migrations_and_sql(tmp_path):
         '    pg_database.psql("select name from accounts;")\n'))
     second = session('--pg-cleanup-mode=delete')
     assert second.returncode == 0, second.stdout + second.stderr
+
+
+def test_test_profile_turns_off_durability():
+    with postgres_embedded.get_server(isolated=True, profile='test') as pg:
+        assert pg.rows("select current_setting('fsync') as f, current_setting('full_page_writes') as w,"
+                       " current_setting('synchronous_commit') as s") == [{'f': 'off', 'w': 'off', 's': 'off'}]
+    with pytest.raises(ValueError, match="'test'"):
+        postgres_embedded.get_server(isolated=True, profile='fast')
+
+
+@pytest.fixture
+def initdb_cache(tmp_path, monkeypatch):
+    root = tmp_path / 'cache'
+    monkeypatch.setenv('POSTGRES_EMBEDDED_CACHE_DIR', str(root))
+    monkeypatch.delenv('POSTGRES_EMBEDDED_INITDB_CACHE', raising=False)
+    return root
+
+
+@pytest.mark.skipif(platform.system() != 'Windows' and os.geteuid() == 0,
+                    reason='the initdb cache is off as root')
+def test_throwaway_clusters_come_from_the_initdb_cache(initdb_cache):
+    with postgres_embedded.get_server(isolated=True) as first:
+        assert first.rows('select 1 as one') == [{'one': 1}]
+    entries = [path for path in initdb_cache.glob('*/*/PG_VERSION')]
+    assert len(entries) == 1
+    (entries[0].parent / 'marker-from-cache').write_text('x')
+    with postgres_embedded.get_server(isolated=True) as second:
+        assert (second.pgdata / 'marker-from-cache').exists()
+        assert second.rows('select 1 as one') == [{'one': 1}]
+    postgres_embedded.clear_initdb_cache()
+    assert not list(initdb_cache.glob('*/*/PG_VERSION'))
+
+
+@pytest.mark.parametrize('bypass', ['password', 'environment', 'persistent'])
+def test_initdb_cache_bypass(initdb_cache, monkeypatch, tmp_path, bypass):
+    kwargs = {'isolated': True}
+    if bypass == 'password':
+        kwargs.update(password='secret', auth='scram-sha-256')
+    elif bypass == 'environment':
+        monkeypatch.setenv('POSTGRES_EMBEDDED_INITDB_CACHE', '0')
+    else:
+        kwargs = {'pgdata': tmp_path / 'pgdata'}
+    with postgres_embedded.get_server(**kwargs) as pg:
+        assert pg.rows('select 1 as one') == [{'one': 1}]
+    assert not list(initdb_cache.glob('*/*/PG_VERSION'))

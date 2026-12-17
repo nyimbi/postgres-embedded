@@ -118,6 +118,14 @@ def _lock_for(pgdata : Path) -> 'fasteners.InterProcessLock':
             _locks[pgdata] = lock
         return lock
 
+#: profile='test': throwaway speed. A crash can corrupt the cluster, which a
+#: test cluster that is deleted afterwards does not care about.
+TEST_PROFILE = {
+    'fsync': 'off',
+    'full_page_writes': 'off',
+    'synchronous_commit': 'off',
+}
+
 
 #: pgdata of the process-wide ephemeral server (see get_server(isolated=False)).
 _DEFAULT_PGDATA : Optional[Path] = None
@@ -136,6 +144,75 @@ def _new_ephemeral_pgdata() -> Path:
     path = root / uuid.uuid4().hex
     path.mkdir()
     return path
+
+
+
+def _initdb_cache_root() -> Path:
+    override = os.environ.get('POSTGRES_EMBEDDED_CACHE_DIR')
+    if override:
+        return Path(override)
+    return Path(platformdirs.user_cache_dir('postgres-embedded', appauthor=False))
+
+
+def _initdb_cache_entry(initdb_args : List[str]) -> Path:
+    """The cache directory for clusters made by ``initdb_args`` with these binaries."""
+    binary = POSTGRES_BIN_PATH / ('initdb.exe' if platform.system() == 'Windows' else 'initdb')
+    stat = binary.stat()
+    key = json.dumps([str(binary), stat.st_mtime_ns, stat.st_size, platform.system(),
+                      platform.machine(), initdb_args])
+    version = package_version() or 'dev'
+    return _initdb_cache_root() / version / hashlib.sha256(key.encode()).hexdigest()[:24]
+
+
+def _copy_tree_fast(src : Path, dst : Path) -> None:
+    """Copy the contents of ``src`` into the existing directory ``dst``,
+    sharing blocks where the filesystem can (APFS, btrfs, XFS)."""
+    system = platform.system()
+    command = (['cp', '-cR'] if system == 'Darwin'
+               else ['cp', '-R', '--reflink=auto'] if system == 'Linux' else None)
+    if command is not None:
+        result = subprocess.run([*command, f'{src}{os.sep}.', str(dst)], capture_output=True)
+        if result.returncode == 0:
+            return
+        _logger.debug('cp failed (%s); copying in Python', result.stderr.strip())
+        for child in list(dst.iterdir()):
+            shutil.rmtree(child) if child.is_dir() else child.unlink()
+    shutil.copytree(src, dst, symlinks=True, dirs_exist_ok=True)
+
+
+def _initdb_from_cache(pgdata : Path, initdb_args : List[str]) -> bool:
+    """Fill the empty ``pgdata`` with a copy of a cached fresh cluster, building
+    the cache entry first if needed. False if the cache could not be used."""
+    try:
+        entry = _initdb_cache_entry(initdb_args)
+        entry.parent.mkdir(parents=True, exist_ok=True)
+        for root in (entry.parent.parent, entry.parent):
+            os.chmod(root, 0o700)       # nobody else may plant a cluster here
+        with fasteners.InterProcessLock(str(entry) + '.lock'):
+            if not (entry / 'PG_VERSION').exists():
+                for stale in entry.parent.glob(entry.name + '.tmp-*'):
+                    shutil.rmtree(stale, ignore_errors=True)
+                for other in entry.parent.parent.iterdir():
+                    if other.is_dir() and other != entry.parent:
+                        shutil.rmtree(other, ignore_errors=True)    # older versions
+                building = entry.parent / f'{entry.name}.tmp-{uuid.uuid4().hex}'
+                initdb(initdb_args, pgdata=building)
+                os.rename(building, entry)
+        _copy_tree_fast(entry, pgdata)
+        os.chmod(pgdata, 0o700)
+        return True
+    except Exception as error:
+        _logger.info('initdb cache unavailable (%s); running initdb', error)
+        for child in list(pgdata.iterdir()):
+            shutil.rmtree(child, ignore_errors=True) if child.is_dir() else child.unlink()
+        return False
+
+
+def clear_initdb_cache() -> None:
+    """Delete every cached fresh cluster. The next throwaway server rebuilds one."""
+    root = _initdb_cache_root()
+    if root.exists():
+        shutil.rmtree(root, ignore_errors=True)
 
 
 def _resolve_cleanup_mode(cleanup_mode : Optional[str], *, ephemeral : bool) -> Optional[str]:
@@ -376,7 +453,8 @@ class PostgresServer:
                  password : Optional[str] = None,
                  host : Optional[str] = None,
                  port : Optional[int] = None,
-                 socket_dir : Optional[Union[Path, str]] = None):
+                 socket_dir : Optional[Union[Path, str]] = None,
+                 initdb_cache : bool = False):
         """ Initializes the postgresql server instance.
             Constructor is intended to be called directly, use get_server() instead.
         """
@@ -426,6 +504,7 @@ class PostgresServer:
         self._conn_pid : Optional[int] = None
         self._conn_lock = threading.Lock()
         self._clone_ok : Optional[bool] = None
+        self._initdb_cache = initdb_cache
 
         atexit.register(self._cleanup)
         with self._lock:
@@ -689,8 +768,10 @@ class PostgresServer:
                     os.chown(pwfile, entry.pw_uid, entry.pw_gid)
                 initdb_args.append(f'--pwfile={pwfile}')
             try:
-                initdb([*initdb_args, '-U', self.postgres_user], pgdata=self.pgdata,
-                       user=self.system_user)
+                full_args = [*initdb_args, '-U', self.postgres_user]
+                if not (self._initdb_cache and pwfile is None and self.system_user is None
+                        and _initdb_from_cache(self.pgdata, full_args)):
+                    initdb(full_args, pgdata=self.pgdata, user=self.system_user)
             finally:
                 if pwfile is not None:
                     Path(pwfile).unlink(missing_ok=True)
@@ -2481,9 +2562,10 @@ def get_server(pgdata : Optional[Union[Path, str]] = None,
         startup_timeout: seconds to wait for the server to report ready.
         profile: ``'durable'`` turns on what a long-lived deployment needs and
             a test does not: log rotation, explicit fsync/full_page_writes/
-            synchronous_commit, restart_after_crash, data checksums and a
-            deterministic locale (the default, see below). Explicit arguments
-            win.
+            synchronous_commit, restart_after_crash and data checksums.
+            ``'test'`` is the opposite: fsync, full_page_writes and
+            synchronous_commit off and initdb ``--no-sync``, so a crash can
+            corrupt the cluster. Explicit ``config`` entries win.
         preload: extensions to add to ``shared_preload_libraries``, so
             ``preload=['pg_cron']`` is enough instead of knowing the setting.
         port: TCP port to use. On POSIX the server listens on a Unix socket
@@ -2528,12 +2610,13 @@ def get_server(pgdata : Optional[Union[Path, str]] = None,
     """
     settings = dict(config or {})
     if profile is not None:
-        if profile != 'durable':
-            raise ValueError(f"profile must be 'durable' or None, got {profile!r}")
+        if profile not in ('durable', 'test'):
+            raise ValueError(f"profile must be 'durable', 'test' or None, got {profile!r}")
         # Defaults, so an explicit config= still wins.
-        settings = {**DURABLE_PROFILE, **settings}
-        # Only meaningful at initdb, and only worth having from day one.
-        checksums = True
+        settings = {**(DURABLE_PROFILE if profile == 'durable' else TEST_PROFILE), **settings}
+        if profile == 'durable':
+            # Only meaningful at initdb, and only worth having from day one.
+            checksums = True
     if preload:
         wanted = [_preload_name(name) for name in preload]
         current = [part.strip() for part in
@@ -2563,6 +2646,8 @@ def get_server(pgdata : Optional[Union[Path, str]] = None,
     initdb_args.extend(_locale_initdb_args(locale, encoding))
     if checksums is not None:
         initdb_args.append('--data-checksums' if checksums else '--no-data-checksums')
+    if profile == 'test':
+        initdb_args.append('--no-sync')
 
     ephemeral = pgdata is None
     if ephemeral:
@@ -2597,4 +2682,6 @@ def get_server(pgdata : Optional[Union[Path, str]] = None,
 
     return PostgresServer(resolved, cleanup_mode=mode, config=settings,
                           startup_timeout=startup_timeout, initdb_args=initdb_args,
-                          password=password, host=host, port=port, socket_dir=socket_dir)
+                          password=password, host=host, port=port, socket_dir=socket_dir,
+                          initdb_cache=(ephemeral and password is None
+                                        and os.environ.get('POSTGRES_EMBEDDED_INITDB_CACHE') != '0'))
