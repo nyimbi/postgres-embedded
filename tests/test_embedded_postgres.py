@@ -1,6 +1,7 @@
 import pytest
 import postgres_embedded
 import subprocess
+import sys
 import tempfile
 from typing import Optional, Union
 import multiprocessing as mp
@@ -832,3 +833,32 @@ def test_add_hba_entry_is_written_and_reloaded(tmp_path):
 def test_add_hba_entry_rejects_multiline_injection(tmp_postgres):
     with pytest.raises(ValueError, match='single-line'):
         tmp_postgres.add_hba_entry(user='all\nhost all all 0.0.0.0/0 trust')
+
+
+def test_pytest_plugin_template_extension(tmp_path):
+    """--pg-template-extension installs once, and every test database inherits it.
+
+    A nested pytest run is the only way to exercise the plugin's real
+    registration, and it is cheap: one ephemeral server, one cloned database.
+    """
+    suite = tmp_path / 'suite'
+    suite.mkdir()
+    (suite / 'test_inherits.py').write_text(
+        'def test_extension_present(pg_database):\n'
+        '    names = pg_database.psql("select extname from pg_extension;", tuples_only=True).split()\n'
+        '    assert "vector" in names\n')
+    (suite / 'test_default_clean.py').write_text(
+        'def test_extension_absent(pg_database):\n'
+        '    names = pg_database.psql("select extname from pg_extension;", tuples_only=True).split()\n'
+        '    assert "vector" not in names\n')
+
+    def run(*args):
+        return subprocess.run(
+            [sys.executable, '-m', 'pytest', '-q', '-p', 'no:cacheprovider', *args],
+            cwd=suite, capture_output=True, text=True, timeout=300)
+
+    with_template = run('test_inherits.py', '--pg-template-extension=pgvector')
+    assert with_template.returncode == 0, with_template.stdout + with_template.stderr
+
+    without = run('test_default_clean.py')
+    assert without.returncode == 0, without.stdout + without.stderr

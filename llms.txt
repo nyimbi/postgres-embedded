@@ -167,7 +167,7 @@ Installing the package registers fixtures through the `pytest11` entry point; no
 | `pg_database` | function | a fresh database, dropped afterwards |
 | `pg_conn` | function | DBAPI connection to it, rolled back and closed |
 
-Options: `--pgdata=PATH`, `--pg-cleanup-mode={auto,stop,delete,none}`, `--pg-config=K=V` (repeatable), `--pg-extension=NAME` (repeatable, preloads what needs preloading), `--pg-port=PORT`, `--pg-host=HOST`.
+Options: `--pgdata=PATH`, `--pg-cleanup-mode={auto,stop,delete,none}`, `--pg-config=K=V` (repeatable), `--pg-extension=NAME` (repeatable, preloads what needs preloading), `--pg-template-extension=NAME` (repeatable; installed once into a template that every test database is cloned from), `--pg-port=PORT`, `--pg-host=HOST`.
 
 ## Command line
 

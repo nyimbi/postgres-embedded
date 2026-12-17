@@ -88,7 +88,7 @@ Still open, with the reason:
   be testable; shipping them untested would be worse than not shipping them.
 - **D6, F1–F3** orphan reaping, `check()`, exception hierarchy, typed command
   stubs.
-- **C2, C5** session template and dump-on-failure in the pytest plugin.
+- **C5** dump-on-failure in the pytest plugin. (C2 landed: `--pg-template-extension`.)
 - **G1, G2, async** musllinux, split wheels, async facade — Wave 3 or decisions.
 
 ---

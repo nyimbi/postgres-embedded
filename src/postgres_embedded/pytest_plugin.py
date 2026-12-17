@@ -21,6 +21,9 @@ Options:
 ``--pg-extension=NAME`` enable this extension once per session; repeatable
 ``--pg-port=PORT``     TCP port for the session server
 ``--pg-host=HOST``     listen on this host (TCP) instead of the Unix socket
+``--pg-template-extension=NAME``
+                      install this extension once into a template database
+                      that every test database is cloned from; repeatable
 """
 
 from contextlib import suppress
@@ -29,6 +32,9 @@ from typing import Dict, Optional
 import pytest
 
 from .postgres_server import Database, PostgresServer, get_server
+
+#: Name of the per-session template built from --pg-template-extension.
+_TEMPLATE_NAME = 'embedded_postgres_template'
 
 _CLEANUP_CHOICES = ('auto', 'stop', 'delete', 'none')
 
@@ -48,6 +54,11 @@ def pytest_addoption(parser) -> None:
     group.addoption(
         '--pg-extension', dest='pg_extension', action='append', default=[], metavar='NAME',
         help='enable this extension once for the session, e.g. pgvector; repeatable')
+    group.addoption(
+        '--pg-template-extension', dest='pg_template_extension', action='append',
+        default=[], metavar='NAME',
+        help='install this extension into a template every test database is cloned '
+             'from, e.g. postgis; repeatable')
     group.addoption(
         '--pg-port', dest='pg_port', type=int, default=None, metavar='PORT',
         help='TCP port for the session server')
@@ -92,13 +103,29 @@ def pg(request) -> PostgresServer:
 
 
 @pytest.fixture(scope='session')
+def pg_template(request, pg: PostgresServer) -> str:
+    """Template database every test database is cloned from.
+
+    ``template0`` unless ``--pg-template-extension`` asked for extensions: they
+    are installed once here rather than once per test, so a test still gets an
+    isolated database for the price of a file copy.
+    """
+    extensions = request.config.getoption('pg_template_extension')
+    if not extensions:
+        return 'template0'
+    pg.create_database(_TEMPLATE_NAME, template='template0', if_not_exists=True)
+    pg.create_extensions(extensions, database=_TEMPLATE_NAME)
+    return _TEMPLATE_NAME
+
+
+@pytest.fixture(scope='session')
 def pg_uri(pg: PostgresServer) -> str:
     return pg.get_uri()
 
 
 @pytest.fixture
-def pg_database(pg: PostgresServer) -> Database:
-    with pg.new_database() as database:
+def pg_database(pg: PostgresServer, pg_template: str) -> Database:
+    with pg.new_database(template=pg_template) as database:
         yield database
 
 
