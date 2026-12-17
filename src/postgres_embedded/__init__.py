@@ -9,7 +9,7 @@ from .extensions import (
 )
 from .postgres_server import (
     Database, PostgresServer, checksums_enabled, enable_checksums, get_server,
-    list_servers, prepare_pgdata, reap, stale_servers, upgrade, upgrade_check,
+    list_servers, prepare_pgdata, reap, reap_shared_memory, stale_servers, upgrade, upgrade_check,
 )
 # Importing these attaches their methods to PostgresServer.
 from . import graph, vector

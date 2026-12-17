@@ -174,10 +174,14 @@ Corrections found while implementing:
   `restore_command` must be doubled or `postgresql.auto.conf` fails to parse;
   and a base backup copies the source's socket *lock* file, which names the
   still-running source postmaster and stops the restored one from starting.
-- the SIGKILL in the supervise test leaks one SysV shared-memory segment per
-  run on macOS. This machine's `kern.sysv.shmmni` is 32, so a few leaked
-  segments across runs stop every new server from starting; `ipcrm` (or a
-  reboot) clears them. CI runners have a much higher limit.
+- the SIGKILL in the supervise test used to leak one SysV shared-memory
+  segment per run, and with `kern.sysv.shmmni = 32` on macOS a few runs stopped
+  every new server from starting. Fixed rather than documented: `supervise()`
+  marks the dead postmaster's segment for removal after restarting, `reap()`
+  does the same for the clusters it removes, `reap_shared_memory()` sweeps any
+  others (zero attachments, dead owner pids), and the suite runs it at session
+  boundaries. Verified by two consecutive full runs: the segment count stayed
+  at 2, the machine's two unrelated live servers.
 
 ## Upgrade pass (2026-12-17)
 

@@ -211,6 +211,7 @@ postgres_embedded.upgrade(pgdata, *, old_bindir, to=None, analyze=False) -> Path
 postgres_embedded.list_servers() -> list[PostgresServer]
 postgres_embedded.stale_servers() -> list[dict]     # ephemeral clusters no live process holds
 postgres_embedded.reap(*, stop=True, delete=True, dry_run=False) -> list[dict]
+postgres_embedded.reap_shared_memory() -> list[int]   # free SysV segments of dead postmasters
 postgres_embedded.capabilities() -> dict           # what this wheel can do, without exceptions
 postgres_embedded.build_info() -> dict
 postgres_embedded.pg_config(name) -> str                # 'pkglibdir', 'pgxs', 'includedir-server', …

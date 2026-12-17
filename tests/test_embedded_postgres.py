@@ -1285,3 +1285,13 @@ def test_check_disk_reports_usage(tmp_postgres):
     high = tmp_postgres.check_disk(threshold=100.0)
     assert high['ok'] is True
     assert high['path'] == str(tmp_postgres.pgdata)
+
+
+@pytest.mark.skipif(platform.system() == 'Windows', reason='SysV shared memory is POSIX')
+def test_reap_shared_memory_spares_live_servers(tmp_postgres):
+    segment = tmp_postgres.get_postmaster_info().shmget_id
+    if segment is None:
+        pytest.skip('this platform does not report the segment id')
+    removed = postgres_embedded.reap_shared_memory()
+    assert segment not in removed
+    assert tmp_postgres.psql('select 1;', tuples_only=True).strip() == '1'

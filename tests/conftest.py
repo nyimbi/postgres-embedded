@@ -31,3 +31,21 @@ if platform.system() == "Windows":
         return path
 
     tempfile.mkdtemp = _mkdtemp_reachable_without_admin
+
+
+import pytest
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _reap_shared_memory(  ):
+    """Free SysV segments left by dead postmasters, before and after the run.
+
+    A SIGKILLed postmaster cannot mark its segment for removal, and macOS
+    allows only 32 segments system-wide, so repeated suite runs would
+    eventually stop every new server from starting.
+    """
+    import postgres_embedded
+
+    postgres_embedded.reap_shared_memory()
+    yield
+    postgres_embedded.reap_shared_memory()

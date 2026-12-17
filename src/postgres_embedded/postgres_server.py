@@ -1410,7 +1410,16 @@ class PostgresServer:
                         on_event(last_event)
             if not health['ready']:
                 _logger.warning('supervise: server is not answering, restarting')
+                dead = None
+                try:
+                    dead = self.get_postmaster_info().shmget_id
+                except RuntimeError:
+                    pass
                 self.ensure_postgres_running()
+                if dead is not None and dead != self.get_postmaster_info().shmget_id:
+                    # The restarted postmaster has its own segment; the dead
+                    # one would leak otherwise.
+                    _mark_segment_for_removal(dead)
                 restarts += 1
                 last_event = {'event': 'restart', 'restarts': restarts,
                               'pid': self.get_pid()}
@@ -1768,6 +1777,7 @@ def reap(*, stop : bool = True, delete : bool = True,
             results.append(entry)
             continue
         with _lock_for(path):
+            info = PostmasterInfo.read_from_pgdata(path)
             if entry['running'] and stop:
                 try:
                     pg_ctl(['-w', '-m', 'immediate', 'stop'], pgdata=path)
@@ -1777,8 +1787,92 @@ def reap(*, stop : bool = True, delete : bool = True,
             if delete:
                 shutil.rmtree(path, ignore_errors=True)
                 entry['deleted'] = not path.exists()
+            # The postmaster is gone; let the kernel free its segment once the
+            # last child detaches.
+            if info is not None and info.shmget_id is not None:
+                _mark_segment_for_removal(info.shmget_id)
         results.append(entry)
     return results
+
+
+def _shm_segments() -> List[Dict[str, int]]:
+    """SysV shared-memory segments as {'id', 'nattch', 'cpid', 'lpid'}.
+
+    Reads /proc/sysvipc/shm where it exists (Linux) and parses ``ipcs -m -a``
+    otherwise (macOS). Returns [] on platforms without SysV shared memory.
+    """
+    proc = Path('/proc/sysvipc/shm')
+    segments = []
+    if proc.exists():
+        lines = proc.read_text().splitlines()
+        header = lines[0].split()
+        for line in lines[1:]:
+            row = dict(zip(header, line.split()))
+            segments.append({'id': int(row['shmid']), 'nattch': int(row['nattch']),
+                             'cpid': int(row['cpid']), 'lpid': int(row['lpid'])})
+        return segments
+    try:
+        out = subprocess.run(['ipcs', '-m', '-a'], capture_output=True, text=True,
+                             check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return []
+    columns : Dict[str, int] = {}
+    for line in out.splitlines():
+        fields = line.split()
+        if 'NATTCH' in fields:
+            columns = {name: fields.index(name)
+                       for name in ('ID', 'NATTCH', 'CPID', 'LPID') if name in fields}
+            continue
+        if fields[:1] != ['m'] or len(columns) < 4:
+            continue
+        segments.append({
+            'id': int(fields[columns['ID']]),
+            'nattch': int(fields[columns['NATTCH']]),
+            'cpid': int(fields[columns['CPID']]),
+            'lpid': int(fields[columns['LPID']]),
+        })
+    return segments
+
+
+def _mark_segment_for_removal(segment_id : int) -> bool:
+    """Ask the kernel to free a SysV segment once the last process detaches.
+
+    Like unlinking a file: current users keep working, no new attaches happen.
+    Only valid when the postmaster that owned it is gone.
+    """
+    if platform.system() == 'Windows':
+        return False
+    import ctypes
+    libc = ctypes.CDLL(None, use_errno=True)
+    IPC_RMID = 0  # same value in Linux and BSD/macOS <sys/ipc.h>
+    return libc.shmctl(int(segment_id), IPC_RMID, None) == 0
+
+
+def reap_shared_memory() -> List[int]:
+    """Free SysV shared-memory segments left by dead postmasters.
+
+    A postmaster marks its segments for removal on clean shutdown; one that
+    was ``SIGKILL``ed cannot, so the segment stays allocated with no attach
+    until something removes it. On a machine with a low ``shmmni`` (macOS: 32)
+    a few runs of a test suite that starts servers stop every new server from
+    starting -- which is exactly what happened here.
+
+    Only segments with zero attached processes whose creating and last-acting
+    pids are both dead are touched, so live servers (including other
+    applications' postmasters) are never affected.
+
+    Returns:
+        The segment ids that were marked for removal.
+    """
+    removed = []
+    for segment in _shm_segments():
+        if segment['nattch'] != 0:
+            continue
+        if psutil.pid_exists(segment['cpid']) or psutil.pid_exists(segment['lpid']):
+            continue
+        if _mark_segment_for_removal(segment['id']):
+            removed.append(segment['id'])
+    return removed
 
 
 def list_servers() -> List['PostgresServer']:
