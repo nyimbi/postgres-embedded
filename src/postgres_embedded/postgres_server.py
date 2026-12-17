@@ -1323,6 +1323,23 @@ class PostgresServer:
                 f'{(result.stderr or result.stdout).strip()}')
         return result.stdout or 'ok'
 
+    def _hand_to_system_user(self, path : Path) -> None:
+        """Give ``path`` and everything under it to the user postgres runs as.
+
+        Only matters as root, where the server runs as ``system_user``: files
+        this process writes (a copied base backup, an archive directory) are
+        otherwise root-owned and unreadable or unwritable to the server.
+        """
+        if self.system_user is None:
+            return
+        entry = pwd.getpwnam(self.system_user)
+        ensure_prefix_permissions(path)
+        os.chown(path, entry.pw_uid, entry.pw_gid)
+        for root, dirs, files in os.walk(path):
+            for name in [*dirs, *files]:
+                os.chown(os.path.join(root, name), entry.pw_uid, entry.pw_gid,
+                         follow_symlinks=False)
+
     def archive_to(self, directory : Union[Path, str]) -> Path:
         """Turn on WAL archiving into ``directory`` (restarts the server).
 
@@ -1332,6 +1349,8 @@ class PostgresServer:
         """
         target = Path(directory).expanduser().resolve()
         target.mkdir(parents=True, exist_ok=True)
+        # archive_command runs as the server's user, not as this process.
+        self._hand_to_system_user(target)
         quoted = str(target).replace("'", "'\\''")
         if platform.system() == 'Windows':
             # Untested on Windows: keep their backslashes and quote for cmd.
@@ -1471,6 +1490,9 @@ class PostgresServer:
                 f"recovery_target_time = '{target_time}'\n"
                 "recovery_target_action = 'promote'\n")
         (target / 'recovery.signal').touch()
+        # As root, pg_basebackup and copytree left the tree root-owned; the
+        # restored postmaster could not read global/pg_control.
+        self._hand_to_system_user(target)
 
         server = get_server(target, cleanup_mode='stop')
         deadline = time.time() + timeout
