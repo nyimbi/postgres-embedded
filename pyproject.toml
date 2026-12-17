@@ -43,6 +43,11 @@ test = [
     "psycopg2-binary",
     "sqlalchemy>=2",
     "sqlalchemy-utils",
+    "alembic",
+    "django",
+    "fastapi",
+    "httpx",
+    "pandas",
 ]
 
 [tool.setuptools.packages.find]
