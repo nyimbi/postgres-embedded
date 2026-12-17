@@ -1772,3 +1772,61 @@ def test_initdb_cache_bypass(initdb_cache, monkeypatch, tmp_path, bypass):
     with postgres_embedded.get_server(**kwargs) as pg:
         assert pg.rows('select 1 as one') == [{'one': 1}]
     assert not list(initdb_cache.glob('*/*/PG_VERSION'))
+
+
+_AWKWARD = [
+    (1, None, 'plain'),
+    (2, '', 'empty string, not NULL'),
+    (3, 'a,b "quoted"', 'comma and quotes'),
+    (4, 'line\nbreak', 'newline'),
+    (5, '\\.', 'end-of-data marker'),
+    (6, 'tab\there \\N', 'tab and a literal backslash-N'),
+    (7, 'x\n\\.\ny', 'end-of-data marker on a line of its own'),
+]
+
+
+def _awkward_table(pg, name='awk'):
+    pg.psql(f'create table {name} (id int, value text, note text);')
+
+
+def test_copy_in_round_trips_awkward_values_from_rows(tmp_postgres):
+    _awkward_table(tmp_postgres)
+    assert tmp_postgres.copy_in('awk', _AWKWARD) == len(_AWKWARD)
+    got = tmp_postgres.rows('select id, value, note from awk order by id')
+    assert [(row['id'], row['value'], row['note']) for row in got] == _AWKWARD
+
+
+def test_copy_in_from_dicts_and_a_csv_file(tmp_postgres, tmp_path):
+    tmp_postgres.psql('create schema s; create table s."Mixed Case" (id int, value text);')
+    rows = [{'value': 'x', 'id': 1}, {'id': 2, 'value': None}]
+    assert tmp_postgres.copy_in(('s', 'Mixed Case'), rows) == 2
+    csv_file = tmp_path / 'more.csv'
+    csv_file.write_text('id,value\n3,"three, with comma"\n4,\n')
+    assert tmp_postgres.copy_in('s."Mixed Case"', csv_file) == 2
+    got = tmp_postgres.rows('select id, value from s."Mixed Case" order by id')
+    assert got == [{'id': 1, 'value': 'x'}, {'id': 2, 'value': None},
+                   {'id': 3, 'value': 'three, with comma'}, {'id': 4, 'value': None}]
+    assert tmp_postgres.copy_in('s."Mixed Case"', []) == 0
+
+
+def test_copy_out_returns_csv(tmp_postgres):
+    import csv, io
+    _awkward_table(tmp_postgres, 'out')
+    tmp_postgres.copy_in('out', _AWKWARD)
+    text = tmp_postgres.copy_out('select id, value from out order by id')
+    parsed = list(csv.reader(io.StringIO(text)))
+    assert parsed[0] == ['id', 'value']
+    assert [row[1] for row in parsed[1:]] == ['' if v is None else v for _, v, _ in _AWKWARD]
+    assert not tmp_postgres.copy_out('select 1 as x', header=False).startswith('x')
+
+
+def test_df_reads_a_query_into_pandas(tmp_postgres):
+    pandas = pytest.importorskip('pandas')
+    frame = tmp_postgres.df('select g as n, g * 2 as twice from generate_series(1, 3) g')
+    assert isinstance(frame, pandas.DataFrame)
+    assert list(frame.columns) == ['n', 'twice'] and frame['twice'].tolist() == [2, 4, 6]
+    _awkward_table(tmp_postgres, 'frame_in')
+    assert tmp_postgres.copy_in('frame_in', frame.assign(note='n').rename(
+        columns={'n': 'id', 'twice': 'value'})) == 3
+    with pytest.raises(ValueError, match='library'):
+        tmp_postgres.df('select 1', library='excel')

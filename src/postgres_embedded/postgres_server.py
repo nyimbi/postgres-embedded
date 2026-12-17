@@ -11,6 +11,8 @@ import atexit
 import contextlib
 import errno
 import hashlib
+import importlib
+import io
 import json
 import logging
 import os
@@ -213,6 +215,59 @@ def clear_initdb_cache() -> None:
     root = _initdb_cache_root()
     if root.exists():
         shutil.rmtree(root, ignore_errors=True)
+
+
+
+def _csv_field(value : Any) -> str:
+    """One CSV field for COPY: NULL is an unquoted empty field, everything else
+    is quoted, so an empty string stays distinct from NULL and no value can be
+    read as the end-of-data marker."""
+    if value is None:
+        return ''
+    if isinstance(value, bool):
+        value = 't' if value else 'f'
+    return '"' + str(value).replace('"', '""') + '"'
+
+
+def _copy_target(table : Union[str, Sequence[str]], columns : Optional[Sequence[str]]) -> str:
+    if isinstance(table, str):
+        target = table       # written as SQL: 'app.items' or 's."Mixed Case"'
+    else:
+        target = '.'.join(_quote_ident(part) for part in table)
+    if columns:
+        target += ' (' + ', '.join(_quote_ident(column) for column in columns) + ')'
+    return target
+
+
+def _rows_of(data : Any, columns : Optional[Sequence[str]]):
+    """(columns, iterator of row sequences) for rows, dicts or a DataFrame."""
+    if hasattr(data, 'itertuples') and hasattr(data, 'columns'):         # pandas
+        names = list(columns or data.columns)
+
+        def pandas_rows():
+            for row in data[names].itertuples(index=False, name=None):
+                yield [None if value is None or value != value else value for value in row]
+        return names, pandas_rows()
+    if hasattr(data, 'iter_rows') and hasattr(data, 'columns'):           # polars
+        names = list(columns or data.columns)
+        return names, data.select(names).iter_rows()
+    rows = iter(data)
+    first = next(rows, None)
+    if first is None:
+        return list(columns or []), iter(())
+    if isinstance(first, Mapping):
+        names = list(columns or first.keys())
+
+        def dict_rows():
+            yield [first.get(name) for name in names]
+            for row in rows:
+                yield [row.get(name) for name in names]
+        return names, dict_rows()
+
+    def seq_rows():
+        yield first
+        yield from rows
+    return list(columns or []), seq_rows()
 
 
 def _resolve_cleanup_mode(cleanup_mode : Optional[str], *, ephemeral : bool) -> Optional[str]:
@@ -1136,6 +1191,90 @@ class PostgresServer:
             if 'postgres_embedded:applied' in out.splitlines():
                 done.append(path.name)
         return done
+
+    def copy_in(self, table : Union[str, Sequence[str]], data : Any, *,
+                columns : Optional[Sequence[str]] = None,
+                database : Optional[str] = None) -> int:
+        """Bulk-load rows into ``table`` with COPY, without a database driver.
+
+        Args:
+            table: a name as SQL (``'items'``, ``'app.items'``,
+                ``'s."Mixed Case"'``) or a ``(schema, table)`` tuple, which is
+                quoted for you.
+            data: an iterable of sequences, an iterable of dicts (their keys
+                name the columns when ``columns`` is not given), a path to a CSV
+                file whose first row names the columns, or a pandas or polars
+                DataFrame (NaN and null load as NULL).
+            columns: the target columns, in the order the values come.
+
+        None loads as NULL and ``''`` as an empty string. The rows travel from
+        this process through psql (``\\copy``), so the server never opens a file
+        path itself. The whole input is held in memory. Returns the number of
+        rows copied.
+        """
+        options = 'format csv'
+        if isinstance(data, (str, Path)):
+            import csv
+            source = Path(data)
+            with open(source, newline='') as handle:
+                header = next(csv.reader(handle), None)
+            if header is None:
+                return 0
+            columns = list(columns or header)
+            options += ', header true'
+            return self._copy_from_file(_copy_target(table, columns), source, options, database)
+        names, rows = _rows_of(data, columns)
+        handle, name = tempfile.mkstemp(prefix='postgres-embedded-copy-', suffix='.csv')
+        try:
+            with os.fdopen(handle, 'w', newline='', encoding='utf-8') as out:
+                for row in rows:
+                    out.write(','.join(_csv_field(value) for value in row) + '\n')
+            return self._copy_from_file(_copy_target(table, names), Path(name), options, database)
+        finally:
+            Path(name).unlink(missing_ok=True)
+
+    def _copy_from_file(self, target : str, source : Path, options : str,
+                        database : Optional[str]) -> int:
+        # Forward slashes: psql may read backslashes in the name as escapes,
+        # and Windows accepts either separator.
+        quoted = "'" + source.resolve().as_posix().replace("'", "''") + "'"
+        out = self.psql(f"\\copy {target} from {quoted} with ({options}, encoding 'utf8')\n",
+                        database=database)
+        match = re.search(r'^COPY (\d+)$', out, re.MULTILINE)
+        return int(match.group(1)) if match else 0
+
+    def copy_out(self, sql : str, *, database : Optional[str] = None,
+                 header : bool = True) -> str:
+        """Run a query and return its result as CSV text (NULL as an empty
+        field), without a database driver."""
+        query = sql.strip().rstrip(';')
+        options = 'format csv, header true' if header else 'format csv'
+        return self.psql(f'\\set QUIET on\nCOPY ({query}) TO STDOUT ({options});\n',
+                         database=database)
+
+    def df(self, sql : str, *, database : Optional[str] = None, library : str = 'pandas'):
+        """Run a query and return a DataFrame: ``library`` is ``'pandas'``,
+        ``'polars'`` or ``'arrow'`` (a pyarrow Table).
+
+        The result travels as CSV, so column types are what the library infers:
+        ``'007'`` comes back as ``7`` and timestamps may stay strings. Use
+        :meth:`execute` when exact types matter.
+        """
+        if library not in ('pandas', 'polars', 'arrow'):
+            raise ValueError(f"library must be 'pandas', 'polars' or 'arrow', got {library!r}")
+        text = self.copy_out(sql, database=database)
+        module = {'pandas': 'pandas', 'polars': 'polars', 'arrow': 'pyarrow.csv'}[library]
+        try:
+            reader = importlib.import_module(module)
+        except ImportError as error:
+            package = 'pyarrow' if library == 'arrow' else library
+            raise ImportError(f'df(library={library!r}) needs {package}: '
+                              f'pip install {package}') from error
+        if library == 'pandas':
+            return reader.read_csv(io.StringIO(text))
+        if library == 'polars':
+            return reader.read_csv(io.BytesIO(text.encode()))
+        return reader.read_csv(io.BytesIO(text.encode()))
 
     def create_extension(self, name : str, *, database : Optional[str] = None,
                          schema : Optional[str] = None, version : Optional[str] = None,
