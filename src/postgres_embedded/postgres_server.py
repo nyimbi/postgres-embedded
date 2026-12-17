@@ -837,6 +837,15 @@ class PostgresServer:
         extension = get_extension_create_name(name)
         if version is not None and not _EXTENSION_VERSION_RE.match(version):
             raise ValueError(f'not a usable extension version: {version!r}')
+        if extension == 'pg_cron':
+            cron_db = self._cron_database()
+            target = database or 'postgres'
+            if target != cron_db:
+                raise ValueError(
+                    f'pg_cron can only be enabled in its scheduler database '
+                    f'({cron_db!r}, the value of cron.database_name); asked for '
+                    f'{target!r}. Enable it in {cron_db!r} and use '
+                    f'pg.schedule(..., database={target!r}) for jobs that run there.')
 
         sql = 'CREATE EXTENSION '
         if if_not_exists:
@@ -887,6 +896,73 @@ class PostgresServer:
             database=database, tuples_only=True)
         pairs = (line.split('|', 1) for line in out.splitlines() if '|' in line)
         return {name: version for name, version in pairs}
+
+    def _cron_database(self) -> str:
+        """The database pg_cron's scheduler runs in (cron.database_name)."""
+        try:
+            value = self.psql('show cron.database_name;', check=False, tuples_only=True).strip()
+        except subprocess.CalledProcessError:
+            value = ''
+        # The GUC only exists once the library is preloaded; pg_cron's default
+        # is 'postgres', which is also the only database it accepts then.
+        return value or 'postgres'
+
+    def schedule(self, name : str, schedule : str, command : str, *,
+                 database : Optional[str] = None) -> int:
+        """Schedule a SQL command with pg_cron, in any database. Returns the job id.
+
+        pg_cron's scheduler lives in exactly one database (``cron.database_name``,
+        ``postgres`` by default) and refuses to be enabled anywhere else. Jobs
+        for other databases go through ``cron.schedule_in_database``, which this
+        method picks for you::
+
+            pg.create_extension('pg_cron')
+            pg.schedule('nightly', '0 3 * * *', 'vacuum analyze', database='app')
+
+        ``database=None`` (or the scheduler database) uses ``cron.schedule``.
+        """
+        cron_db = self._cron_database()
+        if 'pg_cron' not in self.installed_extensions(database=cron_db):
+            raise ValueError(
+                f'pg_cron is not enabled in {cron_db!r}. Start the server with '
+                "preload=['pg_cron'] and call pg.create_extension('pg_cron').")
+        target = database or cron_db
+        variables = {'name': name, 'schedule': schedule, 'command': command,
+                     'database': target}
+        if target == cron_db:
+            sql = ("select cron.schedule(:'name', :'schedule', :'command') as jobid;")
+        else:
+            if not self.database_exists(target):
+                raise ValueError(f'database {target!r} does not exist')
+            sql = ("select cron.schedule_in_database(:'name', :'schedule', :'command',"
+                   " :'database') as jobid;")
+        out = self.psql(sql, variables=variables, tuples_only=True,
+                        database=cron_db, on_error_stop=True)
+        return int(out.strip())
+
+    def unschedule(self, name : str) -> None:
+        """Remove a scheduled job by name (no-op if it does not exist)."""
+        self.psql("select cron.unschedule(:'name') where exists "
+                  "(select 1 from cron.job where jobname = :'name');",
+                  variables={'name': name}, database=self._cron_database(),
+                  tuples_only=True, on_error_stop=True)
+
+    def scheduled_jobs(self, *, database : Optional[str] = None) -> List[Dict[str, str]]:
+        """Scheduled jobs, optionally only those targeting one database."""
+        sql = ("select jobid || '|' || jobname || '|' || schedule || '|' || database "
+               "|| '|' || command from cron.job")
+        variables = None
+        if database is not None:
+            sql += " where database = :'database'"
+            variables = {'database': database}
+        out = self.psql(sql + ' order by jobid;', variables=variables,
+                        database=self._cron_database(), tuples_only=True)
+        jobs = []
+        for line in out.splitlines():
+            jobid, jobname, schedule, target, command = line.split('|', 4)
+            jobs.append({'jobid': jobid, 'name': jobname, 'schedule': schedule,
+                         'database': target, 'command': command})
+        return jobs
 
     def database_exists(self, name : str) -> bool:
         """Whether a database with this name exists."""

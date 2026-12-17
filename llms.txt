@@ -107,6 +107,15 @@ pg.create_extensions(['pgvector', 'h3-pg'])                      # {'pgvector': 
 pg.installed_extensions(*, database=None)                        # {'plpgsql': '1.0', 'vector': '0.8.6'}
 ```
 
+Scheduling with pg_cron (one scheduler database per cluster; jobs for other
+databases are dispatched with `cron.schedule_in_database`):
+
+```python
+pg.schedule(name, schedule, command, *, database=None) -> int   # job id
+pg.unschedule(name)
+pg.scheduled_jobs(*, database=None)                             # [{'jobid','name','schedule','database','command'}]
+```
+
 Module-level extension discovery, no server needed:
 
 ```python
@@ -185,17 +194,18 @@ Without `--print-uri` it stays in the foreground until SIGINT/SIGTERM.
 Read these before designing around the package.
 
 1. **Extension names differ from project names.** `CREATE EXTENSION pgvector` fails; the name is `vector`. Use `create_extension()`, which resolves aliases (`pgvector`→`vector`, `h3-pg`→`h3`).
-2. **Four extensions need preloading**: `pg_cron`, `pg_stat_statements`, `pg_stat_kcache`, `pg_qualstats`. Use `get_server(preload=[...])` or `config={'shared_preload_libraries': ...}`; `create_extension` raises a `ValueError` naming the setting if you forget.
-3. **No TLS.** The build is `--without-openssl`. Keep it on the Unix socket or loopback; listening on a wider `host` with `auth='trust'` logs a warning because anyone who can reach the port is superuser over plaintext.
-4. **`cleanup_mode='delete'` really deletes** the `pgdata` directory at the last handle close, including a real one you passed in. Use `'stop'` for data you want to keep.
-5. **Trust auth is the default.** For passwords, pass `auth='scram-sha-256'` **and** `password=` at creation, then `create_user(..., password=...)`.
-6. **Extension upgrade paths are pruned at build time.** `ALTER EXTENSION … UPDATE` works within the version the wheel ships; a cluster or dump created by another PostgreSQL distribution is recreated, not upgraded in place.
-7. **Cross-major upgrades need the old wheel.** `upgrade()` drives `pg_upgrade`, which needs both clusters, so `old_bindir` must point at the previous wheel's `pginstall/bin`. Same-major clusters are refused (use `dumpall` + restore).
-8. **`psql()` does not raise on SQL errors by default** — psql reports them on stderr and exits 0. Pass `on_error_stop=True` for exceptions.
-9. **`connect()` needs a driver**; install the `connect` or `test` extra.
-10. **A source checkout must be built.** Import works without binaries, but every call that starts a server raises `FileNotFoundError` with a "run `make`" hint until the tree exists.
-11. **Do not fork after `get_server()`.** Handles and the inter-process lock are per-process; create the server after forking or in a supervisor process.
-12. **Upgrading the wheel under a running server replaces mapped binaries.** Stop first. A package-version stamp in `pgdata` logs a warning on the next start if it changed.
+2. **pg_cron runs in exactly one database** (`cron.database_name`, default `postgres`); `CREATE EXTENSION pg_cron` fails in every other database, `template1` included. Use `pg.schedule(..., database=...)` for other targets.
+3. **Four extensions need preloading**: `pg_cron`, `pg_stat_statements`, `pg_stat_kcache`, `pg_qualstats`. Use `get_server(preload=[...])` or `config={'shared_preload_libraries': ...}`; `create_extension` raises a `ValueError` naming the setting if you forget.
+4. **No TLS.** The build is `--without-openssl`. Keep it on the Unix socket or loopback; listening on a wider `host` with `auth='trust'` logs a warning because anyone who can reach the port is superuser over plaintext.
+5. **`cleanup_mode='delete'` really deletes** the `pgdata` directory at the last handle close, including a real one you passed in. Use `'stop'` for data you want to keep.
+6. **Trust auth is the default.** For passwords, pass `auth='scram-sha-256'` **and** `password=` at creation, then `create_user(..., password=...)`.
+7. **Extension upgrade paths are pruned at build time.** `ALTER EXTENSION … UPDATE` works within the version the wheel ships; a cluster or dump created by another PostgreSQL distribution is recreated, not upgraded in place.
+8. **Cross-major upgrades need the old wheel.** `upgrade()` drives `pg_upgrade`, which needs both clusters, so `old_bindir` must point at the previous wheel's `pginstall/bin`. Same-major clusters are refused (use `dumpall` + restore).
+9. **`psql()` does not raise on SQL errors by default** — psql reports them on stderr and exits 0. Pass `on_error_stop=True` for exceptions.
+10. **`connect()` needs a driver**; install the `connect` or `test` extra.
+11. **A source checkout must be built.** Import works without binaries, but every call that starts a server raises `FileNotFoundError` with a "run `make`" hint until the tree exists.
+12. **Do not fork after `get_server()`.** Handles and the inter-process lock are per-process; create the server after forking or in a supervisor process.
+13. **Upgrading the wheel under a running server replaces mapped binaries.** Stop first. A package-version stamp in `pgdata` logs a warning on the next start if it changed.
 
 ## Bundled extensions (57)
 

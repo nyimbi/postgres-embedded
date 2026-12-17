@@ -451,6 +451,32 @@ Two consequences, both deliberate:
   `<ext>--<version>.sql` — keep every script, because there the chain is the
   installation path.
 
+## Scheduling jobs (pg_cron)
+
+pg_cron's scheduler is one background worker bound to one database
+(`cron.database_name`, `postgres` by default), and the extension refuses to be
+enabled anywhere else:
+
+```
+ERROR:  can only create extension in database postgres
+```
+
+That includes `template1`, so it cannot be templated into every database.
+Instead, jobs for other databases are dispatched through
+`cron.schedule_in_database`, which `pg.schedule` picks for you:
+
+```python
+with postgres_embedded.get_server(preload=["pg_cron"]) as pg:
+    pg.create_extension("pg_cron")
+    pg.schedule("nightly", "0 3 * * *", "vacuum analyze", database="app")
+    pg.scheduled_jobs(database="app")   # [{'jobid': '1', 'name': 'nightly', ...}]
+    pg.unschedule("nightly")
+```
+
+`create_extension("pg_cron", database=...)` raises `ValueError` naming the
+scheduler database rather than relaying pg_cron's message, and `schedule`
+explains the missing preload if pg_cron is not enabled.
+
 ## Building an extension against the wheel
 
 The install tree is relocatable and carries `pg_config`, `pgxs.mk`, the server

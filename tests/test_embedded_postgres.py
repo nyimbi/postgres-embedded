@@ -862,3 +862,38 @@ def test_pytest_plugin_template_extension(tmp_path):
 
     without = run('test_default_clean.py')
     assert without.returncode == 0, without.stdout + without.stderr
+
+
+# -- pg_cron plumbing --------------------------------------------------------
+
+def test_pg_cron_can_only_be_enabled_in_its_scheduler_database(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata', preload=['pg_cron']) as pg:
+        pg.create_extension('pg_cron')
+        pg.create_database('app')
+        with pytest.raises(ValueError, match='scheduler database'):
+            pg.create_extension('pg_cron', database='app')
+
+
+def test_schedule_routes_to_the_right_pg_cron_function(tmp_path):
+    """One scheduler database; jobs for another database still land in cron.job."""
+    with postgres_embedded.get_server(tmp_path / 'pgdata', preload=['pg_cron']) as pg:
+        pg.create_extension('pg_cron')
+        pg.create_database('app')
+
+        local = pg.schedule('local_job', '0 3 * * *', 'select 1')
+        remote = pg.schedule('remote_job', '0 4 * * *', 'select 2', database='app')
+        assert (local, remote) == (1, 2)
+
+        jobs = {job['name']: job for job in pg.scheduled_jobs()}
+        assert jobs['local_job']['database'] == 'postgres'
+        assert jobs['remote_job']['database'] == 'app'
+        assert [job['name'] for job in pg.scheduled_jobs(database='app')] == ['remote_job']
+
+        pg.unschedule('remote_job')
+        assert [job['name'] for job in pg.scheduled_jobs()] == ['local_job']
+
+
+def test_schedule_explains_missing_pg_cron(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        with pytest.raises(ValueError, match='preload'):
+            pg.schedule('job', '* * * * *', 'select 1')
