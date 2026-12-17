@@ -37,6 +37,30 @@ Two things this pass corrected in the plan:
   at `pgdata/pg_log`, and `log_path`/`log_text`/`health()` follow the collector
   when it is on.
 
+## Upgrade pass (2026-12-17)
+
+`upgrade()` now has a real test: `test_upgrade_moves_a_cluster_to_this_major`,
+gated on `PG_OLD_BINDIR` (any older major's bin/). Proven here by building
+PostgreSQL 17.9 from source and upgrading a 17 cluster to this 18.6 wheel --
+`170 passed, 1 skipped` with it set, `169 passed, 2 skipped` without.
+
+It found three bugs that no amount of reading would have:
+
+1. **`pg_upgrade` connects as the OS user** unless told otherwise, while every
+   cluster here is owned by the superuser `postgres`. Both entry points now
+   pass `--username postgres`.
+2. **Checksums must match on both clusters.** PostgreSQL 18 turns data
+   checksums on by default, so a 17 cluster (off) failed with "old cluster does
+   not use data checksums but the new one does". The new cluster is now
+   initialised to mirror the old one, read from pg_controldata.
+3. **`pg_upgrade` puts postmaster sockets in its working directory**, and a
+   deep pgdata path exceeds sun_path (103 bytes on macOS). It now runs with
+   `--socketdir` pointing at a short temporary directory.
+
+CI still does not run it: that needs one lane with a second major built (about
+ten minutes on ubuntu-latest, cached). The test skips with a reason until
+`PG_OLD_BINDIR` is set.
+
 ## Pipeline pass (2026-12-17)
 
 Implemented as `vector.py`, `text.py`, `web.py` and `graph.py`: vector-store

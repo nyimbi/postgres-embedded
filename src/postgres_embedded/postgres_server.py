@@ -1348,15 +1348,37 @@ def _upgrade_paths(pgdata, old_bindir, to):
     return old_path, old_bin, new_path
 
 
-def _init_new_cluster(path : Path) -> None:
-    """Create the empty target cluster pg_upgrade requires."""
+@contextlib.contextmanager
+def _short_socket_dir() -> Iterator[str]:
+    """A short directory for pg_upgrade's sockets.
+
+    pg_upgrade puts the postmasters' Unix sockets in its working directory by
+    default, and a deep pgdata path then exceeds sun_path (103 bytes on macOS):
+    "Unix-domain socket path ... is too long".
+    """
+    path = tempfile.mkdtemp(prefix='pgup-')
+    try:
+        yield path
+    finally:
+        shutil.rmtree(path, ignore_errors=True)
+
+
+def _init_new_cluster(path : Path, *, checksums : Optional[bool] = None) -> None:
+    """Create the empty target cluster pg_upgrade requires.
+
+    ``checksums`` must match the old cluster: pg_upgrade refuses to run when
+    one side has data checksums and the other does not, and PostgreSQL 18
+    turns them on by default, so a 17 cluster would otherwise never upgrade.
+    """
     path.mkdir(parents=True, exist_ok=True)
     if any(path.iterdir()):
         if not (path / 'PG_VERSION').exists():
             raise ValueError(f'{path} is not empty and is not a PostgreSQL data directory')
         return
-    initdb(['--auth=trust', '--auth-local=trust', '--encoding=utf8', '-U', 'postgres'],
-           pgdata=path)
+    args = ['--auth=trust', '--auth-local=trust', '--encoding=utf8', '-U', 'postgres']
+    if checksums is not None:
+        args.append('--data-checksums' if checksums else '--no-data-checksums')
+    initdb(args, pgdata=path)
 
 
 def upgrade_check(pgdata : Union[Path, str], *, old_bindir : Union[Path, str],
@@ -1367,12 +1389,14 @@ def upgrade_check(pgdata : Union[Path, str], *, old_bindir : Union[Path, str],
     pg_upgrade requires one.
     """
     old_path, old_bin, new_path = _upgrade_paths(pgdata, old_bindir, to)
-    _init_new_cluster(new_path)
-    result = subprocess.run(
-        [str(POSTGRES_BIN_PATH / 'pg_upgrade'), '--check',
-         '--old-bindir', str(old_bin), '--new-bindir', str(POSTGRES_BIN_PATH),
-         '--old-datadir', str(old_path), '--new-datadir', str(new_path)],
-        text=True, capture_output=True, cwd=str(new_path.parent))
+    _init_new_cluster(new_path, checksums=checksums_enabled(old_path))
+    with _short_socket_dir() as socket_dir:
+        result = subprocess.run(
+            [str(POSTGRES_BIN_PATH / 'pg_upgrade'), '--check',
+             '--old-bindir', str(old_bin), '--new-bindir', str(POSTGRES_BIN_PATH),
+             '--old-datadir', str(old_path), '--new-datadir', str(new_path),
+             '--username', 'postgres', '--socketdir', socket_dir],
+            text=True, capture_output=True, cwd=str(new_path.parent))
     output = f'{result.stdout}{result.stderr}'.strip()
     if result.returncode != 0:
         raise RuntimeError(f'pg_upgrade --check found problems:\n{output}')
@@ -1394,14 +1418,16 @@ def upgrade(pgdata : Union[Path, str], *, old_bindir : Union[Path, str],
     readable if the upgrade is abandoned. Returns the new data directory.
     """
     old_path, old_bin, new_path = _upgrade_paths(pgdata, old_bindir, to)
-    _init_new_cluster(new_path)
-    args = [str(POSTGRES_BIN_PATH / 'pg_upgrade'),
-            '--old-bindir', str(old_bin), '--new-bindir', str(POSTGRES_BIN_PATH),
-            '--old-datadir', str(old_path), '--new-datadir', str(new_path)]
-    if analyze:
-        args.append('--analyze')
-    result = subprocess.run(args, text=True, capture_output=True,
-                            cwd=str(new_path.parent))
+    _init_new_cluster(new_path, checksums=checksums_enabled(old_path))
+    with _short_socket_dir() as socket_dir:
+        args = [str(POSTGRES_BIN_PATH / 'pg_upgrade'),
+                '--old-bindir', str(old_bin), '--new-bindir', str(POSTGRES_BIN_PATH),
+                '--old-datadir', str(old_path), '--new-datadir', str(new_path),
+                '--username', 'postgres', '--socketdir', socket_dir]
+        if analyze:
+            args.append('--analyze')
+        result = subprocess.run(args, text=True, capture_output=True,
+                                cwd=str(new_path.parent))
     if result.returncode != 0:
         raise RuntimeError(
             f'pg_upgrade failed:\n{f"{result.stdout}{result.stderr}".strip()}\n'

@@ -1043,3 +1043,48 @@ def test_graph_rejects_bad_names_and_missing_graphs(tmp_postgres):
         tmp_postgres.create_graph('bad name; drop table x')
     with pytest.raises(ValueError, match='does not exist'):
         tmp_postgres.cypher('nothing_here', 'MATCH (n) RETURN n')
+
+
+# -- major upgrade -----------------------------------------------------------
+#
+# pg_upgrade drives *both* clusters, so the test needs another major's
+# binaries: point PG_OLD_BINDIR at any older PostgreSQL's bin/ (a source build
+# of 17 is enough). Without it these skip rather than pretending to pass.
+
+PG_OLD_BINDIR = os.environ.get('PG_OLD_BINDIR')
+needs_old_pg = pytest.mark.skipif(
+    not PG_OLD_BINDIR,
+    reason='set PG_OLD_BINDIR to an older PostgreSQL bin/ directory to run the upgrade test')
+
+
+def _old_pg(bindir, args, **kwargs):
+    return subprocess.run([str(Path(bindir) / args[0]), *args[1:]], check=True,
+                          capture_output=True, text=True, **kwargs)
+
+
+@needs_old_pg
+def test_upgrade_moves_a_cluster_to_this_major(tmp_path):
+    old_bin = Path(PG_OLD_BINDIR)
+    old_data = tmp_path / 'old'
+    port = find_suitable_port('127.0.0.1')
+
+    _old_pg(old_bin, ['initdb', '-D', str(old_data), '-U', 'postgres',
+                     '--auth=trust', '--encoding=utf8'])
+    _old_pg(old_bin, ['pg_ctl', '-D', str(old_data), '-w', '-l', str(tmp_path / 'old.log'),
+                     '-o', f'-p {port} -h 127.0.0.1', 'start'])
+    try:
+        _old_pg(old_bin, ['psql', '-h', '127.0.0.1', '-p', str(port), '-U', 'postgres',
+                         '-d', 'postgres', '-c',
+                         "create table keep(id int); insert into keep values (42);"])
+    finally:
+        _old_pg(old_bin, ['pg_ctl', '-D', str(old_data), '-w', 'stop'])
+
+    report = postgres_embedded.upgrade_check(old_data, old_bindir=old_bin)
+    assert isinstance(report, str)
+
+    new_data = postgres_embedded.upgrade(old_data, old_bindir=old_bin)
+    assert new_data != old_data
+    # copy mode: the old cluster stays readable if the upgrade is abandoned
+    assert (old_data / 'PG_VERSION').exists()
+    with postgres_embedded.get_server(new_data, cleanup_mode='stop') as pg:
+        assert pg.psql('select id from keep;', tuples_only=True).strip() == '42'

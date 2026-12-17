@@ -353,7 +353,9 @@ new_pgdata = postgres_embedded.upgrade("/srv/app/pgdata",
 It refuses to run against a live server, a missing `old_bindir`, or the same
 major version (that case wants `dumpall` + restore, not `pg_upgrade`), and it
 copies rather than moves, so the old cluster stays readable if you abandon the
-upgrade.
+upgrade. The new cluster is initialised to match the old one's data-checksum
+setting, which `pg_upgrade` requires, and both servers get a short socket
+directory so a deep `pgdata` path cannot exceed the Unix socket limit.
 
 While a cluster is open, the package stamps its version into
 `pgdata/.postgres-embedded-version`. Upgrading the wheel underneath a *running*
