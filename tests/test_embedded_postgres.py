@@ -1442,3 +1442,118 @@ def test_verify_basebackup_detects_a_changed_file(tmp_path):
     version.write_text('99\n')
     with pytest.raises(postgres_embedded.BackupVerificationError, match='PG_VERSION'):
         postgres_embedded.verify_basebackup(full)
+
+
+def _stopped_cluster(path : Path) -> Path:
+    with postgres_embedded.get_server(path, cleanup_mode='stop') as pg:
+        pg.psql('create table t (id int); insert into t values (42);', on_error_stop=True)
+    return path
+
+
+def _query_t(pgdata : Path) -> str:
+    with postgres_embedded.get_server(pgdata, cleanup_mode='stop') as pg:
+        return pg.psql('select id from t;', tuples_only=True).strip()
+
+
+def test_move_pgdata_same_filesystem(tmp_path):
+    src = _stopped_cluster(tmp_path / 'src')
+    dst = postgres_embedded.move_pgdata(src, tmp_path / 'elsewhere' / 'dst')
+    assert dst == (tmp_path / 'elsewhere' / 'dst').resolve()
+    assert not src.exists()
+    assert _query_t(dst) == '42'
+
+
+def test_move_pgdata_into_an_empty_directory(tmp_path):
+    src = _stopped_cluster(tmp_path / 'src')
+    (tmp_path / 'dst').mkdir()
+    postgres_embedded.move_pgdata(src, tmp_path / 'dst')
+    assert _query_t(tmp_path / 'dst') == '42'
+
+
+def test_copy_cluster_produces_a_working_cluster(tmp_path):
+    from postgres_embedded.postgres_server import _copy_cluster
+    src = _stopped_cluster(tmp_path / 'src')
+    _copy_cluster(src, tmp_path / 'copy', verify=True)
+    assert _query_t(tmp_path / 'copy') == '42'
+    assert _query_t(src) == '42'
+
+
+@pytest.mark.skipif(platform.system() == 'Windows' or os.geteuid() == 0,
+                    reason='needs POSIX modes that bind the caller (root reads anything)')
+def test_copy_cluster_failure_leaves_source_intact(tmp_path):
+    from postgres_embedded.postgres_server import _copy_cluster
+    src = _stopped_cluster(tmp_path / 'src')
+    blocked = src / 'PG_VERSION'
+    blocked.chmod(0)
+    try:
+        with pytest.raises(OSError, match='Permission denied'):
+            _copy_cluster(src, tmp_path / 'copy', verify=True)
+    finally:
+        blocked.chmod(0o600)
+    assert not (tmp_path / 'copy').exists()
+    assert _query_t(src) == '42'
+
+
+def test_move_pgdata_refuses_a_non_cluster(tmp_path):
+    (tmp_path / 'empty').mkdir()
+    with pytest.raises(ValueError, match='not a PostgreSQL data directory'):
+        postgres_embedded.move_pgdata(tmp_path / 'empty', tmp_path / 'dst')
+
+
+def test_move_pgdata_refuses_a_cluster_open_here(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'src', cleanup_mode='stop'):
+        with pytest.raises(ValueError, match='open in this process'):
+            postgres_embedded.move_pgdata(tmp_path / 'src', tmp_path / 'dst')
+
+
+def test_move_pgdata_refuses_a_running_server(tmp_path):
+    src = tmp_path / 'src'
+    with postgres_embedded.get_server(src, cleanup_mode=None):
+        pass                                   # closed here, still running
+    try:
+        with pytest.raises(ValueError, match='running'):
+            postgres_embedded.move_pgdata(src, tmp_path / 'dst')
+    finally:
+        with postgres_embedded.get_server(src, cleanup_mode='stop'):
+            pass                               # stops it
+    assert (src / 'PG_VERSION').exists()
+
+
+def test_move_pgdata_refuses_a_held_cluster(tmp_path):
+    src = _stopped_cluster(tmp_path / 'src')
+    (src / '.handle_pids.json').write_text(f'[{os.getpid()}]')
+    with pytest.raises(ValueError, match='held'):
+        postgres_embedded.move_pgdata(src, tmp_path / 'dst')
+
+
+def test_move_pgdata_refuses_bad_destinations(tmp_path):
+    from postgres_embedded.postgres_server import _ephemeral_root
+    src = _stopped_cluster(tmp_path / 'src')
+    busy = tmp_path / 'busy'
+    busy.mkdir()
+    (busy / 'file').write_text('x')
+    with pytest.raises(ValueError, match='not empty'):
+        postgres_embedded.move_pgdata(src, busy)
+    with pytest.raises(ValueError, match='inside'):
+        postgres_embedded.move_pgdata(src, src / 'nested')
+    with pytest.raises(ValueError, match='throwaway'):
+        postgres_embedded.move_pgdata(src, _ephemeral_root() / f'moved-{os.getpid()}')
+    assert _query_t(src) == '42'
+
+
+@pytest.mark.skipif(platform.system() == 'Windows', reason='tablespaces are junctions there')
+def test_move_pgdata_refuses_a_tablespace_inside_the_cluster(tmp_path):
+    src = _stopped_cluster(tmp_path / 'src')
+    (src / 'ts').mkdir()
+    (src / 'pg_tblspc' / '99999').symlink_to(src / 'ts')
+    with pytest.raises(ValueError, match='tablespace'):
+        postgres_embedded.move_pgdata(src, tmp_path / 'dst')
+
+
+def test_move_pgdata_warns_about_its_old_path_in_auto_conf(tmp_path, caplog):
+    src = _stopped_cluster(tmp_path / 'src')
+    with (src / 'postgresql.auto.conf').open('a') as handle:
+        handle.write(f"# archive kept in {src.resolve()}/wal\n")
+    with caplog.at_level(logging.WARNING, logger='postgres_embedded'):
+        postgres_embedded.move_pgdata(src, tmp_path / 'dst')
+    assert 'postgresql.auto.conf' in caplog.text

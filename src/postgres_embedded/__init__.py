@@ -9,7 +9,7 @@ from .extensions import (
 )
 from .postgres_server import (
     Database, PostgresServer, checksums_enabled, combine_backups, enable_checksums, get_server,
-    list_servers, prepare_pgdata, reap, reap_shared_memory, stale_servers, upgrade, upgrade_check,
+    list_servers, move_pgdata, prepare_pgdata, reap, reap_shared_memory, stale_servers, upgrade, upgrade_check,
     verify_basebackup,
 )
 # Importing these attaches their methods to PostgresServer.

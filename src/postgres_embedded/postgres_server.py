@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, Iterator, List, Mapping, Optional, Sequence, Union
 import atexit
 import contextlib
+import errno
 import hashlib
 import json
 import logging
@@ -1793,6 +1794,161 @@ def verify_basebackup(path : Union[Path, str]) -> None:
     if result.returncode != 0:
         raise BackupVerificationError(
             f'{source} failed verification:\n{(result.stderr or result.stdout).strip()}')
+
+
+def _tree_signature(path : Path) -> List[tuple]:
+    """Relative path, kind and size (or link target) of everything under ``path``."""
+    entries = []
+    for root, dirs, files in os.walk(path):
+        for name in [*dirs, *files]:
+            full = Path(root) / name
+            rel = str(full.relative_to(path))
+            if full.is_symlink():
+                entries.append((rel, 'link', os.readlink(full)))
+            elif full.is_dir():
+                entries.append((rel, 'dir', 0))
+            else:
+                entries.append((rel, 'file', full.stat().st_size))
+    return sorted(entries)
+
+
+def _fsync_tree(path : Path) -> None:
+    for root, dirs, files in os.walk(path):
+        for name in files:
+            full = os.path.join(root, name)
+            if os.path.islink(full):
+                continue
+            with open(full, 'rb') as handle:
+                os.fsync(handle.fileno())
+        if platform.system() != 'Windows':     # directories cannot be opened there
+            descriptor = os.open(root, os.O_RDONLY)
+            try:
+                os.fsync(descriptor)
+            finally:
+                os.close(descriptor)
+
+
+def _cleanly_shut_down(pgdata : Path) -> bool:
+    output = subprocess.check_output(
+        [str(executable('pg_controldata')), '-D', str(pgdata)],
+        text=True, stderr=subprocess.STDOUT)
+    return any(line.startswith('Database cluster state:') and line.rstrip().endswith('shut down')
+               for line in output.splitlines())
+
+
+def _copy_cluster(src : Path, dst : Path, *, verify : bool) -> None:
+    """Copy a stopped cluster to a new path, check the copy, or leave no trace.
+
+    ``dst`` must not exist. Symlinks stay symlinks, modes and times are kept,
+    and so are owners when running as root. Everything is fsynced before the
+    file list and sizes are compared; with ``verify`` and data checksums on,
+    ``pg_checksums --check`` reads every page of the copy.
+    """
+    try:
+        shutil.copytree(src, dst, symlinks=True, copy_function=shutil.copy2)
+        if platform.system() != 'Windows' and os.geteuid() == 0:
+            for root, dirs, files in os.walk(src):
+                for name in [*dirs, *files]:
+                    original = os.path.join(root, name)
+                    info = os.lstat(original)
+                    copied = os.path.join(dst, os.path.relpath(original, src))
+                    os.chown(copied, info.st_uid, info.st_gid, follow_symlinks=False)
+            info = os.lstat(src)
+            os.chown(dst, info.st_uid, info.st_gid)
+        _fsync_tree(dst)
+        if _tree_signature(src) != _tree_signature(dst):
+            raise RuntimeError(f'the copy of {src} at {dst} does not match its source')
+        if verify and checksums_enabled(dst):
+            if _cleanly_shut_down(dst):
+                pg_checksums(['--check', '-D', str(dst)])
+            else:
+                _logger.warning('%s was not shut down cleanly; skipping the page checksum '
+                                'check of its copy', src)
+    except BaseException:
+        shutil.rmtree(dst, ignore_errors=True)
+        raise
+
+
+def move_pgdata(src : Union[Path, str], dst : Union[Path, str], *,
+                verify : bool = True) -> Path:
+    """Move a stopped cluster's data directory. Returns the new path.
+
+    On one filesystem this is a rename. Across filesystems the cluster is
+    copied, checked (file list and sizes, and with ``verify`` every page
+    checksum when the cluster has them) and only then is the source deleted;
+    a failure removes the partial copy and leaves the source as it was.
+
+    Refuses, before touching anything: a path that is not a data directory,
+    a cluster open in this process or held by a live process, a running
+    server, a destination that is not empty, inside the source or under the
+    package's throwaway root (where :func:`reap` would delete it), and a
+    tablespace stored inside the source (its link would dangle).
+
+    Open the moved cluster with ``get_server(dst)``.
+    """
+    source = Path(src).expanduser().resolve()
+    target = Path(dst).expanduser().resolve()
+    first, second = sorted([source, target], key=str)
+    with _lock_for(first), _lock_for(second):
+        if not (source / 'PG_VERSION').exists():
+            raise ValueError(f'{source} is not a PostgreSQL data directory')
+        if source in PostgresServer._instances:
+            raise ValueError(f'{source} is open in this process; close every handle first')
+        info = PostmasterInfo.read_from_pgdata(source)
+        if info is not None and info.is_running():
+            raise ValueError(
+                f'a server is running on {source} (pid {info.pid}); stop it first. If no '
+                'server is running there, the postmaster.pid is stale and can be deleted')
+        handles = source / '.handle_pids.json'
+        if handles.exists():
+            try:
+                live = [pid for pid in json.loads(handles.read_text() or '[]')
+                        if psutil.pid_exists(pid)]
+            except ValueError:
+                live = []
+            if live:
+                raise ValueError(f'{source} is held by live processes {live}; close them first')
+        if target == source or source in target.parents or target in source.parents:
+            raise ValueError(f'{target} is inside {source}, or the other way round')
+        if target.exists() and (not target.is_dir() or any(target.iterdir())):
+            raise ValueError(f'{target} is not empty')
+        root = _ephemeral_root().resolve()
+        if target == root or root in target.parents:
+            raise ValueError(
+                f'{target} is under the throwaway root {root}, where reap() deletes clusters')
+        tablespaces = source / 'pg_tblspc'
+        if tablespaces.is_dir():
+            for link in tablespaces.iterdir():
+                location = link.resolve()
+                if location == source or source in location.parents:
+                    raise ValueError(
+                        f'tablespace {link.name} is stored inside {source} at {location}; '
+                        'its link would dangle after the move')
+        auto_conf = source / 'postgresql.auto.conf'
+        if auto_conf.exists() and str(source) in auto_conf.read_text():
+            _logger.warning('postgresql.auto.conf of %s mentions its old path; '
+                            'update those settings after the move', source)
+
+        existed = target.exists()
+        if existed:
+            target.rmdir()          # Windows cannot rename onto a directory
+        target.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            os.rename(source, target)
+            return target
+        except OSError as err:
+            if err.errno != errno.EXDEV:
+                if existed:
+                    target.mkdir()
+                raise
+        try:
+            _copy_cluster(source, target, verify=verify)
+        except BaseException:
+            if existed:
+                target.mkdir()
+            raise
+        shutil.rmtree(source)
+        return target
 
 
 def checksums_enabled(pgdata : Union[Path, str]) -> bool:
