@@ -1221,3 +1221,67 @@ def test_pytest_plugin_writes_a_dump_on_failure(tmp_path):
     files = sorted(entry.name for entry in out.iterdir())
     assert any(name.endswith('.sql') for name in files)
     assert any(name.endswith('.log') for name in files)
+
+
+# -- durability: PITR, supervision, disk guard -------------------------------
+
+@pytest.mark.skipif(platform.system() == 'Windows', reason='archive_command quoting is POSIX here')
+def test_point_in_time_recovery(tmp_path):
+    """Base backup + archived WAL reach the requested moment, not the present."""
+    import time
+
+    with postgres_embedded.get_server(tmp_path / 'pgdata', cleanup_mode='stop') as pg:
+        pg.psql('create table t (id int);')
+        archive = pg.archive_to(tmp_path / 'wal')
+        base = pg.basebackup(tmp_path / 'base')
+        pg.psql('insert into t values (1);')
+        pg.psql('select pg_switch_wal();', tuples_only=True)
+        target = pg.psql('select clock_timestamp();', tuples_only=True).strip()
+        time.sleep(1.2)                      # the target must be strictly between
+        pg.psql('insert into t values (2);')
+        pg.psql('select pg_switch_wal();', tuples_only=True)
+
+        restored = pg.restore_to_point(base, target, pgdata=tmp_path / 'restored',
+                                       archive_dir=archive)
+        try:
+            assert restored.psql('select id from t order by 1;',
+                                 tuples_only=True).split() == ['1']
+        finally:
+            restored.cleanup()
+        # the source is untouched by a restore
+        assert pg.psql('select id from t order by 1;', tuples_only=True).split() == ['1', '2']
+
+
+def test_restore_to_point_rejects_a_non_backup(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        (tmp_path / 'empty').mkdir()
+        with pytest.raises(ValueError, match='base backup'):
+            pg.restore_to_point(tmp_path / 'empty', '2026-01-01 00:00:00',
+                                pgdata=tmp_path / 'target', archive_dir=tmp_path / 'wal')
+
+
+@pytest.mark.skipif(platform.system() == 'Windows', reason='SIGKILL is POSIX')
+def test_supervise_restarts_a_killed_postmaster(tmp_path):
+    import os
+    import signal
+    import time
+
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        pg.psql('create table s (id int); insert into s values (1);')
+        os.kill(pg.get_pid(), signal.SIGKILL)
+        time.sleep(0.5)
+        events = []
+        result = pg.supervise(interval=0.3, max_restarts=1, on_event=events.append)
+        assert result['restarts'] == 1
+        assert events[0]['event'] == 'restart'
+        assert pg.health()['ready']
+        # committed data survived the crash
+        assert pg.psql('select id from s;', tuples_only=True).strip() == '1'
+
+
+def test_check_disk_reports_usage(tmp_postgres):
+    low = tmp_postgres.check_disk(threshold=0.0)      # nothing is under 0%
+    assert low['ok'] is False and 0 <= low['used_percent'] <= 100 and low['free_mb'] >= 0
+    high = tmp_postgres.check_disk(threshold=100.0)
+    assert high['ok'] is True
+    assert high['path'] == str(tmp_postgres.pgdata)

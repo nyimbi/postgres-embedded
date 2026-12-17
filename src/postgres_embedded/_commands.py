@@ -39,7 +39,7 @@ _ALWAYS = (
     # Imported by postgres_server for the durability APIs. They have to exist
     # as names even in an unbuilt checkout, or `import postgres_embedded`
     # fails with ImportError instead of the build hint below.
-    'pg_checksums', 'pg_dumpall', 'pg_upgrade',
+    'pg_basebackup', 'pg_checksums', 'pg_dumpall', 'pg_upgrade',
 )
 
 _BUILD_HINT = (

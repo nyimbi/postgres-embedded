@@ -356,6 +356,40 @@ postgres_embedded.checksums_enabled("/srv/app/pgdata")   # False
 postgres_embedded.enable_checksums("/srv/app/pgdata")    # server must be stopped
 ```
 
+### Point-in-time recovery
+
+Logical backups lose everything since the last dump. WAL archiving does not:
+
+```python
+with postgres_embedded.get_server("/srv/app/pgdata") as pg:
+    archive = pg.archive_to("/srv/wal")        # archive_mode=on, restarts
+    base = pg.basebackup("/srv/base")          # physical base backup at t0
+    ...                                        # the application runs
+    # later, after a bad migration:
+    restored = pg.restore_to_point(
+        base, "2026-12-17 11:59:00+00",         # replay stops here
+        pgdata="/srv/restored", archive_dir=archive)
+```
+
+`restore_to_point` copies the base backup, replays archived WAL up to the
+timestamp, promotes, and returns the running server. `archive_to` writes
+`archive_mode`/`archive_command` with `ALTER SYSTEM` and restarts, since
+archive_mode only takes effect at start.
+
+### Supervision and disk
+
+`restart_after_crash` covers a crashed backend, not a postmaster that was
+`SIGKILL`ed or OOM-killed. `supervise()` watches and restarts:
+
+```python
+with postgres_embedded.get_server(pgdata) as pg:
+    pg.supervise(stop_event=shutdown, disk_threshold=90,
+                 on_event=lambda event: print(event))
+```
+
+It emits `restart` and `disk_low` events; `pg.check_disk(threshold=90)`
+returns `{'path', 'free_mb', 'used_percent', 'ok'}` for your own alerting.
+
 ### Moving to a new PostgreSQL major
 
 The package version tracks the PostgreSQL major, so the day a `19.x` wheel

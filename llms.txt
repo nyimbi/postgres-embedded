@@ -255,16 +255,18 @@ Read these before designing around the package.
 5. **`cleanup_mode='delete'` really deletes** the `pgdata` directory at the last handle close, including a real one you passed in. Use `'stop'` for data you want to keep.
 6. **Trust auth is the default.** For passwords, pass `auth='scram-sha-256'` **and** `password=` at creation, then `create_user(..., password=...)`.
 7. **Extension upgrade paths are pruned at build time.** `ALTER EXTENSION … UPDATE` works within the version the wheel ships; a cluster or dump created by another PostgreSQL distribution is recreated, not upgraded in place.
-8. **Cross-major upgrades need the old wheel.** `upgrade()` drives `pg_upgrade`, which needs both clusters, so `old_bindir` must point at the previous wheel's `pginstall/bin`. Same-major clusters are refused (use `dumpall` + restore).
-9. **`psql()` does not raise on SQL errors by default** — psql reports them on stderr and exits 0. Pass `on_error_stop=True` for exceptions.
-10. **`connect()` needs a driver**; install the `connect` or `test` extra.
-11. **A source checkout must be built.** Import works without binaries, but every call that starts a server raises `FileNotFoundError` with a "run `make`" hint until the tree exists.
+8. **Point-in-time recovery needs archiving before the incident.** `archive_to()` restarts the server and starts archiving then; WAL from before that point is gone. `restore_to_point()` needs the archiving server's WAL directory to still contain the segments covering the target.
+
+9. **Cross-major upgrades need the old wheel.** `upgrade()` drives `pg_upgrade`, which needs both clusters, so `old_bindir` must point at the previous wheel's `pginstall/bin`. Same-major clusters are refused (use `dumpall` + restore).
+10. **`psql()` does not raise on SQL errors by default** — psql reports them on stderr and exits 0. Pass `on_error_stop=True` for exceptions.
+11. **`connect()` needs a driver**; install the `connect` or `test` extra.
+12. **A source checkout must be built.** Import works without binaries, but every call that starts a server raises `FileNotFoundError` with a "run `make`" hint until the tree exists.
 Errors: `EmbeddedPostgresError` is the base; `NotBuiltError` (FileNotFoundError),
 `ExtensionNotBundledError` and `PortInUseError` (ValueError),
 `UpgradeRequiredError` (RuntimeError) subclass both it and the builtin.
 
-12. **Do not fork after `get_server()`.** Handles and the inter-process lock are per-process; create the server after forking or in a supervisor process.
-13. **Upgrading the wheel under a running server replaces mapped binaries.** Stop first. A package-version stamp in `pgdata` logs a warning on the next start if it changed.
+13. **Do not fork after `get_server()`.** Handles and the inter-process lock are per-process; create the server after forking or in a supervisor process.
+14. **Upgrading the wheel under a running server replaces mapped binaries.** Stop first. A package-version stamp in `pgdata` logs a warning on the next start if it changed.
 
 ## Bundled extensions (57)
 

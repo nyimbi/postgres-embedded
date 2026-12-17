@@ -152,9 +152,10 @@ Waves:
 |---|---|---|
 | 1 | errors, `rows`, `execute`/`transaction`, `reap`/`stale_servers`, `metrics`, `capabilities`, `_commands.pyi` | **done**: each has a test; suite green |
 | 2 | singleton default (+`isolated=True`), `--follow-log`, `--ready-file`, `--check`, `--pg-dump-on-failure` | **done**: subprocess tests for the CLI; both singleton modes pinned |
-| 3 | PITR, `supervise()`, xdist contract, disk guard, async | needs a restore test, a second process, a full disk, or a user -- not this pass |
+| 3 | PITR, `supervise()`, disk guard | **done**: `archive_to`, `basebackup`, `restore_to_point` (a real base backup + WAL replay to a target time, asserting the row inserted *after* the target is absent), `supervise()` (SIGKILLed postmaster restarted, committed data intact), `check_disk` |
+| 3 | xdist contract, async facade | **not done**: xdist needs a new test dependency, and the async facade still has no user with a use case |
 
-Verification: `185 passed, 2 skipped` (the skipped ones are the upgrade test
+Verification: `189 passed, 2 skipped` (the skipped ones are the upgrade test
 without `PG_OLD_BINDIR` and a platform-specific check). What Wave 3 still owes
 is written down above rather than implied.
 
@@ -167,6 +168,16 @@ Corrections found while implementing:
   around.
 - the cached connection is refused in a forked child instead of being shared,
   because closing the inherited socket there would end the parent's session.
+- PITR needed three fixes that only a real restore showed: `archive_command`
+  must go through `ALTER SYSTEM` (it is a shell command, and the GUC validator
+  rightly refuses it on the postgres command line); quotes inside
+  `restore_command` must be doubled or `postgresql.auto.conf` fails to parse;
+  and a base backup copies the source's socket *lock* file, which names the
+  still-running source postmaster and stops the restored one from starting.
+- the SIGKILL in the supervise test leaks one SysV shared-memory segment per
+  run on macOS. This machine's `kern.sysv.shmmni` is 32, so a few leaked
+  segments across runs stop every new server from starting; `ipcrm` (or a
+  reboot) clears them. CI runners have a much higher limit.
 
 ## Upgrade pass (2026-12-17)
 

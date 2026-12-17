@@ -6,7 +6,7 @@ the last handle in the process tree is closed.
 """
 
 from pathlib import Path
-from typing import Any, Dict, Iterable, Iterator, List, Mapping, Optional, Sequence, Union
+from typing import Any, Callable, Dict, Iterable, Iterator, List, Mapping, Optional, Sequence, Union
 import atexit
 import contextlib
 import hashlib
@@ -28,8 +28,9 @@ import fasteners
 import platformdirs
 import psutil
 
-from ._commands import (POSTGRES_BIN_PATH, executable, initdb, pg_checksums, pg_ctl,
-                        pg_dump, pg_dumpall, pg_restore, pg_upgrade)
+from ._commands import (POSTGRES_BIN_PATH, executable, initdb, pg_basebackup,
+                        pg_checksums, pg_ctl, pg_dump, pg_dumpall, pg_restore,
+                        pg_upgrade)
 from .build import package_version
 from .errors import PortInUseError, UpgradeRequiredError
 from .extensions import get_extension_create_name
@@ -1321,6 +1322,157 @@ class PostgresServer:
                 f'pg_amcheck reported corruption or errors: '
                 f'{(result.stderr or result.stdout).strip()}')
         return result.stdout or 'ok'
+
+    def archive_to(self, directory : Union[Path, str]) -> Path:
+        """Turn on WAL archiving into ``directory`` (restarts the server).
+
+        The archive is what makes point-in-time recovery possible; combine it
+        with :meth:`basebackup` and :meth:`restore_to_point`. Existing files
+        are never overwritten, as PostgreSQL requires of an archive command.
+        """
+        target = Path(directory).expanduser().resolve()
+        target.mkdir(parents=True, exist_ok=True)
+        quoted = str(target).replace("'", "'\\''")
+        if platform.system() == 'Windows':
+            # Untested on Windows: keep their backslashes and quote for cmd.
+            command = f'if not exist "{target}\\%f" copy "%p" "{target}\\%f"'
+        else:
+            command = f"test ! -f '{quoted}/%f' && cp '%p' '{quoted}/%f'"
+        # ALTER SYSTEM, not reconfigure(): archive_command is a shell command,
+        # and render_postgres_opts rightly refuses to put one on the postgres
+        # command line. This writes postgresql.auto.conf and restarts.
+        self.psql("alter system set archive_mode = 'on';"
+                  " alter system set archive_command = :'cmd';",
+                  variables={'cmd': command}, on_error_stop=True)
+        # Not cached in self.config: it would be re-rendered as -c options on
+        # the next start and rejected. postgresql.auto.conf is the record.
+        self.restart()
+        return target
+
+    def basebackup(self, directory : Union[Path, str], *, checkpoint : str = 'fast') -> Path:
+        """Take a physical base backup with pg_basebackup. Returns the path.
+
+        Physical, unlike :meth:`backup`, so it can be the starting point of a
+        point-in-time restore.
+        """
+        target = Path(directory).expanduser().resolve()
+        if target.exists() and any(target.iterdir()):
+            raise ValueError(f'{target} is not empty')
+        target.parent.mkdir(parents=True, exist_ok=True)
+        pg_basebackup(['-D', str(target), '-X', 'stream', '-c', checkpoint,
+                       '-d', self.get_uri(), '-U', self.postgres_user])
+        return target
+
+    def check_disk(self, *, threshold : float = 90.0,
+                   path : Optional[Union[Path, str]] = None) -> Dict[str, object]:
+        """Disk usage for pgdata, and whether it crossed ``threshold`` percent.
+
+        Returns ``{'path', 'free_mb', 'used_percent', 'ok'}``. A long-running
+        server dies of a full disk before it dies of anything else.
+        """
+        target = Path(path) if path is not None else self.pgdata
+        usage = shutil.disk_usage(target)
+        used = round(100 * (usage.total - usage.free) / usage.total, 1)
+        return {'path': str(target), 'free_mb': usage.free // (1024 * 1024),
+                'used_percent': used, 'ok': used < threshold}
+
+    def supervise(self, *, interval : float = 2.0, max_restarts : Optional[int] = None,
+                  stop_event : Optional[threading.Event] = None,
+                  on_event : Optional[Callable[[Dict[str, object]], None]] = None,
+                  disk_threshold : Optional[float] = None) -> Dict[str, object]:
+        """Watch the server and restart it if the postmaster dies.
+
+        ``restart_after_crash`` covers backend crashes; it does not cover the
+        postmaster being OOM-killed or signalled. Blocks until ``stop_event``
+        is set or ``max_restarts`` is reached.
+
+        Args:
+            interval: seconds between health checks.
+            max_restarts: give up after this many; None forever.
+            stop_event: set it from another thread to end the loop.
+            on_event: called with each event dict (``restart``, ``disk_low``).
+            disk_threshold: percent; emits a ``disk_low`` event above it.
+
+        Returns:
+            ``{'restarts': n, 'checks': n, 'last_event': ...}``.
+        """
+        stop = stop_event or threading.Event()
+        restarts = checks = 0
+        last_event : Dict[str, object] = {}
+        while not stop.is_set():
+            checks += 1
+            health = self.health()
+            if disk_threshold is not None:
+                disk = self.check_disk(threshold=disk_threshold)
+                if not disk['ok']:
+                    last_event = {'event': 'disk_low', **disk}
+                    if on_event is not None:
+                        on_event(last_event)
+            if not health['ready']:
+                _logger.warning('supervise: server is not answering, restarting')
+                self.ensure_postgres_running()
+                restarts += 1
+                last_event = {'event': 'restart', 'restarts': restarts,
+                              'pid': self.get_pid()}
+                if on_event is not None:
+                    on_event(last_event)
+                if max_restarts is not None and restarts >= max_restarts:
+                    break
+            stop.wait(interval)
+        return {'restarts': restarts, 'checks': checks, 'last_event': last_event}
+
+    def restore_to_point(self, basebackup : Union[Path, str], target_time : str,
+                         *, pgdata : Union[Path, str], archive_dir : Union[Path, str],
+                         timeout : float = 120.0) -> 'PostgresServer':
+        """Restore a base backup and replay WAL up to ``target_time``.
+
+        ``target_time`` is a timestamp literal as PostgreSQL writes it, e.g.
+        ``'2026-12-17 12:00:00+03'`` or the value of ``clock_timestamp()``.
+        Returns the started :class:`PostgresServer` on the restored directory,
+        promoted and accepting writes. The archiving server must be stopped: its
+        WAL files are being replayed.
+        """
+        source = Path(basebackup).expanduser().resolve()
+        if not (source / 'PG_VERSION').exists():
+            raise ValueError(f'{source} is not a base backup')
+        target = Path(pgdata).expanduser().resolve()
+        if target.exists() and any(target.iterdir()):
+            raise ValueError(f'{target} is not empty')
+        shutil.copytree(source, target, symlinks=True)
+        target.chmod(0o700)
+        # The base backup carries the source cluster's socket and its lock
+        # file; the lock names the still-running source postmaster, so the
+        # restored one would refuse to start ("lock file already exists").
+        for stale in target.glob('.s.PGSQL.*'):
+            stale.unlink()
+
+        archive = Path(archive_dir).expanduser().resolve()
+        if "'" in str(target_time):
+            raise ValueError(f'recovery target contains a quote: {target_time!r}')
+        if platform.system() == 'Windows':
+            restore_command = f'copy "{archive}\\%f" "%p"'
+        else:
+            restore_command = f'cp "{archive}/%f" "%p"'
+        # postgresql.conf values are single-quoted, so any quote of their own
+        # must be doubled or the file fails to parse.
+        escaped = restore_command.replace("'", "''")
+        with (target / 'postgresql.auto.conf').open('a') as handle:
+            handle.write(
+                f"\nrestore_command = '{escaped}'\n"
+                f"recovery_target_time = '{target_time}'\n"
+                "recovery_target_action = 'promote'\n")
+        (target / 'recovery.signal').touch()
+
+        server = get_server(target, cleanup_mode='stop')
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            try:
+                if server.psql('select pg_is_in_recovery();', tuples_only=True).strip() == 'f':
+                    return server
+            except subprocess.CalledProcessError:
+                pass
+            time.sleep(0.5)
+        raise TimeoutError(f'recovery did not finish within {timeout}s; see {server.log_path}')
 
     def backup(self, directory : Union[Path, str], *, retention : int = 7) -> Path:
         """Write a restorable backup set and prune older ones.
