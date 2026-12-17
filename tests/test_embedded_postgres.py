@@ -1830,3 +1830,25 @@ def test_df_reads_a_query_into_pandas(tmp_postgres):
         columns={'n': 'id', 'twice': 'value'})) == 3
     with pytest.raises(ValueError, match='library'):
         tmp_postgres.df('select 1', library='excel')
+
+
+def test_psql_round_trips_non_ascii_text(tmp_postgres, monkeypatch):
+    monkeypatch.setenv('PGCLIENTENCODING', 'LATIN1')      # must not leak into psql()
+    out = tmp_postgres.psql("select upper('é') || ' ✓ 中';", tuples_only=True)
+    assert out.strip() == 'É ✓ 中'
+
+
+@pytest.mark.skipif(platform.system() == 'Windows', reason='Unix sockets')
+def test_verify_a_backup_of_a_server_whose_socket_is_in_pgdata(tmp_path):
+    # As root on Linux the socket lives in pgdata; a short path keeps it under
+    # the 103-byte socket-path limit.
+    short = Path(tempfile.mkdtemp(prefix='pe', dir='/tmp'))
+    try:
+        pgdata = short / 'd'
+        pgdata.mkdir(mode=0o700)
+        with postgres_embedded.get_server(pgdata, socket_dir=pgdata) as pg:
+            pg.basebackup(tmp_path / 'full')
+        assert not list((tmp_path / 'full').glob('.s.PGSQL.*'))
+        postgres_embedded.verify_basebackup(tmp_path / 'full')
+    finally:
+        shutil.rmtree(short, ignore_errors=True)

@@ -517,7 +517,13 @@ class PostgresServer:
         assert startup_timeout > 0
 
         self.pgdata = pgdata
-        self.log = self.pgdata / 'log'
+        if platform.system() == 'Windows':
+            # Crash recovery fsyncs every file under pgdata, and on Windows the
+            # log that pg_ctl -l holds open answers with a sharing violation
+            # that PostgreSQL retries for 30 s, longer than a start may take.
+            self.log = self.pgdata.parent / f'{self.pgdata.name}.server.log'
+        else:
+            self.log = self.pgdata / 'log'
         self.config = dict(config or {})
         # Applied only when this creates the cluster; ignored on an existing one.
         self.initdb_args = list(initdb_args or [])
@@ -953,6 +959,8 @@ class PostgresServer:
 
                 if self.cleanup_mode == 'delete':
                     shutil.rmtree(str(self.pgdata))
+                    if self.pgdata not in self.log.parents:
+                        self.log.unlink(missing_ok=True)
                     global _DEFAULT_PGDATA
                     # self.pgdata is resolved; the stored path may not be
                     # (/var vs /private/var on macOS).
@@ -992,8 +1000,11 @@ class PostgresServer:
         for key, value in (variables or {}).items():
             args.extend(['-v', f'{key}={value}'])
 
-        result = subprocess.run(args, input=command, text=True, capture_output=True,
-                                timeout=timeout)
+        # UTF-8 both ways, whatever the console code page (cp1252 on Windows
+        # would mangle any non-ASCII SQL).
+        result = subprocess.run(args, input=command, capture_output=True, timeout=timeout,
+                                text=True, encoding='utf-8', errors='replace',
+                                env={**os.environ, 'PGCLIENTENCODING': 'UTF8'})
         if check and result.returncode != 0:
             raise PsqlError(result.returncode, args, result.stdout, result.stderr)
         return result.stdout
@@ -2185,8 +2196,16 @@ def verify_basebackup(path : Union[Path, str]) -> None:
     :class:`BackupVerificationError` with pg_verifybackup's report.
     """
     source = Path(path).expanduser().resolve()
-    result = subprocess.run([str(_bundled_tool('pg_verifybackup')), str(source)],
-                            text=True, capture_output=True)
+    command = [str(_bundled_tool('pg_verifybackup'))]
+    # basebackup() removes the source's socket files from the copy, where its
+    # socket lived inside pgdata (as root); the manifest still lists them.
+    with contextlib.suppress(OSError, ValueError, KeyError, TypeError):
+        manifest = json.loads((source / 'backup_manifest').read_text())
+        for entry in manifest.get('Files', []):
+            name = entry.get('Path', '')
+            if name.startswith('.s.PGSQL.') and not (source / name).exists():
+                command.append(f'--ignore={name}')
+    result = subprocess.run([*command, str(source)], text=True, capture_output=True)
     if result.returncode != 0:
         raise BackupVerificationError(
             f'{source} failed verification:\n{(result.stderr or result.stdout).strip()}')
@@ -2214,7 +2233,8 @@ def _fsync_tree(path : Path) -> None:
             full = os.path.join(root, name)
             if os.path.islink(full):
                 continue
-            with open(full, 'rb') as handle:
+            # Windows flushes only through a handle opened for writing.
+            with open(full, 'r+b' if platform.system() == 'Windows' else 'rb') as handle:
                 os.fsync(handle.fileno())
         if platform.system() != 'Windows':     # directories cannot be opened there
             descriptor = os.open(root, os.O_RDONLY)
