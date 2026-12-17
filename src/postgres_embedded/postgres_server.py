@@ -2498,19 +2498,21 @@ def get_server(pgdata : Optional[Union[Path, str]] = None,
             which is what an application with several libraries embedding
             PostgreSQL wants. Tests that need two independent servers pass
             ``isolated=True`` (or an explicit pgdata).
-        locale, encoding, checksums, auth: ``initdb`` options, applied only when
-            this call creates the cluster. ``locale`` defaults to PostgreSQL's
-            builtin ``C.UTF-8``: code-point collation that no OS or glibc
-            upgrade can change (``--locale=C`` when ``encoding`` is not
-            UTF-8). ``'C.UTF-8'`` and ``'PG_UNICODE_FAST'`` select builtin
-            locales explicitly, ``'inherit'`` takes the locale from the
-            environment as releases before 18.6.5 did, and any other name is a
-            libc locale. ``checksums`` is
-            tri-state: None keeps initdb's default (on since PostgreSQL 18),
-            True forces ``--data-checksums``, False forces
-            ``--no-data-checksums``. ``auth`` defaults to ``'trust'``;
-            anything else needs ``password``, because initdb refuses to set up
-            password authentication without a superuser password.
+        locale: initdb locale, applied only when this call creates the
+            cluster (as are ``encoding``, ``checksums`` and ``auth``).
+            Defaults to PostgreSQL's builtin ``C.UTF-8``: code-point
+            collation that no OS or glibc upgrade can change (``--locale=C``
+            when ``encoding`` is not UTF-8). ``'C.UTF-8'`` and
+            ``'PG_UNICODE_FAST'`` select builtin locales explicitly,
+            ``'inherit'`` takes the locale from the environment as releases
+            before 18.6.5 did, and any other name is a libc locale.
+        encoding: initdb ``--encoding``.
+        checksums: tri-state. None keeps initdb's default (on since
+            PostgreSQL 18), True forces ``--data-checksums``, False forces
+            ``--no-data-checksums``.
+        auth: defaults to ``'trust'``; anything else needs ``password``,
+            because initdb refuses to set up password authentication without
+            a superuser password.
 
     Typical uses::
 

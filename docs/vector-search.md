@@ -29,7 +29,7 @@ That 2000-dim limit is the one that decides your model: anything larger needs
 | Multilingual | `BAAI/bge-m3` | 1024 | 8192 tokens; dense + sparse + ColBERT → pairs with `sparsevec` |
 | Long documents | `nomic-embed-text-v1.5` | 768 | 8192 context, Matryoshka |
 | Code | `jina-embeddings-v2-base-code` | 768 | Code-aware, 8192 context |
-| Reranker | `cross-encoder/ms-marco-MiniLM-L-6-v2` | — | Not an embedder: retrieve 50, rerank to 5 |
+| Reranker | `cross-encoder/ms-marco-MiniLM-L-6-v2` | none | Not an embedder: retrieve 50, rerank to 5 |
 
 **Start with `bge-small-en-v1.5` at 384 dims.** It indexes cheaply, fits every
 opclass with room to spare, and moving up to a 768/1024 Matryoshka model later
@@ -102,8 +102,8 @@ Query the `bit` index for ~200 candidates, then rerank with the full
    Forgetting them costs more than switching models gains.
 2. **Mismatched preprocessing.** Same model, different chunking, truncation or
    normalization between indexing and querying.
-3. **Reranking too late.** Retrieve wide (50–200) with HNSW, rerank narrow
-   (5–20) with a cross-encoder.
+3. **Reranking too late.** Retrieve wide (50 to 200) with HNSW, rerank narrow
+   (5 to 20) with a cross-encoder.
 4. **Embedding at query time on the hot path.** Cache the query vector when
    the same query repeats.
 

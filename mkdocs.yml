@@ -1,0 +1,68 @@
+site_name: postgres-embedded
+site_description: A real PostgreSQL 18.6 server, installed with pip.
+repo_url: https://github.com/nyimbi/postgres-embedded
+repo_name: nyimbi/postgres-embedded
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - content.code.copy
+    - search.suggest
+
+exclude_docs: |
+  specs/
+  plans/
+  research/
+  affordances.md
+  requirements.txt
+
+nav:
+  - Home: index.md
+  - Getting started:
+      - Install: getting-started/install.md
+      - Quick start: getting-started/quick-start.md
+  - Concepts:
+      - Server lifecycle: concepts/lifecycle.md
+      - Running SQL: concepts/running-sql.md
+      - Server settings: concepts/settings.md
+      - Authentication and network exposure: concepts/security.md
+  - Guides:
+      - pytest fixtures: guides/testing.md
+      - Command line: guides/cli.md
+      - Extensions: guides/extensions.md
+      - Vector search, documents and graphs: guides/vector-search.md
+      - Vector search with pgvector: vector-search.md
+      - Running for a long time: guides/production.md
+      - Building and developing: guides/development.md
+  - Reference:
+      - API: reference/api.md
+      - Versioning and releases: reference/versioning.md
+      - Provenance and licence: reference/licence.md
+  - Troubleshooting: troubleshooting.md
+  - Limitations: limitations.md
+  - Changelog: changelog.md
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.snippets:
+      base_path: ['.']
+
+plugins:
+  - search
+  - mkdocstrings:
+      default_handler: python
+      handlers:
+        python:
+          paths: [src]
+          options:
+            docstring_style: google
+            docstring_options:
+              # get_server() documents grouped parameters (locale, encoding, ...) that griffe cannot map
+            show_source: false
+            show_root_heading: true
