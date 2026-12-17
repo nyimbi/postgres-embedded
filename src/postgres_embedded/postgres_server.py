@@ -1658,27 +1658,50 @@ class PostgresServer:
 
     def restore(self, path : Union[Path, str], *, database : Optional[str] = None,
                 clean : bool = True, extra_args : Optional[List[str]] = None,
-                jobs : Optional[int] = None) -> None:
+                jobs : Optional[int] = None, single_transaction : bool = False,
+                no_owner : bool = False) -> None:
         """Restore a dump made by :meth:`dump`.
 
-        ``jobs`` restores that many tables at once (custom and directory
-        formats).
+        Args:
+            clean: drop each object before recreating it (pg_restore only).
+            jobs: restore that many tables at once (custom and directory
+                formats).
+            single_transaction: all or nothing. A failure part-way leaves the
+                database as it was instead of half restored. Cannot be combined
+                with ``jobs``.
+            no_owner: skip the dump's ownership and privilege commands, so a
+                dump from a server with other roles restores here with every
+                object owned by the connecting user (pg_restore only).
 
         ``.sql`` files (a plain-text dump) are fed to psql; anything else goes
-        through pg_restore.
+        through pg_restore. Without ``single_transaction``, pg_restore carries
+        on past errors and raises at the end, leaving what did restore in place.
         """
         source = Path(path)
         jobs = _validate_jobs(jobs)
+        if single_transaction and jobs > 1:
+            raise ValueError(f'single_transaction cannot be combined with jobs={jobs}: '
+                             'parallel workers each need their own transaction')
         if source.suffix == '.sql':
             if jobs > 1:
                 raise ValueError(
                     f'a .sql dump is replayed by psql, which cannot run it with jobs={jobs}; '
                     "dump with format='custom' or 'directory' to restore in parallel")
-            self.psql(source.read_text(), database=database, on_error_stop=True)
+            if no_owner:
+                raise ValueError("no_owner needs a custom or directory dump: a .sql dump's "
+                                 "ownership commands are plain SQL")
+            script = source.read_text(encoding='utf-8')
+            if single_transaction:
+                script = f'begin;\n{script}\n;\ncommit;\n'
+            self.psql(script, database=database, on_error_stop=True)
             return
         args = ['-d', self.get_uri(database=database)]
         if jobs > 1:
             args.extend(['-j', str(jobs)])
+        if single_transaction:
+            args.append('--single-transaction')
+        if no_owner:
+            args.extend(['--no-owner', '--no-privileges'])
         if clean:
             args.extend(['--clean', '--if-exists'])
         args.extend(extra_args or [])

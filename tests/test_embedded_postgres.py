@@ -1852,3 +1852,42 @@ def test_verify_a_backup_of_a_server_whose_socket_is_in_pgdata(tmp_path):
         postgres_embedded.verify_basebackup(tmp_path / 'full')
     finally:
         shutil.rmtree(short, ignore_errors=True)
+
+
+def test_restore_in_a_single_transaction_is_all_or_nothing(tmp_postgres, tmp_path):
+    tmp_postgres.create_database('src')
+    tmp_postgres.psql('create table a (id int); create table b (id int);'
+                      ' insert into a values (1); insert into b values (1);', database='src')
+    dump = tmp_postgres.dump(tmp_path / 'src.dump', database='src')
+    for name in ('loose', 'atomic'):
+        tmp_postgres.create_database(name)
+        tmp_postgres.psql('create table b (conflict text);', database=name)
+    with pytest.raises(subprocess.CalledProcessError):
+        tmp_postgres.restore(dump, database='loose', clean=False)
+    assert tmp_postgres.rows("select to_regclass('a') is not null as there", database='loose') == [{'there': True}]
+    with pytest.raises(subprocess.CalledProcessError):
+        tmp_postgres.restore(dump, database='atomic', clean=False, single_transaction=True)
+    assert tmp_postgres.rows("select to_regclass('a') is not null as there", database='atomic') == [{'there': False}]
+
+
+def test_restore_without_owners(tmp_postgres, tmp_path):
+    tmp_postgres.psql('create role alice; create database owned;')
+    tmp_postgres.psql('create table t (id int); alter table t owner to alice;'
+                      ' grant select on t to alice;', database='owned')
+    dump = tmp_postgres.dump(tmp_path / 'owned.dump', database='owned')
+    tmp_postgres.psql('drop database owned; drop role alice; create database owned;')
+    tmp_postgres.restore(dump, database='owned', no_owner=True)
+    assert tmp_postgres.rows("select tableowner from pg_tables where tablename = 't'",
+                             database='owned') == [{'tableowner': 'postgres'}]
+
+
+def test_restore_option_conflicts(tmp_postgres, tmp_path):
+    sql = tmp_path / 'plain.sql'
+    sql.write_text('create table plain (id int); insert into plain values (1); select * from missing;')
+    with pytest.raises(ValueError, match='no_owner'):
+        tmp_postgres.restore(sql, no_owner=True)
+    with pytest.raises(ValueError, match='single_transaction'):
+        tmp_postgres.restore(tmp_path / 'x.dump', jobs=2, single_transaction=True)
+    with pytest.raises(postgres_embedded.PsqlError):
+        tmp_postgres.restore(sql, single_transaction=True)
+    assert tmp_postgres.rows("select to_regclass('plain') is null as gone") == [{'gone': True}]
