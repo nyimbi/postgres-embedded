@@ -210,7 +210,12 @@ with postgres_embedded.get_server(
 ```
 
 `get_uri()`, `get_dsn()` and `env()` all carry the password, so `psql` and the
-drivers work unchanged. Passwords reach `initdb` through a `--pwfile` and reach
+drivers work unchanged.
+
+The generated `pg_hba.conf` trusts every local connection, replication ones
+included, and this build has no TLS. That is fine on a Unix socket or loopback
+and wrong as soon as `host=` widens the listener: use `auth='scram-sha-256'`
+with a password, add rules with `add_hba_entry()`, and keep the server local. Passwords reach `initdb` through a `--pwfile` and reach
 `ALTER ROLE` as a psql variable, never as interpolated SQL or a command-line
 argument.
 
@@ -356,6 +361,10 @@ copies rather than moves, so the old cluster stays readable if you abandon the
 upgrade. The new cluster is initialised to match the old one's data-checksum
 setting, which `pg_upgrade` requires, and both servers get a short socket
 directory so a deep `pgdata` path cannot exceed the Unix socket limit.
+
+This path is tested, not just guarded: CI builds PostgreSQL 17 on the macOS
+lane and runs a real 17 -> 18.6 upgrade when `PG_OLD_BINDIR` points at another
+major's `bin/` (locally: `PG_OLD_BINDIR=/path/to/pg17/bin pytest -k upgrade`).
 
 While a cluster is open, the package stamps its version into
 `pgdata/.postgres-embedded-version`. Upgrading the wheel underneath a *running*
@@ -576,7 +585,7 @@ The goals that justify keeping it separate:
 PostgreSQL 18.6 with the extensions above builds and passes the test suite on
 six targets: Linux x86_64, aarch64 and armv7l, macOS 11+ arm64 and x86_64, and
 Windows AMD64. armv7l (32-bit) runs the dependency-free smoke test instead of
-the full suite. Released wheels are 21–32 MB compressed and 64–98 MB
+the full suite. Released wheels are 22–32 MB compressed and 64–98 MB
 installed; CI prints both numbers per target.
 
 Wheels are attached to GitHub Releases for every target. PyPI publication is

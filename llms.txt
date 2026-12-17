@@ -12,7 +12,14 @@ version and `docs/affordances.md` holds design rationale.
 - One wheel per platform, tag `py3-none-<platform>`: Linux x86_64 / aarch64 / armv7l, macOS 11+ arm64 / x86_64, Windows AMD64.
 - Bundles PostgreSQL 18.6 and 57 extensions. Nothing is compiled at install time; the binaries are in the wheel.
 - The server is a **real out-of-process postmaster**, reached over a Unix socket (POSIX) or `127.0.0.1` (Windows). It is not in-process like SQLite, and it is not a downloader — the binaries are already there.
-- Download 20–30 MB; installed 64–98 MB depending on platform.
+- Download 22–32 MB; installed 64–98 MB depending on platform (the Windows wheel
+  is the largest).
+- Linux wheels are tagged with the manylinux image they are built in:
+  `manylinux_2_28` (x86_64, aarch64) and `manylinux_2_31` (armv7l). pip refuses
+  them on an older glibc. There is no musllinux wheel.
+- Wheels are published on GitHub Releases (github.com/nyimbi/postgres-embedded/
+  releases); PyPI publication is pending. `pip install` from a git checkout
+  installs the Python layer only -- the binaries are a build artifact.
 - Package version mirrors PostgreSQL: `18.6.x` = PostgreSQL 18.6, `x` counts packaging revisions.
 
 ## Install
@@ -194,7 +201,7 @@ Module-level durability helpers:
 postgres_embedded.checksums_enabled(pgdata) -> bool
 postgres_embedded.enable_checksums(pgdata) -> bool      # cluster must be stopped
 postgres_embedded.upgrade_check(pgdata, *, old_bindir, to=None) -> str
-postgres_embedded.upgrade(pgdata, *, old_bindir, to=None, analyze=False) -> Path
+postgres_embedded.upgrade(pgdata, *, old_bindir, to=None, analyze=False) -> Path  # copies; old cluster kept
 postgres_embedded.list_servers() -> list[PostgresServer]
 postgres_embedded.build_info() -> dict
 postgres_embedded.pg_config(name) -> str                # 'pkglibdir', 'pgxs', 'includedir-server', …
