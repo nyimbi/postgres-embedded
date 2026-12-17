@@ -243,6 +243,38 @@ def _chown_tree(path : Path, user : str) -> None:
                      follow_symlinks=False)
 
 
+_BUILTIN_LOCALES = ('C.UTF-8', 'PG_UNICODE_FAST')
+
+
+def _locale_initdb_args(locale : Optional[str], encoding : Optional[str]) -> List[str]:
+    """initdb flags for ``get_server(locale=..., encoding=...)``.
+
+    The default is the builtin provider's ``C.UTF-8``: collation by code point,
+    which no OS or glibc upgrade can redefine, so text indexes stay valid
+    across them. It needs a UTF-8 database, so another encoding falls back to
+    libc ``C``. ``'inherit'`` passes nothing and initdb reads the environment.
+    """
+    # PostgreSQL compares encoding names with punctuation removed, any case.
+    cleaned = re.sub(r'[^0-9a-z]', '', (encoding or 'utf8').lower())
+    utf8 = cleaned in ('utf8', 'unicode')
+    if locale == 'inherit':
+        return []
+    if locale is None:
+        if not utf8:
+            return ['--locale=C']
+        locale = 'C.UTF-8'
+    if locale in _BUILTIN_LOCALES:
+        if not utf8:
+            raise ValueError(
+                f'the builtin locale {locale!r} needs encoding UTF-8, got {encoding!r}; '
+                "pass a libc locale such as locale='C' for another encoding")
+        # LC_COLLATE/LC_CTYPE are pinned too, so nothing collation-related
+        # comes from the caller's environment.
+        return ['--locale-provider=builtin', f'--builtin-locale={locale}',
+                '--lc-collate=C', '--lc-ctype=C']
+    return [f'--locale={locale}']
+
+
 def _quote_dsn_value(part : str) -> str:
     """Quote the value of one ``key=value`` libpq DSN element when needed."""
     key, _, value = part.partition('=')
@@ -1949,7 +1981,8 @@ def get_server(pgdata : Optional[Union[Path, str]] = None,
         profile: ``'durable'`` turns on what a long-lived deployment needs and
             a test does not: log rotation, explicit fsync/full_page_writes/
             synchronous_commit, restart_after_crash, data checksums and a
-            deterministic ``locale='C'`` (see below). Explicit arguments win.
+            deterministic locale (the default, see below). Explicit arguments
+            win.
         preload: extensions to add to ``shared_preload_libraries``, so
             ``preload=['pg_cron']`` is enough instead of knowing the setting.
         port: TCP port to use. On POSIX the server listens on a Unix socket
@@ -1965,9 +1998,13 @@ def get_server(pgdata : Optional[Union[Path, str]] = None,
             PostgreSQL wants. Tests that need two independent servers pass
             ``isolated=True`` (or an explicit pgdata).
         locale, encoding, checksums, auth: ``initdb`` options, applied only when
-            this call creates the cluster. ``locale`` is inherited from the
-            caller's environment when omitted, which makes sort order depend on
-            it; pass ``locale='C'`` for reproducible ordering. ``checksums`` is
+            this call creates the cluster. ``locale`` defaults to PostgreSQL's
+            builtin ``C.UTF-8``: code-point collation that no OS or glibc
+            upgrade can change (``--locale=C`` when ``encoding`` is not
+            UTF-8). ``'C.UTF-8'`` and ``'PG_UNICODE_FAST'`` select builtin
+            locales explicitly, ``'inherit'`` takes the locale from the
+            environment as releases before 18.6.5 did, and any other name is a
+            libc locale. ``checksums`` is
             tri-state: None keeps initdb's default (on since PostgreSQL 18),
             True forces ``--data-checksums``, False forces
             ``--no-data-checksums``. ``auth`` defaults to ``'trust'``;
@@ -1994,8 +2031,6 @@ def get_server(pgdata : Optional[Union[Path, str]] = None,
         settings = {**DURABLE_PROFILE, **settings}
         # Only meaningful at initdb, and only worth having from day one.
         checksums = True
-        if locale is None:
-            locale = 'C'
     if preload:
         wanted = [_preload_name(name) for name in preload]
         current = [part.strip() for part in
@@ -2022,8 +2057,7 @@ def get_server(pgdata : Optional[Union[Path, str]] = None,
 
     initdb_args = [f'--auth={auth or "trust"}', f'--auth-local={auth or "trust"}',
                    f'--encoding={encoding or "utf8"}']
-    if locale is not None:
-        initdb_args.append(f'--locale={locale}')
+    initdb_args.extend(_locale_initdb_args(locale, encoding))
     if checksums is not None:
         initdb_args.append('--data-checksums' if checksums else '--no-data-checksums')
 

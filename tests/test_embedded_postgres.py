@@ -678,9 +678,9 @@ def test_durable_profile_sets_what_a_long_run_needs(tmp_path):
         assert pg.psql('show fsync;', tuples_only=True).strip() == 'on'
         assert pg.psql('show log_rotation_size;', tuples_only=True).strip() == '100MB'
         assert pg.psql('show data_checksums;', tuples_only=True).strip() == 'on'
-        collate = pg.psql("select datcollate from pg_database where datname = 'postgres';",
-                          tuples_only=True).strip()
-        assert collate == 'C'
+        locale = pg.rows("select datlocprovider::text as p, datlocale as l, datcollate as c "
+                         "from pg_database where datname = 'postgres'")[0]
+        assert locale == {'p': 'b', 'l': 'C.UTF-8', 'c': 'C'}
 
 
 def test_durable_profile_yields_to_explicit_settings(tmp_path):
@@ -1309,3 +1309,36 @@ def test_root_owned_cluster_is_handed_to_the_server_user(tmp_path):
             os.chown(os.path.join(root, name), 0, 0, follow_symlinks=False)
     with postgres_embedded.get_server(pgdata, cleanup_mode='delete') as pg:
         assert pg.psql('select id from t;', tuples_only=True).strip() == '1'
+
+
+def test_locale_args_table():
+    from postgres_embedded.postgres_server import _locale_initdb_args as args
+    builtin = ['--locale-provider=builtin', '--builtin-locale=C.UTF-8',
+               '--lc-collate=C', '--lc-ctype=C']
+    assert args(None, None) == builtin
+    assert args(None, 'UTF-8') == builtin
+    assert args(None, 'unicode') == builtin
+    assert args(None, 'latin1') == ['--locale=C']
+    assert args('C.UTF-8', 'utf8') == builtin
+    assert args('PG_UNICODE_FAST', None) == [
+        '--locale-provider=builtin', '--builtin-locale=PG_UNICODE_FAST',
+        '--lc-collate=C', '--lc-ctype=C']
+    assert args('inherit', None) == []
+    assert args('C', None) == ['--locale=C']
+    assert args('en_US.UTF-8', 'latin1') == ['--locale=en_US.UTF-8']
+    with pytest.raises(ValueError, match='UTF-8'):
+        args('C.UTF-8', 'latin1')
+
+
+def test_default_cluster_uses_builtin_c_utf8(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        row = pg.rows("select datlocprovider::text as p, datlocale as l, datcollate as c, "
+                      "upper('é') as u from pg_database where datname = 'postgres'")[0]
+        assert row == {'p': 'b', 'l': 'C.UTF-8', 'c': 'C', 'u': 'É'}
+
+
+def test_locale_inherit_uses_libc(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata', locale='inherit') as pg:
+        provider = pg.psql("select datlocprovider from pg_database where datname = 'postgres';",
+                           tuples_only=True).strip()
+        assert provider == 'c'
