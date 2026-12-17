@@ -17,6 +17,11 @@ install it:
 pip install postgres_embedded-18.6.3-py3-none-macosx_11_0_arm64.whl
 ```
 
+The file is `postgres_embedded-<version>-py3-none-<platform>.whl`, one per
+platform. The Linux wheels carry no `manylinux` tag, so they make no claim
+about a minimum glibc: they are built against manylinux_2_28, and pip will
+install them on older systems without warning.
+
 A wheel carries PostgreSQL and every extension listed below; nothing is
 compiled on install. PyPI publication is pending, after which
 `pip install postgres-embedded` is the short form.
@@ -485,9 +490,9 @@ The goals that justify keeping it separate:
   **Apache AGE** (openCypher graph), and the PGXS tier above.
 
 PostgreSQL 18.6 with the extensions above builds and passes the test suite on
-six targets: Linux x86_64, aarch64 and armv7l (32-bit — it runs the
-dependency-free smoke test instead of the full suite), macOS 11+ arm64 and
-x86_64, and Windows AMD64. Wheels are 20–30 MB compressed and 64–98 MB
+six targets: Linux x86_64, aarch64 and armv7l, macOS 11+ arm64 and x86_64, and
+Windows AMD64. armv7l (32-bit) runs the dependency-free smoke test instead of
+the full suite. Released wheels are 21–32 MB compressed and 64–98 MB
 installed; CI prints both numbers per target.
 
 Wheels are attached to GitHub Releases for every target. PyPI publication is
@@ -545,7 +550,9 @@ PostGIS's configure flags keep the wheel to the vector core:
 `pgbuild/prune_install.py` closes the build: it removes the extension migration
 scripts that cannot run against a cluster this package created, keeping the
 control file and `<ext>--<default_version>.sql` that `CREATE EXTENSION` reads.
-See [Extensions](#extensions).
+`PRUNE_MODE` chooses how much survives: `upgradable` (default) keeps every
+script that leads into the shipped version, `minimal` keeps only the install
+script, `full` keeps everything upstream installed. See [Extensions](#extensions).
 
 Configure flags: `--without-readline --without-icu`. No OpenSSL — the server
 is meant to listen on localhost or a Unix socket.
