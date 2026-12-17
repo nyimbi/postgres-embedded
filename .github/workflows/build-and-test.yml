@@ -164,14 +164,20 @@ jobs:
           pattern: wheels-*
           path: dist/
           merge-multiple: true
-      - name: Create release with wheels
+      - name: Create or update the release with wheels
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" dist/*.whl \
-            --repo "${GITHUB_REPOSITORY}" \
-            --title "${GITHUB_REF_NAME}" \
-            --generate-notes
+          # Idempotent: a re-run for an existing tag must replace the assets,
+          # not fail because the release is already there.
+          if ! gh release view "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release create "${GITHUB_REF_NAME}" \
+              --repo "${GITHUB_REPOSITORY}" \
+              --title "${GITHUB_REF_NAME}" \
+              --generate-notes
+          fi
+          gh release upload "${GITHUB_REF_NAME}" dist/*.whl \
+            --repo "${GITHUB_REPOSITORY}" --clobber
 
   # PyPI through trusted publishing (OIDC): no API token anywhere. PyPI must
   # know this repository, this workflow file and the "pypi" environment as the
