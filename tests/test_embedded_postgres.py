@@ -1295,3 +1295,17 @@ def test_reap_shared_memory_spares_live_servers(tmp_postgres):
     removed = postgres_embedded.reap_shared_memory()
     assert segment not in removed
     assert tmp_postgres.psql('select 1;', tuples_only=True).strip() == '1'
+
+
+@pytest.mark.skipif(platform.system() == 'Windows' or os.geteuid() != 0,
+                    reason='only root runs the server as a separate user')
+def test_root_owned_cluster_is_handed_to_the_server_user(tmp_path):
+    """A cluster written by a root-run tool (a copy, pg_combinebackup) starts."""
+    pgdata = tmp_path / 'pgdata'
+    with postgres_embedded.get_server(pgdata, cleanup_mode='stop') as pg:
+        pg.psql('create table t (id int); insert into t values (1);', on_error_stop=True)
+    for root, dirs, files in os.walk(pgdata):
+        for name in [*dirs, *files]:
+            os.chown(os.path.join(root, name), 0, 0, follow_symlinks=False)
+    with postgres_embedded.get_server(pgdata, cleanup_mode='delete') as pg:
+        assert pg.psql('select id from t;', tuples_only=True).strip() == '1'

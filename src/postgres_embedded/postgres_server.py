@@ -232,6 +232,17 @@ def prepare_pgdata(pgdata : Union[Path, str], expected_major : Optional[int] = N
     return pgdata
 
 
+def _chown_tree(path : Path, user : str) -> None:
+    """Give ``path`` and everything under it to ``user`` (POSIX, as root)."""
+    entry = pwd.getpwnam(user)
+    ensure_prefix_permissions(path)
+    os.chown(path, entry.pw_uid, entry.pw_gid)
+    for root, dirs, files in os.walk(path):
+        for name in [*dirs, *files]:
+            os.chown(os.path.join(root, name), entry.pw_uid, entry.pw_gid,
+                     follow_symlinks=False)
+
+
 def _quote_dsn_value(part : str) -> str:
     """Quote the value of one ``key=value`` libpq DSN element when needed."""
     key, _, value = part.partition('=')
@@ -584,6 +595,14 @@ class PostgresServer:
 
             os.chown(self.pgdata, pwd.getpwnam(self.system_user).pw_uid,
                         pwd.getpwnam(self.system_user).pw_gid)
+            # A cluster written by a root-run tool (pg_basebackup,
+            # pg_combinebackup, a copy) is root-owned below the top level, and
+            # the server could not read it. One stat decides; an ordinary
+            # start does not walk the tree.
+            control = self.pgdata / 'global' / 'pg_control'
+            if (control.exists()
+                    and control.stat().st_uid != pwd.getpwnam(self.system_user).pw_uid):
+                _chown_tree(self.pgdata, self.system_user)
 
         if not (self.pgdata / 'PG_VERSION').exists(): # making a new PGDATA
             # First ensure there are no left-over servers on a previous version of the same pgdata path,
@@ -1330,15 +1349,8 @@ class PostgresServer:
         this process writes (a copied base backup, an archive directory) are
         otherwise root-owned and unreadable or unwritable to the server.
         """
-        if self.system_user is None:
-            return
-        entry = pwd.getpwnam(self.system_user)
-        ensure_prefix_permissions(path)
-        os.chown(path, entry.pw_uid, entry.pw_gid)
-        for root, dirs, files in os.walk(path):
-            for name in [*dirs, *files]:
-                os.chown(os.path.join(root, name), entry.pw_uid, entry.pw_gid,
-                         follow_symlinks=False)
+        if self.system_user is not None:
+            _chown_tree(path, self.system_user)
 
     def archive_to(self, directory : Union[Path, str]) -> Path:
         """Turn on WAL archiving into ``directory`` (restarts the server).
