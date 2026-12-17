@@ -26,6 +26,12 @@ Options:
 ``--pg-template-extension=NAME``
                       install this extension once into a template database
                       that every test database is cloned from; repeatable
+``--pg-migrations=DIR``
+                      apply these migrations (``PostgresServer.migrate``) to
+                      the template once per session
+``--pg-template-sql=PATH``
+                      run this SQL file, or every ``*.sql`` in this directory,
+                      in the template after the migrations; repeatable
 """
 
 from contextlib import suppress
@@ -63,6 +69,15 @@ def pytest_addoption(parser) -> None:
         default=[], metavar='NAME',
         help='install this extension into a template every test database is cloned '
              'from, e.g. postgis; repeatable')
+    group.addoption(
+        '--pg-migrations', dest='pg_migrations', default=None, metavar='DIR',
+        help='apply the *.sql migrations in DIR to the template every test database '
+             'is cloned from')
+    group.addoption(
+        '--pg-template-sql', dest='pg_template_sql', action='append', default=[],
+        metavar='PATH',
+        help='run this SQL file (or every *.sql in this directory) in the template, '
+             'after --pg-migrations; repeatable')
     group.addoption(
         '--pg-dump-on-failure', dest='pg_dump_on_failure', default=None, metavar='DIR',
         help='on failure, write pg_dumpall output and the server log to DIR')
@@ -113,15 +128,27 @@ def pg(request) -> PostgresServer:
 def pg_template(request, pg: PostgresServer) -> str:
     """Template database every test database is cloned from.
 
-    ``template0`` unless ``--pg-template-extension`` asked for extensions: they
-    are installed once here rather than once per test, so a test still gets an
-    isolated database for the price of a file copy.
+    ``template0`` unless an option asks for more: extensions, migrations and
+    SQL are applied once here rather than once per test, so a test still gets
+    an isolated database for the price of a copy. The template is rebuilt at
+    every session start, so a persistent ``--pgdata`` never serves a schema
+    from an older run.
     """
     extensions = request.config.getoption('pg_template_extension')
-    if not extensions:
+    migrations = request.config.getoption('pg_migrations')
+    sql_paths = request.config.getoption('pg_template_sql')
+    if not (extensions or migrations or sql_paths):
         return 'template0'
-    pg.create_database(_TEMPLATE_NAME, template='template0', if_not_exists=True)
-    pg.create_extensions(extensions, database=_TEMPLATE_NAME)
+    pg.drop_database(_TEMPLATE_NAME, if_exists=True, force=True)
+    pg.create_database(_TEMPLATE_NAME, template='template0')
+    if extensions:
+        pg.create_extensions(extensions, database=_TEMPLATE_NAME)
+    if migrations:
+        pg.migrate(migrations, database=_TEMPLATE_NAME)
+    for item in sql_paths:
+        path = Path(item)
+        for script in (sorted(path.glob('*.sql')) if path.is_dir() else [path]):
+            pg.psql(script.read_text(), database=_TEMPLATE_NAME)
     return _TEMPLATE_NAME
 
 

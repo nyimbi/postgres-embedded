@@ -425,6 +425,7 @@ class PostgresServer:
         self._conn = None
         self._conn_pid : Optional[int] = None
         self._conn_lock = threading.Lock()
+        self._clone_ok : Optional[bool] = None
 
         atexit.register(self._cleanup)
         with self._lock:
@@ -1209,6 +1210,106 @@ class PostgresServer:
                          'database': target, 'command': command})
         return jobs
 
+    #: Below this size a plain CREATE DATABASE (WAL_LOG) is as fast as a clone
+    #: and skips FILE_COPY's checkpoints.
+    _CLONE_THRESHOLD_BYTES = 64 * 1024 * 1024
+
+    def branch(self, name : str, *, source : str = 'postgres', method : str = 'auto',
+               replace : bool = False, terminate : bool = False) -> Database:
+        """Create database ``name`` as a copy of ``source``. Returns it.
+
+        Args:
+            method: ``'auto'`` clones the files (``FILE_COPY`` with
+                ``file_copy_method=clone``) when ``source`` is at least 64 MB
+                and the platform offers cloning, otherwise uses PostgreSQL's
+                default strategy; a clone that fails at run time (macOS off
+                APFS) falls back to it. ``'clone'`` insists on cloning and
+                raises where it is not offered (Windows). ``'wal_log'`` always
+                uses the default. On APFS, btrfs and XFS a clone shares blocks
+                until they change, so a large branch is near-instant.
+            replace: drop an existing ``name`` first.
+            terminate: end other sessions connected to ``source``, which would
+                otherwise block the copy. Without it, connected sessions raise
+                ``ValueError`` naming them. The package's own cached
+                :meth:`execute` connection is closed regardless.
+        """
+        if method not in ('auto', 'clone', 'wal_log'):
+            raise ValueError(f"method must be 'auto', 'clone' or 'wal_log', got {method!r}")
+        if name == source:
+            raise ValueError('a branch needs a name different from its source')
+        if method == 'clone' and not self._clone_available():
+            raise ValueError('cloning is not offered on this platform (file_copy_method=clone); '
+                             "use method='auto' or 'wal_log'")
+        if source == 'postgres':
+            self._close_cached_connection()
+        # CREATE DATABASE fails while anyone, this session included, is
+        # connected to the template, so it runs from another database.
+        maintenance = 'template1' if source == 'postgres' else 'postgres'
+        probe = self.rows(
+            "select (select count(*) from pg_database where datname = :'src') as source_exists, "
+            "(select count(*) from pg_database where datname = :'dst') as target_exists, "
+            "coalesce((select pg_database_size(oid) from pg_database "
+            "where datname = :'src'), 0) as size, "
+            "coalesce((select json_agg(pid || ' (' || coalesce(nullif(application_name, ''), "
+            "'unnamed') || ')') from pg_stat_activity where datname = :'src' "
+            "and pid <> pg_backend_pid()), '[]') as sessions",
+            variables={'src': source, 'dst': name}, database=maintenance)[0]
+        if not probe['source_exists']:
+            raise ValueError(f'source database {source!r} does not exist')
+        if probe['target_exists']:
+            if not replace:
+                raise ValueError(f'database {name!r} already exists; pass replace=True to '
+                                 'drop it first')
+            self.drop_database(name, force=True)
+        if probe['sessions']:
+            if not terminate:
+                raise ValueError(
+                    f'{source!r} has other sessions connected, which block the copy: '
+                    f'{", ".join(probe["sessions"])}. Close them, or pass terminate=True')
+            self.psql("select pg_terminate_backend(pid) from pg_stat_activity "
+                      "where datname = :'src' and pid <> pg_backend_pid();",
+                      variables={'src': source}, database=maintenance, tuples_only=True)
+            deadline = time.time() + 10
+            while time.time() < deadline and self.psql(
+                    "select count(*) from pg_stat_activity where datname = :'src' "
+                    "and pid <> pg_backend_pid();", variables={'src': source},
+                    database=maintenance, tuples_only=True).strip() != '0':
+                time.sleep(0.05)
+
+        create = f'CREATE DATABASE {_quote_ident(name)} TEMPLATE {_quote_ident(source)}'
+        clone = method == 'clone' or (
+            method == 'auto' and probe['size'] >= self._CLONE_THRESHOLD_BYTES
+            and self._clone_available())
+        if clone:
+            try:
+                self.psql(f'set file_copy_method = clone; {create} STRATEGY FILE_COPY;',
+                          database=maintenance)
+                return Database(self, name)
+            except PsqlError:
+                if method == 'clone':
+                    raise
+                _logger.info('cloning %s failed; copying it instead', source)
+        self.psql(f'{create};', database=maintenance)
+        return Database(self, name)
+
+    def _clone_available(self) -> bool:
+        """Whether this build and platform offer file_copy_method=clone."""
+        if self._clone_ok is None:
+            try:
+                self.psql('set file_copy_method = clone;')
+                self._clone_ok = True
+            except PsqlError:
+                self._clone_ok = False
+        return self._clone_ok
+
+    def _close_cached_connection(self) -> None:
+        with self._conn_lock:
+            if self._conn is not None and self._conn_pid == os.getpid():
+                with contextlib.suppress(Exception):
+                    self._conn.close()
+            self._conn = None
+            self._conn_pid = None
+
     def database_exists(self, name : str) -> bool:
         """Whether a database with this name exists."""
         out = self.psql("select 1 from pg_database where datname = :'name';",
@@ -1233,7 +1334,11 @@ class PostgresServer:
         to give each test its own isolation without restarting the server.
         """
         name = f'{prefix}_{uuid.uuid4().hex[:12]}'
-        self.create_database(name, template=template)
+        if template == 'template0':
+            self.create_database(name, template=template)
+        else:
+            # branch() clones a large template and names what blocks the copy.
+            self.branch(name, source=template)
         try:
             yield Database(self, name)
         finally:

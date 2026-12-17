@@ -1,3 +1,4 @@
+import contextlib
 import pytest
 import postgres_embedded
 import subprocess
@@ -1646,3 +1647,83 @@ def test_migrate_is_safe_under_concurrency(tmp_postgres, tmp_path):
     assert not errors
     assert sorted(name for applied in results for name in applied) == ['001.sql', '002.sql']
     assert tmp_postgres.rows('select count(*) as n from c') == [{'n': 1}]
+
+
+def test_branch_copies_and_isolates(tmp_postgres):
+    tmp_postgres.create_database('app')
+    tmp_postgres.psql('create table t (id int); insert into t values (1);', database='app')
+    dev = tmp_postgres.branch('app_dev', source='app')
+    assert isinstance(dev, postgres_embedded.Database) and dev.name == 'app_dev'
+    dev.psql('insert into t values (2);')
+    assert tmp_postgres.rows('select count(*) as n from t', database='app') == [{'n': 1}]
+    assert tmp_postgres.rows('select count(*) as n from t', database='app_dev') == [{'n': 2}]
+    with pytest.raises(ValueError, match='replace=True'):
+        tmp_postgres.branch('app_dev', source='app')
+    tmp_postgres.branch('app_dev', source='app', replace=True)
+    assert tmp_postgres.rows('select count(*) as n from t', database='app_dev') == [{'n': 1}]
+    with pytest.raises(ValueError, match='does not exist'):
+        tmp_postgres.branch('x', source='no_such_db')
+
+
+def test_branch_refuses_a_connected_source_unless_told(tmp_postgres):
+    tmp_postgres.create_database('busy')
+    other = tmp_postgres.connect(database='busy')
+    try:
+        with pytest.raises(ValueError, match='terminate=True'):
+            tmp_postgres.branch('busy_copy', source='busy')
+        tmp_postgres.branch('busy_copy', source='busy', terminate=True)
+        assert tmp_postgres.database_exists('busy_copy')
+    finally:
+        with contextlib.suppress(Exception):
+            other.close()
+
+
+def test_branch_of_postgres_closes_its_own_cached_connection(tmp_postgres):
+    tmp_postgres.execute('create table cached (id int)')
+    copy = tmp_postgres.branch('postgres_copy')         # source defaults to postgres
+    assert copy.psql("select to_regclass('cached') is not null;", tuples_only=True).strip() == 't'
+    assert tmp_postgres.execute('select 1 as one') == [{'one': 1}]   # reconnects
+
+
+def test_branch_by_clone_where_offered(tmp_postgres):
+    if not tmp_postgres._clone_available():
+        with pytest.raises(ValueError, match='clone'):
+            tmp_postgres.branch('c', method='clone')
+        return
+    tmp_postgres.create_database('src')
+    tmp_postgres.psql('create table t as select 1 as id;', database='src')
+    tmp_postgres.branch('cloned', source='src', method='clone')
+    assert tmp_postgres.rows('select id from t', database='cloned') == [{'id': 1}]
+
+
+def test_pytest_plugin_builds_the_template_from_migrations_and_sql(tmp_path):
+    migrations = tmp_path / 'migrations'
+    migrations.mkdir()
+    (migrations / '001.sql').write_text('create table accounts (id int);')
+    seed = tmp_path / 'seed.sql'
+    seed.write_text('insert into accounts values (1), (2);')
+    tests = tmp_path / 'test_schema.py'
+    tests.write_text(
+        'def test_a(pg_database):\n'
+        '    assert pg_database.psql("select count(*) from accounts;", tuples_only=True).strip() == "2"\n'
+        'def test_b(pg_database):\n'
+        '    pg_database.psql("delete from accounts;")\n'
+        'def test_c(pg_database):\n'
+        '    assert pg_database.psql("select count(*) from accounts;", tuples_only=True).strip() == "2"\n')
+    pgdata = tmp_path / 'pgdata'
+
+    def session(*extra):
+        return subprocess.run(
+            [sys.executable, '-m', 'pytest', '-q', '-p', 'no:cacheprovider', '-p', 'no:randomly',
+             str(tests), f'--pgdata={pgdata}', '--pg-cleanup-mode=stop',
+             f'--pg-migrations={migrations}', f'--pg-template-sql={seed}', *extra],
+            capture_output=True, text=True, cwd=tmp_path)
+
+    first = session()
+    assert first.returncode == 0, first.stdout + first.stderr
+    (migrations / '002.sql').write_text('alter table accounts add column name text;')
+    tests.write_text(tests.read_text() + (
+        'def test_d(pg_database):\n'
+        '    pg_database.psql("select name from accounts;")\n'))
+    second = session('--pg-cleanup-mode=delete')
+    assert second.returncode == 0, second.stdout + second.stderr
