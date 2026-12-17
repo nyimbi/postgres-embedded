@@ -60,7 +60,7 @@ get_server(
 | `pgdata` | Data directory. Omitted = a fresh temp directory that is deleted on exit. |
 | `cleanup_mode` | `'auto'` (delete when ephemeral, stop when `pgdata` given), `'stop'`, `'delete'`, or `None` (leave running). |
 | `config` | PostgreSQL settings applied at start: `{'shared_preload_libraries': 'pg_cron', 'max_connections': '200'}`. |
-| `profile` | `'durable'` — log rotation into `pgdata/pg_log`, explicit `fsync`/`full_page_writes`/`synchronous_commit`, `restart_after_crash`, data checksums, `locale='C'`. Explicit arguments win. |
+| `profile` | `'durable'` — log rotation into `pgdata/pg_log`, explicit `fsync`/`full_page_writes`/`synchronous_commit`, `restart_after_crash`, data checksums. Explicit arguments win. |
 | `preload` | Extensions to add to `shared_preload_libraries`, e.g. `['pg_cron']`. Aliases resolve. |
 | `port` / `host` | `host` turns on TCP and makes `get_uri()` return a TCP URI. `port` is range-checked and refused if busy. |
 | `socket_dir` | Where the Unix socket lives, when the default path is too long. |
@@ -70,7 +70,7 @@ get_server(
 Cluster-creation semantics for agents:
 
 - `auth` other than `'trust'` (e.g. `'scram-sha-256'`) **requires** `password`; `initdb` refuses otherwise and this raises `ValueError`.
-- `locale` is inherited from the caller's `LANG` when omitted, so sort order and text-index behaviour vary by machine. Pass `locale='C'` for reproducible ordering.
+- `locale=None` (default, from 18.6.5) creates the cluster with the builtin `C.UTF-8` locale: code-point collation, identical on every machine and immune to glibc upgrades. `'inherit'` takes `LANG` as older releases did; `'C.UTF-8'`/`'PG_UNICODE_FAST'` are builtin (UTF-8 only); any other name is a libc locale. Code-point order is not dictionary order (`'B' < 'a'`).
 - `checksums` is tri-state: `None` keeps initdb's default (**on** since PostgreSQL 18), `True` forces it, `False` opts out.
 - `initdb` options are ignored (with a warning) when the cluster already exists.
 
@@ -178,12 +178,18 @@ postgres_embedded.get_extension_path('vector')          # …/share/extension/ve
 Backup and verification:
 
 ```python
-pg.dump(path, *, database=None, format='custom', extra_args=None)   # custom|plain|tar|directory
+pg.dump(path, *, database=None, format='custom', extra_args=None, jobs=None)
+                                          # custom|plain|tar|directory; jobs>1 needs directory
 pg.dump_sql(*, database=None, schema_only=False, data_only=False)   # str
 pg.dumpall(path)                                                    # every database + roles
-pg.restore(path, *, database=None, clean=True, extra_args=None)
+pg.restore(path, *, database=None, clean=True, extra_args=None, jobs=None)   # jobs>1: not .sql
 pg.backup(directory, *, retention=7)      # per-database dumps + globals.sql + manifest.json
 pg.verify_backup(path)                    # restores into a throwaway cluster → {database: tables}
+pg.basebackup(directory, *, checkpoint='fast', incremental=None, wal_summaries=True)
+                                          # physical; incremental= earlier backup dir or its backup_manifest
+postgres_embedded.combine_backups([full, inc1, inc2], output)   # any order; one full; copy mode
+postgres_embedded.verify_basebackup(path)  # pg_verifybackup; raises BackupVerificationError
+postgres_embedded.move_pgdata(src, dst, *, verify=True)         # stopped cluster; rename or checked copy
 ```
 
 Operations and identity:
@@ -264,7 +270,11 @@ Read these before designing around the package.
 12. **A source checkout must be built.** Import works without binaries, but every call that starts a server raises `FileNotFoundError` with a "run `make`" hint until the tree exists.
 Errors: `EmbeddedPostgresError` is the base; `NotBuiltError` (FileNotFoundError),
 `ExtensionNotBundledError` and `PortInUseError` (ValueError),
-`UpgradeRequiredError` (RuntimeError) subclass both it and the builtin.
+`UpgradeRequiredError` and `BackupVerificationError` (RuntimeError) subclass
+both it and the builtin.
+
+15. **Incremental backups need WAL summaries since the parent.** `basebackup()` enables `summarize_wal` itself; summaries expire after `wal_summary_keep_time` (10 days), after which take a new full backup. `restore_to_point()` needs a full or combined backup, never an incremental.
+16. **`move_pgdata()` only moves stopped clusters** that no process holds, and refuses destinations under the throwaway root, where `reap()` deletes.
 
 13. **Do not fork after `get_server()`.** Handles and the inter-process lock are per-process; create the server after forking or in a supervisor process.
 14. **Upgrading the wheel under a running server replaces mapped binaries.** Stop first. A package-version stamp in `pgdata` logs a warning on the next start if it changed.

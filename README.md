@@ -235,6 +235,8 @@ with pg.new_database() as db:      # a uniquely named database, dropped afterwar
 
 pg.dump("app.dump", database="app")       # bundled pg_dump, custom format
 pg.restore("app.dump", database="app")    # pg_restore, or psql for a .sql file
+pg.dump("app.d", database="app", format="directory", jobs=4)   # parallel dump
+pg.restore("app.d", database="copy", jobs=4)                    # parallel restore
 pg.dump_sql(schema_only=True)             # a dump as a string
 pg.load_sql(sql); pg.execute_file("seed.sql")
 pg.dumpall("cluster.sql")                 # every database plus roles
@@ -359,7 +361,7 @@ existing one:
 
 ```python
 with postgres_embedded.get_server(
-    locale="C",          # byte-order collation, independent of $LANG
+    locale=None,         # the default: builtin C.UTF-8, see below
     encoding="utf8",     # the default
     checksums=True,      # True / False / None (None = PostgreSQL 18's default: on)
     auth="trust",        # the default; see the next section
@@ -367,12 +369,27 @@ with postgres_embedded.get_server(
     ...
 ```
 
-**Set `locale` deliberately.** When omitted, the cluster inherits the caller's
-`LANG`. A laptop and a CI runner can then sort text differently, and on Linux a
-glibc upgrade can change collation rules under text indexes built with the old
-ones, which silently corrupts index order. `locale="C"` is byte order, which no
-OS upgrade redefines. The default is left as inherited only for compatibility
-with existing users; `profile="durable"` sets `C`.
+**The default locale is PostgreSQL's builtin `C.UTF-8`** (from 18.6.5). Text
+sorts by Unicode code point, which no OS or glibc upgrade can change, so text
+indexes stay valid across system upgrades and a laptop and a CI runner sort
+identically. Case mapping and regex character classes (`upper()`, `ILIKE`,
+`[[:alpha:]]`) are Unicode-aware and follow PostgreSQL's own tables, which
+change only with a PostgreSQL major; `pg_upgrade` lists anything affected.
+Messages, number and date formats still follow the environment.
+
+| `locale=` | result |
+|---|---|
+| `None` (default) | builtin `C.UTF-8`; libc `C` if `encoding` is not UTF-8 |
+| `"C.UTF-8"`, `"PG_UNICODE_FAST"` | that builtin locale (UTF-8 only) |
+| `"inherit"` | the environment's `LANG`, as releases up to 18.6.4 did |
+| any other name, e.g. `"C"`, `"de_DE.UTF-8"` | that libc locale |
+
+Code-point order is not dictionary order: `'B' < 'a'`, and `'é'` sorts after
+`'z'`. For human-facing ordering, sort with an explicit libc collation, for
+example `ORDER BY name COLLATE "de_DE"` where the OS provides that locale
+(`select collname from pg_collation` lists them), or create the cluster with a libc
+locale and accept that an OS upgrade may require `REINDEX`. Existing clusters
+keep the locale they were created with.
 
 ## Authentication and network exposure
 
@@ -556,7 +573,8 @@ with postgres_embedded.get_server("/srv/app/pgdata", profile="durable") as pg:
 It sets log rotation (daily or 100 MB, into `pgdata/pg_log`; an unrotated log
 is the ordinary way a long-lived server fills its disk), explicit `fsync`,
 `full_page_writes` and `synchronous_commit`, `restart_after_crash`, data
-checksums and `locale="C"`. Explicit arguments and `config=` still win.
+checksums. Explicit arguments and `config=` still win. The default locale is
+already deterministic, so the profile no longer changes it.
 
 ### Health and disk
 
@@ -615,6 +633,37 @@ restored = pg.restore_to_point(base, "2026-12-17 11:59:00+00",
 timestamp, promotes, and returns the running restored server. Tested on Linux
 and macOS; the Windows `archive_command` is written but untested.
 
+### Incremental backups
+
+A full base backup copies the whole cluster. An incremental one holds only
+the blocks changed since an earlier backup, so frequent physical backups stay
+small:
+
+```python
+full = pg.basebackup("/srv/base/mon")                        # full
+tue = pg.basebackup("/srv/base/tue", incremental=full)       # changes since Monday
+wed = pg.basebackup("/srv/base/wed", incremental=tue)        # changes since Tuesday
+
+postgres_embedded.verify_basebackup(wed)     # pg_verifybackup; raises BackupVerificationError
+restored = postgres_embedded.combine_backups([full, tue, wed], "/srv/restore/wed")
+with postgres_embedded.get_server(restored) as pg2:    # or restore_to_point(restored, ...)
+    ...
+```
+
+Incremental backups need WAL summaries reaching back to the parent backup.
+`basebackup()` turns on `summarize_wal` (a reload, not a restart) before the
+first backup it takes, so every full backup can start a chain; pass
+`wal_summaries=False` to leave the setting alone. PostgreSQL keeps summaries
+for `wal_summary_keep_time`, 10 days by default: an incremental whose parent
+is older fails, and the fix is a new full backup.
+
+`combine_backups` accepts the chain in any order (it sorts by WAL position),
+needs exactly one full backup, copies rather than links so the inputs stay
+usable, and needs no running server. `restore_to_point` refuses an
+incremental backup and points you here. Take a new full backup after
+`enable_checksums()`: `pg_combinebackup` does not recompute page checksums
+across a change of checksum state.
+
 ### Data checksums
 
 PostgreSQL 18 creates clusters with checksums on. A cluster made with
@@ -653,6 +702,23 @@ opened by a different one. `ALTER EXTENSION ... UPDATE` across wheel versions
 is not yet tested.
 
 ## Housekeeping and troubleshooting
+
+**Moving a data directory.** A stopped cluster can move with one call:
+
+```python
+postgres_embedded.move_pgdata("/srv/app/pgdata", "/mnt/bigdisk/pgdata")
+```
+
+On one filesystem it is a rename. Across filesystems it copies (keeping
+symlinks, modes and, as root, owners), fsyncs, compares file lists and sizes,
+checks every page checksum with `pg_checksums` when the cluster has them
+(`verify=False` skips that read), and only then deletes the source; a failed
+copy leaves the source untouched and no partial destination. It refuses a
+running or open cluster, a non-empty destination, a destination inside the
+source or under the throwaway root (where `reap()` would delete it), and a
+tablespace stored inside the cluster. If `postgresql.auto.conf` mentions the
+old path, for example an archive directory inside it, it logs a warning so you
+can update that setting.
 
 **Leftover throwaway servers.** A process killed with `SIGKILL` cannot clean
 up, and its server keeps running. List and remove them:
@@ -704,6 +770,7 @@ with `mkdir` to avoid this.
 | `UpgradeRequiredError` | the data directory belongs to a different PostgreSQL major |
 | `ExtensionNotBundledError` | `create_extension` names something the wheel does not carry |
 | `PortInUseError` | the requested TCP port is taken |
+| `BackupVerificationError` | `verify_basebackup` found a damaged or incomplete base backup |
 
 Invalid arguments raise `ValueError`; a failed server binary raises
 `subprocess.CalledProcessError` with its output. For a bug report, include
@@ -714,7 +781,7 @@ Invalid arguments raise `ValueError`; a failed server binary raises
 | limitation | why | workaround |
 |---|---|---|
 | No TLS | built `--without-openssl` to keep the wheel small and portable | stay on socket or loopback, or front it with a TLS proxy or SSH tunnel |
-| No ICU collations | built `--without-icu` | `locale="C"` or a libc locale |
+| No ICU collations | built `--without-icu` | the default builtin `C.UTF-8`, or a libc collation for dictionary order |
 | No readline in the bundled `psql` | built `--without-readline` | use a system `psql` for interactive work |
 | No musl (Alpine) wheels | GEOS, PROJ and AGE would need a second toolchain | a glibc base image |
 | Single node | no replication management | use a managed or replicated PostgreSQL |
