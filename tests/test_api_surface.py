@@ -303,3 +303,95 @@ def test_platform_tag_is_pinned_only_for_linux(monkeypatch):
 
     monkeypatch.setenv('PG_MANYLINUX_TAG', '')
     assert wheel_tag.platform_tag('linux_x86_64') == 'linux_x86_64'
+
+
+# -- text helpers ------------------------------------------------------------
+
+def test_html_to_text_drops_scripts_and_keeps_paragraphs():
+    html = ('<h1>Title</h1><p>First <b>para</b>.</p>'
+            '<script>evil()</script><style>p{}</style><p>Second</p>')
+    from postgres_embedded.text import html_to_text
+    assert html_to_text(html) == 'Title\n\nFirst para.\n\nSecond'
+
+
+def test_chunk_text_overlaps_and_covers():
+    from postgres_embedded.text import chunk_text
+    text = ' '.join(f'word{i}' for i in range(20))
+    chunks = chunk_text(text, size=10, overlap=2, unit='words')
+    assert all(len(chunk.split()) <= 10 for chunk in chunks)
+    assert chunks[0].endswith('word9')
+    assert chunks[1].startswith('word8')      # 2 words of overlap
+
+
+def test_chunk_text_does_not_split_words_in_char_mode():
+    from postgres_embedded.text import chunk_text
+    text = 'alpha beta gamma delta epsilon zeta eta theta'
+    for chunk in chunk_text(text, size=12, overlap=3):
+        assert all(word in text.split() for word in chunk.split())
+
+
+@pytest.mark.parametrize('kwargs', [{'size': 0}, {'size': 10, 'overlap': 10},
+                                   {'size': 10, 'overlap': -1}, {'unit': 'tokens'}])
+def test_chunk_text_rejects_bad_arguments(kwargs):
+    from postgres_embedded.text import chunk_text
+    with pytest.raises(ValueError):
+        chunk_text('some text', **kwargs)
+
+
+def test_chunk_text_empty_input():
+    from postgres_embedded.text import chunk_text
+    assert chunk_text('') == []
+
+
+# -- web helpers (against a local HTTP server, no network) -------------------
+
+@pytest.fixture
+def served(tmp_path):
+    import http.server, threading, functools
+    (tmp_path / 'page.html').write_bytes(
+        b'<html><body><h1>Hi</h1><script>x()</script><p>Body text</p></body></html>')
+    (tmp_path / 'sitemap.xml').write_text(
+        '<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        '<url><loc>https://example.test/a</loc></url>'
+        '<url><loc>https://example.test/b</loc></url></urlset>')
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(tmp_path))
+    server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield f'http://127.0.0.1:{server.server_address[1]}'
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def test_fetch_page_returns_text_etag_and_hash(served):
+    from postgres_embedded.web import fetch_page
+    page = fetch_page(f'{served}/page.html')
+    assert page.status == 200
+    assert page.content_type == 'text/html'
+    assert 'Body text' in page.text and 'x()' not in page.text
+    assert page.html is not None
+    assert page.content_hash and page.headers
+
+
+def test_fetch_page_conditional_get(served):
+    from postgres_embedded.web import fetch_page
+    first = fetch_page(f'{served}/page.html')
+    second = fetch_page(f'{served}/page.html', etag=first.etag,
+                        last_modified=first.last_modified)
+    assert second.status in (200, 304)
+    if second.not_modified:
+        assert second.text is None
+
+
+def test_fetch_page_rejects_non_http():
+    from postgres_embedded.web import fetch_page
+    with pytest.raises(ValueError, match='http'):
+        fetch_page('file:///etc/passwd')
+
+
+def test_fetch_sitemap_lists_locations(served):
+    from postgres_embedded.web import fetch_sitemap
+    assert fetch_sitemap(f'{served}/sitemap.xml') == [
+        'https://example.test/a', 'https://example.test/b']

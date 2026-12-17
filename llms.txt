@@ -107,6 +107,43 @@ pg.create_extensions(['pgvector', 'h3-pg'])                      # {'pgvector': 
 pg.installed_extensions(*, database=None)                        # {'plpgsql': '1.0', 'vector': '0.8.6'}
 ```
 
+Documents and search (needs the pgvector extension; see `create_vector_store`):
+
+```python
+pg.create_vector_store(table='documents', *, dimensions=384, metric='cosine',
+                       index='hnsw', hybrid=True) -> str    # idempotent, checks dims
+pg.vector_store_info(table='documents')                     # dims, rows, indexes, metric, size
+pg.store_document(*, text, url=None, title=None, metadata=None, embedding=None) -> str
+pg.store_documents(rows, *, batch=500) -> int               # dedupes on content_hash
+pg.seen_urls(urls) -> set[str]
+pg.embed_and_store(embedder, rows, *, column='content', batch=32) -> int
+pg.semantic_search(embedding, *, limit=10, where=None, ef_search=None)
+pg.hybrid_search(query_text, embedding, *, limit=10, rrf_k=60, candidates=50, where=None)
+pg.search(query, embedder, *, mode='hybrid')
+pg.reindex_vector(table); pg.vacuum_vector(table)
+pg.schedule_maintenance(table, *, cron='0 4 * * *') -> int   # ANALYZE via pg_cron
+```
+
+AGE graph helpers (the wheel bundles Apache AGE):
+
+```python
+pg.create_graph(name); pg.graph_exists(name); pg.graph_labels(name) -> {label: count}
+pg.cypher(graph, query, columns='(v agtype)') -> list[str]
+```
+
+Pure helpers, no server needed:
+
+```python
+postgres_embedded.html_to_text(html) -> str
+postgres_embedded.chunk_text(text, *, size=1000, overlap=200, unit='chars') -> list[str]
+postgres_embedded.fetch_page(url, *, timeout=20, etag=None, last_modified=None) -> FetchedPage
+postgres_embedded.fetch_sitemap(url) -> list[str]
+```
+
+`documents` is shaped like Semantica's `PgVectorStore` table (`id`, `vector`,
+`metadata`, `created_at`), because that store refuses to create the extension
+itself.
+
 Scheduling with pg_cron (one scheduler database per cluster; jobs for other
 databases are dispatched with `cron.schedule_in_database`):
 
@@ -225,6 +262,7 @@ A fork of [embedded-postgres](https://github.com/kainpl/embedded-postgres) (Apac
 
 ## Where to read more
 
+- [docs/vector-search.md](docs/vector-search.md) - model choice, indexing, filtered search.
 - [README.md](README.md) — narrative guide, per-platform sizes, build recipe.
 - [docs/affordances.md](docs/affordances.md) — why the API looks like this, and what is deliberately missing.
 - [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) — licences of everything bundled.

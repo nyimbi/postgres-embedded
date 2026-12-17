@@ -7,3 +7,7 @@ from .postgres_server import (
     Database, PostgresServer, checksums_enabled, enable_checksums, get_server,
     list_servers, prepare_pgdata, upgrade, upgrade_check,
 )
+# Importing these attaches their methods to PostgresServer.
+from . import graph, vector
+from .text import chunk_text, html_to_text
+from .web import FetchedPage, fetch_page, fetch_sitemap

@@ -477,16 +477,51 @@ with postgres_embedded.get_server(preload=["pg_cron"]) as pg:
 scheduler database rather than relaying pg_cron's message, and `schedule`
 explains the missing preload if pg_cron is not enabled.
 
-## Vector search
+## Vector search and documents
 
-pgvector ships in the wheel (`create_extension("pgvector")`), so the server
-side needs nothing else. The model runs in your application: `bge-small-en-v1.5`
-(384 dims) is the sane starting point, and HNSW indexes on `vector(n)` top out
-at **2000 dimensions** -- beyond that use `halfvec` or Matryoshka truncation.
+pgvector ships in the wheel, and the Python layer can run the database side of
+a store -> chunk -> embed -> search pipeline. The model runs in your
+application: `bge-small-en-v1.5` (384 dims) is the sane starting point, and
+HNSW indexes on `vector(n)` top out at **2000 dimensions** -- beyond that use
+`halfvec` or Matryoshka truncation.
+
+```python
+import postgres_embedded as ep
+
+with ep.get_server() as pg:
+    pg.create_vector_store("documents", dimensions=384)   # vector + tsv + indexes
+    pg.store_document(text=page.text, url=page.final_url, embedding=vector)
+    pg.store_documents(more_rows)
+    pg.semantic_search(query_vector, limit=5, where={"source": "docs"})
+    pg.hybrid_search("turtle", query_vector, limit=5)      # RRF of text + vector
+```
+
+`embed_and_store(embedder, rows)` takes any `Callable[[list[str]], list[list[float]]]`
+and checks the dimensions against the table before writing.
+
+Downloading and chunking are stdlib helpers, no server needed:
+
+```python
+from postgres_embedded import fetch_page, fetch_sitemap, html_to_text, chunk_text
+
+page = fetch_page(url, etag=previous.etag)      # 304 returns page.not_modified
+urls = fetch_sitemap("https://example.com/sitemap.xml")
+chunks = chunk_text(page.text, size=1200, overlap=200)
+```
+
+Apache AGE is bundled too, so a graph can live beside the vectors:
+
+```python
+pg.create_graph("social")
+pg.cypher("social", "CREATE (:Person {name: 'ada'})-[:KNOWS]->(:Person {name: 'alan'})")
+pg.cypher("social", "MATCH (p:Person) RETURN p.name", columns="(name agtype)")
+pg.graph_labels("social")                      # {'Person': 2, 'KNOWS': 1, ...}
+```
 
 Filtered queries need `hnsw.iterative_scan = relaxed_order` on 0.8, or HNSW
-silently returns fewer rows than match. Model shortlist, schema, index tuning
-and the binary-quantization prefilter: [docs/vector-search.md](docs/vector-search.md).
+silently returns fewer rows than match -- `semantic_search(where=...)` sets it
+for you. Model shortlist, schema, index tuning and the binary-quantization
+prefilter: [docs/vector-search.md](docs/vector-search.md).
 
 ## Building an extension against the wheel
 

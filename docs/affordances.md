@@ -37,6 +37,23 @@ Two things this pass corrected in the plan:
   at `pgdata/pg_log`, and `log_path`/`log_text`/`health()` follow the collector
   when it is on.
 
+## Pipeline pass (2026-12-17)
+
+Implemented as `vector.py`, `text.py`, `web.py` and `graph.py`: vector-store
+provisioning and search (semantic, hybrid RRF, filtered), document storage
+with content-hash dedupe, batched embedding, stdlib fetch/chunk/HTML-to-text,
+and AGE graph helpers.
+
+Two things the work established:
+
+- **Semantica's `PgVectorStore` refuses to create the extension** ("do NOT
+  auto-create"), so `create_vector_store` is the missing half of that
+  integration; the table uses its column names.
+- **AGE needs `LOAD 'age'` in a fresh session.** Its parser hook is installed
+  only when the library is loaded, so the first `cypher()` call of a session
+  fails with "unhandled cypher(cstring) function call" otherwise -- and since
+  psql exits 0 on SQL errors, it fails *silently* unless `ON_ERROR_STOP` is on.
+
 ## Identity pass (2026-12-16)
 
 `auth='scram-sha-256'` was unusable: initdb refuses password authentication

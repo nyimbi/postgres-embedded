@@ -897,3 +897,149 @@ def test_schedule_explains_missing_pg_cron(tmp_path):
     with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         with pytest.raises(ValueError, match='preload'):
             pg.schedule('job', '* * * * *', 'select 1')
+
+
+# -- vector store ------------------------------------------------------------
+
+def test_create_vector_store_and_info(tmp_postgres):
+    assert tmp_postgres.create_vector_store('documents', dimensions=3) == 'documents'
+    assert tmp_postgres.create_vector_store('documents', dimensions=3) == 'documents'   # idempotent
+    info = tmp_postgres.vector_store_info('documents')
+    assert info['dimensions'] == 'vector(3)'
+    assert info['hybrid'] is True and info['metric'] == 'cosine' and info['rows'] == 0
+    assert any('hnsw' in entry['definition'] for entry in info['indexes'].values())
+
+
+def test_create_vector_store_refuses_a_dimension_change(tmp_postgres):
+    tmp_postgres.create_vector_store('documents', dimensions=3)
+    with pytest.raises(ValueError, match='already exists with vector column'):
+        tmp_postgres.create_vector_store('documents', dimensions=4)
+
+
+def test_create_vector_store_refuses_an_unindexable_dimension(tmp_postgres):
+    with pytest.raises(ValueError, match='cannot be indexed'):
+        tmp_postgres.create_vector_store('wide', dimensions=2001)
+
+
+@pytest.mark.parametrize('kwargs', [{'dimensions': 0}, {'metric': 'manhattan'},
+                                   {'index': 'btree'}, {'dimensions': 3, 'metric': 'l2'}])
+def test_create_vector_store_validates(tmp_postgres, kwargs):
+    if kwargs.get('metric') == 'l2':
+        assert tmp_postgres.create_vector_store('l2docs', **kwargs) == 'l2docs'
+        return
+    with pytest.raises(ValueError):
+        tmp_postgres.create_vector_store('bad', **kwargs)
+
+
+def test_store_document_dedupes_by_content(tmp_postgres):
+    tmp_postgres.create_vector_store('documents', dimensions=3)
+    first = tmp_postgres.store_document(text='hello', url='https://a/', embedding=[1, 0, 0])
+    again = tmp_postgres.store_document(text='hello', url='https://a/',
+                                       metadata={'revision': 2}, embedding=[1, 0, 0])
+    assert first == again
+    assert tmp_postgres.vector_store_info('documents')['rows'] == 1
+    meta = tmp_postgres.psql("select metadata->>'revision' from documents;", tuples_only=True)
+    assert meta.strip() == '2'
+
+
+def test_semantic_search_orders_and_filters(tmp_postgres):
+    tmp_postgres.create_vector_store('documents', dimensions=3)
+    tmp_postgres.store_document(text='north', url='https://n/', embedding=[1, 0, 0])
+    tmp_postgres.store_document(text='east', url='https://e/', embedding=[0, 1, 0])
+    rows = tmp_postgres.semantic_search([0.9, 0.1, 0], limit=2)
+    assert [row['content'] for row in rows] == ['north', 'east']
+    assert rows[0]['distance'] < rows[1]['distance']
+    filtered = tmp_postgres.semantic_search([1, 0, 0], where={'url': 'https://e/'})
+    assert [row['content'] for row in filtered] == ['east']
+
+
+def test_semantic_search_with_ef_search(tmp_postgres):
+    tmp_postgres.create_vector_store('documents', dimensions=3)
+    tmp_postgres.store_document(text='only', embedding=[1, 0, 0])
+    assert [r['content'] for r in tmp_postgres.semantic_search([1, 0, 0], ef_search=100)] == ['only']
+
+
+def test_hybrid_search_fuses_both_arms(tmp_postgres):
+    tmp_postgres.create_vector_store('documents', dimensions=3)
+    tmp_postgres.store_document(text='the quick brown fox', embedding=[1, 0, 0])
+    tmp_postgres.store_document(text='a slow green turtle', embedding=[0, 1, 0])
+    rows = tmp_postgres.hybrid_search('turtle', [1, 0, 0], limit=2)
+    assert rows[0]['content'] == 'a slow green turtle'   # wins the text arm
+    assert {'the quick brown fox'} <= {r['content'] for r in rows}
+    assert rows[0]['score'] > rows[1]['score']
+
+
+def test_hybrid_search_needs_the_tsv_column(tmp_postgres):
+    tmp_postgres.create_vector_store('plain', dimensions=3, hybrid=False)
+    with pytest.raises(ValueError, match='tsv'):
+        tmp_postgres.hybrid_search('x', [1, 0, 0], table='plain')
+
+
+def test_search_embeds_the_query(tmp_postgres):
+    tmp_postgres.create_vector_store('documents', dimensions=3)
+    tmp_postgres.store_document(text='target', embedding=[1, 0, 0])
+    seen = []
+    def embedder(texts):
+        seen.extend(texts)
+        return [[1, 0, 0] for _ in texts]
+    assert tmp_postgres.search('anything', embedder, mode='semantic')[0]['content'] == 'target'
+    assert seen == ['anything']
+
+
+def test_embed_and_store_checks_dimensions(tmp_postgres):
+    tmp_postgres.create_vector_store('documents', dimensions=3)
+    assert tmp_postgres.embed_and_store(lambda texts: [[0, 1, 0] for _ in texts],
+                                       [{'content': f'd{i}'} for i in range(3)], batch=2) == 3
+    with pytest.raises(ValueError, match='dims'):
+        tmp_postgres.embed_and_store(lambda texts: [[0, 1] for _ in texts], [{'content': 'x'}])
+
+
+def test_seen_urls(tmp_postgres):
+    tmp_postgres.create_vector_store('documents', dimensions=3)
+    tmp_postgres.store_document(text='a', url='https://a/')
+    tmp_postgres.store_document(text='b', url='https://b/')
+    assert tmp_postgres.seen_urls(['https://a/', 'https://c/']) == {'https://a/'}
+    assert tmp_postgres.seen_urls([]) == set()
+
+
+def test_store_documents_dedupes_within_a_batch(tmp_postgres):
+    tmp_postgres.create_vector_store('documents', dimensions=3)
+    assert tmp_postgres.store_documents([{'text': 'same'}, {'text': 'same'},
+                                         {'text': 'other'}]) == 2
+
+
+def test_reindex_and_vacuum(tmp_postgres):
+    tmp_postgres.create_vector_store('documents', dimensions=3)
+    assert tmp_postgres.reindex_vector('documents') == 'documents_vector_idx'
+    assert tmp_postgres.vacuum_vector('documents') is None
+
+
+def test_schedule_maintenance(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata', preload=['pg_cron']) as pg:
+        pg.create_extension('pg_cron')
+        pg.create_vector_store('documents', dimensions=3)
+        job = pg.schedule_maintenance('documents', cron='0 4 * * *')
+        scheduled = pg.scheduled_jobs()
+        assert [entry['jobid'] for entry in scheduled] == [str(job)]
+        assert 'analyze' in scheduled[0]['command']
+
+
+# -- AGE graph helpers -------------------------------------------------------
+
+def test_graph_create_exists_labels_and_cypher(tmp_postgres):
+    assert tmp_postgres.create_graph('social') == 'social'
+    assert tmp_postgres.create_graph('social') == 'social'    # idempotent
+    assert tmp_postgres.graph_exists('social')
+    tmp_postgres.cypher('social', "CREATE (:Person {name: 'ada'})-[:KNOWS]->(:Person {name: 'alan'})")
+    names = tmp_postgres.cypher('social', 'MATCH (p:Person) RETURN p.name ORDER BY p.name',
+                               columns='(name agtype)')
+    assert names == ['"ada"', '"alan"']
+    labels = tmp_postgres.graph_labels('social')
+    assert labels['Person'] == 2 and labels['KNOWS'] == 1
+
+
+def test_graph_rejects_bad_names_and_missing_graphs(tmp_postgres):
+    with pytest.raises(ValueError, match='identifier'):
+        tmp_postgres.create_graph('bad name; drop table x')
+    with pytest.raises(ValueError, match='does not exist'):
+        tmp_postgres.cypher('nothing_here', 'MATCH (n) RETURN n')
