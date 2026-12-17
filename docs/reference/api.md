@@ -35,3 +35,7 @@ These operate on data directories and backups, with no server open.
 ::: postgres_embedded.postgres_server.checksums_enabled
 
 ::: postgres_embedded.postgres_server.enable_checksums
+
+::: postgres_embedded.postgres_server.clear_initdb_cache
+
+::: postgres_embedded.doctor.doctor

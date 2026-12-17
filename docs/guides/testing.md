@@ -14,7 +14,7 @@ def test_orders(pg_conn):
 |---|---|---|
 | `pg` | session | the `PostgresServer` |
 | `pg_uri` | session | connection URI for the default database |
-| `pg_database` | function | a fresh database, dropped afterwards |
+| `pg_database` | function | a branch of the template database, dropped afterwards |
 | `pg_conn` | function | a DBAPI connection to that database, rolled back and closed |
 
 One server per session; each test gets its own database, cloned from a
@@ -33,6 +33,9 @@ cluster start each time. `pg_conn` needs a driver (`[connect]`).
 --pg-host=HOST          listen on HOST (TCP) as well as the Unix socket
 --pg-dump-on-failure=DIR
                         write pg_dumpall output and the log tail when a test fails
+--pg-migrations=DIR    apply migrate() to the template database, once per session
+--pg-template-sql=PATH run SQL in the template after the migrations; a file or a
+                        directory of *.sql; repeatable
 ```
 
 `--pg-extension` adds whatever must be preloaded, so
@@ -40,3 +43,14 @@ cluster start each time. `pg_conn` needs a driver (`[connect]`).
 `--pg-template-extension` is the per-test form: with PostGIS, pgvector and h3
 in the template, cloning a test database costs about 190 ms against 50 ms for
 a clean one.
+
+`--pg-migrations` and `--pg-template-sql` build the schema once per session, in
+the template every test database is cloned from:
+
+```console
+$ pytest --pg-migrations=db/migrations --pg-template-sql=db/seed.sql
+```
+
+The template is dropped and rebuilt at each session start, so a persistent
+`--pgdata` never serves an old schema. Each `pg_database` is a `branch()` of the
+template.

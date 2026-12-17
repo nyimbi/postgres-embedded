@@ -56,3 +56,33 @@ Asking `get_server()` for different
 `config=` on a server that is already open raises, rather than silently
 returning a server with the old settings. Close every handle first, or use
 `pg.reconfigure()`.
+
+## Throwaway clusters start fast
+
+A throwaway cluster (`get_server()` with no data directory) is copied from a
+cached, freshly initialised cluster instead of running `initdb` each time. The
+copy uses `cp -c` (an APFS clone) on macOS, `cp --reflink=auto` on Linux and
+`shutil.copytree` elsewhere. A warm start took 0.73 s against 1.28 s cold on
+macOS arm64.
+
+The cache lives in the user cache directory (`~/Library/Caches/postgres-embedded`
+on macOS, `~/.cache/postgres-embedded` on Linux), mode `0700`. Set
+`POSTGRES_EMBEDDED_CACHE_DIR` to move it. It keeps one entry of about 38 MB per
+configuration, keyed by the binaries and the initdb arguments; entries from other
+package versions are deleted when a new one is built. The cache is not used when
+a password is given, when running as root, or with
+`POSTGRES_EMBEDDED_INITDB_CACHE=0`. `postgres_embedded.clear_initdb_cache()`
+empties it. Copies share a system identifier, which matters only for physical
+backups that mix throwaway clusters.
+
+For a test suite, `profile="test"` also turns off durability:
+
+```python
+with postgres_embedded.get_server(profile="test") as pg:    # throwaway test cluster
+    ...
+```
+
+It sets `fsync`, `full_page_writes` and `synchronous_commit` off and runs
+`initdb --no-sync`. A crash leaves the cluster unusable, which is acceptable for
+a cluster that is deleted at exit. Use `"durable"` for a cluster you keep
+and `"test"` for a throwaway one.

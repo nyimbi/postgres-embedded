@@ -9,6 +9,9 @@ $ python -m postgres_embedded ./pgdata --database app --json
 
 $ eval "$(python -m postgres_embedded --env)"      # export PGHOST, PGPORT, ...
 $ psql -c 'select 1'
+
+$ python -m postgres_embedded --shell              # throwaway cluster with psql on the terminal
+$ python -m postgres_embedded --doctor             # environment checks; exit 1 on any failure
 ```
 
 Without `--print-uri` the command stays in the foreground until `SIGINT` or
@@ -27,3 +30,7 @@ local database with no Docker.
 | `--check` | exit with `pg_isready`'s status |
 | `--follow-log` | stream the server log to stderr |
 | `--json`, `--env`, `--print-uri` | output formats |
+| `--shell` | run the bundled `psql` on the terminal against the cluster; exits with psql's status, then stops or deletes the cluster per `--cleanup-mode` |
+| `--doctor` | print the [environment checks](../troubleshooting.md) (`--json` for JSON); exits 1 if any check fails |
+
+`psql` has line editing and history on Linux and macOS. Windows `psql` has none.

@@ -17,12 +17,27 @@ All notable changes to this project. The format follows
 - `move_pgdata()` moves a stopped cluster (rename, or a verified copy across filesystems).
 - `jobs=` for parallel `dump()` and `restore()`.
 - `migrate()` applies SQL migration files once each, safely under concurrency; `MigrationError`.
+- `branch()` copies a database, cloning its files where the platform allows.
+- pytest options `--pg-migrations=DIR` and `--pg-template-sql=PATH`; each test database is a branch of the template.
+- `profile="test"` for throwaway test clusters (no fsync, `initdb --no-sync`).
+- initdb cache: throwaway clusters are copied from a cached initialised cluster; `clear_initdb_cache()`.
+- `copy_in()`, `copy_out()` and `df()` load and read data without a driver.
+- `doctor()` and `python -m postgres_embedded --doctor` check the environment.
+- `python -m postgres_embedded --shell` runs the bundled psql on the terminal against a cluster.
+- psql line editing and history on Linux and macOS.
+- `restore(single_transaction=, no_owner=)`.
+- Framework recipes for SQLAlchemy, Alembic, Django and FastAPI in `examples/recipes/`.
+- Documentation site built with MkDocs and published on Read the Docs.
 
 ### Fixed
 
 - As root, clusters written by root-run tools (pg_basebackup, pg_combinebackup, copies) are handed to the server user when opened.
 - `restore_to_point()` and `archive_to()` work when running as root.
 - `basebackup()` no longer copies the source server's socket lock file into the backup.
+- Windows: a server start no longer stalls for 30 s in crash recovery; the server log moved beside the data directory (`<pgdata>.server.log`).
+- `psql()` handles non-ASCII SQL on Windows (client encoding is UTF-8).
+- `verify_basebackup()` works on backups of a server whose socket is inside pgdata (running as root on Linux).
+- `_fsync` on Windows.
 
 ## 18.6.4 (2026-12-18)
 

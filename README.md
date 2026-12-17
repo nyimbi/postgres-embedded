@@ -37,6 +37,7 @@ Machine-readable summary for coding agents: [`llms.txt`](llms.txt).
 - [Quick start](#quick-start)
 - [How the server lifecycle works](#how-the-server-lifecycle-works)
 - [Running SQL](#running-sql)
+- [Framework recipes](#framework-recipes)
 - [pytest fixtures](#pytest-fixtures)
 - [Command line](#command-line)
 - [Server settings](#server-settings)
@@ -125,7 +126,7 @@ with psycopg.connect(pg.get_uri()) as conn:
 Or without a driver at all:
 
 ```python
-pg.psql("create table t (id int, name text)", on_error_stop=True)
+pg.psql("create table t (id int, name text)")
 pg.rows("select * from t")                 # [{'id': 1, 'name': 'a'}, ...]
 ```
 
@@ -188,24 +189,63 @@ Asking `get_server()` for different
 returning a server with the old settings. Close every handle first, or use
 `pg.reconfigure()`.
 
+### Throwaway clusters start fast
+
+A throwaway cluster (`get_server()` with no data directory) is copied from a
+cached, freshly initialised cluster instead of running `initdb` each time. The
+copy uses `cp -c` (an APFS clone) on macOS, `cp --reflink=auto` on Linux and
+`shutil.copytree` elsewhere. A warm start took 0.73 s against 1.28 s cold on
+macOS arm64.
+
+The cache lives in the user cache directory (`~/Library/Caches/postgres-embedded`
+on macOS, `~/.cache/postgres-embedded` on Linux), mode `0700`. Set
+`POSTGRES_EMBEDDED_CACHE_DIR` to move it. It keeps one entry of about 38 MB per
+configuration, keyed by the binaries and the initdb arguments; entries from other
+package versions are deleted when a new one is built. The cache is not used when
+a password is given, when running as root, or with
+`POSTGRES_EMBEDDED_INITDB_CACHE=0`. `postgres_embedded.clear_initdb_cache()`
+empties it. Copies share a system identifier, which matters only for physical
+backups that mix throwaway clusters.
+
+For a test suite, `profile="test"` also turns off durability:
+
+```python
+with postgres_embedded.get_server(profile="test") as pg:    # throwaway test cluster
+    ...
+```
+
+It sets `fsync`, `full_page_writes` and `synchronous_commit` off and runs
+`initdb --no-sync`. A crash leaves the cluster unusable, which is acceptable for
+a cluster that is deleted at exit. Use `"durable"` for a cluster you keep
+and `"test"` for a throwaway one.
+
 ## Running SQL
 
 There are four ways in, with different costs:
 
 | method | needs a driver | returns | cost per call | on SQL error |
 |---|---|---|---|---|
-| `pg.psql(sql)` | no | psql's text output | ~9 ms (spawns psql) | **carries on and returns normally**, unless `on_error_stop=True` |
+| `pg.psql(sql)` | no | psql's text output | ~9 ms (spawns psql) | raises `PsqlError` (`on_error_stop=False` carries on) |
 | `pg.rows(sql)` | no | `list[dict]` via `json_agg` | ~9 ms | raises |
 | `pg.execute(sql, params)` | yes (`[connect]`) | `list[dict]` | one round trip on a cached connection | raises |
 | `pg.connect()` / `pg.transaction()` | yes | a DBAPI connection / cursor | yours to manage | driver semantics |
 
-Note the `psql()` row: psql reports a failing statement on
-stderr and exits 0, so `pg.psql("insert into missing_table ...")` returns
-without error. Pass `on_error_stop=True` for anything that must succeed, or use
-`execute()`.
+`psql()` runs with `ON_ERROR_STOP` on, so a failing statement raises
+`PsqlError`. It subclasses both `EmbeddedPostgresError` and
+`subprocess.CalledProcessError`, so an existing `except CalledProcessError` still
+catches it. `str(error)` holds psql's message (`relation "missing" does not
+exist`) but never the command line, which carries the URI and may carry the
+password. `on_error_stop=False` restores the old behaviour: psql reports the
+error on stderr, carries on and exits 0. `check=False` never raises and returns
+stdout. `psql()` always talks UTF-8, so non-ASCII SQL works on Windows too.
 
 ```python
-pg.psql("select 1", database="app", tuples_only=True, on_error_stop=True)
+try:
+    pg.psql("select * from missing")
+except postgres_embedded.PsqlError as error:
+    print(error)                  # relation "missing" does not exist ...
+
+pg.psql("select 1", database="app", tuples_only=True)
 pg.rows("select id, name from t where id > :'min'", variables={"min": "10"})
 pg.execute("insert into t values (%s, %s)", (1, "a"))
 with pg.transaction() as cur:          # commits, or rolls back on exception
@@ -245,6 +285,10 @@ pg.metrics()                              # Prometheus exposition text
 pg.log_text(); pg.log_tail(50); pg.log_path
 ```
 
+On Windows the server log is `<pgdata parent>/<pgdata name>.server.log`, beside
+the data directory, not `pgdata/log`. Crash recovery fsyncs every file in
+pgdata, and an open log file there stalled every start for 30 s.
+
 Database names and settings are quoted and validated rather than interpolated,
 so a name containing a quote or a semicolon is a name, not SQL.
 `postgres_embedded.list_servers()` returns the servers open in this process.
@@ -253,6 +297,120 @@ Every bundled executable is also callable from Python:
 `postgres_embedded.pg_dump([...])`, `postgres_embedded.psql([...])`,
 `postgres_embedded.pg_isready([...])` and so on, one function per file in
 `pginstall/bin`.
+
+### Migrations
+
+```python
+pg.migrate("db/migrations")                  # applies pending *.sql files, returns their names
+pg.migrate("db/migrations", dry_run=True)    # returns the pending names, applies nothing
+```
+
+Files run in name order, so zero-pad the names (`001_init.sql`,
+`002_users.sql`). Each file runs once, in its own transaction, together with
+its row in the tracking table `schema_migrations` (name, sha256, applied_at);
+`table=` renames it and `database=` picks the target. Several processes can
+migrate at once: an advisory lock and a re-check inside the transaction keep
+each file to one application.
+
+A file whose content changed after it was applied raises `MigrationError`
+before anything runs. A failing file raises `PsqlError`: earlier files stay
+applied and the failing one is rolled back. Files must not contain `BEGIN`,
+`COMMIT` or `CONCURRENTLY` statements, because each file already runs in its own
+transaction.
+
+### Branching a database
+
+```python
+copy = pg.branch("feature_x", source="app")                          # a copy of app
+pg.branch("feature_x", source="app", replace=True, terminate=True)   # overwrite it
+```
+
+`branch()` creates database `name` as a copy of `source`. With `method="auto"`
+(the default) it clones the files when the source is at least 64 MB and the
+platform offers cloning: APFS on macOS, and `copy_file_range` with block sharing
+on btrfs and XFS on Linux. Otherwise, and when a clone fails at run time, it
+uses the normal `WAL_LOG` copy. `method="clone"` insists and raises `ValueError`
+where cloning is not offered, such as Windows; `method="wal_log"` never clones.
+Measured: a 138 MB database took 774 ms with `WAL_LOG` and 438 ms cloned (55 ms
+right after a checkpoint).
+
+Other sessions connected to `source` block the copy. Without `terminate=True`
+it raises `ValueError` naming them by pid and application name; with
+`terminate=True` it ends them. The package's own cached `execute()` connection
+is closed automatically. An existing `name` raises `ValueError` unless
+`replace=True`. `new_database(template=...)` uses `branch()` for any template
+other than `template0`.
+
+### Loading and exporting data
+
+No driver is needed for any of these:
+
+```python
+pg.copy_in("items", [(1, "a"), (2, "b")], columns=["id", "name"])   # returns 2
+pg.copy_in(("app", "items"), [{"id": 3, "name": "c"}])              # dict keys name the columns
+pg.copy_in("items", "items.csv")                                    # CSV header names the columns
+pg.copy_in("items", frame)                                          # pandas or polars DataFrame
+
+csv_text = pg.copy_out("select * from items")                       # CSV, header included
+frame = pg.df("select * from items", library="polars")              # or "pandas" (default), "arrow"
+```
+
+`table` is SQL text (`"items"`, `"app.items"`, `'s."Mixed Case"'`) or a
+`(schema, table)` tuple, which is quoted for you. `None` loads as NULL and `""`
+as an empty string; NaN and null in a DataFrame load as NULL. The rows go through
+psql's `\copy` from a temporary file, so the server never opens a path itself,
+and the input is held in memory.
+
+`df()` infers types from the CSV, which is lossy: `'007'` becomes `7`. Use
+`execute()` when exact types matter. A missing library raises `ImportError`
+naming it.
+
+### Restore options
+
+```python
+pg.restore("app.dump", database="app", single_transaction=True)     # all or nothing
+pg.restore("app.dump", database="copy", no_owner=True)              # objects owned by you
+```
+
+`single_transaction=True` makes the restore all or nothing (`pg_restore
+--single-transaction`, or `BEGIN` and `COMMIT` around a `.sql` dump). It cannot
+be combined with `jobs>1` (`ValueError`). `no_owner=True` skips ownership and
+privilege commands (`--no-owner --no-privileges`), so a dump from a server with
+other roles restores with every object owned by the connecting user. It is not
+available for `.sql` dumps (`ValueError`). Without `single_transaction`,
+`pg_restore` carries on past errors and raises at the end.
+
+## Framework recipes
+
+Recipes for SQLAlchemy, Alembic, Django and FastAPI are in
+[`examples/recipes`](https://github.com/nyimbi/postgres-embedded/tree/main/examples/recipes).
+Each runs against a real server started by `get_server()`, and
+`tests/test_recipes.py` covers each one. SQLAlchemy takes its URL from the server:
+
+```python
+engine = sqlalchemy.create_engine(pg.get_uri(driver="psycopg2"))
+```
+
+Django builds `DATABASES` from `pg.env()`:
+
+```python
+env = pg.env()
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": env["PGDATABASE"],
+        "USER": env["PGUSER"],
+        "PASSWORD": env.get("PGPASSWORD", ""),    # PGPASSWORD may be absent
+        "HOST": env["PGHOST"],
+        "PORT": env["PGPORT"],
+    }
+}
+```
+
+The Alembic environment reads its URL from the Alembic config, and the FastAPI
+app starts `get_server()` in its lifespan. Run the recipe tests with
+`uv run --extra test pytest tests/test_recipes.py -k sqlalchemy` (or `alembic`,
+`django`, `fastapi`).
 
 ## pytest fixtures
 
@@ -270,7 +428,7 @@ def test_orders(pg_conn):
 |---|---|---|
 | `pg` | session | the `PostgresServer` |
 | `pg_uri` | session | connection URI for the default database |
-| `pg_database` | function | a fresh database, dropped afterwards |
+| `pg_database` | function | a branch of the template database, dropped afterwards |
 | `pg_conn` | function | a DBAPI connection to that database, rolled back and closed |
 
 One server per session; each test gets its own database, cloned from a
@@ -289,6 +447,9 @@ cluster start each time. `pg_conn` needs a driver (`[connect]`).
 --pg-host=HOST          listen on HOST (TCP) as well as the Unix socket
 --pg-dump-on-failure=DIR
                         write pg_dumpall output and the log tail when a test fails
+--pg-migrations=DIR    apply migrate() to the template database, once per session
+--pg-template-sql=PATH run SQL in the template after the migrations; a file or a
+                        directory of *.sql; repeatable
 ```
 
 `--pg-extension` adds whatever must be preloaded, so
@@ -296,6 +457,17 @@ cluster start each time. `pg_conn` needs a driver (`[connect]`).
 `--pg-template-extension` is the per-test form: with PostGIS, pgvector and h3
 in the template, cloning a test database costs about 190 ms against 50 ms for
 a clean one.
+
+`--pg-migrations` and `--pg-template-sql` build the schema once per session, in
+the template every test database is cloned from:
+
+```console
+$ pytest --pg-migrations=db/migrations --pg-template-sql=db/seed.sql
+```
+
+The template is dropped and rebuilt at each session start, so a persistent
+`--pgdata` never serves an old schema. Each `pg_database` is a `branch()` of the
+template.
 
 ## Command line
 
@@ -308,6 +480,9 @@ $ python -m postgres_embedded ./pgdata --database app --json
 
 $ eval "$(python -m postgres_embedded --env)"      # export PGHOST, PGPORT, ...
 $ psql -c 'select 1'
+
+$ python -m postgres_embedded --shell              # throwaway cluster with psql on the terminal
+$ python -m postgres_embedded --doctor             # environment checks; exit 1 on any failure
 ```
 
 Without `--print-uri` the command stays in the foreground until `SIGINT` or
@@ -326,6 +501,8 @@ local database with no Docker.
 | `--check` | exit with `pg_isready`'s status |
 | `--follow-log` | stream the server log to stderr |
 | `--json`, `--env`, `--print-uri` | output formats |
+| `--shell` | run the bundled `psql` on the terminal against the cluster; exits with psql's status, then stops or deletes the cluster per `--cleanup-mode` |
+| `--doctor` | print the [environment checks](#housekeeping-and-troubleshooting) (`--json` for JSON); exits 1 if any check fails |
 
 ## Server settings
 
@@ -720,6 +897,29 @@ tablespace stored inside the cluster. If `postgresql.auto.conf` mentions the
 old path, for example an archive directory inside it, it logs a warning so you
 can update that setting.
 
+**Environment checks.** `doctor()` runs the checks that explain most setup
+failures and returns one dict per check, with keys `check`, `status` (`ok`,
+`warn` or `fail`), `detail` and `hint`:
+
+```python
+for item in postgres_embedded.doctor(start=True):    # start=False skips the throwaway server
+    print(item["status"], item["check"], item["detail"])
+```
+
+The checks cover: the bundled binaries running and agreeing on a version;
+timezone data; socket path length; System V shared-memory segments against the
+limit (32 on macOS); stale throwaway servers; free space in the temp directory;
+privileges (root, or Administrator on Windows); psql line editing; and the initdb
+cache. With `start=True` it also starts a throwaway server and creates the
+`vector` and `postgis` extensions. From the shell, `python -m postgres_embedded
+--doctor` prints a table, and `--json` prints JSON:
+
+```
+OK    binaries           PostgreSQL 18.6 at ...
+WARN  stale servers      4 throwaway server(s) outlived their process
+      hint: postgres_embedded.reap() stops and deletes them
+```
+
 **Leftover throwaway servers.** A process killed with `SIGKILL` cannot clean
 up, and its server keeps running. List and remove them:
 
@@ -771,6 +971,8 @@ with `mkdir` to avoid this.
 | `ExtensionNotBundledError` | `create_extension` names something the wheel does not carry |
 | `PortInUseError` | the requested TCP port is taken |
 | `BackupVerificationError` | `verify_basebackup` found a damaged or incomplete base backup |
+| `PsqlError` | a `psql()` statement fails (also a `subprocess.CalledProcessError`) |
+| `MigrationError` | an applied migration file has changed since it ran |
 
 Invalid arguments raise `ValueError`; a failed server binary raises
 `subprocess.CalledProcessError` with its output. For a bug report, include
@@ -782,7 +984,7 @@ Invalid arguments raise `ValueError`; a failed server binary raises
 |---|---|---|
 | No TLS | built `--without-openssl` to keep the wheel small and portable | stay on socket or loopback, or front it with a TLS proxy or SSH tunnel |
 | No ICU collations | built `--without-icu` | the default builtin `C.UTF-8`, or a libc collation for dictionary order |
-| No readline in the bundled `psql` | built `--without-readline` | use a system `psql` for interactive work |
+| No line editing in the Windows `psql` | no libedit on Windows (Linux and macOS have it) | use `--shell` on Linux or macOS, or a system `psql` |
 | No musl (Alpine) wheels | GEOS, PROJ and AGE would need a second toolchain | a glibc base image |
 | Single node | no replication management | use a managed or replicated PostgreSQL |
 | No PL/Python, PL/Perl, TimescaleDB, Citus | not built | |

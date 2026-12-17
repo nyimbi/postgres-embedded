@@ -17,6 +17,29 @@ tablespace stored inside the cluster. If `postgresql.auto.conf` mentions the
 old path, for example an archive directory inside it, it logs a warning so you
 can update that setting.
 
+**Environment checks.** `doctor()` runs the checks that explain most setup
+failures and returns one dict per check, with keys `check`, `status` (`ok`,
+`warn` or `fail`), `detail` and `hint`:
+
+```python
+for item in postgres_embedded.doctor(start=True):    # start=False skips the throwaway server
+    print(item["status"], item["check"], item["detail"])
+```
+
+The checks cover: the bundled binaries running and agreeing on a version;
+timezone data; socket path length; System V shared-memory segments against the
+limit (32 on macOS); stale throwaway servers; free space in the temp directory;
+privileges (root, or Administrator on Windows); psql line editing; and the initdb
+cache. With `start=True` it also starts a throwaway server and creates the
+`vector` and `postgis` extensions. From the shell, `python -m postgres_embedded
+--doctor` prints a table, and `--json` prints JSON:
+
+```
+OK    binaries           PostgreSQL 18.6 at ...
+WARN  stale servers      4 throwaway server(s) outlived their process
+      hint: postgres_embedded.reap() stops and deletes them
+```
+
 **Leftover throwaway servers.** A process killed with `SIGKILL` cannot clean
 up, and its server keeps running. List and remove them:
 
@@ -68,6 +91,8 @@ with `mkdir` to avoid this.
 | `ExtensionNotBundledError` | `create_extension` names something the wheel does not carry |
 | `PortInUseError` | the requested TCP port is taken |
 | `BackupVerificationError` | `verify_basebackup` found a damaged or incomplete base backup |
+| `PsqlError` | a `psql()` statement fails (also a `subprocess.CalledProcessError`) |
+| `MigrationError` | an applied migration file has changed since it ran |
 
 Invalid arguments raise `ValueError`; a failed server binary raises
 `subprocess.CalledProcessError` with its output. For a bug report, include

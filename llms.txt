@@ -1,6 +1,6 @@
 # postgres-embedded
 
-> PostgreSQL 18 server binaries as a pip-installable wheel — PostGIS, pgRouting, Apache AGE, pgvector and 50+ extensions — plus a Python API to initialise, start, stop, back up and upgrade a real server, with no system PostgreSQL, no Docker and no root.
+> PostgreSQL 18 server binaries as a pip-installable wheel (PostGIS, pgRouting, Apache AGE, pgvector and 50+ extensions), plus a Python API to initialise, start, stop, back up and upgrade a real server, with no system PostgreSQL, no Docker and no root.
 
 This file is the machine-readable summary for implementing agents. Everything
 below is verified against the shipped package; the README holds the prose
@@ -11,8 +11,8 @@ version and `docs/affordances.md` holds design rationale.
 - Distribution: `postgres-embedded`. Import: `postgres_embedded`. Requires Python >= 3.9.
 - One wheel per platform, tag `py3-none-<platform>`: Linux x86_64 / aarch64 / armv7l, macOS 11+ arm64 / x86_64, Windows AMD64.
 - Bundles PostgreSQL 18.6 and 57 extensions. Nothing is compiled at install time; the binaries are in the wheel.
-- The server is a **real out-of-process postmaster**, reached over a Unix socket (POSIX) or `127.0.0.1` (Windows). It is not in-process like SQLite, and it is not a downloader — the binaries are already there.
-- Download 22–32 MB; installed 64–98 MB depending on platform (the Windows wheel
+- The server is a **real out-of-process postmaster**, reached over a Unix socket (POSIX) or `127.0.0.1` (Windows). It is not in-process like SQLite, and it is not a downloader; the binaries are already there.
+- Download 22 to 32 MB; installed 64 to 98 MB depending on platform (the Windows wheel
   is the largest).
 - Linux wheels are tagged with the manylinux image they are built in:
   `manylinux_2_28` (x86_64, aarch64) and `manylinux_2_31` (armv7l). pip refuses
@@ -60,7 +60,7 @@ get_server(
 | `pgdata` | Data directory. Omitted = a fresh temp directory that is deleted on exit. |
 | `cleanup_mode` | `'auto'` (delete when ephemeral, stop when `pgdata` given), `'stop'`, `'delete'`, or `None` (leave running). |
 | `config` | PostgreSQL settings applied at start: `{'shared_preload_libraries': 'pg_cron', 'max_connections': '200'}`. |
-| `profile` | `'durable'` — log rotation into `pgdata/pg_log`, explicit `fsync`/`full_page_writes`/`synchronous_commit`, `restart_after_crash`, data checksums. Explicit arguments win. |
+| `profile` | One value. `'durable'`: log rotation into `pgdata/pg_log`, explicit `fsync`/`full_page_writes`/`synchronous_commit`, `restart_after_crash`, data checksums. Explicit arguments win. `'test'`: `fsync`, `full_page_writes` and `synchronous_commit` off, `initdb --no-sync`; crash-unsafe, for throwaway test clusters. |
 | `preload` | Extensions to add to `shared_preload_libraries`, e.g. `['pg_cron']`. Aliases resolve. |
 | `port` / `host` | `host` turns on TCP and makes `get_uri()` return a TCP URI. `port` is range-checked and refused if busy. |
 | `socket_dir` | Where the Unix socket lives, when the default path is too long. |
@@ -83,8 +83,11 @@ pg.get_uri(database=None, *, driver=None)   # postgresql://… ; driver='psycopg
 pg.get_dsn(database=None)                   # libpq key=value form
 pg.env(database=None)                       # {'PGHOST','PGPORT','PGUSER','PGDATABASE','PGPASSWORD'?}
 pg.connect(database=None, *, driver=None)   # DBAPI connection (psycopg 3, then psycopg2)
-pg.psql(sql, *, database=None, check=True, on_error_stop=False,
-         tuples_only=False, variables=None, timeout=None)   # returns stdout
+pg.psql(sql, *, database=None, check=True, on_error_stop=True,
+         tuples_only=False, variables=None, timeout=None)   # returns stdout; raises PsqlError on SQL error
+pg.copy_in(table, data, *, columns=None, database=None) -> int   # no driver; table is SQL text or (schema, table)
+pg.copy_out(sql, *, database=None, header=True) -> str           # CSV text
+pg.df(sql, *, database=None, library='pandas')                   # pandas | 'polars' | 'arrow'; types inferred from CSV
 pg.execute_file(path, *, database=None)
 pg.load_sql(sql, *, database=None)
 pg.rows(sql, *, variables=None, database=None)      # -> list[dict], no driver needed (SELECT only)
@@ -182,7 +185,8 @@ pg.dump(path, *, database=None, format='custom', extra_args=None, jobs=None)
                                           # custom|plain|tar|directory; jobs>1 needs directory
 pg.dump_sql(*, database=None, schema_only=False, data_only=False)   # str
 pg.dumpall(path)                                                    # every database + roles
-pg.restore(path, *, database=None, clean=True, extra_args=None, jobs=None)   # jobs>1: not .sql
+pg.restore(path, *, database=None, clean=True, extra_args=None, jobs=None,
+           single_transaction=False, no_owner=False)   # jobs>1: not .sql; single_transaction excludes jobs>1; no_owner: not .sql
 pg.backup(directory, *, retention=7)      # per-database dumps + globals.sql + manifest.json
 pg.verify_backup(path)                    # restores into a throwaway cluster → {database: tables}
 pg.basebackup(directory, *, checkpoint='fast', incremental=None, wal_summaries=True)
@@ -198,7 +202,7 @@ Operations and identity:
 pg.health()     # running, ready, pid, port, version, uptime_seconds, connections,
                 # disk_free_mb, disk_used_percent, log_size_mb
 pg.info()       # version, uri, port, socket_dir, pid, pgdata, databases, extensions
-pg.log_text(); pg.log_tail(50); pg.log_path
+pg.log_text(); pg.log_tail(50); pg.log_path   # Windows: <pgdata parent>/<pgdata name>.server.log
 pg.amcheck(*, database=None, timeout=3600)          # pg_amcheck; creates the amcheck extension
 pg.create_user(name, *, password=None, superuser=False, createdb=False, login=True)
 pg.set_password(name, password)
@@ -206,6 +210,27 @@ pg.add_hba_entry(*, kind='host', database='all', user='all',
                  address='127.0.0.1/32', method='scram-sha-256')
 pg.hba_lines()
 ```
+
+Schema migrations, branches and throwaway clusters:
+
+```python
+pg.migrate(directory, *, database=None, table='schema_migrations', dry_run=False) -> list[str]
+                  # *.sql in name order (zero-pad), each once, in its own transaction with its tracking row.
+                  # Changed applied file -> MigrationError before anything runs. Failing file -> PsqlError.
+                  # No BEGIN/COMMIT/CONCURRENTLY inside files. dry_run returns pending names.
+pg.branch(name, *, source='postgres', method='auto', replace=False, terminate=False) -> Database
+                  # copy of source; method='auto' clones files (>= 64 MB, platform support), 'clone', 'wal_log'.
+                  # Other sessions on source block it unless terminate=True.
+postgres_embedded.doctor(*, start=True) -> list[dict]   # keys: check, status ('ok'|'warn'|'fail'), detail, hint
+postgres_embedded.clear_initdb_cache()                  # throwaway clusters are copied from a cached initdb
+```
+
+Throwaway clusters (`get_server()` with no `pgdata`) are copied from a cached,
+freshly initialised cluster (`cp -c` on macOS, `cp --reflink=auto` on Linux).
+The cache is keyed by binaries and initdb arguments, lives in the user cache
+directory (override: `POSTGRES_EMBEDDED_CACHE_DIR`), and is skipped with a
+password, as root, or with `POSTGRES_EMBEDDED_INITDB_CACHE=0`. Copies share a
+system identifier.
 
 Module-level durability helpers:
 
@@ -236,7 +261,7 @@ Installing the package registers fixtures through the `pytest11` entry point; no
 | `pg_database` | function | a fresh database, dropped afterwards |
 | `pg_conn` | function | DBAPI connection to it, rolled back and closed |
 
-Options: `--pgdata=PATH`, `--pg-cleanup-mode={auto,stop,delete,none}`, `--pg-config=K=V` (repeatable), `--pg-extension=NAME` (repeatable, preloads what needs preloading), `--pg-template-extension=NAME` (repeatable; installed once into a template that every test database is cloned from), `--pg-port=PORT`, `--pg-host=HOST`, `--pg-dump-on-failure=DIR`.
+Options: `--pgdata=PATH`, `--pg-cleanup-mode={auto,stop,delete,none}`, `--pg-config=K=V` (repeatable), `--pg-extension=NAME` (repeatable, preloads what needs preloading), `--pg-template-extension=NAME` (repeatable; installed once into a template that every test database is cloned from), `--pg-migrations=DIR` (applies `migrate()` to the template once per session), `--pg-template-sql=PATH` (repeatable; file or directory of `*.sql`, run in the template after the migrations), `--pg-port=PORT`, `--pg-host=HOST`, `--pg-dump-on-failure=DIR`. The template is rebuilt each session; each `pg_database` is a `branch()` of it.
 
 ## Command line
 
@@ -247,6 +272,8 @@ python -m postgres_embedded --env                    # export PG* for psql/pg_du
 python -m postgres_embedded --extension pgvector --port 5433 --host 127.0.0.1
 python -m postgres_embedded --ready-file /tmp/pg.ready --check   # CI wait step
 python -m postgres_embedded --follow-log                         # stream the log
+python -m postgres_embedded --shell                              # throwaway cluster, bundled psql on the terminal
+python -m postgres_embedded --doctor                             # environment checks; exit 1 on failure (--json)
 ```
 
 Without `--print-uri` it stays in the foreground until SIGINT/SIGTERM.
@@ -265,13 +292,15 @@ Read these before designing around the package.
 8. **Point-in-time recovery needs archiving before the incident.** `archive_to()` restarts the server and starts archiving then; WAL from before that point is gone. `restore_to_point()` needs the archiving server's WAL directory to still contain the segments covering the target.
 
 9. **Cross-major upgrades need the old wheel.** `upgrade()` drives `pg_upgrade`, which needs both clusters, so `old_bindir` must point at the previous wheel's `pginstall/bin`. Same-major clusters are refused (use `dumpall` + restore).
-10. **`psql()` does not raise on SQL errors by default** — psql reports them on stderr and exits 0. Pass `on_error_stop=True` for exceptions.
+10. **`psql()` raises `PsqlError` on SQL errors by default.** `PsqlError` subclasses `EmbeddedPostgresError` and `subprocess.CalledProcessError`; its `str()` omits the command line (which holds the URI). `on_error_stop=False` restores the old behaviour (error on stderr, exit 0). `check=False` never raises.
 11. **`connect()` needs a driver**; install the `connect` or `test` extra.
 12. **A source checkout must be built.** Import works without binaries, but every call that starts a server raises `FileNotFoundError` with a "run `make`" hint until the tree exists.
 Errors: `EmbeddedPostgresError` is the base; `NotBuiltError` (FileNotFoundError),
 `ExtensionNotBundledError` and `PortInUseError` (ValueError),
 `UpgradeRequiredError` and `BackupVerificationError` (RuntimeError) subclass
-both it and the builtin.
+both it and the builtin. `PsqlError` subclasses `EmbeddedPostgresError` and
+`subprocess.CalledProcessError`; `MigrationError` subclasses `EmbeddedPostgresError`
+and `RuntimeError`.
 
 15. **Incremental backups need WAL summaries since the parent.** `basebackup()` enables `summarize_wal` itself; summaries expire after `wal_summary_keep_time` (10 days), after which take a new full backup. `restore_to_point()` needs a full or combined backup, never an incremental.
 16. **`move_pgdata()` only moves stopped clusters** that no process holds, and refuses destinations under the throwaway root, where `reap()` deletes.
@@ -289,7 +318,7 @@ PostgreSQL contrib (`amcheck` `autoinc` `bloom` `btree_gin` `btree_gist` `citext
 Control names for the prose entries above: `postgis`, `pgrouting`, `h3`,
 `vector` (pgvector), `age` (Apache AGE), `pg_cron`, `pg_partman`, `pg_uuidv7`.
 
-PostGIS and pgRouting are GPL-2.0+ — see `THIRD_PARTY_NOTICES.md` before redistributing.
+PostGIS and pgRouting are GPL-2.0+: see `THIRD_PARTY_NOTICES.md` before redistributing.
 
 ## Provenance
 
@@ -298,6 +327,7 @@ A fork of [embedded-postgres](https://github.com/kainpl/embedded-postgres) (Apac
 ## Where to read more
 
 - [docs/vector-search.md](docs/vector-search.md) - model choice, indexing, filtered search.
-- [README.md](README.md) — narrative guide, per-platform sizes, build recipe.
-- [docs/affordances.md](docs/affordances.md) — why the API looks like this, and what is deliberately missing.
-- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) — licences of everything bundled.
+- [README.md](README.md): narrative guide, per-platform sizes, build recipe.
+- [examples/recipes/](examples/recipes/): tested SQLAlchemy, Alembic, Django and FastAPI recipes.
+- [docs/affordances.md](docs/affordances.md): why the API looks like this, and what is deliberately missing.
+- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md): licences of everything bundled.
