@@ -477,6 +477,17 @@ with postgres_embedded.get_server(preload=["pg_cron"]) as pg:
 scheduler database rather than relaying pg_cron's message, and `schedule`
 explains the missing preload if pg_cron is not enabled.
 
+## Vector search
+
+pgvector ships in the wheel (`create_extension("pgvector")`), so the server
+side needs nothing else. The model runs in your application: `bge-small-en-v1.5`
+(384 dims) is the sane starting point, and HNSW indexes on `vector(n)` top out
+at **2000 dimensions** -- beyond that use `halfvec` or Matryoshka truncation.
+
+Filtered queries need `hnsw.iterative_scan = relaxed_order` on 0.8, or HNSW
+silently returns fewer rows than match. Model shortlist, schema, index tuning
+and the binary-quantization prefilter: [docs/vector-search.md](docs/vector-search.md).
+
 ## Building an extension against the wheel
 
 The install tree is relocatable and carries `pg_config`, `pgxs.mk`, the server
