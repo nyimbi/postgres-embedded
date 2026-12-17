@@ -14,7 +14,7 @@ Download the wheel for your platform from
 install it:
 
 ```console
-pip install postgres_embedded-18.6.3-py3-none-macosx_11_0_arm64.whl
+pip install postgres_embedded-18.6.4-py3-none-macosx_11_0_arm64.whl
 ```
 
 The file is `postgres_embedded-<version>-py3-none-<platform>.whl`, one per
