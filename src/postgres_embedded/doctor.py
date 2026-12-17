@@ -148,6 +148,8 @@ def _line_editing() -> Dict[str, str]:
     library = re.search(r'lib(edit|readline)[^\s/]*', out)
     if library:
         return _result('psql line editing', OK, f'psql links {library.group(0)}')
+    if b'editrc' in psql.read_bytes():
+        return _result('psql line editing', OK, 'psql has libedit built in')
     return _result('psql line editing', OK, 'psql has no line editing or history')
 
 

@@ -114,10 +114,63 @@ $(POSTGRES_SRC)/configure: $(POSTGRES_SRC).tar.gz
 	test -f $@ || tar xzf $(POSTGRES_SRC).tar.gz
 	touch $@
 
+## line editing for psql
+# macOS links the system libedit. Linux links ncurses and libedit built here
+# as static libraries, so psql needs neither libedit nor libtinfo on the
+# user's machine, only a terminfo database (which every distribution has; a
+# terminal it cannot find falls back to plain input). Windows stays without.
+# They get their own prefix so their headers never reach extension builds.
+EDIT_PREFIX := $(PWD_NATIVE)/deps-edit
+NCURSES_VERSION := 6.5
+NCURSES_URL := https://ftp.gnu.org/gnu/ncurses/ncurses-$(NCURSES_VERSION).tar.gz
+NCURSES_SRC := ncurses-$(NCURSES_VERSION)
+LIBEDIT_VERSION := 20260512-3.1
+LIBEDIT_URL := https://thrysoee.dk/editline/libedit-$(LIBEDIT_VERSION).tar.gz
+LIBEDIT_SRC := libedit-$(LIBEDIT_VERSION)
+
+ifeq ($(IS_MSYS),1)
+READLINE_FLAGS := --without-readline
+READLINE_DEPS :=
+else ifeq ($(shell uname -s),Linux)
+READLINE_FLAGS := --with-libedit-preferred --with-includes=$(EDIT_PREFIX)/include \
+	--with-libraries=$(EDIT_PREFIX)/lib
+READLINE_DEPS := $(EDIT_PREFIX)/.libedit
+else
+READLINE_FLAGS := --with-libedit-preferred
+READLINE_DEPS :=
+endif
+
+$(NCURSES_SRC).tar.gz:
+	curl -L -o $@ $(NCURSES_URL)
+
+$(EDIT_PREFIX)/.ncurses: $(NCURSES_SRC).tar.gz
+	test -f $(NCURSES_SRC)/configure || tar xzf $(NCURSES_SRC).tar.gz
+	cd $(NCURSES_SRC) && CFLAGS='-O2 -fPIC' ./configure --prefix=$(EDIT_PREFIX) \
+		--without-shared --with-normal --without-debug --without-cxx --without-cxx-binding \
+		--without-ada --without-manpages --without-progs --without-tests \
+		--disable-db-install --enable-pc-files=no --disable-widec \
+		--with-default-terminfo-dir=/usr/share/terminfo \
+		--with-terminfo-dirs=/etc/terminfo:/lib/terminfo:/usr/share/terminfo:/usr/lib/terminfo
+	unset MAKELEVEL && unset MAKEFLAGS && unset MFLAGS && $(MAKE) -C $(NCURSES_SRC) -j$(JOBS)
+	unset MAKELEVEL && unset MAKEFLAGS && unset MFLAGS && $(MAKE) -C $(NCURSES_SRC) install
+	touch $@
+
+$(LIBEDIT_SRC).tar.gz:
+	curl -L -o $@ $(LIBEDIT_URL)
+
+$(EDIT_PREFIX)/.libedit: $(LIBEDIT_SRC).tar.gz $(EDIT_PREFIX)/.ncurses
+	test -f $(LIBEDIT_SRC)/configure || tar xzf $(LIBEDIT_SRC).tar.gz
+	cd $(LIBEDIT_SRC) && CFLAGS='-O2 -fPIC' CPPFLAGS='-I$(EDIT_PREFIX)/include -I$(EDIT_PREFIX)/include/ncurses' \
+		LDFLAGS='-L$(EDIT_PREFIX)/lib' ./configure --prefix=$(EDIT_PREFIX) \
+		--disable-shared --enable-static --disable-examples
+	unset MAKELEVEL && unset MAKEFLAGS && unset MFLAGS && $(MAKE) -C $(LIBEDIT_SRC) -j$(JOBS)
+	unset MAKELEVEL && unset MAKEFLAGS && unset MFLAGS && $(MAKE) -C $(LIBEDIT_SRC) install
+	touch $@
+
 ## configure
-$(POSTGRES_BLD)/config.status: $(POSTGRES_SRC)/configure
+$(POSTGRES_BLD)/config.status: $(POSTGRES_SRC)/configure $(READLINE_DEPS)
 	mkdir -p $(POSTGRES_BLD)
-	cd $(POSTGRES_BLD) && ../$(POSTGRES_SRC)/configure --prefix=$(INSTALL_PREFIX) --without-readline --without-icu
+	cd $(POSTGRES_BLD) && ../$(POSTGRES_SRC)/configure --prefix=$(INSTALL_PREFIX) $(READLINE_FLAGS) --without-icu
 
 ## build
 # https://stackoverflow.com/questions/68379786/
@@ -785,6 +838,7 @@ clean:
 	# CMake caches embed absolute source paths: a moved checkout fails to
 	# build unless these go too (libxml2 and json-c both use CMake).
 	rm -rf $(LIBXML2_SRC) $(JSONC_DIR)
+	rm -rf $(EDIT_PREFIX) $(NCURSES_SRC) $(LIBEDIT_SRC)
 
 clean-all: clean
 	rm -rf *.tar.gz *.tar.bz2 *.tar.xz *.zip

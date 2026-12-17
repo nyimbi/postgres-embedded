@@ -65,11 +65,20 @@ build without the geo targets: `make postgres pgvector age pgxs-exts`.
 PostGIS links **GEOS** 3.14.1 (<https://libgeos.org>, GNU LGPL version 2.1 or
 later), **PROJ** 9.6.0 (<https://proj.org>, MIT/X11) with its `proj.db`
 coordinate-system database, and a statically linked copy of **libxml2**
-2.15.4 (<https://gitlab.gnome.org/GNOME/libxml2>, MIT) and a statically linked\n**json-c** 0.19 (<https://github.com/json-c/json-c>, MIT) for GeoJSON. The wheels carry
+2.15.4 (<https://gitlab.gnome.org/GNOME/libxml2>, MIT) and a statically linked
+**json-c** 0.19 (<https://github.com/json-c/json-c>, MIT) for GeoJSON. The wheels carry
 `libgeos`/`libgeos_c` and `libproj` beside the PostgreSQL binaries, plus
 `share/proj/proj.db`; the multi-hundred-megabyte PROJ grid files are not
 shipped. PROJ itself is built against the **SQLite** 3.50.2 amalgamation
 (<https://sqlite.org>, public domain), linked statically.
+
+## libedit and ncurses (psql line editing)
+
+On Linux, psql links statically **libedit** 20260512-3.1
+(<https://thrysoee.dk/editline/>, BSD 3-Clause, from NetBSD) and **ncurses**
+6.5 (<https://invisible-island.net/ncurses/>, MIT/X11 style), which give it
+line editing and history. The macOS psql uses the libedit that ships with the
+operating system; the Windows psql has no line editing.
 
 ## h3 and pg_uuidv7
 

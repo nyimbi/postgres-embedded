@@ -5,7 +5,8 @@ Useful as a CI service step or a local demo::
     python -m postgres_embedded --print-uri
     python -m postgres_embedded /var/lib/app --database app --json
 
-``--doctor`` checks the machine instead of starting a server.
+``--doctor`` checks the machine instead of starting a server; ``--shell``
+opens psql on the server and cleans up when psql exits.
 
 Without ``--print-uri`` the process stays in the foreground until SIGINT or
 SIGTERM, then stops the server (and deletes the cluster if it created one).
@@ -54,6 +55,10 @@ def _parser() -> argparse.ArgumentParser:
                         help='write the connection URI here once the server is ready')
     parser.add_argument('--check', action='store_true',
                         help='exit with pg_isready\'s status (0 ready) after starting')
+    parser.add_argument('--shell', action='store_true',
+                        help='open the bundled psql on the server; exit with its status '
+                             'when it quits (the cluster is then stopped or deleted as '
+                             '--cleanup-mode says)')
     parser.add_argument('--doctor', action='store_true',
                         help='check that this machine can run the server, print a report '
                              'and exit (status 1 if a check fails)')
@@ -112,6 +117,18 @@ def main(argv=None) -> int:
             'database': database or 'postgres',
             'version': server.psql('show server_version;', tuples_only=True).strip(),
         }
+
+        if args.shell:
+            # Ctrl-C belongs to psql (it cancels the running query), not to us.
+            try:
+                previous = signal.signal(signal.SIGINT, signal.SIG_IGN)
+            except (ValueError, OSError):
+                previous = None
+            try:
+                return subprocess.call([str(executable('psql')), uri])
+            finally:
+                if previous is not None:
+                    signal.signal(signal.SIGINT, previous)
 
         if args.env:
             for key, value in server.env(database).items():

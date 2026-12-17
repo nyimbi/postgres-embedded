@@ -655,7 +655,10 @@ def test_info_and_log_path(tmp_postgres):
     assert info['port'] == tmp_postgres.get_postmaster_info().port
     assert 'postgres' in info['databases']
     assert info['pid'] == tmp_postgres.get_pid()
-    assert tmp_postgres.log_path.name == 'log'
+    if platform.system() == 'Windows':     # beside pgdata: see PostgresServer.__init__
+        assert tmp_postgres.log_path == tmp_postgres.pgdata.parent / f'{tmp_postgres.pgdata.name}.server.log'
+    else:
+        assert tmp_postgres.log_path == tmp_postgres.pgdata / 'log'
 
 
 def test_reconfigure_applies_after_restart(tmp_path):
@@ -1917,3 +1920,25 @@ def test_cli_doctor_exits_zero_here():
                             capture_output=True, text=True, timeout=120)
     assert result.returncode == 0, result.stdout + result.stderr
     assert 'binaries' in result.stdout and 'server start' in result.stdout
+
+
+def test_cli_shell_runs_psql_and_returns_its_status():
+    command = [sys.executable, '-m', 'postgres_embedded', '--shell']
+    ok = subprocess.run(command, input='select 40 + 2 as answer;\n', capture_output=True,
+                        text=True, timeout=120)
+    assert ok.returncode == 0, ok.stderr
+    assert '42' in ok.stdout and 'postgresql://' not in ok.stdout
+    failed = subprocess.run(command, input='\\set ON_ERROR_STOP on\nselect * from missing;\n',
+                            capture_output=True, text=True, timeout=120)
+    assert failed.returncode == 3 and 'missing' in failed.stderr
+
+
+@pytest.mark.skipif(platform.system() not in ('Darwin', 'Linux'), reason='libedit on POSIX only')
+def test_psql_has_line_editing():
+    from postgres_embedded._commands import executable
+    psql = str(executable('psql'))
+    if platform.system() == 'Darwin':
+        linked = subprocess.run(['otool', '-L', psql], capture_output=True, text=True).stdout
+        assert 'libedit' in linked
+    else:   # libedit is linked statically (and stripped): look for its rc file name
+        assert b'editrc' in Path(psql).read_bytes()
