@@ -194,7 +194,7 @@ jobs:
     done: a nondeterministic collation exists in the database and a query using it matches across case
     benchmark:
       product: citext
-      does: offers a case-insensitive text type, but only for case (not accents) and only if the column uses it
+      does: offers a case-insensitive text type, which PostgreSQL's own documentation now suggests replacing with nondeterministic collations
       source: docs/research/sources/src-pg-citext.md
     edge: a managed nondeterministic collation with the equality semantics stated, so a user knows when 'a' = 'A' (distinct from J-SRV-09 - 10 enables case-insensitive matching, 09 detects when collation changes break indexes)
     sota:
@@ -212,7 +212,7 @@ jobs:
     done: a report shows the blocked pid, its wait event, the blocking pid, the lock, and the SQL of both
     benchmark:
       product: psql
-      does: the operator pastes pg_stat_activity and pg_locks queries from a wiki
+      does: the operator queries pg_stat_activity and pg_locks by hand
       source: docs/research/sources/src-pg-monitoring-stats.md
     edge: one call that names the root blocker and shows each participant's SQL, which the function alone does not give
     sota:
@@ -376,9 +376,9 @@ jobs:
     done: past a configured cap, new connections fail with a named error and the current count, while existing work continues
     benchmark:
       product: PostgreSQL 18.6 (max_connections)
-      does: bounds connections globally, with a superuser reserve always on
+      does: bounds connections globally, with superuser and reserved connection slots configurable
       source: docs/research/sources/src-pg-monitoring-stats.md
-    edge: a pre-connection cap with a named error carrying the current count, and the admin reserve made configurable
+    edge: a named error carrying the current count before the connection is attempted, where the server's own error is generic
     sota:
       method: max_connections bounds backends, superuser_reserved_connections keeps slots for superusers, and pg_use_reserved_connections lets a connection use them.
       source: docs/research/sources/src-pg-runtime-config.md
@@ -534,7 +534,7 @@ jobs:
       product: initdb (PostgreSQL 18.6)
       does: creates a cluster from scratch on every start, taking the full initdb time
       source: docs/research/sources/src-pg-initdb.md
-    edge: the template is checksum-verified before reuse and invalidated when the binaries change
+    edge: the template is checksum-verified before reuse and invalidated when the binaries change (distinct from J-SRV-01 - 37 clones a pre-initialised cluster, 01 starts from scratch)
     outcome: minimise time to a ready server
     action: act
     sota:
@@ -556,7 +556,7 @@ jobs:
     outcome: minimise time to a ready server
     action: report
     sota:
-      method: initdb creates a cluster and checks its preconditions as it goes
+      method: initdb creates the cluster and fails when the data directory's parent permissions forbid it, so preconditions are checked as it goes
       source: docs/research/sources/src-pg-initdb.md
     checks: [C-SRV-31]
   - id: J-SRV-32
@@ -1729,7 +1729,7 @@ jobs:
     done: a logical slot streams inserts/updates/deletes, the consumer acknowledges them, and the slot's retained WAL stays bounded
     benchmark:
       product: Debezium
-      does: captures row changes as a CDC platform, with the connector's slot management
+      does: captures row changes from databases as a log-based change data capture platform
       source: docs/research/sources/src-tool-debezium.md
     edge: acknowledgement and retained-WAL accounting are visible, so an abandoned consumer cannot fill the disk silently (distinct from J-DAT-17 - 25 consumes changes, 17 accounts for their retention)
     sota:
@@ -2137,6 +2137,7 @@ architecture:
     server_metrics.py: 250
     server_versions.py: 250
     server_faults.py: 200
+    server_runtime.py: 400
     rule: "a module over its budget is split before the next capability lands in it"
   rules:
     - the facade re-exports; it holds no logic
@@ -2162,3 +2163,10 @@ architecture:
     multi-version clusters: src/postgres_embedded/server_versions.py
     config snapshot and rollback, read-only mode: src/postgres_embedded/server_config.py
     graceful drain and partial-init recovery: src/postgres_embedded/postgres_server.py (named sections, lifecycle-owned)
+    socket directory isolation and collision diagnosis: src/postgres_embedded/server_runtime.py
+    postmaster.opts replay and partial-init detection: src/postgres_embedded/server_runtime.py
+    detached supervision: src/postgres_embedded/server_runtime.py
+    log rotation and retention: src/postgres_embedded/server_diagnostics.py
+    driver-correct DSN forms: src/postgres_embedded/server_config.py
+    aggregated startup preflight: src/postgres_embedded/server_runtime.py
+    pre-initialised cluster template: src/postgres_embedded/server_runtime.py

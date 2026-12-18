@@ -117,6 +117,7 @@ sources:
   claims:
   - Django creates and tears down a test database per test run and supports transaction rollback per test.
   cited_by:
+  - J-TST-05
   - J-TST-06
 - id: src-embedded-postgres-github
   title: kainpl/embedded-postgres README
@@ -686,6 +687,8 @@ sources:
   used_in: []
   claims:
   - citext is a case-insensitive text type, so equality and indexes ignore case without lower() wrappers.
+  cited_by:
+  - J-SRV-10
 - id: src-pg-collation
   title: 'PostgreSQL documentation: Collation'
   publisher: PostgreSQL Global Development Group
@@ -800,7 +803,6 @@ sources:
   - J-SRV-20
   - J-SRV-21
   - J-SRV-24
-  - J-SRV-31
   - J-SRV-32
 - id: src-pg-declare
   title: 'PostgreSQL documentation: DECLARE'
@@ -1795,6 +1797,8 @@ sources:
   used_in: []
   claims:
   - Debezium captures row-level changes from databases as a log-based change data capture platform.
+  cited_by:
+  - J-DAT-25
 - id: src-tool-patroni
   title: Patroni README
   publisher: the project's maintainers
@@ -1914,6 +1918,8 @@ sources:
   used_in: []
   claims:
   - pg_partman automates partition creation and retention for PostgreSQL tables.
+  cited_by:
+  - J-DAT-18
 - id: src-tool-pgrepack
   title: pg_repack README
   publisher: the project's maintainers

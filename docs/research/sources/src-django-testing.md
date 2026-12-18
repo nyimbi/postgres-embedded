@@ -31,6 +31,11 @@
 
 > Regardless of whether the tests pass or fail, the test databases are destroyed when all the tests have been executed.
 
+## Passage 5
+- locator: "line containing 'transaction to provide isolation' selected from the stored markdown"
+
+> transaction to provide isolation:
+
 ## Claim
 
 Django creates and tears down a test database per test run and supports transaction rollback per test.

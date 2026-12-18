@@ -17,6 +17,11 @@
 
 > will write instructions for how to start the cluster at the end of its output. This option causes those instructions to be left out. This is primarily intended for use by tools that wrap `initdb`
 
+## Passage 3
+- locator: "line containing 'might not have permission' selected from the stored markdown"
+
+> will attempt to create the specified data directory, it might not have permission if the parent directory of the desired data directory is root-owned. To initialize in such a setup, create an empty data directory as root, then use `chown`
+
 ## Claim
 
 initdb creates a new database cluster from scratch, which is why a cached cluster template is a speed-up.

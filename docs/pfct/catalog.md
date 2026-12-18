@@ -413,7 +413,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: get correct rows and types back - measure case-insensitive matches through the collation (target 100%).
   - Acceptance: a nondeterministic collation exists in the database and a query using it matches across case
   - Edge: a managed nondeterministic collation with the equality semantics stated, so a user knows when 'a' = 'A' (distinct from J-SRV-09 - 10 enables case-insensitive matching, 09 detects when collation changes break indexes)
-  - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-collation.md); SOTA src-pg-collation.md; check C-SRV-10.
+  - Technical: benchmark citext (src-pg-citext.md); SOTA src-pg-collation.md; check C-SRV-10.
 
 
 - **J-SRV-12 find which query is blocking which, and who holds the lock**
@@ -421,7 +421,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Kind: new (server). Status: missing today. Action class: report.
   - Serves: find the blocking query - measure root blocker named correctly in staged lock scenarios (target 100%).
   - Acceptance: a report shows the blocked pid, its wait event, the blocking pid, the lock, and the SQL of both
-  - Edge: one call that names the root blocker with pg_blocking_pids and shows the SQL of each participant (distinct from J-SRV-18 - 12 finds the query blocking a query, 18 finds what blocks a start)
+  - Edge: one call that names the root blocker and shows each participant's SQL, which the function alone does not give
   - Technical: benchmark psql (src-pg-monitoring-stats.md); SOTA src-pg-locks-view.md; check C-SRV-12.
 
 
@@ -484,7 +484,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Kind: improve (server). Status: exists today (documented, not yet checked). Action class: act.
   - Serves: keep running without a babysitter - measure connections refused past the cap with a named error; admin connection still succeeds (target 1).
   - Acceptance: past a configured cap, new connections fail with a named error and the current count, while existing work continues
-  - Edge: a cap enforced by the wrapper before the connection reaches the server, with a named error carrying the current count and a reserved admin slot that stays usable
+  - Edge: a named error carrying the current count before the connection is attempted, where the server's own error is generic
   - Technical: benchmark PostgreSQL 18.6 (max_connections) (src-pg-monitoring-stats.md); SOTA src-pg-runtime-config.md; check C-SRV-22.
 
 
@@ -565,7 +565,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Kind: new (server). Status: missing today. Action class: act.
   - Serves: minimise time to a ready server - measure warm start p95 in milliseconds versus a cold initdb start in seconds.
   - Acceptance: a cached cluster template is initialised once, cloned per start, and the clone is independent (a write does not leak)
-  - Edge: the template is checksum-verified before reuse and invalidated when the binaries change
+  - Edge: the template is checksum-verified before reuse and invalidated when the binaries change (distinct from J-SRV-01 - 37 clones a pre-initialised cluster, 01 starts from scratch)
   - Technical: benchmark initdb (PostgreSQL 18.6) (src-pg-initdb.md); SOTA src-pg-templatedbs.md; check C-SRV-37.
 
 
@@ -575,7 +575,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: minimise time to a ready server - measure preflight items checked (target 5); failing items named (target 100%).
   - Acceptance: one report covers permissions, disk space, shared memory, port and executable bit, and names each failing item
   - Edge: one aggregated preflight instead of a fail-fast sequence, so a fix cycle is one round (the aggregation is this run's design) (distinct from J-SRV-03 - 31 checks the environment before initdb, 03 explains a failure after it)
-  - Technical: benchmark initdb (PostgreSQL 18.6) (src-pg-initdb.md); SOTA src-pg-ctl.md; check C-SRV-31.
+  - Technical: benchmark initdb (PostgreSQL 18.6) (src-pg-initdb.md); SOTA src-pg-initdb.md; check C-SRV-31.
 
 
 - **J-SRV-32 be sure no password appears in an error message or log line**
@@ -765,7 +765,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
 
 - **J-DAT-14 know which tables are bloating and what to do**
   - What it does: know which tables are bloating and what to do
-  - Kind: new (data). Status: missing today. Action class: report.
+  - Kind: new (data). Status: missing today. Action class: act.
   - Serves: know the disk budget before it fills - measure tables ranked with a recommended action; wraparound age margin in millions of XIDs.
   - Acceptance: a report lists dead tuples, last autovacuum, wraparound risk and the recommended action per table, and can run the action on request
   - Edge: ranks by cost-recovery, names the action (vacuum, analyze, reindex) and explains it (distinct from J-DAT-29 - 14 ranks bloat, 29 finds the transaction blocking its reclamation)
@@ -805,7 +805,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: know the disk budget before it fills - measure space freed in MB after dropping a partition; dead tuples left (target 0).
   - Acceptance: old partitions are dropped in one statement and the space is really freed
   - Edge: a retention helper that requires a partitioned table and refuses a plain DELETE path, with space measured after (distinct from J-DAT-21 - 18 drops old table partitions, 21 deletes old backups)
-  - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-partitioning.md); SOTA src-pg-partitioning.md; check C-DAT-18.
+  - Technical: benchmark pg_partman (src-tool-pgpartman.md); SOTA src-pg-partitioning.md; check C-DAT-18.
 
 
 - **J-DAT-19 know a migration moved all the data and exactly the data**
@@ -868,7 +868,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: move data in and out safely - measure changes streamed and acknowledged; retained WAL bounded (target: no growth across idle periods).
   - Acceptance: a logical slot streams inserts/updates/deletes, the consumer acknowledges them, and the slot's retained WAL stays bounded
   - Edge: acknowledgement and retained-WAL accounting are visible, so an abandoned consumer cannot fill the disk silently (distinct from J-DAT-17 - 25 consumes changes, 17 accounts for their retention)
-  - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-logical-decoding.md); SOTA src-pg-logical-decoding.md; check C-DAT-25.
+  - Technical: benchmark Debezium (src-tool-debezium.md); SOTA src-pg-logical-decoding.md; check C-DAT-25.
 
 
 - **J-DAT-26 run a warm standby of my local database for read queries**
@@ -1166,7 +1166,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: use PostgreSQL in pytest with no setup - measure writes surviving a test (target 0); schema and seed intact (target 100%).
   - Acceptance: the test's writes disappear afterwards while the schema and seeded data remain
   - Edge: savepoint-based nesting, so a test that commits inside still rolls back to the outer savepoint (distinct from J-DAT-19 - this job prevents a test's writes from persisting; J-DAT-19 detects a data difference)
-  - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-savepoint.md); SOTA src-pg-savepoint.md; check C-TST-05.
+  - Technical: benchmark Django (src-django-testing.md); SOTA src-pg-savepoint.md; check C-TST-05.
 
 
 - **J-TST-06 point Django's test database at the embedded server**
