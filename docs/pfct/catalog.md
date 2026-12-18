@@ -1163,7 +1163,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` so it 
   - Kind: new (testing). Status: missing today. Action class: recommend.
   - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
   - Acceptance: a custom-format archive restores into the test database and the row counts match the archive's
-  - Edge: the wrapper verifies the restored counts against the archive instead of trusting the exit code (distinct from J-TST-21 - 37 loads a realistic dump for tests, 21 loads a big fixture in parallel into a template)
+  - Edge: the wrapper verifies the restored counts against the archive instead of trusting the exit code (distinct from J-DAT-22 - 37 loads a realistic dump for tests, 21 loads a big fixture in parallel into a template)
   - Check: C-TST-37
 
 - **J-TST-38 notice a test that generates far more WAL than it should**

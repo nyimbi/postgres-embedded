@@ -683,8 +683,8 @@ jobs:
     trigger: a dump takes minutes
     done: the dump runs with N jobs in directory format and restores with N jobs
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: pg_dump -Fd -j N with pg_restore -j N
+      product: pg_dump / pg_restore
+      does: run with -j only in the directory format, and the user must pair dump and restore formats correctly
       source: docs/research/sources/src-pg-dump.md
     edge: format and job flags chosen together (parallel dump requires directory format), refusing impossible combinations (distinct from J-DAT-19 - 07 moves data fast, 19 proves the move was exact)
     sota:
@@ -701,8 +701,8 @@ jobs:
     trigger: a partial recovery is needed
     done: a list file selects objects, and the restore creates exactly them
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: pg_restore -L list-file for selective restore
+      product: pg_restore
+      does: restores everything unless the user hand-writes a list file
       source: docs/research/sources/src-pg-restore.md
     edge: a generated list file from table names, with the exact-object assertion (distinct from J-DAT-19 - 08 restores a chosen subset, 19 verifies the whole)
     sota:
@@ -720,8 +720,8 @@ jobs:
     trigger: a crash or a hardware suspicion
     done: a checksum verification over the stopped cluster reports ok or the bad blocks
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: pg_checksums --check on an offline cluster
+      product: pg_checksums
+      does: verifies an offline cluster, with the stop and start left to the operator
       source: docs/research/sources/src-pg-checksums.md
     edge: the check is exposed as a lifecycle step (stop, verify, restart) with the result recorded (distinct from J-DAT-10 - 09 checks page checksums offline, 10 checks index and heap consistency online)
     sota:
@@ -739,8 +739,8 @@ jobs:
     trigger: a query returns wrong rows or a crash happened
     done: amcheck reports ok or names the failing relation and block
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: bt_index_check / bt_index_parent_check plus verify_heapam
+      product: amcheck
+      does: returns per-relation output from SQL functions, with no structured verdict
       source: docs/research/sources/src-pg-amcheck.md
     edge: a structured verdict per relation, not a boolean, and no rebuild before the verdict
     sota:
@@ -793,8 +793,8 @@ jobs:
     trigger: more than one principal reads a table
     done: RLS is enabled with policies for select/insert/update/delete and a test per role proves the filter
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: ALTER TABLE ... ENABLE ROW LEVEL SECURITY with per-command policies using USING and WITH CHECK; the owner bypasses unless FORCE is set
+      product: PostgreSQL row security
+      does: enforces policies once the user writes each one and remembers FORCE for the owner
       source: docs/research/sources/src-pg-rls.md
     edge: a helper that enables RLS and creates a policy per verb, with a matrix test showing each role sees exactly its rows (distinct from J-DAT-12 - 13 filters rows by role, 12 coordinates two processes)
     sota:
@@ -1045,8 +1045,8 @@ jobs:
     trigger: CREATE EXTENSION fails on a dependency
     done: the missing prerequisites are named and CASCADE resolves them, with the resulting set reported
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: CREATE EXTENSION ... CASCADE resolves dependencies from the control file's requires field
+      product: CREATE EXTENSION
+      does: resolves dependencies only with CASCADE, after the error
       source: docs/research/sources/src-pg-createextension.md
     edge: a pre-flight dependency report before the attempt, and the final set listed after (distinct from J-EXT-22 - 03 resolves dependencies at creation, 22 reproduces an exact set elsewhere)
     sota:
@@ -1064,9 +1064,9 @@ jobs:
     trigger: the wheel changed
     done: each enabled extension is at its target version or named as un-upgradable with the reason
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: ALTER EXTENSION ... UPDATE changes an installed extension to another version, and the target must have an update path from the current one
-      source: docs/research/sources/src-pg-createextension.md
+      product: ALTER EXTENSION UPDATE
+      does: updates one extension in one database at a time, failing when no path exists
+      source: docs/research/sources/src-pg-alterextension.md
     edge: a matrix of enabled vs available versions across every database, not just the default one (distinct from J-EXT-23 - 04 upgrades enabled extensions, 23 audits which update paths pruning removed)
     sota:
       method: ALTER EXTENSION ... UPDATE changes an installed extension to another version, and the target must have an update path from the current one
@@ -1083,8 +1083,8 @@ jobs:
     trigger: the install is large
     done: a report lists the bytes per extension (library and share files)
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: an extension's control file and SQL scripts name its objects; mapping installed files to extensions gives the footprint
+      product: pg_available_extensions
+      does: lists names and versions, not sizes
       source: docs/research/sources/src-pg-createextension.md
     edge: attribution per extension from its control file's files, not a directory guess (distinct from J-EXT-09 - 05 reports disk per extension, 09 reduces vector storage)
     sota:
@@ -1120,7 +1120,7 @@ jobs:
     done: progress (phase, rows done) is reported or a reason it cannot be is given
     benchmark:
       product: pgvector
-      does: pg_stat_progress_create_index exposes the build phase and tuples done; pg_stat_activity shows lock waits
+      does: exposes the index build only through the server's progress views, which the user must poll
       source: docs/research/sources/src-vec-pgvector.md
     edge: separates "building" from "waiting on a lock" from "idle" using server state (distinct from J-EXT-06 - 07 monitors the build, 06 chooses the index)
     sota:
@@ -1138,7 +1138,7 @@ jobs:
     done: the column is altered with a plan that states the downtime, or a new column is filled beside the old one
     benchmark:
       product: pgvector
-      does: additive migration (add a vector(n) column, backfill, build the index concurrently, then swap names)
+      does: ALTER COLUMN TYPE rewrites the table and its index with no staged plan
       source: docs/research/sources/src-vec-pgvector.md
     edge: a staged plan (new column, backfill, index, swap) with the index rebuild cost measured (distinct from J-EXT-09 - 08 changes vector dimension, 09 changes vector precision)
     sota:
@@ -1156,7 +1156,7 @@ jobs:
     done: a quantization choice (halfvec, bit) is offered with its measured recall loss
     benchmark:
       product: pgvector
-      does: halfvec and bit vector types trade precision for size, with recall measured against the float4 baseline
+      does: offers halfvec and bit types, leaving the recall measurement to the user
       source: docs/research/sources/src-vec-pgvector.md
     edge: the recall loss is measured on the user's data before the storage win is taken (distinct from J-EXT-08 - 09 changes precision, 08 changes dimension)
     sota:
@@ -1246,7 +1246,7 @@ jobs:
     done: labels, edge labels and property keys are listed with counts
     benchmark:
       product: Apache AGE
-      does: AGE stores each label as a table in the graph schema; ag_catalog lists them, so discovery is a catalogue query
+      does: stores labels as tables in the graph schema, with ag_catalog queryable by the user
       source: docs/research/sources/src-age-docs.md
     edge: a discovery call over the graph's own catalogue rather than a written-down schema (distinct from J-EXT-15 - 14 discovers the graph schema, 15 passes values into cypher safely)
     sota:
@@ -1283,7 +1283,7 @@ jobs:
     done: a report lists each job with its last runs, outcomes and duration, and flags overlaps
     benchmark:
       product: pg_cron
-      does: cron.job and cron.job_run_details hold the schedule and per-run status and times; overlapping intervals are detectable from them
+      does: records job runs in cron.job_run_details, which the operator reads by hand
       source: docs/research/sources/src-cron-pgcron.md
     edge: overlap detection by comparing run intervals per job, which the history view alone does not name (distinct from J-EXT-17 - 16 observes cron runs, 17 prevents overlapping runs)
     sota:
@@ -1320,7 +1320,7 @@ jobs:
     done: fuzzy matches are returned ranked by similarity, with a threshold named
     benchmark:
       product: pg_trgm
-      does: pg_trgm similarity with a GIN trigram index, threshold chosen from the score distribution
+      does: provides similarity operators and index classes, leaving threshold choice to the user
       source: docs/research/sources/src-pg-trgm.md
     edge: a ranked similarity with a GIN index able to serve the operator, not a full scan (distinct from J-EXT-10 - 18 fuzzy text search, 10 fuses vector and keyword rankings)
     sota:
@@ -1338,7 +1338,7 @@ jobs:
     done: a snapshot of pg_stat_statements is taken, the change applied, another snapshot taken, and the top movers reported
     benchmark:
       product: pg_stat_statements
-      does: pg_stat_statements accumulates per normalized statement; two snapshots differ to show the change's effect
+      does: accumulates counters, which the operator reads and remembers
       source: docs/research/sources/src-pg-stat-statements.md
     edge: a normalized diff (calls, total time, rows) that survives server restarts and parameter changes (distinct from J-EXT-10 - 19 diffs statement stats, 10 tunes a ranking)
     sota:
@@ -1373,8 +1373,8 @@ jobs:
     trigger: a colleague or CI must match my database
     done: a manifest of enabled extensions and versions is exported, and applying it elsewhere reproduces the set or names the impossible ones
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: CREATE EXTENSION ... VERSION creates a named version; the installed set is read back from the server and replayed
+      product: psql
+      does: the operator lists pg_extension by hand and recreates each extension
       source: docs/research/sources/src-pg-createextension.md
     edge: versions are pinned per database and the apply step reports mismatches instead of failing midway (distinct from J-EXT-03 - 22 reproduces a set, 03 resolves what creating it needs)
     sota:
@@ -1516,7 +1516,7 @@ jobs:
     done: alembic upgrade head runs, the test runs, downgrade returns to base
     benchmark:
       product: Alembic
-      does: alembic upgrade/downgrade against a real database, with the revision chain as the order
+      does: upgrades and downgrades migrations, which the developer must wire into tests
       source: docs/research/sources/src-alembic.md
     edge: each migration's downgrade is exercised, which create_all() never does
     sota:
@@ -1534,7 +1534,7 @@ jobs:
     done: app.dependency_overrides uses the embedded session, and the override is cleared afterwards
     benchmark:
       product: FastAPI
-      does: app.dependency_overrides with TestClient is FastAPI's documented testing hook
+      does: documents dependency overrides and TestClient, leaving the database to the developer
       source: docs/research/sources/src-fastapi-testing.md
     edge: a real database behind the override (not a mock), cleaned per test
     sota:
@@ -1552,7 +1552,7 @@ jobs:
     done: the workflow declares a matrix and each leg states whether it used the embedded server or the service container
     benchmark:
       product: GitHub Actions
-      does: GitHub Actions job services with health checks are the documented way to attach a database; a matrix runs both paths
+      does: runs service containers with health checks, one path per workflow
       source: docs/research/sources/src-gha-services.md
     edge: the matrix proves the embedded server is equivalent to a stock server on the same suite, a differential test
     sota:
@@ -1570,7 +1570,7 @@ jobs:
     done: the wheel installs into a clean environment and a smoke test starts a server
     benchmark:
       product: cibuildwheel
-      does: cibuildwheel's test command installs the built wheel and runs the suite against it, per platform
+      does: tests the built wheel per platform when CIBW_TEST is configured
       source: docs/research/sources/src-cibuildwheel.md
     edge: the smoke test runs inside the built wheel's environment (CIBW_TEST), catching pginstall path bugs
     sota:
@@ -1642,7 +1642,7 @@ jobs:
     done: a fixture creates them in the test database (or a template) and the test sees them installed
     benchmark:
       product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: CREATE EXTENSION in a per-test (or template) database, from the wheel's own script set
+      does: CREATE EXTENSION is per database, so the user resets state by hand
       source: docs/research/sources/src-pg-createextension.md
     edge: a per-test extension set on top of a template, not a global one
     sota:
@@ -1660,7 +1660,7 @@ jobs:
     done: a property test runs generated inputs, and a counterexample is shrunk to a minimal failing row
     benchmark:
       product: Hypothesis
-      does: property-based testing with strategies and shrinking
+      does: generates from strategies and shrinks failures, leaving database schema awareness to the user
       source: docs/research/sources/src-hypothesis.md
     edge: generated values respect the schema's types, and the shrunk counterexample is inserted into the report as SQL
     sota:
@@ -1696,7 +1696,7 @@ jobs:
     done: mutations of the helper are killed by the tests, and survivors are listed
     benchmark:
       product: mutmut
-      does: mutation testing (mutate the source, run the tests, report unkilled mutants)
+      does: mutates Python source and reports unkilled mutants, one module at a time
       source: docs/research/sources/src-mutmut.md
     edge: mutation score per helper, with the surviving mutants shown as concrete missed bugs
     sota:
@@ -1714,7 +1714,7 @@ jobs:
     done: a standby from a base backup streams WAL, stays current, and serves read-only queries
     benchmark:
       product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: feed archived WAL to a machine loaded with the same base backup; it becomes a warm standby that can be brought up with a nearly-current copy
+      does: the operator sets up a standby by hand from a base backup and WAL
       source: docs/research/sources/src-pg-pitr.md
     edge: the standby is managed through the same lifecycle (start, stop, catch-up reported) (distinct from J-DAT-22 - 26 keeps a standby current, 22 clones once)
     sota:
@@ -1732,7 +1732,7 @@ jobs:
     done: generated SQL runs against the server, and a disagreement between oracles is reported with the query
     benchmark:
       product: SQLancer
-      does: SQLancer's oracle-based approach (generate SQL, compare oracles, minimize the failing case)
+      does: fuzzes SQL against a server and checks oracles, as a standalone tool
       source: docs/research/sources/src-sqlancer.md
     edge: oracles suited to a real server (ternary logic, differential against a simpler model), not random text
     sota:
@@ -1769,7 +1769,7 @@ jobs:
     done: TAP assertions run in SQL and their results are read by the test runner
     benchmark:
       product: pgTAP
-      does: pgTAP is a unit testing framework for PostgreSQL, implemented as SQL functions that emit TAP
+      does: asserts inside the database, with TAP output the runner must parse
       source: docs/research/sources/src-pgtap.md
     edge: the assertion runs in the same transaction as the behaviour, so it sees what the server sees
     sota:
@@ -1825,7 +1825,7 @@ jobs:
     done: the oldest xmin holder is named with its SQL, age and duration, and the consequence is stated
     benchmark:
       product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: the xmin horizon is held by the oldest active transaction; pg_stat_activity's xact_start and backend_xmin identify it
+      does: pg_stat_activity shows transactions, and the operator infers who blocks vacuum
       source: docs/research/sources/src-pg-monitoring-stats.md
     edge: names the specific backend holding the xmin horizon instead of only reporting bloat (distinct from J-DAT-14 - 29 names who blocks vacuum, 14 reports what is bloated)
     sota:
@@ -1864,7 +1864,7 @@ jobs:
     done: pgbench runs a workload at stated clients/duration, and latency and TPS are recorded with the settings
     benchmark:
       product: pgbench
-      does: pgbench with a stated scale, clients and duration, reporting TPS and latency
+      does: drives a load and prints TPS and latency, without recording the server's settings
       source: docs/research/sources/src-pgbench.md
     edge: the embedded server's settings are recorded with the numbers, so a result can be reproduced
     sota:
@@ -1882,7 +1882,7 @@ jobs:
     done: rows are generated per locale and inserted respecting foreign keys, with the seed recorded for reproducibility
     benchmark:
       product: Faker
-      does: provider-based fake data generation per locale with a fixed seed
+      does: generates fields independently, so foreign keys are the user's problem
       source: docs/research/sources/src-faker.md
     edge: referential integrity is enforced during generation, and the seed reproduces the dataset exactly
     sota:
@@ -2008,7 +2008,7 @@ jobs:
       product: pg_restore
       does: restores an archive with -j and selection flags
       source: docs/research/sources/src-pg-restore.md
-    edge: the wrapper verifies the restored counts against the archive instead of trusting the exit code (distinct from J-TST-21 - 37 loads a realistic dump for tests, 21 loads a big fixture in parallel into a template)
+    edge: the wrapper verifies the restored counts against the archive instead of trusting the exit code (distinct from J-DAT-22 - 37 loads a realistic dump for tests, 21 loads a big fixture in parallel into a template)
     sota:
       method: pg_restore restores a custom archive into the target database; -j parallelizes and -L selects
       source: docs/research/sources/src-pg-restore.md
@@ -2066,7 +2066,7 @@ architecture:
     compatibility: "semver on the wrapper counter (the third version number): additive methods are minor, changed signatures or removed methods are major; the bundled PostgreSQL major is the first two numbers and its upgrade path is the documented one"
   action_policy:
     act: "reversible and local: start or stop the server, run SQL, create or drop a scratch database the wrapper made, enable an extension in a scratch database"
-    recommend_then_confirm: "irreversible or touching user data: restore, major upgrade, drop a replication slot, prune backups, delete a data directory, move pgdata. These require an explicit confirmation argument (default false) and are refused without it"
+    recommend: "irreversible or touching user data: restore, major upgrade, drop a replication slot, prune backups, delete a data directory, move pgdata. These require an explicit confirmation argument (default false) and are refused without it"
     report_only: "diagnosis that changes nothing: forensics, audits, plans, health, budgets"
     audit: "every mutation returns and logs a record (command, actor process and OS user, outcome, before/after summary); destructive actions are logged before and after; nothing is deleted that the wrapper did not create without confirmation"
   line_budget:
