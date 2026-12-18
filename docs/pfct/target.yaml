@@ -1362,7 +1362,7 @@ jobs:
       product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
       does: a per-test transaction with SAVEPOINT/ROLLBACK TO keeps the seeded state while discarding writes
       source: docs/research/sources/src-pg-transaction-iso.md
-    edge: savepoint-based nesting, so a test that commits inside still rolls back to the outer savepoint (distinct from J-TST-20 - this job prevents a test's writes from persisting; J-TST-20 detects that nothing changed)
+    edge: savepoint-based nesting, so a test that commits inside still rolls back to the outer savepoint (distinct from J-DAT-19 - this job prevents a test's writes from persisting; J-DAT-19 detects a data difference)
     sota:
       method: SAVEPOINT and ROLLBACK TO discard part of a transaction; wrapping each test in one is this run's design
       source: docs/research/sources/src-pg-savepoint.md
