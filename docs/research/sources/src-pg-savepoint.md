@@ -33,6 +33,11 @@
 
 > Savepoints can only be established when inside a transaction block. There can be multiple savepoints defined within a transaction.
 
+## Passage 6
+- locator: "line containing 'SAVEPOINT' selected from the stored markdown"
+
+> BEGIN; INSERT INTO table1 VALUES (3); SAVEPOINT my_savepoint; INSERT INTO table1 VALUES (4); RELEASE SAVEPOINT my_savepoint; COMMIT;
+
 ## Claim
 
 SAVEPOINT, ROLLBACK TO SAVEPOINT and RELEASE manage nested transaction state inside an open transaction.

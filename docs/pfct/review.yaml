@@ -2,183 +2,149 @@
 # Verdicts are judgements, so each carries its reasoning.
 
 foundation:
-  reviewer: fresh foundation reviewer (SubQ Savant 1.4 Free), given target.yaml, catalog.md, aim.md, docs/research, the repository and the owner's judgement file; none of the target was written by this reviewer
+  reviewer: fresh foundation reviewer (SubQ Savant 1.4 Free); did not write the target; given target.yaml, catalog.md, aim.md, docs/research, the repository and the owner's judgement file
   date: 2026-12-18
   verdict: not yet
   why: |
     I judged the current tree on its own, not the revision history. I read
-    target.yaml (2,164 lines) and catalog.md (1,369 lines) end to end, plus
-    aim.md and the owner's judgement file; parsed target.yaml and
-    sources.yaml for counts, ids and citations; and opened or grepped the
-    archived extracts behind every claim I doubted (src-pg-upgrade,
-    src-pg-basebackup, src-pg-pitr, src-pg-locks-view, src-pg-initdb,
-    src-pg-templatedbs, src-pg-collation, src-pg-wal-config,
-    src-pg-runtime-config, src-pg-auth-password, src-tool-psycopg,
-    src-embedded-postgres-pypi, src-pgserver-pypi, src-issues-pgserver).
+    target.yaml (2,164 lines) and catalog.md end to end, aim.md and the
+    owner's judgement file; parsed target.yaml and sources.yaml for counts,
+    ids, fields and citations; and opened the archived extracts behind every
+    claim I doubted (src-tool-psycopg, src-pg-upgrade, src-pg-basebackup,
+    src-pg-pitr, src-pg-initdb, src-pg-templatedbs, src-pg-savepoint,
+    src-pgserver-pypi, src-embedded-postgres-pypi, src-pg-ctl,
+    src-pg-monitoring-stats, src-pg-runtime-config, src-issues-pgserver).
 
     What holds. The form is complete and consistent: 116 jobs in four
-    domains (server 33, data 33, extensions 22, testing 28), each domain with
-    at least 20 new jobs (server 20, data 22, extensions 20, testing 20);
-    116 unique job ids and 116 unique check ids; every target id appears in
-    catalog.md and no catalog-only id exists; every edge's distinct_from
-    reference resolves to a real sibling; no duplicated done/edge text or
-    duplicated sota method. Every source cited by target.yaml is registered
-    in sources.yaml (81 distinct cited of 101 sources), no registry entry is
-    stale, every archive exists on disk, and there are no duplicate URLs. The
-    repository confirms the 57-extension claim (57 .control files under
-    pginstall/share). The domain cut is right: four areas a user actually
-    experiences, none needing a merge or split, and I could not prove any
-    capability is padding or a rename. The aim, positioning, north star
-    (value, with the negative input setup_failures_per_1000_starts), the
-    A1-A4 assumptions with tests, the pain statement (which honestly marks
-    the platform generalization as inference), and the architecture plan
-    (per-module line budgets, acceptance rules, action policy) are strong.
-    Several recently changed items now hold: J-SRV-12's extract quotes
-    pg_blocking_pids; J-SRV-22's target edge no longer claims PostgreSQL has
-    only a global cap; J-SRV-06's target benchmark drops the invented
-    dashboard; J-SRV-37's benchmark is initdb.
+    domains (server 33, data 33, extensions 22, testing 28), every domain
+    with at least 20 new jobs (server 20, data 22, extensions 20, testing
+    20); 116 unique job ids and 116 unique check ids; every job carries the
+    required fields; no duplicated done/edge/job text; every edge's
+    distinct_from resolves to a real sibling. The registry has 101 sources,
+    82 cited by the target, no unregistered citation, no stale entry, no
+    duplicate URL, and every archive exists. I confirmed 57 extension
+    .control files under pginstall/share, so the 57-extension claim is real.
+    The pain statement quotes the pgserver issues (RHEL 9 unprivileged start,
+    Python 3.13) and honestly marks the platform generalization as
+    inference. The domain cut is right for a library/CLI/plugin (four areas
+    a user experiences), the aim and north star measure user value with the
+    negative input (setup failures per 1000 starts), A1-A4 carry tests, and
+    the architecture is now internally consistent: `layers` lists all
+    thirteen planned runtime modules that `owners`, `runtime_split_plan.
+    order` and `line_budget` name, each with a budget and an acceptance rule.
+    catalog.md is regenerated and agrees with the target in the places that
+    were stale before (J-SRV-06 has no dashboard, J-SRV-22 no "only a global
+    cap", J-SRV-37 benchmarks initdb, J-SRV-15 cites basebackup, J-DAT-05
+    pairs the psycopg benchmark with the COPY sota).
 
     What must change before this is sound.
 
-    1. J-SRV-15 (target.yaml:240-256) sota cites the wrong source. It claims
-       "pg_basebackup --incremental with WAL summarization enabled,
-       pg_combinebackup to rebuild, pg_verifybackup to check", sourced to
-       src-pg-basebackup.md. That extract contains no "summariz" text, quotes
-       pg_combinebackup/pg_verifybackup only in passing, and its own Stop says
-       "Nothing about combining incremental chains (that is pg_combinebackup)
-       or verification (pg_verifybackup)". WAL summarization is quoted in
-       src-pg-pitr.md:86. Cite src-pg-pitr for summarization and
-       src-pg-basebackup for the rest, or trim the method to what one source
-       contains.
+    1. J-SRV-09 (target.yaml:177-185): the benchmark says pg_upgrade "checks
+       the old and new clusters before an upgrade", sourced to
+       src-pg-upgrade.md. The archived extract's only --check passage is
+       "then shut down the old server and run rsync --checksum", not a
+       pg_upgrade --check statement. The real text exists in the stored
+       markdown (md/src-pg-upgrade.md:423-425, "You can use pg_upgrade
+       --check to perform only the checks"), so re-select that passage into
+       the extract.
 
-    2. The psycopg source is over-claimed (J-DAT-05 primary). src-tool-psycopg.md
-       is 26 lines and its Claim supports only "typed cursors, connection
-       pooling and server-side cursors". Yet J-DAT-05 (target.yaml:716-718)
-       cites it for "psycopg exposes column type OIDs through its cursors";
-       J-DAT-11 (819-822) for "raises SerializationFailure"; J-DAT-24
-       (1053-1056) for savepoint support. None of OID/description,
-       SerializationFailure or SAVEPOINT appears in that extract or anywhere
-       in the archived corpus (grep). Archive psycopg's cursor, errors and
-       transaction pages, or reword each claim to what the extract says and
-       label the specific API as design.
+    2. J-DAT-05 (target.yaml:702-719): the psycopg benchmark claims it
+       "exposes column type OIDs through its cursors", sourced to
+       src-tool-psycopg.md. That extract is a 26-line README whose Claim is
+       only "typed cursors, connection pooling and server-side cursors"; it
+       contains no OID, description or type-decoding text. Archive psycopg's
+       cursor/rows documentation, or reword to what the extract says and
+       label the OID path as design.
 
-    3. J-SRV-09 (target.yaml:177-180) benchmark is still not shown. It says
-       pg_upgrade "checks the old and new clusters before an upgrade", cited to
-       src-pg-upgrade.md. The extract's only --check passage quotes "...
-       then shut down the old server and run rsync --checksum", not a
-       pg_upgrade --check statement; the real text is in
-       md/src-pg-upgrade.md:423-425 ("You can use pg_upgrade --check to
-       perform only the checks"). Re-select that passage into the extract.
+    3. J-DAT-11 (target.yaml:810-827): "raises SerializationFailure for the
+       retryable SQLSTATE" is sourced to src-tool-psycopg.md, which contains
+       no SerializationFailure or SQLSTATE text. Archive psycopg's errors
+       page or restate as design.
 
-    4. J-SRV-02 (target.yaml:56-59) benchmark is not shown. "starts and stops
-       a server from Python, with cleanup at process exit" cites
-       src-embedded-postgres-pypi.md, which quotes only
-       "with embedded_postgres.get_server(...) as pg:" and a summary "init,
-       start and stop"; it says nothing about process-exit or multi-process
-       cleanup. That text is in src-pgserver-pypi.md:35 ("Convenient cleanup:
-       ... when the process using pgserver ends, the server is shutdown,
-       including when multiple independent processes call"). Cite
-       src-pgserver-pypi or restate the benchmark as the context manager.
+    4. J-DAT-24 (target.yaml:1044-1061): "supports savepoints through SQL
+       inside a transaction" is sourced to src-tool-psycopg.md, which has no
+       savepoint text. The savepoint mechanism is in src-pg-savepoint.md,
+       already the sota; cite it for the benchmark or drop the psycopg claim.
 
-    5. J-SRV-32 (target.yaml:569-572) benchmark cites the wrong page. "psql
-       echoes options in some error messages, which is why credentials must
-       not be in argv" is sourced to src-pg-ctl.md, which is pg_ctl's manual
-       and says nothing about psql error output or argv (no archived source
-       does; grep for argv/password finds none). Archive psql's page and cite
-       it, or reword to pg_ctl's own behaviour.
+    5. J-SRV-32 (target.yaml:562-579): the benchmark "psql echoes options in
+       some error messages, which is why credentials must not be in argv" is
+       sourced to src-pg-ctl.md, which is pg_ctl's manual and contains no
+       psql, argv or password text (grep finds none in any archived source).
+       Archive psql's page and cite it, or reword to pg_ctl's own behaviour.
 
-    6. J-TST-05 (target.yaml:1514-1517) benchmark cites a page without the
-       method. "a per-test transaction with SAVEPOINT/ROLLBACK TO" is sourced
-       to src-pg-transaction-iso.md, which contains no savepoint text; the
-       savepoint text is in src-pg-savepoint.md, cited as the sota. Point the
-       benchmark at a product (pytest-postgresql / a pytest transaction
-       fixture) or at src-pg-savepoint, and keep the sota distinct.
+    6. J-SRV-31 (target.yaml:544-561): the benchmark is now correctly
+       initdb, but src-pg-initdb.md's two passages are about -k and -N and do
+       not show a fail-fast environment check, and the sota still says
+       "pg_ctl starts, stops and reports the status of a server"
+       (src-pg-ctl.md), which describes an already-created server. Source
+       both the benchmark and the sota from initdb's environment-check
+       documentation, or another page that states those checks.
 
-    7. J-SRV-22 (target.yaml:368-385) benchmark does not do the job and the
-       edge still overlaps native features. pg_stat_activity (from
-       src-pg-monitoring-stats) observes backends; it does not cap
-       connections. The native cap is max_connections +
-       superuser_reserved_connections + pg_use_reserved_connections (already
-       in the sota from src-pg-runtime-config), plus per-role rolconnlimit.
-       Benchmark one of those (or PgBouncer, whose docs would need
-       archiving), and state in the edge what the wrapper adds over all four,
-       otherwise "cap + reserved admin slot" is a rename of what PostgreSQL
-       already does.
+    7. J-SRV-22 (target.yaml:368-385): the benchmark product is "PostgreSQL
+       18.6 (max_connections)" but its `does` text and source
+       (src-pg-monitoring-stats) describe pg_stat_activity, not
+       max_connections; the edge still claims a "reserved admin slot that
+       stays usable", which is native (superuser_reserved_connections,
+       reserved_connections, pg_use_reserved_connections, already the sota).
+       State what the wrapper adds over max_connections + reserved slots +
+       per-role rolconnlimit + PgBouncer, and benchmark one of them with a
+       source that documents it.
 
-    8. J-SRV-31 (target.yaml:544-561) benchmark and sota are mismatched to
-       the job. The job is preflight before initdb, but the benchmark
-       (pg_ctl "reports the status of a server from its data directory") and
-       the sota (pg_ctl starts/stops/status) both describe an already-created
-       server. initdb (src-pg-initdb.md, already archived) is the tool that
-       checks the environment and fails before creating a cluster; benchmark
-       it, and source the sota from a page that states those checks.
+    8. J-SRV-37 (target.yaml:526-543): the benchmark says initdb creates a
+       cluster "taking seconds", but src-pg-initdb.md says nothing about
+       timing. Mark the figure provisional or measure it.
 
-    9. J-DAT-22 (target.yaml:1008-1025) benchmark is too weak to make the edge
-       meaningful. It benchmarks a dump/restore ("copying every byte through
-       SQL") while its own sota is CREATE DATABASE ... TEMPLATE
-       (src-pg-templatedbs), which is the strongest thing a user can do today.
-       Benchmark the template clone, and let the edge be the size-based path
-       choice plus the tested isolation.
+    9. J-TST-05 (target.yaml:1505-1522): the benchmark and the sota both
+       cite src-pg-savepoint.md, so the sota is not distinct from the
+       benchmark, and the benchmark product "PostgreSQL's own tools" does
+       not do per-test rollback. Point the benchmark at a pytest transaction
+       fixture or pytest-postgresql (archive it) and keep savepoint
+       mechanics as the sota.
 
-    10. The generic benchmark string hides stronger incumbents. Seventeen jobs
-        name exactly "PostgreSQL's own tools (psql, pg_ctl, pg_dump)", the
-        uniform-benchmark pattern judgement lesson 2 warns about. Re-derive
-        the ones where a specific product is the real alternative: J-DAT-18
-        (partition retention) should benchmark pg_partman; J-DAT-25 (logical
-        consumer) should benchmark Debezium; J-SRV-10 (case-insensitive match)
-        should benchmark citext. Archive each product's docs before using it.
+    10. J-SRV-12 (target.yaml:204-221): the edge still presents
+        pg_blocking_pids as the delta while the sota says it is the
+        documented method. Restate the edge as the wrapper's value: one call
+        that names the root blocker and returns both participants' SQL,
+        built on pg_blocking_pids.
 
-    11. J-SRV-37 (target.yaml:533-536) benchmark claims "taking seconds", but
-        src-pg-initdb.md says nothing about timing. Label it measured or
-        provisional, or measure it; the catalog measure (warm clone p95 vs
-        cold initdb seconds) is the right shape but is not yet a measurement.
+    11. Seventeen jobs benchmark the generic string "PostgreSQL's own tools
+        (psql, pg_ctl, pg_dump)" (J-SRV-10, 26, 27, 32, J-DAT-17, 18, 19,
+        23, 25, 26, 29, J-EXT-05, 22, 23, J-TST-05, 19, 38), the
+        uniform-benchmark pattern the owner's lesson 2 warns of. Re-derive
+        the strongest cases against the product that actually does the job:
+        J-SRV-10 against citext, J-DAT-18 against pg_partman, J-DAT-25
+        against Debezium. Archive each product's documentation before using
+        it.
 
-    12. J-SRV-12 (target.yaml:217-220): the edge still presents pg_blocking_pids
-        as the delta while the sota says it is the documented method. Restate
-        the edge as the wrapper's value: one call that returns the root blocker
-        plus each participant's SQL, built on pg_blocking_pids.
+    12. J-DAT-14 (target.yaml:864-881): action is `report`, but the done
+        state says it "can run the action on request"
+        (vacuum/analyze/reindex), which contradicts the architecture's
+        report_only class ("changes nothing"). Make it `recommend` with
+        confirmation or `act`, and keep the class consistent in catalog.md.
 
-    13. catalog.md is stale against the target in five places and must be
-        regenerated (aim.md:80 says its target rows are generated from
-        target.yaml). J-SRV-37 catalog:544 still says benchmark PostgreSQL
-        18.6 / src-pg-templatedbs where the target now says initdb /
-        src-pg-initdb; J-SRV-06 catalog:355 still says "postgres_exporter + a
-        dashboard"; J-SRV-22 catalog:462 still says "a per-role cap
-        (PostgreSQL has only a global one)", which rolconnlimit contradicts;
-        J-SRV-15 catalog:621 still names SOTA src-pg-pitr where the target
-        names src-pg-basebackup; J-DAT-05 catalog:666 still names SOTA
-        src-pg-copy where the target names src-tool-psycopg.
+    13. The innovation search is not recorded. docs/research has no
+        per-domain research note (only competitive-landscape, sources and
+        backups-locale-move), so I cannot judge whether the pool drew on
+        many lenses or whether a stronger candidate was rejected; the only
+        recorded rejections are three capabilities in catalog.md's "Out of
+        scope". Record the whole pool per domain, with each candidate's
+        lenses, the rejected candidates and why they lost, as innovation.md
+        step 6 requires.
 
-    14. The architecture section contradicts itself (target.yaml:2080).
-        `layers` lists only nine "planned runtime modules" and omits
-        server_data, server_recovery, server_upgrade and server_cdc, while
-        `owners` (2088-2093), `runtime_split_plan.order` (2095) and
-        `line_budget` (2130-2131) all include them. Add the four to the
-        layers list.
+    14. The provisional marker (target.yaml:5-6) is still too vague. No job
+        edge asserts competitor absence (grep), so "any job whose edge rests
+        on competitor absence" names nothing. Name the actual dependent
+        claims - for example J-SRV-09's "not checked by any tool", J-SRV-16's
+        "no ownership tracking exists", J-SRV-23's sota inference, J-SRV-37's
+        template design - and propagate F-LAND-07 to each, per the owner's
+        lesson 3.
 
-    15. The provisional marker is too vague (target.yaml:5-6). It says
-        F-LAND-07 affects "the edge claims of the server and data jobs", but
-        no job edge asserts competitor absence; name the specific dependent
-        claims, or say it affects aim.md only, as the run log itself argues.
-
-    16. The innovation search is not recorded. innovation.md step 6 requires
-        the whole candidate pool with each candidate's lenses and the rejected
-        ones, per domain; the only recorded rejections are three capabilities
-        in catalog.md "Out of scope". Without the pool I cannot judge whether
-        the search drew on many lenses or whether a stronger candidate was
-        rejected. Record it in each domain's research note.
-
-    17. Autopilot: two jobs stop at advice where the product could act.
-        J-SRV-25 manages the wrapper's own log files but is `recommend`; it
-        could prune and rotate by default with the readable window
-        configurable. J-DAT-14 ranks bloat and names the action but does not
-        run VACUUM/ANALYZE. Neither blocks alone, but the aim sells proven
-        operations, not advisories.
-
-    I would not bet the next six months on the target as written: several
-    sota and benchmark claims are still not in the archived extracts they
-    cite (items 1-6), two benchmarks do not exercise the job (7-8), and the
-    catalog and architecture disagree with the target (13-14). The
-    direction, the domain cut, the capability set, the aim and the
-    architecture plan are strong; with 1-14 fixed I would expect to say
-    sound.
+    I would not bet the next six months on the target as written. The
+    direction, domain cut, aim, capability set and architecture are strong,
+    but at least six sota/benchmark claims are not in the archived extracts
+    they cite (items 1-5 and 9), two benchmarks do not exercise their job
+    (6-7), one benchmark is unmeasured (8), one edge re-presents the native
+    method as the delta (10), the generic-benchmark pattern remains (11),
+    one action class contradicts its done state (12), and the innovation pool
+    and provisional propagation are unrecorded (13-14). With those fixed I
+    would expect to say sound.

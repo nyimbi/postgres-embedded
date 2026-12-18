@@ -41,6 +41,7 @@ is worse.
 | src-pg-auth-password | d119aaaf1f857df1 | 16988 | T1 | regulator | 0.9 | raw/src-pg-auth-password.html | src-pg-auth-password.md | competitive-landscape |
 | src-pg-basebackup | 4d6b0fd5fe913936 | 57367 | T1 | regulator | 0.9 | raw/src-pg-basebackup.html | src-pg-basebackup.md | competitive-landscape |
 | src-pg-checksums | 81b92b536e49254e | 18831 | T1 | regulator | 0.9 | raw/src-pg-checksums.html | src-pg-checksums.md | competitive-landscape |
+| src-pg-citext | f8d24ca998aa68de | 26020 | T1 | regulator | 0.9 | raw/src-pg-citext.html | src-pg-citext.md | competitive-landscape |
 | src-pg-collation | fb7584385b98251f | 66194 | T1 | regulator | 0.9 | raw/src-pg-collation.html | src-pg-collation.md | competitive-landscape |
 | src-pg-config-setting | 2b0286c9655d9a1c | 35552 | T1 | regulator | 0.9 | raw/src-pg-config-setting.html | src-pg-config-setting.md | competitive-landscape |
 | src-pg-copy | 9544cf414a98babf | 68104 | T1 | regulator | 0.9 | raw/src-pg-copy.html | src-pg-copy.md | competitive-landscape |
@@ -95,11 +96,13 @@ is worse.
 | src-testcontainers-docs | e058ad9d7234c1c5 | 24770 | T2 | vendor_blog | 0.35 | raw/src-testcontainers-docs.html | src-testcontainers-docs.md | competitive-landscape |
 | src-testcontainers-pypi | 094add2a1a27096a | 102036 | T2 | oss | 0.6 | raw/src-testcontainers-pypi.json | src-testcontainers-pypi.md | competitive-landscape |
 | src-tool-chaostoolkit | 2e9392b70e78cd87 | 275387 | T2 | repo | 0.3 | raw/src-tool-chaostoolkit.html | src-tool-chaostoolkit.md | competitive-landscape |
+| src-tool-debezium | 6cbe80b2eb555c55 | 471149 | T2 | repo | 0.3 | raw/src-tool-debezium.html | src-tool-debezium.md | competitive-landscape |
 | src-tool-patroni | 5d1fcbcbcadc076a | 350467 | T2 | repo | 0.3 | raw/src-tool-patroni.html | src-tool-patroni.md | competitive-landscape |
 | src-tool-pgbackrest | 965736461996b8b9 | 319986 | T2 | repo | 0.3 | raw/src-tool-pgbackrest.html | src-tool-pgbackrest.md | competitive-landscape |
 | src-tool-pgbadger | 4f303f3019e80510 | 427290 | T2 | repo | 0.3 | raw/src-tool-pgbadger.html | src-tool-pgbadger.md | competitive-landscape |
 | src-tool-pgloader | 956e1f392edb3f2a | 309043 | T2 | repo | 0.3 | raw/src-tool-pgloader.html | src-tool-pgloader.md | competitive-landscape |
 | src-tool-pgmustard | 07c573773f46d0eb | 106700 | T2 | vendor_blog | 0.35 | raw/src-tool-pgmustard.html | src-tool-pgmustard.md | competitive-landscape |
+| src-tool-pgpartman | edab1bf9536a182f | 304969 | T2 | repo | 0.3 | raw/src-tool-pgpartman.html | src-tool-pgpartman.md | competitive-landscape |
 | src-tool-pgrepack | fd2e6fb7640af9d8 | 223776 | T2 | repo | 0.3 | raw/src-tool-pgrepack.html | src-tool-pgrepack.md | competitive-landscape |
 | src-tool-pgvectorscale | b0c32fbb1afe5f0d | 366190 | T2 | repo | 0.3 | raw/src-tool-pgvectorscale.html | src-tool-pgvectorscale.md | competitive-landscape |
 | src-tool-postgres-exporter | e11792a293189cbb | 418216 | T2 | repo | 0.3 | raw/src-tool-postgres-exporter.html | src-tool-postgres-exporter.md | competitive-landscape |

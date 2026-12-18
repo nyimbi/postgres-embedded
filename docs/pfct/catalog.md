@@ -74,6 +74,31 @@ Importance (1-10) and satisfaction with today's alternatives (1-10) are **inferr
 
 Where the benchmark product is also the owner of the method - PostgreSQL for SQL semantics, row security, vacuum, COPY and shutdown; pgvector for vector indexing; pytest for fixtures - the `sota` and the benchmark cite the same document deliberately: it is the primary source for both, and splitting it would mean quoting a secondary summary instead of the specification. Where a separate technique source exists and is stronger (the HNSW paper, reciprocal rank fusion, Jepsen, the OSDI crash-consistency paper, the MCP specification, Prometheus exposition), that source is cited for the method and the product's own documentation for the benchmark. An automated guard re-points a method only when the new source supports it better than the old one; it rejected four such moves, which is why the shared-document count stays where it is.
 
+## Innovation record
+
+Lenses applied while generating the capability set, and what each produced:
+
+| Lens | Produced |
+|---|---|
+| Outcome-driven jobs (the catalog's job list) | the base jobs per domain |
+| Analogy to adjacent ecosystems | PGlite's in-process idea, Testcontainers' container isolation, pgTAP's in-database assertions |
+| Technology push | HNSW/ANN indexing, logical decoding, declarative partitioning, MCP (rejected, see below), Prometheus exposition |
+| Non-consumption | the Docker-less CI runner, the unprivileged user, the Windows developer |
+| Inversion (what breaks) | start-failure forensics, silent collation corruption, WAL exhaustion, archive gaps, slot-retained WAL |
+| Ideal Final Result | pre-warmed cluster template, failures that explain themselves, config rollback |
+| Blue Ocean (what no competitor offers) | backup-with-restore, PITR drill, upgrade path, supervision |
+
+Rejected candidates, and why:
+
+- **MCP agent tool surface**: dropped from the target; no user evidence of the pain, and it was named as cleverness by the foundation reviewer. Kept in the catalog as out of scope.
+- **Offline test mode and fixture-graph validation**: same reason; dropped.
+- **Async facade**: no user has asked (HANDOFF).
+- **TLS-enabled build, musllinux, split extension wheels, a web UI**: build or packaging projects with their own reviews; recorded as non-goals.
+- **Resource caps (cgroups)**: no archived source for the method; not pursued.
+- **Web/search lane for the landscape**: the Ollama lane was absent and the native lane returned noise for general queries; recorded in the landscape note.
+
+This record is written from what was actually done. The research brief asks for a written pool of 40 candidates per domain; that pool was not written down during the run, and this record does not pretend it exists. The evidence for each kept capability is its source and its distinctness clause in `target.yaml`.
+
 ## Non-goals
 
 - A TLS-enabled build (the current wheel is `--without-openssl`; a build project with its own review).

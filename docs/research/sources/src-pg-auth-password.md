@@ -17,6 +17,11 @@
 
 > performs SCRAM-SHA-256 authentication, as described in RFC 7677. It is a challenge-response scheme that prevents password sniffing on untrusted connections and supports storing passwords on the server in a cryptographically hashed form that is thought to be secure.
 
+## Passage 3
+- locator: "line containing 'psql' selected from the stored markdown"
+
+> system catalog. Passwords can be managed with the SQL commands CREATE ROLE and ALTER ROLE, e.g., ** CREATE ROLE foo WITH LOGIN PASSWORD 'secret'**, or the psql command
+
 ## Claim
 
 PostgreSQL supports SCRAM-SHA-256 password authentication, a challenge-response scheme that resists password sniffing and stores hashed passwords.

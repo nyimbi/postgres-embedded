@@ -46,6 +46,11 @@
 
 > to create a dirty copy of the old cluster while the server is running, then shut down the old server and run `rsync --checksum`
 
+## Passage 8
+- locator: "line containing 'pg_upgrade --check' selected from the stored markdown"
+
+> will verify the two clusters are compatible and then do the upgrade. You can use `pg_upgrade --check`
+
 ## Claim
 
 pg_upgrade migrates a cluster to a newer major version by running the new binaries against the old data directory, with --old-bindir naming the old server.

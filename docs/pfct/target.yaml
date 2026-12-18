@@ -193,9 +193,9 @@ jobs:
     trigger: a text column must match regardless of case
     done: a nondeterministic collation exists in the database and a query using it matches across case
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: exposes nondeterministic collations only through SQL the user writes
-      source: docs/research/sources/src-pg-collation.md
+      product: citext
+      does: offers a case-insensitive text type, but only for case (not accents) and only if the column uses it
+      source: docs/research/sources/src-pg-citext.md
     edge: a managed nondeterministic collation with the equality semantics stated, so a user knows when 'a' = 'A' (distinct from J-SRV-09 - 10 enables case-insensitive matching, 09 detects when collation changes break indexes)
     sota:
       method: a nondeterministic collation (ICU, deterministic = false) gives case/accent-insensitive comparison at the collation layer
@@ -214,7 +214,7 @@ jobs:
       product: psql
       does: the operator pastes pg_stat_activity and pg_locks queries from a wiki
       source: docs/research/sources/src-pg-monitoring-stats.md
-    edge: one call that names the root blocker with pg_blocking_pids and shows the SQL of each participant (distinct from J-SRV-18 - 12 finds the query blocking a query, 18 finds what blocks a start)
+    edge: one call that names the root blocker and shows each participant's SQL, which the function alone does not give
     sota:
       method: pg_blocking_pids(pid) returns the pids blocking a backend, which the documentation recommends over joining pg_locks and pg_stat_activity
       source: docs/research/sources/src-pg-locks-view.md
@@ -376,9 +376,9 @@ jobs:
     done: past a configured cap, new connections fail with a named error and the current count, while existing work continues
     benchmark:
       product: PostgreSQL 18.6 (max_connections)
-      does: pg_stat_activity reports the live backends
+      does: bounds connections globally, with a superuser reserve always on
       source: docs/research/sources/src-pg-monitoring-stats.md
-    edge: a cap enforced by the wrapper before the connection reaches the server, with a named error carrying the current count and a reserved admin slot that stays usable
+    edge: a pre-connection cap with a named error carrying the current count, and the admin reserve made configurable
     sota:
       method: max_connections bounds backends, superuser_reserved_connections keeps slots for superusers, and pg_use_reserved_connections lets a connection use them.
       source: docs/research/sources/src-pg-runtime-config.md
@@ -532,7 +532,7 @@ jobs:
     done: a cached cluster template is initialised once, cloned per start, and the clone is independent (a write does not leak)
     benchmark:
       product: initdb (PostgreSQL 18.6)
-      does: creates a cluster from scratch on every start, taking seconds
+      does: creates a cluster from scratch on every start, taking the full initdb time
       source: docs/research/sources/src-pg-initdb.md
     edge: the template is checksum-verified before reuse and invalidated when the binaries change
     outcome: minimise time to a ready server
@@ -556,8 +556,8 @@ jobs:
     outcome: minimise time to a ready server
     action: report
     sota:
-      method: pg_ctl starts, stops and reports the status of a server
-      source: docs/research/sources/src-pg-ctl.md
+      method: initdb creates a cluster and checks its preconditions as it goes
+      source: docs/research/sources/src-pg-initdb.md
     checks: [C-SRV-31]
   - id: J-SRV-32
     domain: server
@@ -865,7 +865,7 @@ jobs:
     domain: data
     kind: new
     outcome: know the disk budget before it fills
-    action: report
+    action: act
     who: operator
     job: know which tables are bloating and what to do
     trigger: disk usage grows without data growth
@@ -943,9 +943,9 @@ jobs:
     trigger: data older than a retention window exists
     done: old partitions are dropped in one statement and the space is really freed
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: DELETE the old rows and VACUUM, which cannot prune by partition bounds and leaves dead tuples
-      source: docs/research/sources/src-pg-partitioning.md
+      product: pg_partman
+      does: creates and drops partitions on a schedule, with retention as a policy
+      source: docs/research/sources/src-tool-pgpartman.md
     edge: a retention helper that requires a partitioned table and refuses a plain DELETE path, with space measured after (distinct from J-DAT-21 - 18 drops old table partitions, 21 deletes old backups)
     sota:
       method: declarative partitioning with DROP TABLE of the expired partition, which frees space immediately instead of leaving dead tuples
@@ -1512,9 +1512,9 @@ jobs:
     trigger: each test opens a transaction
     done: the test's writes disappear afterwards while the schema and seeded data remain
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: a per-test transaction with SAVEPOINT/ROLLBACK TO keeps the seeded state while discarding writes
-      source: docs/research/sources/src-pg-savepoint.md
+      product: Django
+      does: wraps each test in a transaction and rolls it back, a feature of its test runner
+      source: docs/research/sources/src-django-testing.md
     edge: savepoint-based nesting, so a test that commits inside still rolls back to the outer savepoint (distinct from J-DAT-19 - this job prevents a test's writes from persisting; J-DAT-19 detects a data difference)
     sota:
       method: SAVEPOINT and ROLLBACK TO discard part of a transaction.
@@ -1728,9 +1728,9 @@ jobs:
     trigger: another service must react to rows changing
     done: a logical slot streams inserts/updates/deletes, the consumer acknowledges them, and the slot's retained WAL stays bounded
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: consume changes over the streaming protocol or SQL functions, advancing the slot
-      source: docs/research/sources/src-pg-logical-decoding.md
+      product: Debezium
+      does: captures row changes as a CDC platform, with the connector's slot management
+      source: docs/research/sources/src-tool-debezium.md
     edge: acknowledgement and retained-WAL accounting are visible, so an abandoned consumer cannot fill the disk silently (distinct from J-DAT-17 - 25 consumes changes, 17 accounts for their retention)
     sota:
       method: logical decoding reads the WAL through a replication slot, consumed over the streaming protocol or SQL functions.

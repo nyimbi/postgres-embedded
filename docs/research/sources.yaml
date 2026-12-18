@@ -669,6 +669,23 @@ sources:
   - pg_checksums enables, disables and verifies data page checksums in an offline cluster.
   cited_by:
   - J-DAT-09
+- id: src-pg-citext
+  title: 'PostgreSQL documentation: citext'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/citext.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-citext.md
+  raw: docs/research/sources/raw/src-pg-citext.html
+  markdown: docs/research/sources/md/src-pg-citext.md
+  sha256: f8d24ca998aa68de8a4c74f2cecb04c0b87d2a94fb5b31119062ee9013fae399
+  used_in: []
+  claims:
+  - citext is a case-insensitive text type, so equality and indexes ignore case without lower() wrappers.
 - id: src-pg-collation
   title: 'PostgreSQL documentation: Collation'
   publisher: PostgreSQL Global Development Group
@@ -1761,6 +1778,23 @@ sources:
     checks.
   cited_by:
   - J-SRV-04
+- id: src-tool-debezium
+  title: Debezium README
+  publisher: Debezium project
+  url: https://github.com/debezium/debezium
+  fetched: '2026-12-18'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-tool-debezium.md
+  raw: docs/research/sources/raw/src-tool-debezium.html
+  markdown: docs/research/sources/md/src-tool-debezium.md
+  sha256: 6cbe80b2eb555c5575a454a23f02810c0a5404a58c82e3a7131321dfdb2f1394
+  used_in: []
+  claims:
+  - Debezium captures row-level changes from databases as a log-based change data capture platform.
 - id: src-tool-patroni
   title: Patroni README
   publisher: the project's maintainers
@@ -1863,6 +1897,23 @@ sources:
   - pgMustard analyses EXPLAIN plans and points at the slow parts with tuning tips.
   cited_by:
   - J-DAT-15
+- id: src-tool-pgpartman
+  title: pg_partman README
+  publisher: pg_partman project
+  url: https://github.com/pgpartman/pg_partman
+  fetched: '2026-12-18'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-tool-pgpartman.md
+  raw: docs/research/sources/raw/src-tool-pgpartman.html
+  markdown: docs/research/sources/md/src-tool-pgpartman.md
+  sha256: edab1bf9536a182f17c6078ea1f0387f8398f72e0ffc21f63688f2e159bd9d17
+  used_in: []
+  claims:
+  - pg_partman automates partition creation and retention for PostgreSQL tables.
 - id: src-tool-pgrepack
   title: pg_repack README
   publisher: the project's maintainers

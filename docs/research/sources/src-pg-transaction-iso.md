@@ -53,6 +53,11 @@
 
 > When relying on Serializable transactions to prevent anomalies, it is important that any data read from a permanent user table not be considered valid until the transaction which read it has successfully committed. This is true even for read-only transactions, except that data read within a *deferrable* read-only transaction is known to be valid as soon as it is read, because such a transaction waits until it can acquire a snapshot guaranteed to be free from such problems before starting to read any data. In all other cases applications must not depend on results read during a transaction that later aborted; instead, they should retry the transaction until it succeeds.
 
+## Passage 9
+- locator: "line containing 'could not serialize access' selected from the stored markdown"
+
+> ERROR: could not serialize access due to read/write dependencies among transactions
+
 ## Claim
 
 PostgreSQL implements serializable isolation via SSI, which may abort a transaction with a serialization failure that clients must retry.
