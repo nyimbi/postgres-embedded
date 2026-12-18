@@ -94,6 +94,7 @@ jobs:
     kind: improve
     outcome: keep running without a babysitter
     action: report
+    provisional: [F-LAND-07, A3]
     who: operator running the server for a long time
     job: watch the server's health with the monitoring stack I already have
     trigger: a Prometheus-family collector exists
@@ -112,6 +113,7 @@ jobs:
     kind: new
     outcome: know the disk budget before it fills
     action: report
+    provisional: [A3]
     who: operator
     job: know before the disk fills whether WAL growth will exhaust it
     trigger: a long transaction or a busy load runs
@@ -130,6 +132,7 @@ jobs:
     kind: new
     outcome: keep running without a babysitter
     action: recommend
+    provisional: [F-LAND-07, A3]
     who: operator stopping a production-ish local server
     job: stop the server without cutting off work in flight
     trigger: cleanup or stop is requested while sessions are open
@@ -166,6 +169,7 @@ jobs:
     kind: new
     outcome: minimise the chance of corrupting a data directory
     action: report
+    provisional: [A3]
     who: operator upgrading a wheel
     job: know whether a locale or collation change will silently invalidate my text indexes
     trigger: a new version or a platform libc upgrade is installed
@@ -220,6 +224,7 @@ jobs:
     kind: new
     outcome: prove a backup restores
     action: report
+    provisional: [F-LAND-07, A3]
     who: operator
     job: know my WAL archive is continuous and readable before I need to restore
     trigger: archiving is enabled
@@ -238,6 +243,7 @@ jobs:
     kind: new
     outcome: prove a backup restores
     action: recommend
+    provisional: [F-LAND-07, A3]
     who: operator with a large database
     job: take an incremental backup and know the chain restores
     trigger: a full base backup exists
@@ -256,6 +262,7 @@ jobs:
     kind: new
     outcome: keep running without a babysitter
     action: act
+    provisional: [F-LAND-07]
     who: developer running several servers on one machine
     job: keep each server's sockets apart and clean up the ones nobody owns
     trigger: two servers start, or a process dies leaving a socket dir
@@ -274,6 +281,7 @@ jobs:
     kind: new
     outcome: move between PostgreSQL versions safely
     action: recommend
+    provisional: [F-LAND-07]
     who: developer needing two PostgreSQL majors at once
     job: run clusters of different versions side by side and move data between them deliberately
     trigger: a wheel upgrade or a second major is installed
@@ -310,6 +318,7 @@ jobs:
     kind: improve
     outcome: minimise time to a ready server
     action: recommend
+    provisional: [A3]
     who: operator changing settings
     job: change a setting, prove it took effect, and undo it if it did not
     trigger: reconfigure is called
@@ -364,6 +373,7 @@ jobs:
     kind: new
     outcome: keep running without a babysitter
     action: act
+    provisional: [F-LAND-07, A3]
     who: operator of a small single-node service
     job: cap how many connections the server accepts and get a clear error past the cap
     trigger: a load generator opens more connections than the machine can serve
@@ -382,6 +392,7 @@ jobs:
     kind: new
     outcome: keep running without a babysitter
     action: recommend
+    provisional: [F-LAND-07, A3]
     who: operator of a long-running single-node service
     job: keep the server supervised even when my Python process exits
     trigger: the embedding process dies
@@ -401,6 +412,7 @@ jobs:
     kind: new
     outcome: minimise the chance of corrupting a data directory
     action: report
+    provisional: [A3]
     who: operator after an unclean stop or power loss
     job: know the server recovered safely before I trust it again
     trigger: the process was killed or the machine crashed
@@ -419,6 +431,7 @@ jobs:
     kind: new
     outcome: know the disk budget before it fills
     action: recommend
+    provisional: [A3]
     who: operator of a long-running local server
     job: keep the server log from filling the disk, without losing the window I need for diagnosis
     trigger: the log grows without bound
@@ -520,6 +533,7 @@ jobs:
     kind: improve
     outcome: get correct rows and types back
     action: recommend
+    provisional: [A3]
     who: operator
     job: take a backup I can prove restores
     trigger: before a risky change
@@ -535,6 +549,7 @@ jobs:
     kind: gap
     outcome: recover to a point in time
     action: recommend
+    provisional: [F-LAND-07, A3]
     who: operator on Windows
     job: restore to a point in time on Windows
     trigger: a bad change happened on a Windows install
@@ -623,6 +638,7 @@ jobs:
     kind: improve
     outcome: minimise the chance of corrupting a data directory
     action: report
+    provisional: [A3]
     who: operator after an unclean shutdown
     job: prove the data files are checksum-clean before trusting them
     trigger: a crash or a hardware suspicion
@@ -641,6 +657,7 @@ jobs:
     kind: improve
     outcome: minimise the chance of corrupting a data directory
     action: report
+    provisional: [A3]
     who: operator suspecting index corruption
     job: verify index and heap consistency while the server runs
     trigger: a query returns wrong rows or a crash happened
@@ -713,6 +730,7 @@ jobs:
     kind: new
     outcome: know the disk budget before it fills
     action: report
+    provisional: [A3]
     who: operator
     job: know which tables are bloating and what to do
     trigger: disk usage grows without data growth
@@ -767,6 +785,7 @@ jobs:
     kind: new
     outcome: know the disk budget before it fills
     action: recommend
+    provisional: [A3]
     who: operator with logical consumers
     job: manage replication slots so WAL does not grow without bound
     trigger: a logical consumer exists
@@ -785,6 +804,7 @@ jobs:
     kind: new
     outcome: know the disk budget before it fills
     action: recommend
+    provisional: [A3]
     who: operator with growing time-series data
     job: keep the database small by dropping old data cheaply
     trigger: data older than a retention window exists
@@ -839,6 +859,7 @@ jobs:
     kind: new
     outcome: prove a backup restores
     action: recommend
+    provisional: [F-LAND-07, A3]
     who: operator with a backup history
     job: keep only the useful backups without breaking the chains that still restore
     trigger: the archive grows
@@ -961,6 +982,7 @@ jobs:
     kind: new
     outcome: turn on what I need and know it works
     action: recommend
+    provisional: [A3]
     who: operator after a wheel upgrade
     job: upgrade every enabled extension to the new scripts and know which cannot
     trigger: the wheel changed
@@ -979,6 +1001,7 @@ jobs:
     kind: new
     outcome: know the disk budget before it fills
     action: report
+    provisional: [A3]
     who: operator
     job: know which extension costs me disk
     trigger: the install is large
@@ -1177,6 +1200,7 @@ jobs:
     kind: new
     outcome: turn on what I need and know it works
     action: report
+    provisional: [A3]
     who: operator with scheduled jobs
     job: see whether my cron jobs ran, failed or overlapped
     trigger: a job is late or wrong
@@ -1195,6 +1219,7 @@ jobs:
     kind: new
     outcome: turn on what I need and know it works
     action: recommend
+    provisional: [A3]
     who: operator scheduling a long job
     job: stop a cron job from running twice at once
     trigger: a job outlives its interval
@@ -1286,6 +1311,7 @@ jobs:
     kind: new
     outcome: keep extensions working across upgrades
     action: report
+    provisional: [A3]
     who: operator of the wheel
     job: know which extension upgrade paths this wheel's prune mode removed
     trigger: a PRUNE_MODE is chosen at build time
@@ -1642,6 +1668,7 @@ jobs:
     kind: new
     outcome: prove a backup restores
     action: report
+    provisional: [F-LAND-07, A3]
     who: operator configuring archiving
     job: know my archive_command cannot corrupt the archive before I rely on it
     trigger: archive_to is configured
@@ -1678,6 +1705,7 @@ jobs:
     kind: new
     outcome: recover to a point in time
     action: report
+    provisional: [F-LAND-07, A3]
     who: operator recovering from a mistake
     job: find the exact recovery target (time or LSN) just before the bad change
     trigger: someone dropped a table an hour ago
@@ -1714,6 +1742,7 @@ jobs:
     kind: new
     outcome: know the disk budget before it fills
     action: report
+    provisional: [A3]
     who: operator whose disk will not shrink
     job: find the transaction that blocks vacuum and space reclamation
     trigger: dead tuples do not go away
@@ -1752,6 +1781,7 @@ jobs:
     kind: new
     outcome: keep performance from regressing
     action: act
+    provisional: [A3]
     who: operator preparing for load
     job: stress the server at a realistic concurrent load and keep the result
     trigger: before a release
@@ -1806,6 +1836,7 @@ jobs:
     kind: improve
     outcome: move between PostgreSQL versions safely
     action: recommend
+    provisional: [F-LAND-07, A3]
     who: operator
     job: upgrade a major version with my data
     trigger: a new wheel ships a new major
@@ -1821,6 +1852,7 @@ jobs:
     kind: improve
     outcome: minimise the chance of corrupting a data directory
     action: recommend
+    provisional: [A3]
     who: operator
     job: move the data directory to a new path or disk
     trigger: the install or disk changes
@@ -1854,6 +1886,7 @@ jobs:
     kind: new
     outcome: keep running without a babysitter
     action: report
+    provisional: [F-LAND-07, A3]
     who: operator running many tests
     job: know the plugin does not leak processes, file descriptors or shared memory over a long run
     trigger: hundreds of server start/stop cycles
@@ -1945,7 +1978,7 @@ architecture:
       - {from: postgres_server.py, to: server_metrics.py, content: metrics exposition}
       - {from: postgres_server.py, to: server_versions.py, content: per-cluster version detection, multi-version starts}
       - {from: postgres_server.py, to: server_faults.py, content: fault injection}
-    acceptance: each move is behaviour-preserving; the gate output and the full test suite are identical before and after; one module per commit; postgres_server.py ends at lifecycle only and below 800 lines
+    acceptance: a pure move is behaviour-preserving (gate output and full suite identical before and after); a new capability changes the gate output only by its own new checks, with the existing suite green; one module per commit; postgres_server.py ends at lifecycle only and below 800 lines
   api_surface:
     entry_points: [postgres_embedded.get_server, the Server methods, python -m postgres_embedded, the pytest fixtures pg/pg_uri/pg_database/pg_conn]
     rule: "every public method declares its action class from action_policy in its docstring and its return type carries the audit record for mutations"
