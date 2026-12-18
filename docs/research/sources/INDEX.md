@@ -85,4 +85,7 @@ is worse.
 | src-tool-pgbadger | 4f303f3019e80510 | 427290 | T2 | repo | 0.3 | raw/src-tool-pgbadger.html | src-tool-pgbadger.md | competitive-landscape |
 | src-tool-pgloader | 956e1f392edb3f2a | 309043 | T2 | repo | 0.3 | raw/src-tool-pgloader.html | src-tool-pgloader.md | competitive-landscape |
 | src-tool-pgrepack | fd2e6fb7640af9d8 | 223776 | T2 | repo | 0.3 | raw/src-tool-pgrepack.html | src-tool-pgrepack.md | competitive-landscape |
+| src-tool-postgres-exporter | e11792a293189cbb | 418216 | T2 | repo | 0.3 | raw/src-tool-postgres-exporter.html | src-tool-postgres-exporter.md | competitive-landscape |
+| src-tool-pytest-repeat | f0424bc8f8915f40 | 241940 | T2 | repo | 0.3 | raw/src-tool-pytest-repeat.html | src-tool-pytest-repeat.md | competitive-landscape |
+| src-tool-toxiproxy | bb77d65afa1a9849 | 473304 | T2 | repo | 0.3 | raw/src-tool-toxiproxy.html | src-tool-toxiproxy.md | competitive-landscape |
 | src-vec-pgvector | e83fdc5ade4b181b | 675820 | T2 | repo | 0.3 | raw/src-vec-pgvector.html | src-vec-pgvector.md | competitive-landscape |

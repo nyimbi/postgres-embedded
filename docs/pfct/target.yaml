@@ -70,9 +70,9 @@ jobs:
     trigger: the app must be tested against database crashes
     done: the server dies at the chosen point (start, mid-query, checkpoint), the app sees the documented error, and recovery succeeds
     benchmark:
-      product: ad-hoc kill -9 scripts
-      does: chaos experiments defined as steady-state hypotheses, with real-world-style events prioritized by impact or frequency, run against measurable output rather than internal attributes
-      source: docs/research/sources/src-chaos-principles.md
+      product: Toxiproxy
+      does: injects network latency, errors and timeouts between an app and its dependencies
+      source: docs/research/sources/src-tool-toxiproxy.md
     edge: named injection points tied to the lifecycle (not random kills), a steady-state assertion around each, and a recorded recovery verdict (distinct from J-SRV-25 - 04 injects a failure on purpose, 25 reconstructs one after the fact)
     sota:
       method: chaos experiments defined as steady-state hypotheses, with real-world-style events prioritized by impact or frequency, run against measurable output rather than internal attributes
@@ -86,9 +86,9 @@ jobs:
     trigger: a Prometheus-family collector exists
     done: the server exposes counters and gauges (connections, WAL bytes, disk, uptime, checkpoint pressure) at a scrapeable endpoint
     benchmark:
-      product: Prometheus
-      does: scrapes metrics exposed in its exposition format; the target must offer an endpoint in that format
-      source: docs/research/sources/src-prometheus-exposition.md
+      product: postgres_exporter
+      does: exposes PostgreSQL metrics for Prometheus
+      source: docs/research/sources/src-tool-postgres-exporter.md
     edge: an OpenMetrics-compatible exposition with the embedded-server fields as first-class metric names, not a generic exporter bolted on
     sota:
       method: the Prometheus exposition format, absolute content type per response, with metric families named by convention
@@ -1712,9 +1712,9 @@ jobs:
     trigger: hundreds of server start/stop cycles
     done: fd counts, process counts and SysV segment counts before and after a soak stay flat
     benchmark:
-      product: pgbench
-      does: generates a sustained database load, the closest thing to a soak driver
-      source: docs/research/sources/src-pgbench.md
+      product: pytest-repeat
+      does: repeats tests to expose flakiness, but accounts for no resources
+      source: docs/research/sources/src-tool-pytest-repeat.md
     edge: the resources are counted across cycles, with the postmaster count asserted after each
     sota:
       method: pgbench generates a sustained workload; sampling process, fd and shared-memory counts across start/stop cycles is this run's design

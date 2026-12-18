@@ -1554,6 +1554,58 @@ sources:
   used_in: []
   claims:
   - pg_repack removes table and index bloat online, without holding an exclusive lock for the duration.
+- id: src-tool-postgres-exporter
+  title: postgres_exporter README
+  publisher: the project's maintainers
+  url: https://github.com/prometheus-community/postgres_exporter
+  fetched: '2026-12-18'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-tool-postgres-exporter.md
+  raw: docs/research/sources/raw/src-tool-postgres-exporter.html
+  markdown: docs/research/sources/md/src-tool-postgres-exporter.md
+  sha256: e11792a293189cbb5b4023a0c45ef448efdcefb6c0cf68817bd022fb6f28de87
+  used_in: []
+  claims:
+  - postgres_exporter exposes PostgreSQL metrics for Prometheus.
+- id: src-tool-pytest-repeat
+  title: pytest-repeat README
+  publisher: the project's maintainers
+  url: https://github.com/pytest-dev/pytest-repeat
+  fetched: '2026-12-18'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-tool-pytest-repeat.md
+  raw: docs/research/sources/raw/src-tool-pytest-repeat.html
+  markdown: docs/research/sources/md/src-tool-pytest-repeat.md
+  sha256: f0424bc8f8915f4056839ae250312a7b46a1cb570a45740f247bcfc3aaa1fdb3
+  used_in: []
+  claims:
+  - pytest-repeat repeats a test or the whole session N times, useful for exposing flakiness.
+- id: src-tool-toxiproxy
+  title: Toxiproxy README
+  publisher: the project's maintainers
+  url: https://github.com/Shopify/toxiproxy
+  fetched: '2026-12-18'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-tool-toxiproxy.md
+  raw: docs/research/sources/raw/src-tool-toxiproxy.html
+  markdown: docs/research/sources/md/src-tool-toxiproxy.md
+  sha256: bb77d65afa1a98491a11c7eab1fb81cb397b1b9f7de2c63e4297b0aa013b1d0c
+  used_in: []
+  claims:
+  - Toxiproxy simulates network conditions and failures (latency, errors, timeouts) between an app and
+    its dependencies.
 - id: src-vec-pgvector
   title: pgvector README
   publisher: pgvector project
