@@ -235,6 +235,11 @@
 
 > [`postmaster.pid`{.filename}]{.term}
 
+## Passage 26
+- locator: "line containing 'data directory' selected from the stored markdown"
+
+> Most `pg_ctl`{.command} modes require knowing the data directory location; therefore, the `-D`{.option} option is required unless `PGDATA`{.envar} is set.
+
 ## Claim
 
 pg_ctl starts, stops, restarts and reports the status of a PostgreSQL server, with stop modes and a wait option.

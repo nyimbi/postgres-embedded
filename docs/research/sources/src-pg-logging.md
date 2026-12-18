@@ -82,6 +82,11 @@
 
 > , and `log_rotation_size`
 
+## Passage 13
+- locator: "line containing 'logging_collector' selected from the stored markdown"
+
+> , log entries are output in “comma-separated value” (CSV) format, which is convenient for loading logs into programs. See Section 19.8.4 for details. logging_collector must be enabled to generate CSV-format log output.
+
 ## Claim
 
 log_min_duration_statement logs statements slower than a threshold, the basis of slow-query analysis.

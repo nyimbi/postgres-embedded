@@ -125,6 +125,11 @@
 
 > If you want to recover to some previous point in time (say, right before the junior DBA dropped your main transaction table), just specify the required stopping point. You can specify the stop point, known as the “recovery target”, either by date/time, named restore point or by completion of a specific transaction ID. As of this writing only the date/time and named restore point options are very usable, since there are no tools to help you identify with any accuracy which transaction ID to use.
 
+## Passage 18
+- locator: "line containing 'restore_command' selected from the stored markdown"
+
+> Normally, recovery will proceed through all available WAL segments, thereby restoring the database to the current point in time (or as close as possible given the available WAL segments). Therefore, a normal recovery will end with a “file not found” message, the exact text of the error message depending upon your choice of `restore_command`
+
 ## Claim
 
 PostgreSQL documents continuous archiving plus WAL replay as the mechanism behind point-in-time recovery, and treats physical base backups as a different class from logical pg_dump dumps.

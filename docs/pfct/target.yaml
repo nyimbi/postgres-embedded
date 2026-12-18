@@ -1336,8 +1336,8 @@ jobs:
     done: a delayed run is reported with its reason, and an optional advisory lock guards the job body
     benchmark:
       product: pg_cron
-      does: pg_try_advisory_lock at the start of the job body makes a second invocation skip
-      source: docs/research/sources/src-pg-advisory-lock.md
+      does: queues the next run behind the long one, so the delay is invisible unless you read the history
+      source: docs/research/sources/src-cron-pgcron.md
     edge: a lock helper around the scheduled SQL, with the skip recorded where the operator sees it (distinct from J-EXT-16 - 17 locks a job against overlap, 16 reports what ran; an advisory lock inside the job body is this run's addition)
     sota:
       method: pg_cron schedules jobs, and a long job delays the next run instead of overlapping it
@@ -1571,7 +1571,7 @@ jobs:
       source: docs/research/sources/src-fastapi-testing.md
     edge: a real database behind the override (not a mock), cleaned per test
     sota:
-      method: app.dependency_overrides with TestClient is FastAPI's documented testing hook
+      method: TestClient exercises the app's routes in-process, with dependencies replaced in the test
       source: docs/research/sources/src-fastapi-testing.md
     checks: [C-TST-09]
   - id: J-TST-12
@@ -2054,7 +2054,7 @@ jobs:
       source: docs/research/sources/src-pg-wal-config.md
     edge: a per-test WAL budget attributed to the test, not a global server counter (distinct from J-SRV-06 - 38 budgets WAL per test, 6 predicts WAL growth for the server's disk)
     sota:
-      method: pg_current_wal_lsn before and after gives the bytes written; max_wal_size bounds what can accumulate between checkpoints
+      method: max_wal_size bounds what can accumulate between checkpoints; measuring the WAL position before and after is this run's design
       source: docs/research/sources/src-pg-wal-config.md
     checks: [C-TST-38]
 
@@ -2072,6 +2072,11 @@ architecture:
     change-data-capture consumer: src/postgres_embedded/server_cdc.py
     warm standby, recovery target: src/postgres_embedded/server_recovery.py
     partition and backup retention: src/postgres_embedded/server_data.py
+    checksums and amcheck: src/postgres_embedded/server_diagnostics.py
+    serialization retry and advisory locks: src/postgres_embedded/server_data.py
+    row security: src/postgres_embedded/server_auth.py
+    bloat ranking and slow-log ranking: src/postgres_embedded/server_diagnostics.py
+    migration verification: src/postgres_embedded/server_data.py
     PITR drill, recovery target, warm standby: src/postgres_embedded/server_recovery.py
     major upgrade: src/postgres_embedded/server_upgrade.py
     logical decoding consumer: src/postgres_embedded/server_cdc.py

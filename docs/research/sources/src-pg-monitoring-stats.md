@@ -95,6 +95,11 @@
 
 > | Text of this backend\'s most recent query. If `state`{.structfield} is `active`{.literal} this field shows the currently executing query. In all other states, it shows the last query that was executed. By default the query text is truncated at 1024 bytes; this value can be changed via the parameter [track_activity_query_size](runtime-config-statistics.html#GUC-TRACK-ACTIVITY-QUERY-SIZE){.xref}.                                                                                                                                                                       |
 
+## Passage 14
+- locator: "line containing 'pg_stat_activity' selected from the stored markdown"
+
+> | Returns a record of information about the backend with the specified process ID, or one record for each active backend in the system if `NULL`{.literal} is specified. The fields returned are a subset of those in the `pg_stat_activity`{.structname} view.                                                                                                                                                                                                                                                                                                                                                                                                                    |
+
 ## Claim
 
 PostgreSQL exposes live server activity (sessions, waits, I/O) through pg_stat_activity and related statistics views.

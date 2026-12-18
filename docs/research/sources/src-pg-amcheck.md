@@ -34,6 +34,11 @@
 
 > The B-Tree checking functions verify various *invariants* in the structure of the representation of particular relations. The correctness of the access method functions behind index scans and other important operations relies on these invariants always holding. For example, certain functions verify, among other things, that all B-Tree pages have items in “logical” order (e.g., for B-Tree indexes on `text`
 
+## Passage 6
+- locator: "line containing 'bt_index_parent_check' selected from the stored markdown"
+
+> 's additional verification is more likely to detect various pathological cases. These cases may involve an incorrectly implemented B-Tree operator class used by the index that is checked, or, hypothetically, undiscovered bugs in the underlying B-Tree index access method code. Note that `bt_index_parent_check`
+
 ## Claim
 
 amcheck verifies the logical and structural integrity of btree indexes and heap-relation consistency.

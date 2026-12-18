@@ -292,7 +292,7 @@ Orphan affordances: none found in the documented surface. The CLI's `--follow-lo
 
 ## Feature entries by domain
 
-One entry per target job, grouped by domain. Generated from `target.yaml` and the jobs table above; the non-goal is the domain's.
+One entry per target job, grouped by domain. Generated from `target.yaml`, the jobs table and `measures.yaml`; the non-goal is the domain's.
 
 
 ### server
@@ -332,7 +332,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
   - Kind: new (server). Status: missing today. Action class: act.
   - Serves: test my app against database failures - measure injection points that produce the documented error and recover (target 3 of 3).
   - Acceptance: the server dies at the chosen point (start, mid-query, checkpoint), the app sees the documented error, and recovery succeeds
-  - Edge: named injection points tied to the lifecycle (not random kills), a steady-state assertion around each, and a recorded recovery verdict (distinct from J-SRV-24 - 04 injects a failure on purpose, 25 reconstructs one after the fact)
+  - Edge: named injection points tied to the lifecycle (not random kills), a steady-state assertion around each, and a recorded recovery verdict (distinct from J-SRV-24 - 04 injects a failure on purpose, J-SRV-24 reconstructs one after the fact)
   - Technical: benchmark Chaos Toolkit (src-tool-chaostoolkit.md); SOTA src-chaos-principles.md; check C-SRV-04.
 
 
@@ -404,8 +404,8 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
   - Kind: new (server). Status: missing today. Action class: act.
   - Serves: keep running without a babysitter - measure orphan socket dirs found after a kill (target 1 of 1); socket collisions (target 0).
   - Acceptance: each server has its own socket directory; orphaned directories from dead servers are identified and removable
-  - Edge: a path-length-safe per-server directory plus ownership detection, which PostgreSQL itself does not do (distinct from J-SRV-18 - 16 allocates an isolated socket dir, 18 diagnoses a collision)
-  - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-runtime-config.md); SOTA src-pg-runtime-config.md; check C-SRV-16.
+  - Edge: a path-length-safe per-server directory plus ownership detection (both this run's design on top of the documented setting) (distinct from J-SRV-18 - 16 allocates an isolated socket dir, 18 diagnoses a collision)
+  - Technical: benchmark PostgreSQL 18.6 (src-pg-runtime-config.md); SOTA src-pg-runtime-config.md; check C-SRV-16.
 
 
 - **J-SRV-17 run clusters of different versions side by side and move data between them deliberately**
@@ -432,7 +432,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
   - Serves: keep running without a babysitter - measure effective value after apply = requested; rollback restores the snapshot byte-identically.
   - Acceptance: the pre-change config is snapshotted, the setting is applied, the effective value is read back, and a failure restores the snapshot
   - Edge: read-back verification of the effective value and automatic rollback, neither of which ALTER SYSTEM gives
-  - Technical: benchmark psql (src-pg-config-setting.md); SOTA src-pg-config-setting.md; check C-SRV-19.
+  - Technical: benchmark PostgreSQL 18.6 (src-pg-config-setting.md); SOTA src-pg-config-setting.md; check C-SRV-19.
 
 
 - **J-SRV-20 recover from a half-initialised data directory instead of a confusing failure**
@@ -486,7 +486,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
   - Serves: know the disk budget before it fills - measure days of log retained; segments pruned (measured).
   - Acceptance: rotation and retention are configured, old segments are pruned, and the last N days are readable
   - Edge: a retention policy enforced by the wrapper, with the readable window stated (distinct from J-DAT-16 - 25 bounds the log's disk use, 16 ranks what the log says)
-  - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-logging.md); SOTA src-pg-logging.md; check C-SRV-25.
+  - Technical: benchmark PostgreSQL 18.6 (src-pg-logging.md); SOTA src-pg-logging.md; check C-SRV-25.
 
 
 - **J-SRV-26 open a database read-only so nothing I type can change it**
@@ -539,7 +539,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
   - Kind: new (server). Status: missing today. Action class: report.
   - Serves: minimise time to a ready server - measure preflight items checked (target 5); failing items named (target 100%).
   - Acceptance: one report covers permissions, disk space, shared memory, port and executable bit, and names each failing item
-  - Edge: one aggregated preflight instead of a fail-fast sequence, so a fix cycle is one round (distinct from J-SRV-03 - 31 checks the environment before initdb, 03 explains a failure after it)
+  - Edge: one aggregated preflight instead of a fail-fast sequence, so a fix cycle is one round (the aggregation is this run's design) (distinct from J-SRV-03 - 31 checks the environment before initdb, 03 explains a failure after it)
   - Technical: benchmark pg_ctl (src-pg-ctl.md); SOTA src-pg-ctl.md; check C-SRV-31.
 
 
@@ -644,7 +644,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
   - Serves: recover to a point in time - measure Windows coverage: executed or an unexecuted entry naming the harness (target: no silent claim).
   - Acceptance: archive_to and restore_to_point work on Windows, or the limitation is stated where the user reads it
   - Edge: the wrapper's POSIX-only commands are replaced by cross-platform equivalents
-  - Technical: benchmark PostgreSQL's Windows tooling (cmd.exe archive_command) (src-pg-pitr.md); SOTA n/a; check C-DAT-04.
+  - Technical: benchmark PostgreSQL 18.6 on Windows (src-pg-pitr.md); SOTA n/a; check C-DAT-04.
 
 
 - **J-DAT-05 read results whose column types have no JSON cast**
@@ -887,7 +887,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
   - Serves: minimise the chance of corrupting a data directory - measure content hash before = after (target 100%); paths it cannot rewrite named (target 0 silent).
   - Acceptance: the cluster runs from the new path with identical content, or a refusal names the stored path it cannot rewrite
   - Edge: a pre-move inventory of stored absolute paths and a checked move with a content comparison
-  - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-ctl.md); SOTA n/a; check C-DAT-31.
+  - Technical: benchmark PostgreSQL 18.6 (src-pg-ctl.md); SOTA n/a; check C-DAT-31.
 
 
 ### extensions
@@ -1043,7 +1043,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
   - What it does: stop a cron job from running twice at once
   - Kind: new (extensions). Status: missing today. Action class: recommend.
   - Serves: turn on what I need and know it works - measure delayed run reported (target 1); concurrent runs observed (target 0, pg_cron serializes).
-  - Acceptance: the second run skips with a recorded reason, or the job uses a lock the first holds
+  - Acceptance: a delayed run is reported with its reason, and an optional advisory lock guards the job body
   - Edge: a lock helper around the scheduled SQL, with the skip recorded where the operator sees it (distinct from J-EXT-16 - 17 locks a job against overlap, 16 reports what ran; an advisory lock inside the job body is this run's addition)
   - Technical: benchmark pg_cron (src-cron-pgcron.md); SOTA src-cron-pgcron.md; check C-EXT-17.
 
@@ -1264,9 +1264,9 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
   - What it does: pin the clock so now() and timestamps are reproducible
   - Kind: new (testing). Status: missing today. Action class: act.
   - Serves: use PostgreSQL in pytest with no setup - measure tests stable across a real date change (target 100%); clock sources pinned (target 2: client and SQL).
-  - Acceptance: the server's and the client's notion of now are frozen for the test, and the same assertions pass tomorrow
+  - Acceptance: the Python clock is frozen and the timestamp injected into SQL is fixed, so the same assertions pass tomorrow
   - Edge: both clocks (Python and the SQL session's) are pinned consistently (distinct from J-TST-33 - 28 pins time, 33 interleaves two connections)
-  - Technical: benchmark freezegun (src-freezegun.md); SOTA src-freezegun.md; check C-TST-28.
+  - Technical: benchmark freezegun (src-freezegun.md); SOTA src-pg-functions-datetime.md; check C-TST-28.
 
 
 - **J-TST-29 fail the build when a query gets slower, not when it is slow**
