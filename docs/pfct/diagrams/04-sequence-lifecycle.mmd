@@ -1,0 +1,26 @@
+%% Sequence: get_server lifecycle as the code path in postgres_server.py executes it.
+sequenceDiagram
+  autonumber
+  participant App
+  participant S as postgres_server
+  participant C as _commands
+  participant P as postmaster
+  participant D as pgdata
+  App->>S: get_server(pgdata=None, cleanup_mode='auto')
+  S->>S: shared instance per process (or isolated)
+  S->>D: ensure_pgdata_inited() (initdb when empty)
+  S->>P: start (pg_ctl or postmaster)
+  P-->>S: ready (readiness poll)
+  S-->>App: Server handle
+  App->>S: rows(sql) / backup() / health()
+  S->>C: run bundled binary (psql, pg_basebackup...)
+  C->>P: connect / operate
+  P-->>C: result
+  C-->>S: parsed output
+  S-->>App: rows / dict
+  App->>S: cleanup()
+  S->>S: decrement cross-process handle count
+  alt last handle
+    S->>P: stop
+    S->>D: delete (cleanup_mode decides)
+  end

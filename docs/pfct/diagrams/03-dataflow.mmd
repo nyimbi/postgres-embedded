@@ -1,0 +1,19 @@
+%% Data flow: query and result path. Trust boundary: the local user boundary around the server socket.
+flowchart LR
+  user[Caller process]:::u
+  lib[postgres_server<br/>rows / execute / transaction / psql]:::c
+  sock[[Unix socket or TCP loopback<br/>trust boundary: local user]]:::t
+  srv[Postmaster + backends]:::p
+  data[(pgdata cluster)]:::d
+  user -->|"SQL text (public)"| lib
+  lib -->|"SQL (public)"| sock
+  sock --> srv
+  srv -->|"read/write (operational)"| data
+  srv -->|"rows (operational)"| sock
+  sock --> lib
+  lib -->|"JSON rows"| user
+  classDef u fill:#eef,stroke:#446
+  classDef c fill:#ffe9c7,stroke:#a60
+  classDef t fill:#fdd,stroke:#a33
+  classDef p fill:#dfd,stroke:#363
+  classDef d fill:#eee,stroke:#666

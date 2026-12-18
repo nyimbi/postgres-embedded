@@ -1,0 +1,47 @@
+%% Component diagram for the Python layer. Edges are internal imports measured by AST (2026-12-18).
+flowchart TB
+  pkg_init["__init__.py<br/>facade, exports"]:::c
+  pkg_main["__main__.py<br/>CLI"]:::c
+  cmds["_commands.py<br/>binary resolution, run"]:::k
+  ps["postgres_server.py<br/>lifecycle, SQL, ops<br/>2869 lines"]:::g
+  ext["extensions.py"]:::c
+  build["build.py"]:::c
+  doctor["doctor.py"]:::c
+  graphmod["graph.py"]:::c
+  vec["vector.py"]:::c
+  txt["text.py"]:::c
+  web["web.py"]:::c
+  plug["pytest_plugin.py"]:::c
+  err["errors.py"]:::c
+  ut["utils.py"]:::c
+  pkg_init --> cmds
+  pkg_init --> build
+  pkg_init --> doctor
+  pkg_init --> err
+  pkg_init --> ext
+  pkg_init --> graphmod
+  pkg_init --> ps
+  pkg_init --> txt
+  pkg_init --> vec
+  pkg_init --> web
+  pkg_main --> cmds
+  pkg_main --> doctor
+  ps --> cmds
+  ps --> build
+  ps --> err
+  ps --> ext
+  ps --> ut
+  ext --> err
+  graphmod --> cmds
+  graphmod --> ps
+  vec --> ps
+  web --> txt
+  doctor --> cmds
+  doctor --> ps
+  plug --> ps
+  build --> cmds
+  build --> err
+  build --> ext
+  classDef c fill:#ffe9c7,stroke:#a60
+  classDef k fill:#dfd,stroke:#363
+  classDef g fill:#fdd,stroke:#a33

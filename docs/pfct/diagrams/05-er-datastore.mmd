@@ -1,0 +1,31 @@
+%% ER: the datastore this package owns is a PostgreSQL cluster it starts; it defines no application schema.
+%% Runtime coordination files are the only package-owned persistent structures.
+erDiagram
+  CLUSTER ||--o{ DATABASE : contains
+  DATABASE ||--o{ EXTENSION_INSTANCE : enables
+  CLUSTER ||--|| POSTMASTER_PID : "has while running"
+  CLUSTER ||--o{ TABLESPACE_DIR : "links via pg_tblspc"
+  CLUSTER ||--o{ BACKUP_ARCHIVE : "produces"
+  CLUSTER {
+    string pgdata_path PK
+    string version "18.6"
+    string locale
+    bool checksums
+  }
+  DATABASE {
+    string name PK
+    string owner
+  }
+  EXTENSION_INSTANCE {
+    string extension_name PK
+    string version
+  }
+  POSTMASTER_PID {
+    int pid
+    string socket_dir
+  }
+  BACKUP_ARCHIVE {
+    string path PK
+    string kind "full | incremental | dump"
+    string manifest
+  }

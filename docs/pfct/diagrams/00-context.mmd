@@ -1,0 +1,17 @@
+%% C4 context, drawn from src/postgres_embedded entry points and pyproject.toml. Run 2026-12-18.
+flowchart LR
+  dev[Developer / CI runner]:::person
+  app[Application embedding PostgreSQL]:::person
+  pfe[postgres-embedded<br/>Python package]:::sys
+  pg[(PostgreSQL server process<br/>bundled binaries)]:::ext
+  fs[(Local filesystem<br/>pgdata, sockets, backups)]:::ext
+  net[Internet<br/>optional web/text fetch]:::ext
+  dev -->|pip install, CLI| pfe
+  app -->|get_server, rows, backup| pfe
+  pfe -->|initdb, postmaster| pg
+  pfe -->|read/write| fs
+  pg -->|read/write| fs
+  pfe -.->|fetch_page, fetch_sitemap| net
+  classDef person fill:#eef,stroke:#446
+  classDef sys fill:#ffe9c7,stroke:#a60
+  classDef ext fill:#eee,stroke:#666

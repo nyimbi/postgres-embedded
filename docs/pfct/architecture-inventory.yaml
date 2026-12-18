@@ -1,0 +1,471 @@
+# docs/pfct/architecture-inventory.yaml: the current-state architecture model.
+# Produced by prompts/architecture.md (step 1). Diagrams beside it, as code, under docs/pfct/diagrams/.
+schema_version: 1
+measured_at: "2026-12-18"
+tools: "cloc 2.12; tokei; wc -l; python3 ast (function spans, import graph); git log (full history 2026-09-07..2026-12-18, 105 commits); mmdc (@mermaid-js/mermaid-cli) for SVG rendering; radon and lizard absent (no complexity tool installed: function spans are physical lines, labelled as such)"
+
+components:
+  - id: C-01
+    name: postgres_server
+    level: component
+    paths: [src/postgres_embedded/postgres_server.py]
+    entry_points: ["get_server()", "Server.rows/execute/transaction/psql/backup/restore_to_point/upgrade/supervise/health"]
+    depends_on: [C-02, C-03, C-05, C-06, C-14]
+    stores: [DB-01, DB-02, DB-03]
+    disposition: keep
+    disposition_evidence: "the product's core: serves every job (J1-J5), 22 of 105 commits, 2869 lines, in-degree 5 and out-degree 5. Decomposition candidate (god component), but nothing supersedes it; splitting it is a plan decision, not a removal"
+  - id: C-02
+    name: _commands
+    level: component
+    paths: [src/postgres_embedded/_commands.py, src/postgres_embedded/_commands.pyi]
+    entry_points: ["binary lookup and subprocess wrappers"]
+    depends_on: []
+    stores: []
+    disposition: keep
+    disposition_evidence: "shared kernel: in-degree 6 (doctor, graph, postgres_server, __main__, build, __init__); small and single-purpose"
+  - id: C-03
+    name: build
+    level: component
+    paths: [src/postgres_embedded/build.py]
+    entry_points: ["build helpers used by postgres_server and the package facade"]
+    depends_on: [C-02, C-05, C-06]
+    stores: []
+    disposition: keep
+    disposition_evidence: "imported by postgres_server and __init__; covers the unpack/build state of the bundled install"
+  - id: C-04
+    name: doctor
+    level: component
+    paths: [src/postgres_embedded/doctor.py]
+    entry_points: ["diagnostics, used by __main__ and postgres_server consumers"]
+    depends_on: [C-02, C-01]
+    stores: []
+    disposition: keep
+    disposition_evidence: "serves the support job (diagnose a broken install); invoked by the CLI"
+  - id: C-05
+    name: errors
+    level: component
+    paths: [src/postgres_embedded/errors.py]
+    entry_points: ["exception hierarchy"]
+    depends_on: []
+    stores: []
+    disposition: keep
+    disposition_evidence: "in-degree 4; the public exception contract of the library"
+  - id: C-06
+    name: extensions
+    level: component
+    paths: [src/postgres_embedded/extensions.py]
+    entry_points: ["list_extensions, has_extension, get_extension_create_name"]
+    depends_on: [C-05]
+    stores: []
+    disposition: keep
+    disposition_evidence: "serves the extension-management job (a documented differentiator against every competitor); in-degree 3"
+  - id: C-07
+    name: graph
+    level: component
+    paths: [src/postgres_embedded/graph.py]
+    entry_points: ["create_graph, graph_labels, cypher"]
+    depends_on: [C-02, C-01]
+    stores: [DB-01]
+    disposition: keep
+    disposition_evidence: "serves J5 (AGE graph helpers); 1 commit, imported by the facade"
+  - id: C-08
+    name: vector
+    level: component
+    paths: [src/postgres_embedded/vector.py]
+    entry_points: ["vector store helpers, hybrid_search"]
+    depends_on: [C-01]
+    stores: [DB-01]
+    disposition: keep
+    disposition_evidence: "serves J5 (RAG/vector jobs); 555 lines, largest function 68 lines"
+  - id: C-09
+    name: text
+    level: component
+    paths: [src/postgres_embedded/text.py]
+    entry_points: ["chunk_text, html_to_text"]
+    depends_on: []
+    stores: []
+    disposition: keep
+    disposition_evidence: "in-degree 2 (web, __init__); pure functions, tested by test_recipes"
+  - id: C-10
+    name: web
+    level: component
+    paths: [src/postgres_embedded/web.py]
+    entry_points: ["fetch_page, fetch_sitemap"]
+    depends_on: [C-09]
+    stores: []
+    disposition: keep
+    disposition_evidence: "the only network egress in the package; 152 lines"
+  - id: C-11
+    name: pytest_plugin
+    level: component
+    paths: [src/postgres_embedded/pytest_plugin.py]
+    entry_points: ["fixtures pg, pg_uri, pg_database, pg_conn; options --pgdata, --pg-cleanup-mode, --pg-config, --pg-extension, --pg-template-extension, --pg-port, --pg-host, --pg-dump-on-failure (pyproject entry point pytest11)"]
+    depends_on: [C-01]
+    stores: [DB-01]
+    disposition: keep
+    disposition_evidence: "serves J2 (pytest suite); registered as a pytest11 entry point in pyproject.toml"
+  - id: C-12
+    name: __init__
+    level: component
+    paths: [src/postgres_embedded/__init__.py]
+    entry_points: ["public facade: re-exports 10 modules"]
+    depends_on: [C-02, C-03, C-04, C-05, C-06, C-07, C-01, C-09, C-08, C-10]
+    stores: []
+    disposition: keep
+    disposition_evidence: "defines the public API surface; out-degree 10 by design (facade)"
+  - id: C-13
+    name: __main__
+    level: component
+    paths: [src/postgres_embedded/__main__.py]
+    entry_points: ["python -m postgres_embedded (argparse CLI, main() 82 lines)"]
+    depends_on: [C-02, C-04]
+    stores: [DB-01]
+    disposition: keep
+    disposition_evidence: "serves J4 (CLI/desktop app job)"
+  - id: C-14
+    name: utils
+    level: component
+    paths: [src/postgres_embedded/utils.py]
+    entry_points: ["shared helpers"]
+    depends_on: []
+    stores: []
+    disposition: keep
+    disposition_evidence: "in-degree 1 (postgres_server); 304 lines"
+  - id: C-15
+    name: bundled PostgreSQL install
+    level: container
+    paths: [src/postgres_embedded/pginstall]
+    entry_points: ["bin/* server and client binaries, lib, share (57 extensions)"]
+    depends_on: []
+    stores: []
+    disposition: keep
+    disposition_evidence: "the product itself: PostgreSQL 18.6 plus extensions, built by pgbuild/Makefile and packaged by cibuildwheel"
+  - id: C-16
+    name: PostgreSQL postmaster process
+    level: container
+    paths: []
+    entry_points: ["started by get_server, managed by Server"]
+    depends_on: [C-15]
+    stores: [DB-01]
+    disposition: keep
+    disposition_evidence: "the runtime unit the wrapper manages; not owned code"
+  - id: C-17
+    name: tests
+    level: component
+    paths: [tests]
+    entry_points: ["pytest tests/ (8 test modules plus conftest and smoke_no_deps)"]
+    depends_on: [C-01, C-04, C-06, C-07, C-08, C-09, C-10, C-11, C-12, C-13, C-14]
+    stores: []
+    disposition: keep
+    disposition_evidence: "every source module is referenced by at least one test (test adjacency table below)"
+  - id: C-18
+    name: build and packaging scripts
+    level: component
+    paths: [setup.py, wheel_tag.py, fetch_binaries.py, cibuildwheel_test.bash, pgbuild]
+    entry_points: ["wheel build, binary fetch, CI test entry"]
+    depends_on: [C-15]
+    stores: []
+    disposition: keep
+    disposition_evidence: "required to produce the wheel; fetch_binaries.py is tested by test_fetch_binaries.py"
+
+flows:
+  - id: F-01
+    name: SQL query and result
+    source: caller process (any code holding a Server)
+    path: [Server.rows/execute/transaction/psql, psql or DBAPI connection, Unix socket or loopback TCP, postmaster backend, pgdata cluster]
+    sink: caller process (rows / JSON)
+    data_classes: [operational, public]
+    trust_boundaries_crossed: ["local user -> server socket"]
+    diagram: diagrams/03-dataflow.mmd
+  - id: F-02
+    name: server lifecycle (start, refcount, stop, cleanup)
+    source: get_server() caller
+    path: [shared per-process instance or isolated, ensure_pgdata_inited (initdb), start (pg_ctl/postmaster), readiness poll, cross-process handle count, stop, cleanup_mode decides deletion]
+    sink: pgdata directory (created, deleted or kept)
+    data_classes: [operational]
+    trust_boundaries_crossed: []
+    diagram: diagrams/04-sequence-lifecycle.mmd
+  - id: F-03
+    name: backup, archive and restore
+    source: Server.backup / basebackup / archive_to
+    path: [pg_basebackup or pg_dump, archive directory, verify_backup, restore_to_point (WAL replay)]
+    sink: backup archive on the local filesystem
+    data_classes: [operational]
+    trust_boundaries_crossed: []
+    diagram: diagrams/01-containers.mmd
+  - id: F-04
+    name: extension enable
+    source: Server.create_extension(name)
+    path: [extensions.get_extension_create_name, CREATE EXTENSION in a database, catalog update]
+    sink: database catalog
+    data_classes: [operational]
+    trust_boundaries_crossed: []
+    diagram: diagrams/02-components.mmd
+  - id: F-05
+    name: web fetch (optional egress)
+    source: caller
+    path: [web.fetch_page/fetch_sitemap, HTTP(S), text.html_to_text]
+    sink: caller (text)
+    data_classes: [public]
+    trust_boundaries_crossed: ["local process -> internet"]
+    diagram: diagrams/00-context.mmd
+  - id: F-06
+    name: pytest fixture provisioning
+    source: pytest session
+    path: [pytest_plugin fixtures, get_server, per-test database or template, connection object]
+    sink: test function
+    data_classes: [operational]
+    trust_boundaries_crossed: []
+    diagram: diagrams/01-containers.mmd
+
+stores:
+  - id: DB-01
+    kind: postgres
+    schema_source: []
+    er_diagram: diagrams/05-er-datastore.mmd
+    entities: []
+    note: "The package defines no application schema and ships no ORM. The datastore is the PostgreSQL cluster it starts; its schema belongs to the user's application. The ER diagram models the package-owned structures only (cluster, databases, extension instances, runtime files, backup archives)."
+  - id: DB-02
+    kind: files
+    schema_source: [src/postgres_embedded/postgres_server.py]
+    er_diagram: diagrams/05-er-datastore.mmd
+    entities: [postmaster.pid, postmaster.opts, socket directory, lock file]
+  - id: DB-03
+    kind: files
+    schema_source: [src/postgres_embedded/postgres_server.py]
+    er_diagram: diagrams/05-er-datastore.mmd
+    entities: [base backup, WAL archive, logical dump]
+
+diagrams:
+  - id: D-01
+    kind: context
+    source: diagrams/00-context.mmd
+    svg: diagrams/00-context.svg
+    dossier_anchor: "#context"
+    explains: "Purpose: who uses the package and what it depends on outside itself, to bound the review. How to read: rounded actors are humans/processes, the orange box is the system, grey cylinders are external systems it talks to, arrows are data or control. Shows: the package is a library plus CLI that spawns a PostgreSQL process and writes to the local filesystem; the only optional external dependency is the network, reached through web.py. Evidence: entry points in pyproject.toml and src/postgres_embedded (get_server, __main__, pytest11); web.py imports urllib. Unknown: no deployed service exists, so no production host or third-party API appears. So what: the trust boundary list is small (local user, internet), and step 3's security probes can be exhaustive over it."
+    evidence: ["pyproject.toml [project.entry-points.pytest11]", "src/postgres_embedded/__main__.py", "src/postgres_embedded/web.py"]
+  - id: D-02
+    kind: container
+    source: diagrams/01-containers.mmd
+    svg: diagrams/01-containers.svg
+    dossier_anchor: "#containers"
+    explains: "Purpose: which runtime units exist inside the machine and how they talk, to decide where measurements belong. How to read: orange boxes are Python code units, the green rounded box is the PostgreSQL process, the grey cylinder is persistent state. Shows: one process hierarchy per machine: CLI and pytest plugin call the library; the library spawns and manages the postmaster; both the library and the server read the bundled binaries; the server and the backup path write the data directory. Evidence: postgres_server.py's start/stop and backup methods; pytest entry point. Unknown: whether users run several servers concurrently beyond the shared-instance design - the code supports isolation and cross-process handles, but no usage data exists. So what: startup time, shared-memory use and data-directory safety are the measurement targets."
+    evidence: ["src/postgres_embedded/postgres_server.py", "src/postgres_embedded/pytest_plugin.py"]
+  - id: D-03
+    kind: component
+    source: diagrams/02-components.mmd
+    svg: diagrams/02-components.svg
+    dossier_anchor: "#components"
+    explains: "Purpose: how the 14 Python modules depend on one another, to find the kernel and the god component. How to read: an arrow is an internal import (AST-measured); green is the shared kernel, red the god component, orange ordinary modules. Shows: _commands is the kernel (in-degree 6); postgres_server is the god component (in-degree 5, out-degree 5, 2869 lines); __init__ is a pure facade (out-degree 10, in-degree 0). Evidence: import graph over src/postgres_embedded/*.py, 2026-12-18. Unknown: dynamic imports through __getattr__ or importlib were not measured; the AST covers static imports. So what: postgres_server is the decomposition candidate and the place every change touches, so the plan should route new features through smaller modules where possible."
+    evidence: ["python3 ast import graph over src/postgres_embedded/*.py"]
+  - id: D-04
+    kind: dataflow
+    source: diagrams/03-dataflow.mmd
+    svg: diagrams/03-dataflow.svg
+    dossier_anchor: "#dataflow"
+    explains: "Purpose: what data crosses which boundary on the query path, to aim security and correctness checks. How to read: the red hexagon is the trust boundary; the arrow labels are data classes. Shows: SQL text (public) flows caller -> server over a local socket; rows (operational) flow back; the cluster is the only store. Evidence: rows/execute/transaction/psql in postgres_server.py; default auth is trust and there is no TLS (HANDOFF tradeoffs 6). Unknown: network exposure beyond loopback depends on user configuration (add_hba_entry exists), which no artifact here exercises. So what: the boundary is the local user, so probes should test authentication/authorization configuration (scram, hba) rather than network interception."
+    evidence: ["src/postgres_embedded/postgres_server.py (rows, execute, transaction, psql, add_hba_entry)", "HANDOFF.md tradeoff 6"]
+  - id: D-05
+    kind: flow
+    source: diagrams/04-sequence-lifecycle.mmd
+    svg: diagrams/04-sequence-lifecycle.svg
+    dossier_anchor: "#lifecycle"
+    explains: "Purpose: the exact order of the server lifecycle, to find failure points. How to read: time runs down; alt marks the decision at the last handle. Shows: initdb only when empty, readiness before returning, the cross-process count deciding stop and the cleanup_mode deciding deletion. Evidence: get_server, ensure_pgdata_inited, cleanup paths in postgres_server.py; README's lifecycle section. Unknown: the readiness poll's timeout distribution is not measured here. So what: crash-safety checks (kill the process mid-start, stale pid, two processes) are the highest-value invariants to write in step 3."
+    evidence: ["src/postgres_embedded/postgres_server.py (get_server, ensure_pgdata_inited)", "README.md How the server lifecycle works"]
+  - id: D-06
+    kind: er
+    source: diagrams/05-er-datastore.mmd
+    svg: diagrams/05-er-datastore.svg
+    dossier_anchor: "#datastore"
+    explains: "Purpose: the package-owned persistent structures, to separate what the package owns from what the user's application owns. How to read: entities are files and cluster concepts the package creates or depends on, not application tables. Shows: the cluster owns databases and extension instances; runtime files exist only while running; backups are produced archives. Evidence: postgres_server.py and utils.py (paths, lock, socket); README's backup and PITR sections. Unknown: user application schemas are out of scope by definition and do not appear. So what: a migration or upgrade must treat pgdata, runtime files and archives as three distinct stores with different rollback stories."
+    evidence: ["src/postgres_embedded/postgres_server.py", "src/postgres_embedded/utils.py"]
+
+dimensioning:
+  - component: C-01
+    sloc: 2869
+    files: 1
+    largest_files: ["postgres_server.py (2869 lines, wc -l)"]
+    largest_functions: ["postgres_server.py:get_server (157 lines, ast span)", "postgres_server.py:ensure_pgdata_inited (86 lines, ast span)"]
+    complexity: "no complexity tool present (radon/lizard absent); function spans are physical lines, labelled as such. get_server at 157 lines is a finding-shaped fact."
+    coupling: {in: 5, out: 5}
+    churn_hotspot: "postgres_server.py: 22 commits of 105 (full history 2026-09-07..2026-12-18) at 2869 lines: size x churn coincide"
+    test_adjacency: "test_embedded_postgres.py, test_api_surface.py, test_pgdata_preparation.py, test_fetch_binaries.py"
+    dead_candidates: []
+  - component: C-08
+    sloc: 555
+    files: 1
+    largest_files: ["vector.py (555 lines)"]
+    largest_functions: ["vector.py:create_vector_store (68 lines, ast span)", "vector.py:hybrid_search (64 lines)"]
+    complexity: "no complexity tool present"
+    coupling: {in: 1, out: 1}
+    churn_hotspot: "1 commit: not a hotspot"
+    test_adjacency: "test_embedded_postgres.py, test_api_surface.py, smoke_no_deps.py"
+    dead_candidates: []
+  - component: C-12
+    sloc: 19
+    files: 1
+    largest_files: ["__init__.py (19 lines)"]
+    largest_functions: []
+    complexity: "n/a (facade)"
+    coupling: {in: 0, out: 10}
+    churn_hotspot: "__init__.py: 10 commits (API surface keeps changing)"
+    test_adjacency: "test_embedded_postgres.py, test_fetch_binaries.py"
+    dead_candidates: []
+  - component: C-14
+    sloc: 304
+    files: 1
+    largest_files: ["utils.py (304 lines)"]
+    largest_functions: []
+    complexity: "no complexity tool present"
+    coupling: {in: 1, out: 0}
+    churn_hotspot: "1 commit: not a hotspot"
+    test_adjacency: "test_embedded_postgres.py, test_api_surface.py"
+    dead_candidates: []
+  - component: C-02
+    sloc: 162
+    files: 2
+    largest_files: ["_commands.py (162 lines) + stub"]
+    largest_functions: []
+    complexity: "no complexity tool present"
+    coupling: {in: 6, out: 0}
+    churn_hotspot: "4 commits"
+    test_adjacency: "smoke_no_deps.py, test_api_surface.py, test_embedded_postgres.py"
+    dead_candidates: []
+
+  - component: C-03
+    sloc: 119
+    files: 1
+    largest_files: ['src/postgres_embedded/build.py']
+    largest_functions: []
+    complexity: "no complexity tool present"
+    coupling: {in: 2, out: 3}
+    churn_hotspot: "3 commits"
+    test_adjacency: "tests/smoke_no_deps.py, tests/test_api_surface.py, tests/test_embedded_postgres.py, tests/test_fetch_binaries.py"
+    dead_candidates: []
+  - component: C-04
+    sloc: 220
+    files: 1
+    largest_files: ['src/postgres_embedded/doctor.py']
+    largest_functions: []
+    complexity: "no complexity tool present"
+    coupling: {in: 2, out: 2}
+    churn_hotspot: "2 commits"
+    test_adjacency: "tests/test_embedded_postgres.py"
+    dead_candidates: []
+  - component: C-05
+    sloc: 64
+    files: 1
+    largest_files: ['src/postgres_embedded/errors.py']
+    largest_functions: []
+    complexity: "no complexity tool present"
+    coupling: {in: 4, out: 0}
+    churn_hotspot: "4 commits"
+    test_adjacency: "tests/test_api_surface.py, tests/test_embedded_postgres.py"
+    dead_candidates: []
+  - component: C-06
+    sloc: 148
+    files: 1
+    largest_files: ['src/postgres_embedded/extensions.py']
+    largest_functions: []
+    complexity: "no complexity tool present"
+    coupling: {in: 3, out: 1}
+    churn_hotspot: "2 commits"
+    test_adjacency: "tests/smoke_no_deps.py, tests/test_api_surface.py, tests/test_embedded_postgres.py, tests/test_extension_recipes.py"
+    dead_candidates: []
+  - component: C-07
+    sloc: 113
+    files: 1
+    largest_files: ['src/postgres_embedded/graph.py']
+    largest_functions: []
+    complexity: "no complexity tool present"
+    coupling: {in: 1, out: 2}
+    churn_hotspot: "1 commits"
+    test_adjacency: "tests/smoke_no_deps.py, tests/test_api_surface.py, tests/test_embedded_postgres.py"
+    dead_candidates: []
+  - component: C-09
+    sloc: 120
+    files: 1
+    largest_files: ['src/postgres_embedded/text.py']
+    largest_functions: []
+    complexity: "no complexity tool present"
+    coupling: {in: 2, out: 0}
+    churn_hotspot: "1 commits"
+    test_adjacency: "tests/smoke_no_deps.py, tests/test_recipes.py, tests/test_api_surface.py, tests/test_embedded_postgres.py, tests/test_pgdata_preparation.py, tests/test_fetch_binaries.py"
+    dead_candidates: []
+  - component: C-10
+    sloc: 152
+    files: 1
+    largest_files: ['src/postgres_embedded/web.py']
+    largest_functions: []
+    complexity: "no complexity tool present"
+    coupling: {in: 1, out: 1}
+    churn_hotspot: "1 commits"
+    test_adjacency: "tests/test_api_surface.py"
+    dead_candidates: []
+  - component: C-11
+    sloc: 200
+    files: 1
+    largest_files: ['src/postgres_embedded/pytest_plugin.py']
+    largest_functions: []
+    complexity: "no complexity tool present"
+    coupling: {in: 0, out: 1}
+    churn_hotspot: "4 commits"
+    test_adjacency: "tests/test_api_surface.py, tests/test_embedded_postgres.py"
+    dead_candidates: []
+  - component: C-13
+    sloc: 179
+    files: 1
+    largest_files: ['src/postgres_embedded/__main__.py']
+    largest_functions: []
+    complexity: "no complexity tool present"
+    coupling: {in: 0, out: 0}
+    churn_hotspot: "4 commits"
+    test_adjacency: "see adjacent components"
+    dead_candidates: []
+  - component: C-15
+    sloc: 1109
+    files: 5
+    largest_files: ['src/postgres_embedded/pginstall/lib/pgxs/src/makefiles/pgxs.mk']
+    largest_functions: []
+    complexity: "no complexity tool present"
+    coupling: {in: 0, out: 0}
+    churn_hotspot: "0 commits"
+    test_adjacency: "exercised by every server test"
+    dead_candidates: []
+  - component: C-16
+    sloc: 0
+    files: 0
+    largest_files: []
+    largest_functions: []
+    complexity: "no complexity tool present"
+    coupling: {in: 0, out: 0}
+    churn_hotspot: "0 commits"
+    test_adjacency: "see adjacent components"
+    dead_candidates: []
+  - component: C-17
+    sloc: 2961
+    files: 9
+    largest_files: ['tests/test_embedded_postgres.py']
+    largest_functions: []
+    complexity: "no complexity tool present"
+    coupling: {in: 0, out: 0}
+    churn_hotspot: "42 commits (hotspot)"
+    test_adjacency: "is the tests"
+    dead_candidates: []
+  - component: C-18
+    sloc: 404751
+    files: 1702
+    largest_files: ['pgbuild/proj-9.6.0/build/data/all.sql.in']
+    largest_functions: []
+    complexity: "no complexity tool present"
+    coupling: {in: 0, out: 0}
+    churn_hotspot: "51 commits (hotspot)"
+    test_adjacency: "see adjacent components"
+    dead_candidates: []
+
+summary:
+  python_sloc_src: 4469        # tokei, src/postgres_embedded only (15 files incl. pginstall? see note)
+  python_sloc_all_first_party: 5593  # cloc over src, tests, fetch_binaries, setup, wheel_tag (25 files)
+  notes: "cloc counts 25 first-party Python files at 5593 code lines (comments and blanks excluded); tokei over src/postgres_embedded reports 4469 code lines of 5231. radon/lizard absent, so no cyclomatic numbers are claimed."
+  dead_candidates_total: 0
+  highest_risk_rows: ["C-01 postgres_server (size x churn x god-component)", "C-11 pytest_plugin (fixtures are the public test contract, 4 commits, depends on C-01)"]

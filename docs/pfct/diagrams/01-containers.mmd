@@ -1,0 +1,20 @@
+%% C4 containers. Python modules from src/postgres_embedded; external units from the build and entry points.
+flowchart TB
+  subgraph host[Developer machine or CI runner]
+    cli[CLI<br/>python -m postgres_embedded]:::c
+    plugin[pytest plugin<br/>pg, pg_uri, pg_database, pg_conn]:::c
+    lib[Python library<br/>postgres_server + helpers]:::c
+    bins[Bundled PostgreSQL install<br/>src/postgres_embedded/pginstall]:::c
+    srv[[PostgreSQL postmaster process]]:::p
+    data[(Data directory + socket dir<br/>+ backup archives)]:::d
+    cli --> lib
+    plugin --> lib
+    lib -->|spawns, initdb, pg_ctl| srv
+    lib -->|reads binaries| bins
+    srv -->|reads binaries| bins
+    srv --> data
+    lib -->|basebackup, dump, archive| data
+  end
+  classDef c fill:#ffe9c7,stroke:#a60
+  classDef p fill:#dfd,stroke:#363
+  classDef d fill:#eee,stroke:#666
