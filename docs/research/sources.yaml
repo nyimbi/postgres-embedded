@@ -370,6 +370,24 @@ sources:
   cited_by:
   - J-SRV-29
   - J-SRV-30
+- id: src-issues-pytest-postgresql
+  title: dbfixtures/pytest-postgresql issue tracker (GitHub API)
+  publisher: pytest-postgresql users and maintainers
+  url: https://github.com/dbfixtures/pytest-postgresql/issues
+  fetched: '2026-12-18'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-issues-pytest-postgresql.md
+  raw: docs/research/sources/raw/src-issues-api-pytest-postgresql.json
+  markdown: docs/research/sources/md/src-issues-pytest-postgresql.md
+  sha256: 57cf59570f522db44c52be202f0b8400942baaa0a6d18dbbc4b6fa4912eb1f9e
+  used_in: []
+  claims:
+  - The pytest-postgresql tracker shows platform gaps (Windows pg_ctl discovery) and connection-parameter
+    requests beside heavy maintenance traffic.
 - id: src-jepsen
   title: Jepsen analyses
   publisher: the authors

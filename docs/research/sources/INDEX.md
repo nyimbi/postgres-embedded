@@ -26,6 +26,7 @@ is worse.
 | src-h3-pg | 472e21bdd31dbe48 | 263249 | T2 | repo | 0.3 | raw/src-h3-pg.html | src-h3-pg.md | competitive-landscape |
 | src-hypothesis | 7b64ec90d4ead02d | 257193 | T2 | repo | 0.3 | raw/src-hypothesis.html | src-hypothesis.md | competitive-landscape |
 | src-issues-pgserver | 1838420655a59e69 | 65496 | T2 | repo | 0.3 | raw/src-issues-api-pgserver.json | src-issues-pgserver.md | competitive-landscape |
+| src-issues-pytest-postgresql | 57cf59570f522db4 | 1521948 | T2 | repo | 0.3 | raw/src-issues-api-pytest-postgresql.json | src-issues-pytest-postgresql.md | competitive-landscape |
 | src-jepsen | 9996f54b933989c5 | 12272 | T1 | analyst | 0.85 | raw/src-jepsen.html | src-jepsen.md | competitive-landscape |
 | src-mcp-spec | 8a4def88fe734485 | 163831 | T2 | regulator | 0.9 | raw/src-mcp-spec.html | src-mcp-spec.md | competitive-landscape |
 | src-mutmut | f4c891c351e68a15 | 424909 | T2 | repo | 0.3 | raw/src-mutmut.html | src-mutmut.md | competitive-landscape |
