@@ -28,7 +28,7 @@ jobs:
   - id: J-SRV-01
     domain: server
     kind: improve
-    outcome: prove a backup restores
+    outcome: minimise time to a ready server
     action: recommend
     who: developer or CI runner
     job: run a real PostgreSQL with no server install and no container runtime
@@ -43,7 +43,7 @@ jobs:
   - id: J-SRV-02
     domain: server
     kind: improve
-    outcome: turn on what I need and know it works
+    outcome: minimise the chance of corrupting a data directory
     action: recommend
     who: developer embedding PostgreSQL in two libraries at once
     job: share one server across a process and stop it safely across processes
@@ -59,7 +59,7 @@ jobs:
     domain: server
     kind: improve
     outcome: know why a start failed and what to do
-    action: act
+    action: report
     who: developer on a broken install
     job: know why the server did not start, from the error, without reading logs
     trigger: get_server raises or times out
@@ -74,8 +74,8 @@ jobs:
   - id: J-SRV-04
     domain: server
     kind: new
-    outcome: prove a backup restores
-    action: report
+    outcome: test my app against database failures
+    action: act
     who: developer testing an application's failure handling
     job: make the database fail on purpose at a chosen moment and prove the app survives it
     trigger: the app must be tested against database crashes
@@ -92,7 +92,7 @@ jobs:
   - id: J-SRV-05
     domain: server
     kind: improve
-    outcome: know the disk budget before it fills
+    outcome: keep running without a babysitter
     action: report
     who: operator running the server for a long time
     job: watch the server's health with the monitoring stack I already have
@@ -110,7 +110,7 @@ jobs:
   - id: J-SRV-06
     domain: server
     kind: new
-    outcome: prove a backup restores
+    outcome: know the disk budget before it fills
     action: report
     who: operator
     job: know before the disk fills whether WAL growth will exhaust it
@@ -146,7 +146,7 @@ jobs:
   - id: J-SRV-08
     domain: server
     kind: new
-    outcome: keep running without a babysitter
+    outcome: configure access safely
     action: report
     who: developer exposing the server beyond loopback
     job: know my authentication setup is unsafe before someone else connects
@@ -164,8 +164,8 @@ jobs:
   - id: J-SRV-09
     domain: server
     kind: new
-    outcome: keep extensions working across upgrades
-    action: recommend
+    outcome: minimise the chance of corrupting a data directory
+    action: report
     who: operator upgrading a wheel
     job: know whether a locale or collation change will silently invalidate my text indexes
     trigger: a new version or a platform libc upgrade is installed
@@ -182,7 +182,7 @@ jobs:
   - id: J-SRV-10
     domain: server
     kind: new
-    outcome: turn on what I need and know it works
+    outcome: get correct rows and types back
     action: act
     who: developer building search over user text
     job: search case- and accent-insensitively without LOWER() indexes everywhere
@@ -219,7 +219,7 @@ jobs:
     domain: server
     kind: new
     outcome: prove a backup restores
-    action: recommend
+    action: report
     who: operator
     job: know my WAL archive is continuous and readable before I need to restore
     trigger: archiving is enabled
@@ -272,7 +272,7 @@ jobs:
   - id: J-SRV-17
     domain: server
     kind: new
-    outcome: keep extensions working across upgrades
+    outcome: move between PostgreSQL versions safely
     action: recommend
     who: developer needing two PostgreSQL majors at once
     job: run clusters of different versions side by side and move data between them deliberately
@@ -308,7 +308,7 @@ jobs:
   - id: J-SRV-19
     domain: server
     kind: improve
-    outcome: prove a backup restores
+    outcome: minimise time to a ready server
     action: recommend
     who: operator changing settings
     job: change a setting, prove it took effect, and undo it if it did not
@@ -326,8 +326,8 @@ jobs:
   - id: J-SRV-20
     domain: server
     kind: new
-    outcome: prove a backup restores
-    action: report
+    outcome: minimise the chance of corrupting a data directory
+    action: act
     who: developer after a crash during first start
     job: recover from a half-initialised data directory instead of a confusing failure
     trigger: a process dies during initdb
@@ -344,8 +344,8 @@ jobs:
   - id: J-SRV-21
     domain: server
     kind: new
-    outcome: know why a start failed and what to do
-    action: report
+    outcome: minimise time to a ready server
+    action: act
     who: developer returning to a server started earlier
     job: restart a server exactly as it was last started
     trigger: the process was restarted or the machine rebooted
@@ -399,7 +399,7 @@ jobs:
   - id: J-SRV-24
     domain: server
     kind: new
-    outcome: prove a backup restores
+    outcome: minimise the chance of corrupting a data directory
     action: report
     who: operator after an unclean stop or power loss
     job: know the server recovered safely before I trust it again
@@ -417,7 +417,7 @@ jobs:
   - id: J-SRV-25
     domain: server
     kind: new
-    outcome: keep extensions working across upgrades
+    outcome: know the disk budget before it fills
     action: recommend
     who: operator of a long-running local server
     job: keep the server log from filling the disk, without losing the window I need for diagnosis
@@ -435,7 +435,7 @@ jobs:
   - id: J-SRV-26
     domain: server
     kind: new
-    outcome: minimise time to a ready server
+    outcome: configure access safely
     action: act
     who: developer exploring an untrusted database copy
     job: open a database read-only so nothing I type can change it
@@ -453,7 +453,7 @@ jobs:
   - id: J-SRV-27
     domain: server
     kind: improve
-    outcome: keep running without a babysitter
+    outcome: configure access safely
     action: act
     who: administrator
     job: create a role, set its password and let it connect
@@ -469,8 +469,8 @@ jobs:
   - id: J-SRV-28
     domain: server
     kind: new
-    outcome: keep running without a babysitter
-    action: act
+    outcome: minimise time to a ready server
+    action: report
     who: developer wiring a driver or ORM
     job: get a connection string that is correct for my driver, not just for psql
     trigger: the app connects with psycopg, SQLAlchemy or libpq
@@ -488,7 +488,7 @@ jobs:
   - id: J-DAT-01
     domain: data
     kind: improve
-    outcome: turn on what I need and know it works
+    outcome: get correct rows and types back
     action: act
     who: developer running SQL
     job: run SQL and get rows back with the right types
@@ -503,7 +503,7 @@ jobs:
   - id: J-DAT-02
     domain: data
     kind: improve
-    outcome: prove a backup restores
+    outcome: move data in and out safely
     action: recommend
     who: developer moving data
     job: dump and restore a database without surprises
@@ -518,7 +518,7 @@ jobs:
   - id: J-DAT-03
     domain: data
     kind: improve
-    outcome: prove a backup restores
+    outcome: get correct rows and types back
     action: recommend
     who: operator
     job: take a backup I can prove restores
@@ -533,7 +533,7 @@ jobs:
   - id: J-DAT-04
     domain: data
     kind: gap
-    outcome: prove a backup restores
+    outcome: recover to a point in time
     action: recommend
     who: operator on Windows
     job: restore to a point in time on Windows
@@ -549,8 +549,8 @@ jobs:
   - id: J-DAT-05
     domain: data
     kind: new
-    outcome: turn on what I need and know it works
-    action: act
+    outcome: get correct rows and types back
+    action: report
     who: developer querying AGE or another typed extension
     job: read results whose column types have no JSON cast
     trigger: a query returns agtype or a custom type
@@ -585,7 +585,7 @@ jobs:
   - id: J-DAT-07
     domain: data
     kind: improve
-    outcome: prove a backup restores
+    outcome: move data in and out safely
     action: recommend
     who: developer taking a dump of a big database
     job: dump and restore in parallel
@@ -603,7 +603,7 @@ jobs:
   - id: J-DAT-08
     domain: data
     kind: new
-    outcome: prove a backup restores
+    outcome: move data in and out safely
     action: recommend
     who: developer restoring into a live database
     job: restore only the objects I choose
@@ -621,8 +621,8 @@ jobs:
   - id: J-DAT-09
     domain: data
     kind: improve
-    outcome: find the blocking query
-    action: recommend
+    outcome: minimise the chance of corrupting a data directory
+    action: report
     who: operator after an unclean shutdown
     job: prove the data files are checksum-clean before trusting them
     trigger: a crash or a hardware suspicion
@@ -657,7 +657,7 @@ jobs:
   - id: J-DAT-11
     domain: data
     kind: new
-    outcome: minimise the chance of corrupting a data directory
+    outcome: get correct rows and types back
     action: recommend
     who: developer using serializable isolation
     job: retry a serialization failure correctly instead of crashing
@@ -675,8 +675,8 @@ jobs:
   - id: J-DAT-12
     domain: data
     kind: new
-    outcome: know the disk budget before it fills
-    action: report
+    outcome: get correct rows and types back
+    action: act
     who: developer coordinating two processes
     job: take a named lock that my database releases for me
     trigger: two workers must not run a job twice
@@ -693,7 +693,7 @@ jobs:
   - id: J-DAT-13
     domain: data
     kind: new
-    outcome: get correct rows and types back
+    outcome: configure access safely
     action: recommend
     who: developer building multi-user data access
     job: restrict rows by role without hand-writing every WHERE clause
@@ -711,7 +711,7 @@ jobs:
   - id: J-DAT-14
     domain: data
     kind: new
-    outcome: know why a start failed and what to do
+    outcome: know the disk budget before it fills
     action: report
     who: operator
     job: know which tables are bloating and what to do
@@ -729,8 +729,8 @@ jobs:
   - id: J-DAT-15
     domain: data
     kind: new
-    outcome: keep extensions working across upgrades
-    action: report
+    outcome: keep performance from regressing
+    action: act
     who: developer after a wheel upgrade
     job: catch a query plan regression before it hurts
     trigger: a new version or a new index
@@ -747,8 +747,8 @@ jobs:
   - id: J-DAT-16
     domain: data
     kind: new
-    outcome: get correct rows and types back
-    action: report
+    outcome: keep performance from regressing
+    action: act
     who: developer tuning a slow app
     job: turn the slow-query log into a ranked list of what to fix
     trigger: log_min_duration_statement has collected entries
@@ -783,7 +783,7 @@ jobs:
   - id: J-DAT-18
     domain: data
     kind: new
-    outcome: prove a backup restores
+    outcome: know the disk budget before it fills
     action: recommend
     who: operator with growing time-series data
     job: keep the database small by dropping old data cheaply
@@ -801,8 +801,8 @@ jobs:
   - id: J-DAT-19
     domain: data
     kind: new
-    outcome: prove a backup restores
-    action: recommend
+    outcome: move data in and out safely
+    action: report
     who: developer migrating between environments
     job: know a migration moved all the data and exactly the data
     trigger: a dump loaded into a new database
@@ -819,7 +819,7 @@ jobs:
   - id: J-DAT-20
     domain: data
     kind: new
-    outcome: get correct rows and types back
+    outcome: move data in and out safely
     action: act
     who: developer importing a CSV
     job: load a CSV with the right column types without hand-writing a schema
@@ -855,7 +855,7 @@ jobs:
   - id: J-DAT-22
     domain: data
     kind: improve
-    outcome: prove a backup restores
+    outcome: move data in and out safely
     action: act
     who: developer needing a disposable copy of a database
     job: clone a database quickly for an experiment or a test
@@ -873,7 +873,7 @@ jobs:
   - id: J-DAT-23
     domain: data
     kind: improve
-    outcome: get correct rows and types back
+    outcome: move data in and out safely
     action: act
     who: developer exporting for analysis
     job: export a query to CSV so a spreadsheet or pandas reads it unchanged
@@ -926,7 +926,7 @@ jobs:
   - id: J-EXT-02
     domain: extensions
     kind: improve
-    outcome: turn on what I need and know it works
+    outcome: use vectors, graphs and text
     action: act
     who: developer building retrieval
     job: store embeddings and search them well
@@ -942,7 +942,7 @@ jobs:
     domain: extensions
     kind: new
     outcome: turn on what I need and know it works
-    action: report
+    action: act
     who: developer enabling an extension with prerequisites
     job: enable an extension whose dependencies are missing, and understand the failure
     trigger: CREATE EXTENSION fails on a dependency
@@ -959,7 +959,7 @@ jobs:
   - id: J-EXT-04
     domain: extensions
     kind: new
-    outcome: keep extensions working across upgrades
+    outcome: turn on what I need and know it works
     action: recommend
     who: operator after a wheel upgrade
     job: upgrade every enabled extension to the new scripts and know which cannot
@@ -995,7 +995,7 @@ jobs:
   - id: J-EXT-06
     domain: extensions
     kind: new
-    outcome: turn on what I need and know it works
+    outcome: use vectors, graphs and text
     action: act
     who: developer with a vector table
     job: choose the right vector index for my data size and query pattern
@@ -1013,7 +1013,7 @@ jobs:
   - id: J-EXT-07
     domain: extensions
     kind: new
-    outcome: find the blocking query
+    outcome: use vectors, graphs and text
     action: report
     who: developer waiting on an index build
     job: see an ANN index build progress and know whether it is stuck
@@ -1031,8 +1031,8 @@ jobs:
   - id: J-EXT-08
     domain: extensions
     kind: new
-    outcome: turn on what I need and know it works
-    action: report
+    outcome: use vectors, graphs and text
+    action: act
     who: developer who changed the embedding model
     job: migrate a vector column to a new dimension without losing the table
     trigger: the new model outputs a different size
@@ -1049,7 +1049,7 @@ jobs:
   - id: J-EXT-09
     domain: extensions
     kind: new
-    outcome: turn on what I need and know it works
+    outcome: use vectors, graphs and text
     action: act
     who: developer with too many embeddings
     job: cut vector storage without destroying search quality
@@ -1067,7 +1067,7 @@ jobs:
   - id: J-EXT-10
     domain: extensions
     kind: new
-    outcome: turn on what I need and know it works
+    outcome: use vectors, graphs and text
     action: report
     who: developer tuning hybrid search
     job: know whether my keyword or my vector side is winning, and tune the blend
@@ -1085,7 +1085,7 @@ jobs:
   - id: J-EXT-11
     domain: extensions
     kind: new
-    outcome: know why a start failed and what to do
+    outcome: use vectors, graphs and text
     action: report
     who: developer storing locations
     job: know which spatial index to build and whether it is being used
@@ -1103,8 +1103,8 @@ jobs:
   - id: J-EXT-12
     domain: extensions
     kind: new
-    outcome: turn on what I need and know it works
-    action: act
+    outcome: use vectors, graphs and text
+    action: report
     who: developer importing shapes
     job: find invalid geometries before they break spatial queries
     trigger: data arrives from a file
@@ -1121,7 +1121,7 @@ jobs:
   - id: J-EXT-13
     domain: extensions
     kind: new
-    outcome: turn on what I need and know it works
+    outcome: use vectors, graphs and text
     action: act
     who: developer measuring distances
     job: get distances in the units I mean, not degrees
@@ -1139,7 +1139,7 @@ jobs:
   - id: J-EXT-14
     domain: extensions
     kind: new
-    outcome: turn on what I need and know it works
+    outcome: use vectors, graphs and text
     action: report
     who: developer querying a graph
     job: discover the labels and properties my graph actually has
@@ -1157,8 +1157,8 @@ jobs:
   - id: J-EXT-15
     domain: extensions
     kind: new
-    outcome: turn on what I need and know it works
-    action: act
+    outcome: use vectors, graphs and text
+    action: recommend
     who: developer building cypher strings
     job: pass user values into cypher without injection
     trigger: a user supplies a value
@@ -1193,7 +1193,7 @@ jobs:
   - id: J-EXT-17
     domain: extensions
     kind: new
-    outcome: find the blocking query
+    outcome: turn on what I need and know it works
     action: recommend
     who: operator scheduling a long job
     job: stop a cron job from running twice at once
@@ -1211,7 +1211,7 @@ jobs:
   - id: J-EXT-18
     domain: extensions
     kind: new
-    outcome: turn on what I need and know it works
+    outcome: use vectors, graphs and text
     action: report
     who: developer writing a search box
     job: find rows despite typos
@@ -1229,8 +1229,8 @@ jobs:
   - id: J-EXT-19
     domain: extensions
     kind: new
-    outcome: use PostgreSQL in pytest with no setup
-    action: recommend
+    outcome: keep performance from regressing
+    action: report
     who: developer tuning queries
     job: compare statement statistics before and after a change
     trigger: an optimisation is attempted
@@ -1247,7 +1247,7 @@ jobs:
   - id: J-EXT-20
     domain: extensions
     kind: new
-    outcome: turn on what I need and know it works
+    outcome: use vectors, graphs and text
     action: act
     who: developer bucketing points on a map
     job: group points into hexagonal cells for aggregation and indexing
@@ -1265,7 +1265,7 @@ jobs:
   - id: J-EXT-22
     domain: extensions
     kind: new
-    outcome: keep extensions working across upgrades
+    outcome: turn on what I need and know it works
     action: act
     who: developer reproducing an environment
     job: recreate exactly this extension set, with versions, somewhere else
@@ -1285,7 +1285,7 @@ jobs:
     domain: extensions
     kind: new
     outcome: keep extensions working across upgrades
-    action: recommend
+    action: report
     who: operator of the wheel
     job: know which extension upgrade paths this wheel's prune mode removed
     trigger: a PRUNE_MODE is chosen at build time
@@ -1304,7 +1304,7 @@ jobs:
   - id: J-TST-01
     domain: testing
     kind: improve
-    outcome: keep running without a babysitter
+    outcome: use PostgreSQL in pytest with no setup
     action: act
     who: developer
     job: use PostgreSQL in pytest with no setup
@@ -1319,7 +1319,7 @@ jobs:
   - id: J-TST-03
     domain: testing
     kind: improve
-    outcome: keep extensions working across upgrades
+    outcome: use PostgreSQL in pytest with no setup
     action: act
     who: developer shipping a Postgres-backed app
     job: ship the app and have it work on a machine with no PostgreSQL
@@ -1334,7 +1334,7 @@ jobs:
   - id: J-TST-04
     domain: testing
     kind: new
-    outcome: use PostgreSQL in pytest with no setup
+    outcome: run tests in parallel safely
     action: act
     who: developer with a parallel suite
     job: give every xdist worker its own isolated server
@@ -1352,7 +1352,7 @@ jobs:
   - id: J-TST-05
     domain: testing
     kind: improve
-    outcome: get correct rows and types back
+    outcome: use PostgreSQL in pytest with no setup
     action: act
     who: developer with fast, independent tests
     job: roll every test back so each starts from the same state
@@ -1370,7 +1370,7 @@ jobs:
   - id: J-TST-06
     domain: testing
     kind: improve
-    outcome: get correct rows and types back
+    outcome: use PostgreSQL in pytest with no setup
     action: act
     who: Django developer
     job: point Django's test database at the embedded server
@@ -1389,7 +1389,7 @@ jobs:
     domain: testing
     kind: improve
     outcome: use PostgreSQL in pytest with no setup
-    action: act
+    action: report
     who: SQLAlchemy developer
     job: get an engine and session bound to the embedded server
     trigger: an ORM test needs a connection
@@ -1406,7 +1406,7 @@ jobs:
   - id: J-TST-08
     domain: testing
     kind: improve
-    outcome: keep extensions working across upgrades
+    outcome: use PostgreSQL in pytest with no setup
     action: recommend
     who: developer with migrations
     job: run my migrations up before a test and down after it, against a real database
@@ -1424,7 +1424,7 @@ jobs:
   - id: J-TST-09
     domain: testing
     kind: improve
-    outcome: minimise time to a ready server
+    outcome: use PostgreSQL in pytest with no setup
     action: act
     who: FastAPI developer
     job: override the database dependency so an API test uses the embedded server
@@ -1442,7 +1442,7 @@ jobs:
   - id: J-TST-12
     domain: testing
     kind: new
-    outcome: minimise time to a ready server
+    outcome: use PostgreSQL in pytest with no setup
     action: act
     who: maintainer of CI
     job: run the same tests with and without a system database service and know which path is exercised
@@ -1496,7 +1496,7 @@ jobs:
   - id: J-TST-15
     domain: testing
     kind: new
-    outcome: minimise time to a ready server
+    outcome: use PostgreSQL in pytest with no setup
     action: recommend
     who: developer with an intermittently failing test
     job: quarantine a flaky test without hiding a real bug
@@ -1532,7 +1532,7 @@ jobs:
   - id: J-TST-19
     domain: testing
     kind: improve
-    outcome: keep extensions working across upgrades
+    outcome: use PostgreSQL in pytest with no setup
     action: act
     who: developer testing extension-dependent code
     job: request exactly the extensions a test needs and get a database with them
@@ -1568,7 +1568,7 @@ jobs:
   - id: J-DAT-25
     domain: data
     kind: new
-    outcome: know the disk budget before it fills
+    outcome: move data in and out safely
     action: recommend
     who: developer feeding another system from the database
     job: consume database changes as a stream instead of polling
@@ -1587,7 +1587,7 @@ jobs:
     domain: testing
     kind: new
     outcome: use PostgreSQL in pytest with no setup
-    action: recommend
+    action: report
     who: developer trusting a test suite
     job: know whether my tests would catch a bug, not just that they pass
     trigger: a database helper is well tested by count
@@ -1604,7 +1604,7 @@ jobs:
   - id: J-DAT-26
     domain: data
     kind: new
-    outcome: prove a backup restores
+    outcome: move data in and out safely
     action: act
     who: developer needing a read-only copy that keeps up
     job: run a warm standby of my local database for read queries
@@ -1622,7 +1622,7 @@ jobs:
   - id: J-TST-26
     domain: testing
     kind: new
-    outcome: get correct rows and types back
+    outcome: use PostgreSQL in pytest with no setup
     action: report
     who: developer hardening SQL generation
     job: find wrong results in my query layer by comparing against an oracle
@@ -1658,7 +1658,7 @@ jobs:
   - id: J-TST-27
     domain: testing
     kind: new
-    outcome: get correct rows and types back
+    outcome: use PostgreSQL in pytest with no setup
     action: act
     who: developer testing triggers and policies
     job: assert database behaviour from inside the database
@@ -1676,8 +1676,8 @@ jobs:
   - id: J-DAT-28
     domain: data
     kind: new
-    outcome: prove a backup restores
-    action: recommend
+    outcome: recover to a point in time
+    action: report
     who: operator recovering from a mistake
     job: find the exact recovery target (time or LSN) just before the bad change
     trigger: someone dropped a table an hour ago
@@ -1694,7 +1694,7 @@ jobs:
   - id: J-TST-28
     domain: testing
     kind: new
-    outcome: find the blocking query
+    outcome: use PostgreSQL in pytest with no setup
     action: act
     who: developer testing time-dependent data
     job: pin the clock so now() and timestamps are reproducible
@@ -1713,7 +1713,7 @@ jobs:
     domain: data
     kind: new
     outcome: know the disk budget before it fills
-    action: act
+    action: report
     who: operator whose disk will not shrink
     job: find the transaction that blocks vacuum and space reclamation
     trigger: dead tuples do not go away
@@ -1733,7 +1733,7 @@ jobs:
     domain: testing
     kind: new
     outcome: use PostgreSQL in pytest with no setup
-    action: report
+    action: act
     who: developer guarding performance
     job: fail the build when a query gets slower, not when it is slow
     trigger: a change touches a hot path
@@ -1750,7 +1750,7 @@ jobs:
   - id: J-TST-30
     domain: testing
     kind: new
-    outcome: get correct rows and types back
+    outcome: keep performance from regressing
     action: act
     who: operator preparing for load
     job: stress the server at a realistic concurrent load and keep the result
@@ -1768,8 +1768,8 @@ jobs:
   - id: J-TST-31
     domain: testing
     kind: new
-    outcome: get correct rows and types back
-    action: act
+    outcome: use PostgreSQL in pytest with no setup
+    action: report
     who: developer needing realistic data
     job: seed a database with plausible, referentially valid data
     trigger: a demo or a test needs volume
@@ -1786,7 +1786,7 @@ jobs:
   - id: J-TST-33
     domain: testing
     kind: new
-    outcome: keep running without a babysitter
+    outcome: use PostgreSQL in pytest with no setup
     action: act
     who: developer testing concurrency
     job: reproduce a race between two connections deterministically
@@ -1804,7 +1804,7 @@ jobs:
   - id: J-DAT-30
     domain: data
     kind: improve
-    outcome: keep extensions working across upgrades
+    outcome: move between PostgreSQL versions safely
     action: recommend
     who: operator
     job: upgrade a major version with my data
@@ -1834,8 +1834,8 @@ jobs:
   - id: J-TST-34
     domain: testing
     kind: new
-    outcome: keep extensions working across upgrades
-    action: recommend
+    outcome: use PostgreSQL in pytest with no setup
+    action: report
     who: maintainer of the wheel
     job: prove an upgrade from the previous wheel keeps a user's data and tests green
     trigger: a new wheel is released
@@ -1852,8 +1852,8 @@ jobs:
   - id: J-TST-35
     domain: testing
     kind: new
-    outcome: use PostgreSQL in pytest with no setup
-    action: act
+    outcome: keep running without a babysitter
+    action: report
     who: operator running many tests
     job: know the plugin does not leak processes, file descriptors or shared memory over a long run
     trigger: hundreds of server start/stop cycles
@@ -1871,7 +1871,7 @@ jobs:
   - id: J-TST-36
     domain: testing
     kind: new
-    outcome: keep running without a babysitter
+    outcome: run tests in parallel safely
     action: act
     who: developer with ORM tests
     job: choose pooling that cannot leak state between tests
@@ -1889,7 +1889,7 @@ jobs:
   - id: J-TST-37
     domain: testing
     kind: new
-    outcome: prove a backup restores
+    outcome: use PostgreSQL in pytest with no setup
     action: recommend
     who: developer needing realistic data
     job: load a real dump into the test database before the suite
@@ -1907,8 +1907,8 @@ jobs:
   - id: J-TST-38
     domain: testing
     kind: new
-    outcome: know the disk budget before it fills
-    action: report
+    outcome: keep performance from regressing
+    action: act
     who: developer tuning a busy test
     job: notice a test that generates far more WAL than it should
     trigger: a test does a bulk write
