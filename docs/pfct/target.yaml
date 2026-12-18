@@ -3,7 +3,7 @@
 product: postgres-embedded
 min_new: 20
 provisional:
-  - {id: F-LAND-07, reason: "no competitor documents these operations; inferred from absence of documentation", affects: "the edge claims of the server and data jobs"}
+  - {id: F-LAND-07, reason: "no competitor documents these operations; inferred from absence of documentation", affects: "the operations edges in aim.md and any job whose edge rests on competitor absence"}
 
 domains:  # product domains from the catalog, mapped from the code dissection
   - {id: server, name: server lifecycle and operations}
@@ -54,9 +54,9 @@ jobs:
     trigger: two independent libraries call get_server on the same data directory
     done: exactly one postmaster exists while any handle is alive, and the last handle stops it
     benchmark:
-      product: embedded-postgres
-      does: starts and stops a server from Python, with cleanup at process exit
-      source: docs/research/sources/src-embedded-postgres-pypi.md
+      product: pgserver
+      does: cleanup when the process using it ends, including several independent processes on one data dir
+      source: docs/research/sources/src-pgserver-pypi.md
     edge: an executed two-process test, stale-handle reaping and shared-memory reaping after the count reaches zero
     checks: [C-SRV-02]
   - id: J-SRV-03
@@ -252,7 +252,7 @@ jobs:
       source: docs/research/sources/src-tool-pgbackrest.md
     edge: the chain is tracked and verified as a whole (summaries present, checksum state constant), not just each piece (distinct from J-SRV-21 - 15 verifies a backup chain, 21 replays a start command)
     sota:
-      method: pg_basebackup --incremental with WAL summarization enabled, pg_combinebackup to rebuild, pg_verifybackup to check
+      method: pg_basebackup --incremental, pg_combinebackup to rebuild the chain, pg_verifybackup to check it
       source: docs/research/sources/src-pg-basebackup.md
     checks: [C-SRV-15]
   - id: J-SRV-16
@@ -375,7 +375,7 @@ jobs:
     trigger: a load generator opens more connections than the machine can serve
     done: past a configured cap, new connections fail with a named error and the current count, while existing work continues
     benchmark:
-      product: PostgreSQL 18.6
+      product: PostgreSQL 18.6 (max_connections)
       does: pg_stat_activity reports the live backends
       source: docs/research/sources/src-pg-monitoring-stats.md
     edge: a cap enforced by the wrapper before the connection reaches the server, with a named error carrying the current count and a reserved admin slot that stays usable
@@ -433,7 +433,7 @@ jobs:
       product: PostgreSQL 18.6
       does: configure log rotation and naming, with retention left to the operator
       source: docs/research/sources/src-pg-logging.md
-    edge: a retention policy enforced by the wrapper, with the readable window stated (distinct from J-DAT-16 - 25 bounds the log's disk use, 16 ranks what the log says)
+    edge: a retention policy enforced by the wrapper (it rotates and prunes), with the readable window stated (distinct from J-DAT-16 - 25 bounds the log's disk use, 16 ranks what the log says)
     sota:
       method: logging_collector with log_rotation_size and log_filename configures rotation; retention is a file policy on top
       source: docs/research/sources/src-pg-logging.md
@@ -549,9 +549,9 @@ jobs:
     trigger: the first get_server on a new host
     done: one report covers permissions, disk space, shared memory, port and executable bit, and names each failing item
     benchmark:
-      product: pg_ctl
-      does: reports the status of a server from its data directory
-      source: docs/research/sources/src-pg-ctl.md
+      product: initdb (PostgreSQL 18.6)
+      does: fails at the first problem it meets when creating a cluster
+      source: docs/research/sources/src-pg-initdb.md
     edge: one aggregated preflight instead of a fail-fast sequence, so a fix cycle is one round (the aggregation is this run's design) (distinct from J-SRV-03 - 31 checks the environment before initdb, 03 explains a failure after it)
     outcome: minimise time to a ready server
     action: report
@@ -714,8 +714,8 @@ jobs:
       source: docs/research/sources/src-tool-psycopg.md
     edge: a typed fallback path chosen from the cursor description, not a global switch (distinct from J-DAT-23 - 05 reads result types, 23 writes an export format)
     sota:
-      method: psycopg exposes column type OIDs through its cursors, so a typed fallback can choose a representation per column (the COPY-based read is this run's design)
-      source: docs/research/sources/src-tool-psycopg.md
+      method: COPY in text or binary format carries every type the server can output, so a typed result can be read through it
+      source: docs/research/sources/src-pg-copy.md
     checks: [C-DAT-05]
   - id: J-DAT-06
     domain: data
@@ -822,7 +822,7 @@ jobs:
       source: docs/research/sources/src-tool-psycopg.md
     edge: retries only the documented serialization SQLSTATE, never general errors, with a bounded attempt count (distinct from J-DAT-24 - 11 retries a serialization failure, 24 rolls back part of one transaction)
     sota:
-      method: SSI aborts on a serialization failure, and the client must retry the whole transaction; retrying is the documented protocol
+      method: serializable isolation can abort a transaction with a serialization failure, and the client must retry the whole transaction
       source: docs/research/sources/src-pg-transaction-iso.md
     checks: [C-DAT-11]
   - id: J-DAT-12
@@ -869,7 +869,7 @@ jobs:
     who: operator
     job: know which tables are bloating and what to do
     trigger: disk usage grows without data growth
-    done: a report lists dead tuples, last autovacuum, wraparound risk and the recommended action per table
+    done: a report lists dead tuples, last autovacuum, wraparound risk and the recommended action per table, and can run the action on request
     benchmark:
       product: pgstattuple
       does: reports the dead-tuple fraction and free space, which the user must query per table
@@ -1015,9 +1015,9 @@ jobs:
     trigger: two states must coexist
     done: an independent copy exists and changes to it do not touch the original
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: restores a dump into a database, copying every byte through SQL
-      source: docs/research/sources/src-pg-restore.md
+      product: PostgreSQL 18.6
+      does: CREATE DATABASE ... TEMPLATE is the incumbent clone, fast but requiring no connections to the source
+      source: docs/research/sources/src-pg-templatedbs.md
     edge: the copy path is chosen by size (template clone when idle, dump/restore otherwise) and the isolation is tested (distinct from J-DAT-26 - 22 is a disposable clone, 26 is a continuously updated standby)
     sota:
       method: CREATE DATABASE ... TEMPLATE copies an existing database, which is why test harnesses clone a template
@@ -1514,7 +1514,7 @@ jobs:
     benchmark:
       product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
       does: a per-test transaction with SAVEPOINT/ROLLBACK TO keeps the seeded state while discarding writes
-      source: docs/research/sources/src-pg-transaction-iso.md
+      source: docs/research/sources/src-pg-savepoint.md
     edge: savepoint-based nesting, so a test that commits inside still rolls back to the outer savepoint (distinct from J-DAT-19 - this job prevents a test's writes from persisting; J-DAT-19 detects a data difference)
     sota:
       method: SAVEPOINT and ROLLBACK TO discard part of a transaction.
@@ -2077,7 +2077,7 @@ jobs:
     checks: [C-TST-38]
 
 architecture:
-  layers: [facade (__init__), runtime (postgres_server), shared kernel (_commands, errors, utils), feature modules (extensions, vector, graph, text, web, doctor, build), planned runtime modules (server_config, server_diagnostics, server_auth, server_backup, server_disk, server_locale, server_metrics, server_versions, server_faults), interfaces (__main__, pytest_plugin)]
+  layers: [facade (__init__), runtime (postgres_server), shared kernel (_commands, errors, utils), feature modules (extensions, vector, graph, text, web, doctor, build), planned runtime modules (server_config, server_diagnostics, server_auth, server_data, server_backup, server_recovery, server_upgrade, server_cdc, server_disk, server_locale, server_metrics, server_versions, server_faults), interfaces (__main__, pytest_plugin)]
   owners:
     lifecycle and server process: src/postgres_embedded/postgres_server.py
     bundled binary resolution: src/postgres_embedded/_commands.py

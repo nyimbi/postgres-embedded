@@ -316,7 +316,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: minimise the chance of corrupting a data directory - measure postmasters while two processes hold handles = 1; after the last release = 0.
   - Acceptance: exactly one postmaster exists while any handle is alive, and the last handle stops it
   - Edge: an executed two-process test, stale-handle reaping and shared-memory reaping after the count reaches zero
-  - Technical: benchmark embedded-postgres (src-embedded-postgres-pypi.md); SOTA n/a; check C-SRV-02.
+  - Technical: benchmark pgserver (src-pgserver-pypi.md); SOTA n/a; check C-SRV-02.
 
 
 - **J-SRV-03 know why the server did not start, from the error, without reading logs**
@@ -352,7 +352,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: know the disk budget before it fills - measure predicted WAL ceiling vs actual peak error (target <= 10%); warning margin in MB.
   - Acceptance: an advisor reports the checkpoint-based WAL ceiling (max_wal_size), current WAL usage, and a warning with the margin left
   - Edge: predicts from the server's own settings (checkpoint_timeout, max_wal_size) and measured WAL rate rather than a static disk check (distinct from J-SRV-14 - 06 predicts WAL growth from settings, 14 proves the archive is continuous)
-  - Technical: benchmark postgres_exporter + a dashboard (src-tool-postgres-exporter.md); SOTA src-pg-wal-config.md; check C-SRV-06.
+  - Technical: benchmark postgres_exporter (src-tool-postgres-exporter.md); SOTA src-pg-wal-config.md; check C-SRV-06.
 
 
 - **J-SRV-07 stop the server without cutting off work in flight**
@@ -459,8 +459,8 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Kind: improve (server). Status: exists today (documented, not yet checked). Action class: act.
   - Serves: keep running without a babysitter - measure connections refused past the cap with a named error; admin connection still succeeds (target 1).
   - Acceptance: past a configured cap, new connections fail with a named error and the current count, while existing work continues
-  - Edge: a per-role cap (PostgreSQL has only a global one) with the reserved admin slot configurable, so a saturated server stays diagnosable (distinct from J-SRV-17 - 22 caps connections, 17 moves between versions)
-  - Technical: benchmark PostgreSQL 18.6 (src-pg-monitoring-stats.md); SOTA src-pg-runtime-config.md; check C-SRV-22.
+  - Edge: a cap enforced by the wrapper before the connection reaches the server, with a named error carrying the current count and a reserved admin slot that stays usable
+  - Technical: benchmark PostgreSQL 18.6 (max_connections) (src-pg-monitoring-stats.md); SOTA src-pg-runtime-config.md; check C-SRV-22.
 
 
 - **J-SRV-23 keep the server supervised even when my Python process exits**
@@ -486,7 +486,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Kind: new (server). Status: missing today. Action class: recommend.
   - Serves: know the disk budget before it fills - measure days of log retained; segments pruned (measured).
   - Acceptance: rotation and retention are configured, old segments are pruned, and the last N days are readable
-  - Edge: a retention policy enforced by the wrapper, with the readable window stated (distinct from J-DAT-16 - 25 bounds the log's disk use, 16 ranks what the log says)
+  - Edge: a retention policy enforced by the wrapper (it rotates and prunes), with the readable window stated (distinct from J-DAT-16 - 25 bounds the log's disk use, 16 ranks what the log says)
   - Technical: benchmark PostgreSQL 18.6 (src-pg-logging.md); SOTA src-pg-logging.md; check C-SRV-25.
 
 
@@ -538,10 +538,10 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
 - **J-SRV-37 start a server in milliseconds by cloning a pre-initialised cluster**
   - What it does: start a server in milliseconds by cloning a pre-initialised cluster
   - Kind: new (server). Status: missing today. Action class: act.
-  - Serves: minimise time to a ready server - measure seconds from import to a connectable URI (p50/p95).
+  - Serves: minimise time to a ready server - measure warm start p95 in milliseconds versus a cold initdb start in seconds.
   - Acceptance: a cached cluster template is initialised once, cloned per start, and the clone is independent (a write does not leak)
   - Edge: the template is checksum-verified before reuse and invalidated when the binaries change
-  - Technical: benchmark PostgreSQL 18.6 (src-pg-templatedbs.md); SOTA src-pg-templatedbs.md; check C-SRV-37.
+  - Technical: benchmark initdb (PostgreSQL 18.6) (src-pg-initdb.md); SOTA src-pg-templatedbs.md; check C-SRV-37.
 
 
 - **J-SRV-31 know before initdb whether this machine can run the server**
@@ -550,7 +550,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: minimise time to a ready server - measure preflight items checked (target 5); failing items named (target 100%).
   - Acceptance: one report covers permissions, disk space, shared memory, port and executable bit, and names each failing item
   - Edge: one aggregated preflight instead of a fail-fast sequence, so a fix cycle is one round (the aggregation is this run's design) (distinct from J-SRV-03 - 31 checks the environment before initdb, 03 explains a failure after it)
-  - Technical: benchmark pg_ctl (src-pg-ctl.md); SOTA src-pg-ctl.md; check C-SRV-31.
+  - Technical: benchmark initdb (PostgreSQL 18.6) (src-pg-initdb.md); SOTA src-pg-ctl.md; check C-SRV-31.
 
 
 - **J-SRV-32 be sure no password appears in an error message or log line**
@@ -618,7 +618,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: prove a backup restores - measure combined restore answers after N incrementals (target 1 chain); restore time in seconds.
   - Acceptance: an incremental backup is taken, the chain is combined, and a restore of the combined backup answers
   - Edge: the chain is tracked and verified as a whole (summaries present, checksum state constant), not just each piece (distinct from J-SRV-21 - 15 verifies a backup chain, 21 replays a start command)
-  - Technical: benchmark pgBackRest (src-tool-pgbackrest.md); SOTA src-pg-pitr.md; check C-SRV-15.
+  - Technical: benchmark pgBackRest (src-tool-pgbackrest.md); SOTA src-pg-basebackup.md; check C-SRV-15.
 
 
 - **J-DAT-01 run SQL and get rows back with the right types**
@@ -742,7 +742,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - What it does: know which tables are bloating and what to do
   - Kind: new (data). Status: missing today. Action class: report.
   - Serves: know the disk budget before it fills - measure tables ranked with a recommended action; wraparound age margin in millions of XIDs.
-  - Acceptance: a report lists dead tuples, last autovacuum, wraparound risk and the recommended action per table
+  - Acceptance: a report lists dead tuples, last autovacuum, wraparound risk and the recommended action per table, and can run the action on request
   - Edge: ranks by cost-recovery, names the action (vacuum, analyze, reindex) and explains it (distinct from J-DAT-29 - 14 ranks bloat, 29 finds the transaction blocking its reclamation)
   - Technical: benchmark pgstattuple (src-pg-pgstattuple.md); SOTA src-pg-vacuum.md; check C-DAT-14.
 
@@ -816,7 +816,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: move data in and out safely - measure writes to the copy visible in the original (target 0); clone time in seconds.
   - Acceptance: an independent copy exists and changes to it do not touch the original
   - Edge: the copy path is chosen by size (template clone when idle, dump/restore otherwise) and the isolation is tested (distinct from J-DAT-26 - 22 is a disposable clone, 26 is a continuously updated standby)
-  - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-restore.md); SOTA src-pg-templatedbs.md; check C-DAT-22.
+  - Technical: benchmark PostgreSQL 18.6 (src-pg-templatedbs.md); SOTA src-pg-templatedbs.md; check C-DAT-22.
 
 
 - **J-DAT-23 export a query to CSV so a spreadsheet or pandas reads it unchanged**
@@ -1141,7 +1141,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: use PostgreSQL in pytest with no setup - measure writes surviving a test (target 0); schema and seed intact (target 100%).
   - Acceptance: the test's writes disappear afterwards while the schema and seeded data remain
   - Edge: savepoint-based nesting, so a test that commits inside still rolls back to the outer savepoint (distinct from J-DAT-19 - this job prevents a test's writes from persisting; J-DAT-19 detects a data difference)
-  - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-transaction-iso.md); SOTA src-pg-savepoint.md; check C-TST-05.
+  - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-savepoint.md); SOTA src-pg-savepoint.md; check C-TST-05.
 
 
 - **J-TST-06 point Django's test database at the embedded server**

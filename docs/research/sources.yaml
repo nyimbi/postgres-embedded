@@ -159,7 +159,6 @@ sources:
   cited_by:
   - J-EXT-01
   - J-SRV-01
-  - J-SRV-02
   - J-TST-03
 - id: src-faker
   title: Faker README
@@ -650,6 +649,7 @@ sources:
   - pg_basebackup takes full and incremental base backups, in plain or tar format, with a manifest.
   cited_by:
   - J-DAT-21
+  - J-SRV-15
 - id: src-pg-checksums
   title: 'PostgreSQL documentation: pg_checksums'
   publisher: PostgreSQL Global Development Group
@@ -920,6 +920,9 @@ sources:
   used_in: []
   claims:
   - initdb creates a new database cluster from scratch.
+  cited_by:
+  - J-SRV-31
+  - J-SRV-37
 - id: src-pg-locks-view
   title: 'PostgreSQL documentation: pg_locks'
   publisher: PostgreSQL Global Development Group
@@ -1066,7 +1069,6 @@ sources:
   - J-DAT-27
   - J-DAT-28
   - J-SRV-14
-  - J-SRV-15
 - id: src-pg-progress-reporting
   title: 'PostgreSQL documentation: Progress Reporting'
   publisher: PostgreSQL Global Development Group
@@ -1125,7 +1127,6 @@ sources:
     filtering.
   cited_by:
   - J-DAT-08
-  - J-DAT-22
   - J-TST-37
 - id: src-pg-rls
   title: 'PostgreSQL documentation: Row Security Policies'
@@ -1268,7 +1269,6 @@ sources:
     failure that clients must retry.
   cited_by:
   - J-DAT-11
-  - J-TST-05
   - J-TST-33
 - id: src-pg-trgm
   title: 'PostgreSQL documentation: pg_trgm'
@@ -1448,7 +1448,8 @@ sources:
   claims:
   - pgserver ships Postgres binaries in Python wheels
   - pgserver handles root-less, container and Colab process management
-  cited_by: []
+  cited_by:
+  - J-SRV-02
 - id: src-pgtap
   title: pgTAP README
   publisher: pgTAP project
