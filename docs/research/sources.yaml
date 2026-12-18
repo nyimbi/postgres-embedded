@@ -58,7 +58,8 @@ sources:
   claims:
   - Chaos engineering focuses on measurable steady-state output, with variables reflecting real-world
     events.
-  cited_by: []
+  cited_by:
+  - J-SRV-04
 - id: src-cibuildwheel
   title: cibuildwheel documentation
   publisher: cibuildwheel project
@@ -370,6 +371,9 @@ sources:
   cited_by:
   - J-SRV-29
   - J-SRV-30
+  - J-SRV-33
+  - J-SRV-34
+  - J-SRV-36
 - id: src-issues-pytest-postgresql
   title: dbfixtures/pytest-postgresql issue tracker (GitHub API)
   publisher: pytest-postgresql users and maintainers
@@ -388,6 +392,8 @@ sources:
   claims:
   - The pytest-postgresql tracker shows platform gaps (Windows pg_ctl discovery) and connection-parameter
     requests beside heavy maintenance traffic.
+  cited_by:
+  - J-SRV-35
 - id: src-jepsen
   title: Jepsen analyses
   publisher: the authors
@@ -406,8 +412,7 @@ sources:
   claims:
   - Jepsen analyses databases for replica divergence, data loss, stale reads and lock conflicts under
     faults.
-  cited_by:
-  - J-SRV-04
+  cited_by: []
 - id: src-mcp-spec
   title: Model Context Protocol specification 2025-06-18
   publisher: Model Context Protocol project
@@ -483,7 +488,7 @@ sources:
   - Applications make assumptions about file-system crash behaviour that are often wrong, so crash consistency
     must be tested empirically.
   cited_by:
-  - J-SRV-24
+  - J-SRV-20
 - id: src-paper-hnsw
   title: Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World
     graphs (arXiv 1603.09320)
@@ -502,8 +507,7 @@ sources:
   used_in: []
   claims:
   - HNSW builds a hierarchical navigable small-world graph for fast approximate nearest-neighbour search.
-  cited_by:
-  - J-EXT-06
+  cited_by: []
 - id: src-paper-rrf
   title: Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods (SIGIR 2009)
   publisher: Cormack, Clarke, Buettcher
@@ -522,6 +526,8 @@ sources:
   claims:
   - Reciprocal rank fusion combines ranked lists by summing 1/(k + rank), which outperforms individual
     rank-learning methods.
+  cited_by:
+  - J-EXT-10
 - id: src-pg-advisory-lock
   title: 'PostgreSQL documentation: Explicit Locking'
   publisher: PostgreSQL Global Development Group
@@ -561,6 +567,7 @@ sources:
     must have an update path from the current one.
   cited_by:
   - J-EXT-04
+  - J-EXT-23
 - id: src-pg-amcheck
   title: 'PostgreSQL documentation: amcheck'
   publisher: PostgreSQL Global Development Group
@@ -600,6 +607,7 @@ sources:
     password sniffing and stores hashed passwords.
   cited_by:
   - J-SRV-08
+  - J-SRV-32
 - id: src-pg-basebackup
   title: 'PostgreSQL documentation: pg_basebackup'
   publisher: PostgreSQL Global Development Group
@@ -723,7 +731,6 @@ sources:
     choosing the script.
   cited_by:
   - J-EXT-03
-  - J-EXT-04
   - J-EXT-05
   - J-EXT-22
   - J-EXT-23
@@ -749,6 +756,7 @@ sources:
   cited_by:
   - J-DAT-31
   - J-SRV-03
+  - J-SRV-07
   - J-SRV-18
   - J-SRV-20
   - J-SRV-21
@@ -834,8 +842,8 @@ sources:
   - Client authentication is controlled per connection by pg_hba.conf records (type, database, user, address,
     method).
   cited_by:
+  - J-SRV-08
   - J-SRV-27
-  - J-SRV-32
 - id: src-pg-locks-view
   title: 'PostgreSQL documentation: pg_locks'
   publisher: PostgreSQL Global Development Group
@@ -956,6 +964,8 @@ sources:
   claims:
   - pgstattuple reports the fraction of dead tuples and free space in a table, the measurement a bloat
     report needs.
+  cited_by:
+  - J-DAT-14
 - id: src-pg-pitr
   title: 'PostgreSQL documentation: Continuous Archiving and Point-In-Time Recovery'
   publisher: PostgreSQL Global Development Group
@@ -1139,6 +1149,8 @@ sources:
   claims:
   - CREATE DATABASE ... TEMPLATE copies an existing database quickly, which is why test harnesses clone
     a template.
+  cited_by:
+  - J-DAT-22
 - id: src-pg-transaction-iso
   title: 'PostgreSQL documentation: Transaction Isolation'
   publisher: PostgreSQL Global Development Group
@@ -1180,6 +1192,7 @@ sources:
   - pg_trgm measures text similarity by trigrams and supports GIN/GiST indexes for fast similarity and
     LIKE search.
   cited_by:
+  - J-EXT-10
   - J-EXT-18
 - id: src-pg-upgrade
   title: 'PostgreSQL documentation: pg_upgrade'
@@ -1201,6 +1214,7 @@ sources:
     data directory, with --old-bindir naming the old server.
   cited_by:
   - J-DAT-30
+  - J-SRV-09
   - J-SRV-17
   - J-TST-34
 - id: src-pg-vacuum
@@ -1262,7 +1276,6 @@ sources:
   - pgbench runs a scripted workload against PostgreSQL (TPC-B-like built-in) for benchmarking and stress.
   cited_by:
   - J-TST-30
-  - J-TST-35
 - id: src-pglite-about
   title: What is PGlite
   publisher: Electric SQL
@@ -1698,6 +1711,7 @@ sources:
   - J-DAT-27
   - J-DAT-28
   - J-SRV-14
+  - J-SRV-15
 - id: src-tool-pgbadger
   title: pgBadger README
   publisher: the project's maintainers
@@ -1772,8 +1786,7 @@ sources:
   used_in: []
   claims:
   - pg_repack removes table and index bloat online, without holding an exclusive lock for the duration.
-  cited_by:
-  - J-DAT-14
+  cited_by: []
 - id: src-tool-pgvectorscale
   title: pgvectorscale README
   publisher: the project's maintainers
@@ -1792,7 +1805,8 @@ sources:
   claims:
   - pgvectorscale adds StreamingDiskANN and statistical binary quantization to pgvector for larger vector
     workloads.
-  cited_by: []
+  cited_by:
+  - J-EXT-06
 - id: src-tool-postgres-exporter
   title: postgres_exporter README
   publisher: the project's maintainers
@@ -1812,6 +1826,7 @@ sources:
   - postgres_exporter exposes PostgreSQL metrics for Prometheus.
   cited_by:
   - J-SRV-05
+  - J-SRV-06
 - id: src-tool-psycopg
   title: psycopg README
   publisher: the project's maintainers
@@ -1857,7 +1872,6 @@ sources:
   - pytest-leaks detects objects, file descriptors and threads that leak between tests.
   cited_by:
   - J-TST-35
-  - J-TST-36
 - id: src-tool-pytest-repeat
   title: pytest-repeat README
   publisher: the project's maintainers
@@ -1919,4 +1933,3 @@ sources:
   - J-EXT-07
   - J-EXT-08
   - J-EXT-09
-  - J-EXT-10

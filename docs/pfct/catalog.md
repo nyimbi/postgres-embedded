@@ -332,7 +332,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
   - Kind: new (server). Status: missing today. Action class: act.
   - Serves: test my app against database failures - measure injection points that produce the documented error and recover (target 3 of 3).
   - Acceptance: the server dies at the chosen point (start, mid-query, checkpoint), the app sees the documented error, and recovery succeeds
-  - Edge: named injection points tied to the lifecycle (not random kills), a steady-state assertion around each, and a recorded recovery verdict (distinct from J-SRV-25 - 04 injects a failure on purpose, 25 reconstructs one after the fact)
+  - Edge: named injection points tied to the lifecycle (not random kills), a steady-state assertion around each, and a recorded recovery verdict (distinct from J-SRV-24 - 04 injects a failure on purpose, 25 reconstructs one after the fact)
   - Technical: benchmark Chaos Toolkit (src-tool-chaostoolkit.md); SOTA src-chaos-principles.md; check C-SRV-04.
 
 
@@ -405,7 +405,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
   - Serves: keep running without a babysitter - measure orphan socket dirs found after a kill (target 1 of 1); socket collisions (target 0).
   - Acceptance: each server has its own socket directory; orphaned directories from dead servers are identified and removable
   - Edge: a path-length-safe per-server directory plus ownership detection, which PostgreSQL itself does not do (distinct from J-SRV-18 - 16 allocates an isolated socket dir, 18 diagnoses a collision)
-  - Technical: benchmark pg_ctl (src-pg-runtime-config.md); SOTA src-pg-runtime-config.md; check C-SRV-16.
+  - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-runtime-config.md); SOTA src-pg-runtime-config.md; check C-SRV-16.
 
 
 - **J-SRV-17 run clusters of different versions side by side and move data between them deliberately**
@@ -432,7 +432,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
   - Serves: keep running without a babysitter - measure keep running without a babysitter.
   - Acceptance: the pre-change config is snapshotted, the setting is applied, the effective value is read back, and a failure restores the snapshot
   - Edge: read-back verification of the effective value and automatic rollback, neither of which ALTER SYSTEM gives
-  - Technical: benchmark pg_ctl (src-pg-config-setting.md); SOTA src-pg-config-setting.md; check C-SRV-19.
+  - Technical: benchmark psql (src-pg-config-setting.md); SOTA src-pg-config-setting.md; check C-SRV-19.
 
 
 - **J-SRV-20 recover from a half-initialised data directory instead of a confusing failure**
@@ -576,7 +576,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
   - Serves: know why a start failed and what to do - measure Windows smoke: server starts and a query answers, or an explicit unsupported statement.
   - Acceptance: the wheel starts a server and runs a query, or the error names the platform and what is supported
   - Edge: the platform support is asserted by a smoke test on the wheel, not by a classifier entry
-  - Technical: benchmark pgserver (src-issues-pgserver.md); SOTA n/a; check C-SRV-35.
+  - Technical: benchmark pytest-postgresql (src-issues-pytest-postgresql.md); SOTA n/a; check C-SRV-35.
 
 
 - **J-SRV-36 get UTF-8 for a new database by default instead of the platform encoding**
@@ -596,7 +596,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-SRV-14 know my WAL archive is continuous and readable before I need to restore**
   - What it does: know my WAL archive is continuous and readable before I need to restore
   - Kind: new (data). Status: missing today. Action class: report.
-  - Serves: prove a backup restores - measure restores executed per backup taken (target 100%).
+  - Serves: prove a backup restores - measure archive gaps reported (target 0 unexplained); timeline switches listed.
   - Acceptance: a check walks the archived segments, reports gaps, unreadable segments and timeline switches
   - Edge: a continuity check across timelines, which a plain file listing cannot do (distinct from J-SRV-06 - 14 checks archived WAL for gaps, 06 predicts WAL volume)
   - Technical: benchmark pgBackRest (src-tool-pgbackrest.md); SOTA src-pg-pitr.md; check C-SRV-14.
@@ -605,7 +605,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-SRV-15 take an incremental backup and know the chain restores**
   - What it does: take an incremental backup and know the chain restores
   - Kind: new (data). Status: missing today. Action class: recommend.
-  - Serves: prove a backup restores - measure restores executed per backup taken (target 100%).
+  - Serves: prove a backup restores - measure combined restore answers after N incrementals (target 1 chain); restore time in seconds.
   - Acceptance: an incremental backup is taken, the chain is combined, and a restore of the combined backup answers
   - Edge: the chain is tracked and verified as a whole (summaries present, checksum state constant), not just each piece (distinct from J-SRV-21 - 15 verifies a backup chain, 21 replays a start command)
   - Technical: benchmark pgBackRest (src-tool-pgbackrest.md); SOTA src-pg-basebackup.md; check C-SRV-15.
@@ -614,7 +614,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-DAT-01 run SQL and get rows back with the right types**
   - What it does: run SQL and get rows back with the right types
   - Kind: improve (data). Status: exists today (documented, not yet checked). Action class: act.
-  - Serves: get correct rows and types back - measure rows returned as dicts (target 100%); tracebacks for unsupported types (target 0)
+  - Serves: get correct rows and types back - measure get correct rows and types back.
   - Acceptance: rows come back as dicts; a type without a JSON cast fails with a named error, never a traceback
   - Edge: rows() returns structured dicts via json_agg, with a typed fallback for types JSON cannot carry (distinct from J-DAT-05 - 01 is the ordinary row path, 05 is the typed fallback for unsupported column types)
   - Technical: benchmark psycopg 3 (src-tool-psycopg.md); SOTA n/a; check C-DAT-01.
@@ -623,7 +623,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-DAT-02 dump and restore a database without surprises**
   - What it does: dump and restore a database without surprises
   - Kind: improve (data). Status: exists today (documented, not yet checked). Action class: recommend.
-  - Serves: move data in and out safely - measure restored row counts equal to source (target 100% of tables)
+  - Serves: move data in and out safely - measure move data in and out safely.
   - Acceptance: a dump restores into a fresh database and the row counts match
   - Edge: the wrapper pairs the right format with the right parallelism and verifies the restored row counts (distinct from J-DAT-07 - 02 is the general dump/restore, 07 parallelizes it and 19 verifies it)
   - Technical: benchmark pg_dump / pg_restore (src-pg-dump.md); SOTA n/a; check C-DAT-02.
@@ -632,7 +632,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-DAT-03 take a backup I can prove restores**
   - What it does: take a backup I can prove restores
   - Kind: improve (data). Status: exists today (documented, not yet checked). Action class: recommend.
-  - Serves: prove a backup restores - measure verification pass rate (target 100%); consistency query answers after restore (target 1)
+  - Serves: prove a backup restores - measure prove a backup restores.
   - Acceptance: the backup verifies and a restored server answers a consistency query
   - Edge: the wrapper runs the restore drill, not only the manifest check
   - Technical: benchmark pgBackRest (src-tool-pgbackrest.md); SOTA n/a; check C-DAT-03.
@@ -641,7 +641,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-DAT-04 restore to a point in time on Windows**
   - What it does: restore to a point in time on Windows
   - Kind: gap (data). Status: missing today (competitors have it). Action class: recommend.
-  - Serves: recover to a point in time - measure Windows coverage: executed or an unexecuted entry naming the harness (target: no silent claim)
+  - Serves: recover to a point in time - measure recover to a point in time.
   - Acceptance: archive_to and restore_to_point work on Windows, or the limitation is stated where the user reads it
   - Edge: the wrapper's POSIX-only commands are replaced by cross-platform equivalents
   - Technical: benchmark PostgreSQL's Windows tooling (cmd.exe archive_command) (src-pg-pitr.md); SOTA n/a; check C-DAT-04.
@@ -650,7 +650,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-DAT-05 read results whose column types have no JSON cast**
   - What it does: read results whose column types have no JSON cast
   - Kind: new (data). Status: missing today. Action class: report.
-  - Serves: get correct rows and types back - measure type-fidelity checks passing; named errors for unsupported types.
+  - Serves: get correct rows and types back - measure typed fallbacks succeeding / unsupported types encountered; named errors (target 100%).
   - Acceptance: the value comes back typed (text or binary decoded), or a named UnsupportedTypeError says which type and what to use instead
   - Edge: a typed fallback path chosen from the cursor description, not a global switch (distinct from J-DAT-23 - 05 reads result types, 23 writes an export format)
   - Technical: benchmark psycopg 3 (src-tool-psycopg.md); SOTA src-pg-copy.md; check C-DAT-05.
@@ -659,7 +659,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-DAT-06 stream a huge result without holding it in memory**
   - What it does: stream a huge result without holding it in memory
   - Kind: new (data). Status: missing today. Action class: act.
-  - Serves: get correct rows and types back - measure type-fidelity checks passing; named errors for unsupported types.
+  - Serves: get correct rows and types back - measure peak RSS while streaming M rows (target flat within 10%).
   - Acceptance: rows arrive in bounded chunks and memory stays flat
   - Edge: a chunked iterator on the Server API with the cursor closed on error (distinct from J-DAT-05 - 06 streams a large result, 05 types a result)
   - Technical: benchmark psycopg 3 (src-tool-psycopg.md); SOTA src-pg-declare.md; check C-DAT-06.
@@ -668,7 +668,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-DAT-07 dump and restore in parallel**
   - What it does: dump and restore in parallel
   - Kind: improve (data). Status: exists today (documented, not yet checked). Action class: recommend.
-  - Serves: move data in and out safely - measure round-trip row counts equal; selective restores exact.
+  - Serves: move data in and out safely - measure wall time at -j N versus -j 1 (speedup measured); restore correctness after parallel restore.
   - Acceptance: the dump runs with N jobs in directory format and restores with N jobs
   - Edge: format and job flags chosen together (parallel dump requires directory format), refusing impossible combinations (distinct from J-DAT-19 - 07 moves data fast, 19 proves the move was exact)
   - Technical: benchmark pg_dump / pg_restore (src-pg-dump.md); SOTA src-pg-dump.md; check C-DAT-07.
@@ -677,7 +677,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-DAT-08 restore only the objects I choose**
   - What it does: restore only the objects I choose
   - Kind: new (data). Status: missing today. Action class: recommend.
-  - Serves: move data in and out safely - measure round-trip row counts equal; selective restores exact.
+  - Serves: move data in and out safely - measure objects created equal to the list file (target exact); extra objects (target 0).
   - Acceptance: a list file selects objects, and the restore creates exactly them
   - Edge: a generated list file from table names, with the exact-object assertion (distinct from J-DAT-19 - 08 restores a chosen subset, 19 verifies the whole)
   - Technical: benchmark pg_restore (src-pg-restore.md); SOTA src-pg-restore.md; check C-DAT-08.
@@ -686,7 +686,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-DAT-09 prove the data files are checksum-clean before trusting them**
   - What it does: prove the data files are checksum-clean before trusting them
   - Kind: improve (data). Status: exists today (documented, not yet checked). Action class: report.
-  - Serves: minimise the chance of corrupting a data directory - measure checksum verification verdict over the stopped cluster.
+  - Serves: minimise the chance of corrupting a data directory - measure checksum verdict ok or bad blocks named; run time on a 100 MB cluster.
   - Acceptance: a checksum verification over the stopped cluster reports ok or the bad blocks
   - Edge: the check is exposed as a lifecycle step (stop, verify, restart) with the result recorded (distinct from J-DAT-10 - 09 checks page checksums offline, 10 checks index and heap consistency online)
   - Technical: benchmark pg_checksums (src-pg-checksums.md); SOTA src-pg-checksums.md; check C-DAT-09.
@@ -695,7 +695,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-DAT-10 verify index and heap consistency while the server runs**
   - What it does: verify index and heap consistency while the server runs
   - Kind: improve (data). Status: exists today (documented, not yet checked). Action class: report.
-  - Serves: minimise the chance of corrupting a data directory - measure relations checked and verdict per relation.
+  - Serves: minimise the chance of corrupting a data directory - measure relations checked and verdict per relation; false negatives (target 0).
   - Acceptance: amcheck reports ok or names the failing relation and block
   - Edge: a structured verdict per relation, not a boolean, and no rebuild before the verdict
   - Technical: benchmark amcheck (src-pg-amcheck.md); SOTA src-pg-amcheck.md; check C-DAT-10.
@@ -704,7 +704,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-DAT-11 retry a serialization failure correctly instead of crashing**
   - What it does: retry a serialization failure correctly instead of crashing
   - Kind: new (data). Status: missing today. Action class: recommend.
-  - Serves: get correct rows and types back - measure type-fidelity checks passing; named errors for unsupported types.
+  - Serves: get correct rows and types back - measure retries before success <= bound; non-serialization errors retried (target 0).
   - Acceptance: the transaction is retried with backoff up to a bound, and the final outcome is reported
   - Edge: retries only the documented serialization SQLSTATE, never general errors, with a bounded attempt count (distinct from J-DAT-24 - 11 retries a serialization failure, 24 rolls back part of one transaction)
   - Technical: benchmark psycopg 3 (src-tool-psycopg.md); SOTA src-pg-transaction-iso.md; check C-DAT-11.
@@ -713,7 +713,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-DAT-12 take a named lock that my database releases for me**
   - What it does: take a named lock that my database releases for me
   - Kind: new (data). Status: missing today. Action class: act.
-  - Serves: run tests in parallel safely - measure cross-worker collisions at -n 4 (target 0).
+  - Serves: run tests in parallel safely - measure locks released at exit (target 100%); leaked locks after a crash (measured).
   - Acceptance: a named advisory lock is held for the transaction or session and released on exit
   - Edge: context-manager scoping with the key namespace documented, and the lock level (shared/exclusive, session/transaction) chosen explicitly (distinct from J-DAT-13 - 12 takes a named lock, 13 filters rows by role)
   - Technical: benchmark psycopg 3 (src-tool-psycopg.md); SOTA src-pg-advisory-lock.md; check C-DAT-12.
@@ -722,7 +722,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-DAT-13 restrict rows by role without hand-writing every WHERE clause**
   - What it does: restrict rows by role without hand-writing every WHERE clause
   - Kind: new (data). Status: missing today. Action class: recommend.
-  - Serves: configure access safely - measure hba/role matrix passes; no trust rule reachable off-loopback.
+  - Serves: configure access safely - measure policy verbs covered (target 4 of 4); rows visible per role matrix (target exact).
   - Acceptance: RLS is enabled with policies for select/insert/update/delete and a test per role proves the filter
   - Edge: a helper that enables RLS and creates a policy per verb, with a matrix test showing each role sees exactly its rows (distinct from J-DAT-12 - 13 filters rows by role, 12 coordinates two processes)
   - Technical: benchmark PostgreSQL row security (src-pg-rls.md); SOTA src-pg-rls.md; check C-DAT-13.
@@ -731,7 +731,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-DAT-14 know which tables are bloating and what to do**
   - What it does: know which tables are bloating and what to do
   - Kind: new (data). Status: missing today. Action class: report.
-  - Serves: know the disk budget before it fills - measure warned margin in GB before exhaustion; false-warning rate.
+  - Serves: know the disk budget before it fills - measure tables ranked with a recommended action; wraparound age margin in millions of XIDs.
   - Acceptance: a report lists dead tuples, last autovacuum, wraparound risk and the recommended action per table
   - Edge: ranks by cost-recovery, names the action (vacuum, analyze, reindex) and explains it (distinct from J-DAT-29 - 14 ranks bloat, 29 finds the transaction blocking its reclamation)
   - Technical: benchmark pgstattuple (src-pg-pgstattuple.md); SOTA src-pg-vacuum.md; check C-DAT-14.
@@ -740,7 +740,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-DAT-15 catch a query plan regression before it hurts**
   - What it does: catch a query plan regression before it hurts
   - Kind: new (data). Status: missing today. Action class: act.
-  - Serves: keep performance from regressing - measure p95 per guarded query against a stored baseline.
+  - Serves: keep performance from regressing - measure plan changes reported with both plans; estimate error factor per changed query.
   - Acceptance: plans for a saved query set are captured before and after, and a changed plan is reported with both plans
   - Edge: a stored plan fingerprint per query, diffed across versions, with the row-estimate error named (distinct from J-DAT-16 - 15 compares query plans across versions, 16 ranks statements from the log)
   - Technical: benchmark pgMustard (src-tool-pgmustard.md); SOTA src-pg-explain.md; check C-DAT-15.
@@ -749,7 +749,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-DAT-16 turn the slow-query log into a ranked list of what to fix**
   - What it does: turn the slow-query log into a ranked list of what to fix
   - Kind: new (data). Status: missing today. Action class: act.
-  - Serves: keep performance from regressing - measure p95 per guarded query against a stored baseline.
+  - Serves: keep performance from regressing - measure statements grouped; share of total time in the top 10 (reported).
   - Acceptance: a report ranks statements by total time, groups them by normalized form, and names the worst
   - Edge: parses the actual log format the server emits, normalizes parameters, and separates count from duration (distinct from J-DAT-15 - 16 ranks log statements, 15 detects a plan regression)
   - Technical: benchmark pgBadger (src-tool-pgbadger.md); SOTA src-pg-logging.md; check C-DAT-16.
@@ -758,7 +758,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-DAT-17 manage replication slots so WAL does not grow without bound**
   - What it does: manage replication slots so WAL does not grow without bound
   - Kind: new (data). Status: missing today. Action class: recommend.
-  - Serves: know the disk budget before it fills - measure warned margin in GB before exhaustion; false-warning rate.
+  - Serves: know the disk budget before it fills - measure retained WAL bytes per slot; abandoned slots dropped after confirmation (target 1).
   - Acceptance: a report lists slots with retained WAL, lag and active state, and can drop an abandoned slot after confirming it
   - Edge: names the slot responsible for retained WAL before the disk fills, with the safe-drop confirmation (distinct from J-DAT-25 - this job manages slot retention; J-DAT-25 consumes the change stream)
   - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-logical-decoding.md); SOTA src-pg-logical-decoding.md; check C-DAT-17.
@@ -767,7 +767,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-DAT-18 keep the database small by dropping old data cheaply**
   - What it does: keep the database small by dropping old data cheaply
   - Kind: new (data). Status: missing today. Action class: recommend.
-  - Serves: know the disk budget before it fills - measure warned margin in GB before exhaustion; false-warning rate.
+  - Serves: know the disk budget before it fills - measure space freed in MB after dropping a partition; dead tuples left (target 0).
   - Acceptance: old partitions are dropped in one statement and the space is really freed
   - Edge: a retention helper that requires a partitioned table and refuses a plain DELETE path, with space measured after (distinct from J-DAT-21 - 18 drops old table partitions, 21 deletes old backups)
   - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-partitioning.md); SOTA src-pg-partitioning.md; check C-DAT-18.
@@ -776,7 +776,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-DAT-19 know a migration moved all the data and exactly the data**
   - What it does: know a migration moved all the data and exactly the data
   - Kind: new (data). Status: missing today. Action class: report.
-  - Serves: move data in and out safely - measure round-trip row counts equal; selective restores exact.
+  - Serves: move data in and out safely - measure tables with matching count and checksum (target 100%); mismatches named (target 0).
   - Acceptance: per-table row counts and checksums match the source, and a mismatch names the table
   - Edge: a full comparison (count plus per-table checksum) that names every differing table, not a spot check (distinct from J-DAT-08 - 19 verifies a whole restore, 8 restores a subset)
   - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-dump.md); SOTA src-pg-dump.md; check C-DAT-19.
@@ -785,7 +785,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-DAT-20 load a CSV with the right column types without hand-writing a schema**
   - What it does: load a CSV with the right column types without hand-writing a schema
   - Kind: new (data). Status: missing today. Action class: act.
-  - Serves: move data in and out safely - measure round-trip row counts equal; selective restores exact.
+  - Serves: move data in and out safely - measure columns inferred correctly on a sample set (target 100%); load errors (target 0).
   - Acceptance: a CREATE TABLE with inferred types and a COPY that loads it, with a preview before the load
   - Edge: inference limited to a closed type set with a preview and a refusal to coerce ambiguous columns silently (distinct from J-DAT-23 - 20 imports a CSV, 23 exports one)
   - Technical: benchmark pgloader (src-tool-pgloader.md); SOTA src-pg-copy.md; check C-DAT-20.
@@ -794,7 +794,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-DAT-21 keep only the useful backups without breaking the chains that still restore**
   - What it does: keep only the useful backups without breaking the chains that still restore
   - Kind: new (data). Status: missing today. Action class: recommend.
-  - Serves: prove a backup restores - measure restores executed per backup taken (target 100%).
+  - Serves: prove a backup restores - measure retained chains that still restore (target 100%); bytes deleted.
   - Acceptance: old backups beyond a policy are removed only when no retained incremental depends on them
   - Edge: dependency-aware retention over the chain, refusing to delete an anchor that a kept incremental needs (distinct from J-DAT-27 - 21 deletes backups safely, 27 checks the archive is continuous)
   - Technical: benchmark pgBackRest (src-tool-pgbackrest.md); SOTA src-pg-basebackup.md; check C-DAT-21.
@@ -803,7 +803,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-DAT-22 clone a database quickly for an experiment or a test**
   - What it does: clone a database quickly for an experiment or a test
   - Kind: improve (data). Status: exists today (documented, not yet checked). Action class: act.
-  - Serves: move data in and out safely - measure writes to the copy visible in the original (target 0); clone time in seconds
+  - Serves: move data in and out safely - measure move data in and out safely.
   - Acceptance: an independent copy exists and changes to it do not touch the original
   - Edge: the copy path is chosen by size (template clone when idle, dump/restore otherwise) and the isolation is tested (distinct from J-DAT-26 - 22 is a disposable clone, 26 is a continuously updated standby)
   - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-restore.md); SOTA src-pg-templatedbs.md; check C-DAT-22.
@@ -812,7 +812,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-DAT-23 export a query to CSV so a spreadsheet or pandas reads it unchanged**
   - What it does: export a query to CSV so a spreadsheet or pandas reads it unchanged
   - Kind: improve (data). Status: exists today (documented, not yet checked). Action class: act.
-  - Serves: move data in and out safely - measure round-trip row counts equal; selective restores exact.
+  - Serves: move data in and out safely - measure NULL versus empty string distinguishable (target 100%); round-trip rows equal.
   - Acceptance: a CSV file with a header, correct quoting, and NULLs distinguishable from empty strings
   - Edge: NULL versus empty-string kept distinct in the output, which a naive CSV export loses
   - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-copy.md); SOTA src-pg-copy.md; check C-DAT-23.
@@ -821,7 +821,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-DAT-24 nest transactions safely**
   - What it does: nest transactions safely
   - Kind: new (data). Status: missing today. Action class: act.
-  - Serves: test my app against database failures - measure app error handling exercised at named injection points.
+  - Serves: test my app against database failures - measure inner rollback leaves the outer commit (target 1); rows after rollback equal the savepoint state.
   - Acceptance: a savepoint rolls back the inner part and the outer transaction commits
   - Edge: a context manager that emits SAVEPOINT / ROLLBACK TO / RELEASE and keeps the outer transaction alive (distinct from J-DAT-11 - 24 nests inside a transaction, 11 retries a whole one)
   - Technical: benchmark psycopg 3 (src-tool-psycopg.md); SOTA src-pg-savepoint.md; check C-DAT-24.
@@ -830,7 +830,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-DAT-25 consume database changes as a stream instead of polling**
   - What it does: consume database changes as a stream instead of polling
   - Kind: new (data). Status: missing today. Action class: recommend.
-  - Serves: move data in and out safely - measure round-trip row counts equal; selective restores exact.
+  - Serves: move data in and out safely - measure changes streamed and acknowledged; retained WAL bounded (target: no growth across idle periods).
   - Acceptance: a logical slot streams inserts/updates/deletes, the consumer acknowledges them, and the slot's retained WAL stays bounded
   - Edge: acknowledgement and retained-WAL accounting are visible, so an abandoned consumer cannot fill the disk silently (distinct from J-DAT-17 - 25 consumes changes, 17 accounts for their retention)
   - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-logical-decoding.md); SOTA src-pg-logical-decoding.md; check C-DAT-25.
@@ -839,7 +839,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-DAT-26 run a warm standby of my local database for read queries**
   - What it does: run a warm standby of my local database for read queries
   - Kind: new (data). Status: missing today. Action class: act.
-  - Serves: move data in and out safely - measure round-trip row counts equal; selective restores exact.
+  - Serves: move data in and out safely - measure lag in bytes/seconds while serving reads; query answers (target 1).
   - Acceptance: a standby from a base backup streams WAL, stays current, and serves read-only queries
   - Edge: the standby is managed through the same lifecycle (start, stop, catch-up reported) (distinct from J-DAT-22 - 26 keeps a standby current, 22 clones once)
   - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-pitr.md); SOTA src-pg-pitr.md; check C-DAT-26.
@@ -848,7 +848,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-DAT-27 know my archive_command cannot corrupt the archive before I rely on it**
   - What it does: know my archive_command cannot corrupt the archive before I rely on it
   - Kind: new (data). Status: missing today. Action class: report.
-  - Serves: prove a backup restores - measure restores executed per backup taken (target 100%).
+  - Serves: prove a backup restores - measure unsafe archive commands refused (target 2 of 2 simulated: overwrite, always-zero).
   - Acceptance: the command is checked for overwrite refusal and for a nonzero exit on failure, and a test simulates both
   - Edge: a behavioural test (it runs the command against an existing file and a failing copy) rather than a string check (distinct from J-DAT-28 - 27 checks the archive, 28 finds a recovery target in it)
   - Technical: benchmark pgBackRest (src-tool-pgbackrest.md); SOTA src-pg-pitr.md; check C-DAT-27.
@@ -857,7 +857,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-DAT-28 find the exact recovery target (time or LSN) just before the bad change**
   - What it does: find the exact recovery target (time or LSN) just before the bad change
   - Kind: new (data). Status: missing today. Action class: report.
-  - Serves: recover to a point in time - measure PITR drills passing; recovery time in seconds.
+  - Serves: recover to a point in time - measure candidate targets around the bad transaction (reported); restore to the chosen one (target 1).
   - Acceptance: candidate targets are shown from WAL/archive contents with what happened around them, and one can be chosen for restore
   - Edge: the target is derived from what the WAL actually contains, not from the operator's memory (distinct from J-DAT-27 - 28 finds a target, 27 proves the archive is whole)
   - Technical: benchmark pgBackRest (src-tool-pgbackrest.md); SOTA src-pg-pitr.md; check C-DAT-28.
@@ -866,7 +866,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-DAT-29 find the transaction that blocks vacuum and space reclamation**
   - What it does: find the transaction that blocks vacuum and space reclamation
   - Kind: new (data). Status: missing today. Action class: report.
-  - Serves: know the disk budget before it fills - measure warned margin in GB before exhaustion; false-warning rate.
+  - Serves: know the disk budget before it fills - measure xmin holders named (target 100%); blocking age in seconds.
   - Acceptance: the oldest xmin holder is named with its SQL, age and duration, and the consequence is stated
   - Edge: names the specific backend holding the xmin horizon instead of only reporting bloat (distinct from J-DAT-14 - 29 names who blocks vacuum, 14 reports what is bloated)
   - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-monitoring-stats.md); SOTA src-pg-monitoring-stats.md; check C-DAT-29.
@@ -875,7 +875,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-DAT-30 upgrade a major version with my data**
   - What it does: upgrade a major version with my data
   - Kind: improve (data). Status: exists today (documented, not yet checked). Action class: recommend.
-  - Serves: move between PostgreSQL versions safely - measure post-upgrade row counts equal to pre-upgrade (target 100%); or an unexecuted entry naming PG_OLD_BINDIR
+  - Serves: move between PostgreSQL versions safely - measure move between PostgreSQL versions safely.
   - Acceptance: the upgraded cluster serves the same data (or the run records the unexecuted entry naming PG_OLD_BINDIR)
   - Edge: the wrapper locates both trees, checks the preconditions (checksums, sockets) and verifies the data after (distinct from J-TST-34 - 30 is the upgrade operation itself, 34 tests it from the previous wheel and 17 runs versions side by side)
   - Technical: benchmark pg_upgrade (src-pg-upgrade.md); SOTA n/a; check C-DAT-30.
@@ -884,7 +884,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-DAT-31 move the data directory to a new path or disk**
   - What it does: move the data directory to a new path or disk
   - Kind: improve (data). Status: exists today (documented, not yet checked). Action class: recommend.
-  - Serves: minimise the chance of corrupting a data directory - measure content hash before = after (target 100%); paths it cannot rewrite named (target 0 silent)
+  - Serves: minimise the chance of corrupting a data directory - measure minimise the chance of corrupting a data directory.
   - Acceptance: the cluster runs from the new path with identical content, or a refusal names the stored path it cannot rewrite
   - Edge: a pre-move inventory of stored absolute paths and a checked move with a content comparison
   - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-ctl.md); SOTA n/a; check C-DAT-31.
@@ -907,7 +907,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-EXT-02 store embeddings and search them well**
   - What it does: store embeddings and search them well
   - Kind: improve (extensions). Status: exists today (documented, not yet checked). Action class: act.
-  - Serves: use vectors, graphs and text - measure recall@10 vs exact search; ANN index used in the plan (target yes)
+  - Serves: use vectors, graphs and text - measure use vectors, graphs and text.
   - Acceptance: nearest neighbours come back in order and an ANN index is used
   - Edge: helpers that choose the index type, monitor the build and tune hybrid weights
   - Technical: benchmark pgvector alone (src-vec-pgvector.md); SOTA n/a; check C-EXT-02.
@@ -916,7 +916,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-EXT-03 enable an extension whose dependencies are missing, and understand the failure**
   - What it does: enable an extension whose dependencies are missing, and understand the failure
   - Kind: new (extensions). Status: missing today. Action class: act.
-  - Serves: turn on what I need and know it works - measure extensions created per requested; smoke calls passed.
+  - Serves: turn on what I need and know it works - measure missing prerequisites named (target 100%); final set after CASCADE reported.
   - Acceptance: the missing prerequisites are named and CASCADE resolves them, with the resulting set reported
   - Edge: a pre-flight dependency report before the attempt, and the final set listed after (distinct from J-EXT-22 - 03 resolves dependencies at creation, 22 reproduces an exact set elsewhere)
   - Technical: benchmark CREATE EXTENSION (src-pg-createextension.md); SOTA src-pg-createextension.md; check C-EXT-03.
@@ -925,7 +925,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-EXT-04 upgrade every enabled extension to the new scripts and know which cannot**
   - What it does: upgrade every enabled extension to the new scripts and know which cannot
   - Kind: new (extensions). Status: missing today. Action class: recommend.
-  - Serves: turn on what I need and know it works - measure extensions created per requested; smoke calls passed.
+  - Serves: turn on what I need and know it works - measure enabled extensions at target version (target 100%) or named un-upgradable with a reason.
   - Acceptance: each enabled extension is at its target version or named as un-upgradable with the reason
   - Edge: a matrix of enabled vs available versions across every database, not just the default one (distinct from J-EXT-23 - 04 upgrades enabled extensions, 23 audits which update paths pruning removed)
   - Technical: benchmark ALTER EXTENSION UPDATE (src-pg-alterextension.md); SOTA src-pg-alterextension.md; check C-EXT-04.
@@ -934,7 +934,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-EXT-05 know which extension costs me disk**
   - What it does: know which extension costs me disk
   - Kind: new (extensions). Status: missing today. Action class: report.
-  - Serves: know the disk budget before it fills - measure bytes per extension attributed from its control file and installed files.
+  - Serves: know the disk budget before it fills - measure bytes per extension attributed; unattributed bytes (target 0).
   - Acceptance: a report lists the bytes per extension (library and share files)
   - Edge: attribution per extension from its control file's files, not a directory guess (distinct from J-EXT-09 - 05 reports disk per extension, 09 reduces vector storage)
   - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-createextension.md); SOTA src-pg-createextension.md; check C-EXT-05.
@@ -943,7 +943,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-EXT-06 choose the right vector index for my data size and query pattern**
   - What it does: choose the right vector index for my data size and query pattern
   - Kind: new (extensions). Status: missing today. Action class: act.
-  - Serves: use vectors, graphs and text - measure recall@k against exact search; cypher round-trips.
+  - Serves: use vectors, graphs and text - measure recall@10 and p95 latency for the recommended index vs exact search; parameters stated.
   - Acceptance: a recommendation (HNSW vs IVFFlat, parameters) with the reasoning and a measured recall/latency comparison
   - Edge: measures recall against exact search on the user's own data before recommending (distinct from J-EXT-07 - 06 chooses an ANN index, 07 watches its build)
   - Technical: benchmark pgvectorscale (src-tool-pgvectorscale.md); SOTA src-vec-pgvector.md; check C-EXT-06.
@@ -952,7 +952,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-EXT-07 see an ANN index build progress and know whether it is stuck**
   - What it does: see an ANN index build progress and know whether it is stuck
   - Kind: new (extensions). Status: missing today. Action class: report.
-  - Serves: use vectors, graphs and text - measure recall@k against exact search; cypher round-trips.
+  - Serves: use vectors, graphs and text - measure build phase and rows done reported (target: readable at any sample); stuck detection lag.
   - Acceptance: progress (phase, rows done) is reported or a reason it cannot be is given
   - Edge: separates "building" from "waiting on a lock" from "idle" using server state (distinct from J-EXT-06 - 07 monitors the build, 06 chooses the index)
   - Technical: benchmark pgvector (src-vec-pgvector.md); SOTA src-vec-pgvector.md; check C-EXT-07.
@@ -961,7 +961,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-EXT-08 migrate a vector column to a new dimension without losing the table**
   - What it does: migrate a vector column to a new dimension without losing the table
   - Kind: new (extensions). Status: missing today. Action class: act.
-  - Serves: use vectors, graphs and text - measure recall@k against exact search; cypher round-trips.
+  - Serves: use vectors, graphs and text - measure downtime seconds stated; rows backfilled = 100%; index rebuild time.
   - Acceptance: the column is altered with a plan that states the downtime, or a new column is filled beside the old one
   - Edge: a staged plan (new column, backfill, index, swap) with the index rebuild cost measured (distinct from J-EXT-09 - 08 changes vector dimension, 09 changes vector precision)
   - Technical: benchmark pgvector (src-vec-pgvector.md); SOTA src-vec-pgvector.md; check C-EXT-08.
@@ -970,7 +970,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-EXT-09 cut vector storage without destroying search quality**
   - What it does: cut vector storage without destroying search quality
   - Kind: new (extensions). Status: missing today. Action class: act.
-  - Serves: use vectors, graphs and text - measure recall@k against exact search; cypher round-trips.
+  - Serves: use vectors, graphs and text - measure recall loss in percentage points at the chosen quantization (measured before the storage win).
   - Acceptance: a quantization choice (halfvec, bit) is offered with its measured recall loss
   - Edge: the recall loss is measured on the user's data before the storage win is taken (distinct from J-EXT-08 - 09 changes precision, 08 changes dimension)
   - Technical: benchmark pgvector (src-vec-pgvector.md); SOTA src-vec-pgvector.md; check C-EXT-09.
@@ -979,16 +979,16 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-EXT-10 know whether my keyword or my vector side is winning, and tune the blend**
   - What it does: know whether my keyword or my vector side is winning, and tune the blend
   - Kind: new (extensions). Status: missing today. Action class: report.
-  - Serves: use vectors, graphs and text - measure recall@k against exact search; cypher round-trips.
+  - Serves: use vectors, graphs and text - measure rank contribution per side; fusion rule stated; nDCG on a labelled set.
   - Acceptance: a report shows each side's rank contribution and a blended ranking with a stated fusion rule
   - Edge: the fusion rule is explicit (RRF vs weighted) and the weights are derived from measured contribution (distinct from J-EXT-19 - 10 tunes hybrid ranking weights, 19 diffs statement statistics)
-  - Technical: benchmark pg_trgm (src-pg-trgm.md); SOTA src-vec-pgvector.md; check C-EXT-10.
+  - Technical: benchmark pg_trgm (src-pg-trgm.md); SOTA src-paper-rrf.md; check C-EXT-10.
 
 
 - **J-EXT-11 know which spatial index to build and whether it is being used**
   - What it does: know which spatial index to build and whether it is being used
   - Kind: new (extensions). Status: missing today. Action class: act.
-  - Serves: use vectors, graphs and text - measure recall@k against exact search; cypher round-trips.
+  - Serves: use vectors, graphs and text - measure GiST index used in the plan for the target query (target yes); seq scans (target 0).
   - Acceptance: a GiST index exists and EXPLAIN shows it used for the query
   - Edge: checks index usage in the actual plan, not only its existence (distinct from J-EXT-13 - 11 picks the spatial index, 13 gets the units right)
   - Technical: benchmark PostGIS (src-geo-dbmanagement.md); SOTA src-geo-postgis.md; check C-EXT-11.
@@ -997,7 +997,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-EXT-12 find invalid geometries before they break spatial queries**
   - What it does: find invalid geometries before they break spatial queries
   - Kind: new (extensions). Status: missing today. Action class: report.
-  - Serves: use vectors, graphs and text - measure recall@k against exact search; cypher round-trips.
+  - Serves: use vectors, graphs and text - measure invalid geometries listed with reasons (target all); repaired explicitly (target all accepted).
   - Acceptance: invalid rows are listed with the validity reason and can be repaired explicitly
   - Edge: a full-table audit with per-row reasons and an explicit repair list, not an auto-fix (distinct from J-EXT-13 - 12 audits geometry validity, 13 measures distances)
   - Technical: benchmark PostGIS (src-geo-stisvalid.md); SOTA src-geo-stisvalid.md; check C-EXT-12.
@@ -1006,7 +1006,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-EXT-13 get distances in the units I mean, not degrees**
   - What it does: get distances in the units I mean, not degrees
   - Kind: new (extensions). Status: missing today. Action class: act.
-  - Serves: use vectors, graphs and text - measure recall@k against exact search; cypher round-trips.
+  - Serves: use vectors, graphs and text - measure distance units stated; degree-based distances flagged (target 0).
   - Acceptance: the query uses geography or a projected CRS and the units are stated
   - Edge: a check that flags degree-based distance on a geographic CRS and suggests the right operator (distinct from J-EXT-12 - 13 measures in the right units, 12 repairs invalid shapes)
   - Technical: benchmark PostGIS (src-geo-dbmanagement.md); SOTA src-geo-dbmanagement.md; check C-EXT-13.
@@ -1015,7 +1015,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-EXT-14 discover the labels and properties my graph actually has**
   - What it does: discover the labels and properties my graph actually has
   - Kind: new (extensions). Status: missing today. Action class: report.
-  - Serves: use vectors, graphs and text - measure labels, edge labels and property keys with counts (target: all discovered)
+  - Serves: use vectors, graphs and text - measure use vectors, graphs and text.
   - Acceptance: labels, edge labels and property keys are listed with counts
   - Edge: a discovery call over the graph's own catalogue rather than a written-down schema (distinct from J-EXT-15 - 14 discovers the graph schema, 15 passes values into cypher safely)
   - Technical: benchmark Apache AGE (src-age-docs.md); SOTA src-age-docs.md; check C-EXT-14.
@@ -1024,7 +1024,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-EXT-15 pass user values into cypher without injection**
   - What it does: pass user values into cypher without injection
   - Kind: new (extensions). Status: missing today. Action class: recommend.
-  - Serves: use vectors, graphs and text - measure injection attempt treated as data (target 100%); executed fragments (target 0)
+  - Serves: use vectors, graphs and text - measure use vectors, graphs and text.
   - Acceptance: the value is a bound parameter, and a test with a quote and a comment proves it is data
   - Edge: a parameterized cypher helper with an injection regression test, which the AGE examples do not show (distinct from J-EXT-14 - 15 parameterizes cypher, 14 discovers its labels)
   - Technical: benchmark Apache AGE (src-age-docs.md); SOTA src-age-docs.md; check C-EXT-15.
@@ -1033,7 +1033,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-EXT-16 see whether my cron jobs ran, failed or overlapped**
   - What it does: see whether my cron jobs ran, failed or overlapped
   - Kind: new (extensions). Status: missing today. Action class: report.
-  - Serves: turn on what I need and know it works - measure jobs with run history; overlaps flagged (target 100% of overlapping intervals)
+  - Serves: turn on what I need and know it works - measure turn on what I need and know it works.
   - Acceptance: a report lists each job with its last runs, outcomes and duration, and flags overlaps
   - Edge: overlap detection by comparing run intervals per job, which the history view alone does not name (distinct from J-EXT-17 - 16 observes cron runs, 17 prevents overlapping runs)
   - Technical: benchmark pg_cron (src-cron-pgcron.md); SOTA src-cron-pgcron.md; check C-EXT-16.
@@ -1042,16 +1042,16 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-EXT-17 stop a cron job from running twice at once**
   - What it does: stop a cron job from running twice at once
   - Kind: new (extensions). Status: missing today. Action class: recommend.
-  - Serves: turn on what I need and know it works - measure second concurrent run skipped (target 1); corrupted results (target 0)
+  - Serves: turn on what I need and know it works - measure turn on what I need and know it works.
   - Acceptance: the second run skips with a recorded reason, or the job uses a lock the first holds
-  - Edge: a lock helper around the scheduled SQL, with the skip recorded where the operator sees it (distinct from J-EXT-16 - 17 locks a job against overlap, 16 reports what ran)
+  - Edge: a lock helper around the scheduled SQL, with the skip recorded where the operator sees it (distinct from J-EXT-16 - 17 locks a job against overlap, 16 reports what ran; an advisory lock inside the job body is this run's addition)
   - Technical: benchmark pg_cron (src-cron-pgcron.md); SOTA src-cron-pgcron.md; check C-EXT-17.
 
 
 - **J-EXT-18 find rows despite typos**
   - What it does: find rows despite typos
   - Kind: new (extensions). Status: missing today. Action class: report.
-  - Serves: use vectors, graphs and text - measure recall@k against exact search; cypher round-trips.
+  - Serves: use vectors, graphs and text - measure recall of typo'd queries vs exact, with the threshold named; index used (target yes).
   - Acceptance: fuzzy matches are returned ranked by similarity, with a threshold named
   - Edge: a ranked similarity with a GIN index able to serve the operator, not a full scan (distinct from J-EXT-10 - 18 fuzzy text search, 10 fuses vector and keyword rankings)
   - Technical: benchmark pg_trgm (src-pg-trgm.md); SOTA src-pg-trgm.md; check C-EXT-18.
@@ -1060,7 +1060,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-EXT-19 compare statement statistics before and after a change**
   - What it does: compare statement statistics before and after a change
   - Kind: new (extensions). Status: missing today. Action class: report.
-  - Serves: keep performance from regressing - measure p95 per guarded query against a stored baseline.
+  - Serves: keep performance from regressing - measure top movers by total time between snapshots; statements matched across restarts.
   - Acceptance: a snapshot of pg_stat_statements is taken, the change applied, another snapshot taken, and the top movers reported
   - Edge: a normalized diff (calls, total time, rows) that survives server restarts and parameter changes (distinct from J-EXT-10 - 19 diffs statement stats, 10 tunes a ranking)
   - Technical: benchmark pg_stat_statements (src-pg-stat-statements.md); SOTA src-pg-stat-statements.md; check C-EXT-19.
@@ -1069,7 +1069,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-EXT-20 group points into hexagonal cells for aggregation and indexing**
   - What it does: group points into hexagonal cells for aggregation and indexing
   - Kind: new (extensions). Status: missing today. Action class: act.
-  - Serves: use vectors, graphs and text - measure recall@k against exact search; cypher round-trips.
+  - Serves: use vectors, graphs and text - measure points per cell at the chosen resolution; h3 index used (target yes).
   - Acceptance: points are assigned an h3 cell at a chosen resolution and aggregated per cell
   - Edge: a resolution advisor from the expected points-per-cell, and an index on the h3 column (distinct from J-EXT-11 - 20 buckets points hexagonally, 11 advises the spatial index)
   - Technical: benchmark h3-pg (src-h3-api.md); SOTA src-h3-api.md; check C-EXT-20.
@@ -1078,7 +1078,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-EXT-22 recreate exactly this extension set, with versions, somewhere else**
   - What it does: recreate exactly this extension set, with versions, somewhere else
   - Kind: new (extensions). Status: missing today. Action class: act.
-  - Serves: turn on what I need and know it works - measure extensions created per requested; smoke calls passed.
+  - Serves: turn on what I need and know it works - measure extensions reproduced elsewhere / manifest entries (target 100%); impossible ones named (target all).
   - Acceptance: a manifest of enabled extensions and versions is exported, and applying it elsewhere reproduces the set or names the impossible ones
   - Edge: versions are pinned per database and the apply step reports mismatches instead of failing midway (distinct from J-EXT-03 - 22 reproduces a set, 03 resolves what creating it needs)
   - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-createextension.md); SOTA src-pg-createextension.md; check C-EXT-22.
@@ -1087,7 +1087,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-EXT-23 know which extension upgrade paths this wheel's prune mode removed**
   - What it does: know which extension upgrade paths this wheel's prune mode removed
   - Kind: new (extensions). Status: missing today. Action class: report.
-  - Serves: keep extensions working across upgrades - measure extensions still loading after an upgrade (target 100%).
+  - Serves: keep extensions working across upgrades - measure update targets unreachable due to pruning (listed per extension).
   - Acceptance: a report lists, per extension, the update scripts present and the target versions unreachable because of pruning
   - Edge: the report is generated from the shipped script files, so it describes this wheel exactly, not a generic upstream (distinct from J-EXT-04 - 23 audits pruned update paths, 04 upgrades what is enabled)
   - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-createextension.md); SOTA src-pg-alterextension.md; check C-EXT-23.
@@ -1101,7 +1101,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-TST-01 use PostgreSQL in pytest with no setup**
   - What it does: use PostgreSQL in pytest with no setup
   - Kind: improve (testing). Status: exists today (documented, not yet checked). Action class: act.
-  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures (target 0)
+  - Serves: use PostgreSQL in pytest with no setup - measure use PostgreSQL in pytest with no setup.
   - Acceptance: fixtures hand the test a connection, a URI and a database; options configure the server
   - Edge: the server comes from the wheel, so no system PostgreSQL and no Docker is needed
   - Technical: benchmark pytest-postgresql (src-pytest-postgresql-pypi.md); SOTA n/a; check C-TST-01.
@@ -1110,7 +1110,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-TST-03 ship the app and have it work on a machine with no PostgreSQL**
   - What it does: ship the app and have it work on a machine with no PostgreSQL
   - Kind: improve (testing). Status: exists today (documented, not yet checked). Action class: act.
-  - Serves: ship an app carrying its database - measure clean-machine install success (target 1); app starts its server (target 1)
+  - Serves: ship an app carrying its database - measure ship an app carrying its database.
   - Acceptance: the wheel installs and the app starts its own server on a clean machine
   - Edge: a larger extension set and operational features in the same wheel
   - Technical: benchmark pgserver (src-pgserver-pypi.md); SOTA n/a; check C-TST-03.
@@ -1119,7 +1119,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-TST-04 give every xdist worker its own isolated server**
   - What it does: give every xdist worker its own isolated server
   - Kind: new (testing). Status: missing today. Action class: act.
-  - Serves: run tests in parallel safely - measure workers running concurrently at -n 4; cross-worker collisions (target 0); orphan servers after (target 0)
+  - Serves: run tests in parallel safely - measure run tests in parallel safely.
   - Acceptance: N workers run concurrently, each with its own data dir and sockets, and no cross-worker interference
   - Edge: isolation derived from the worker id, with orphan cleanup after a worker dies (distinct from J-TST-14 - 04 gives each worker its own server, 14 balances which tests each worker runs)
   - Technical: benchmark pytest-xdist (src-pytest-xdist.md); SOTA src-pytest-xdist.md; check C-TST-04.
@@ -1128,7 +1128,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-TST-05 roll every test back so each starts from the same state**
   - What it does: roll every test back so each starts from the same state
   - Kind: improve (testing). Status: exists today (documented, not yet checked). Action class: act.
-  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
+  - Serves: use PostgreSQL in pytest with no setup - measure writes surviving a test (target 0); schema and seed intact (target 100%).
   - Acceptance: the test's writes disappear afterwards while the schema and seeded data remain
   - Edge: savepoint-based nesting, so a test that commits inside still rolls back to the outer savepoint (distinct from J-DAT-19 - this job prevents a test's writes from persisting; J-DAT-19 detects a data difference)
   - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-transaction-iso.md); SOTA src-pg-savepoint.md; check C-TST-05.
@@ -1137,7 +1137,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-TST-06 point Django's test database at the embedded server**
   - What it does: point Django's test database at the embedded server
   - Kind: improve (testing). Status: exists today (documented, not yet checked). Action class: act.
-  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
+  - Serves: use PostgreSQL in pytest with no setup - measure suite pass rate with the embedded server and no external PostgreSQL (target 100%).
   - Acceptance: DATABASES carries the embedded URI and the suite runs with no external PostgreSQL
   - Edge: the settings injection respects Django's own test-database creation (test_<name>) instead of bypassing it
   - Technical: benchmark Django (src-django-testing.md); SOTA src-django-testing.md; check C-TST-06.
@@ -1146,7 +1146,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-TST-07 get an engine and session bound to the embedded server**
   - What it does: get an engine and session bound to the embedded server
   - Kind: improve (testing). Status: exists today (documented, not yet checked). Action class: report.
-  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
+  - Serves: use PostgreSQL in pytest with no setup - measure engine/session tests passing; connections surviving teardown (target 0).
   - Acceptance: create_engine(pg_uri) yields a working engine, a session fixture commits and rolls back
   - Edge: the URL comes from the running server, and pool settings are chosen for tests (NullPool or rollback) (distinct from J-TST-36 - 07 binds an engine to the server, 36 chooses the pool that isolates tests)
   - Technical: benchmark SQLAlchemy (src-sqlalchemy-engine.md); SOTA src-sqlalchemy-engine.md; check C-TST-07.
@@ -1155,7 +1155,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-TST-08 run my migrations up before a test and down after it, against a real database**
   - What it does: run my migrations up before a test and down after it, against a real database
   - Kind: improve (testing). Status: exists today (documented, not yet checked). Action class: recommend.
-  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
+  - Serves: use PostgreSQL in pytest with no setup - measure migrations up (target head); downgrade back to base (target 1); schema diff after downgrade (target 0).
   - Acceptance: alembic upgrade head runs, the test runs, downgrade returns to base
   - Edge: each migration's downgrade is exercised, which create_all() never does
   - Technical: benchmark Alembic (src-alembic.md); SOTA src-alembic.md; check C-TST-08.
@@ -1164,7 +1164,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-TST-09 override the database dependency so an API test uses the embedded server**
   - What it does: override the database dependency so an API test uses the embedded server
   - Kind: improve (testing). Status: exists today (documented, not yet checked). Action class: act.
-  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
+  - Serves: use PostgreSQL in pytest with no setup - measure overridden dependencies per test; overrides left set after (target 0).
   - Acceptance: app.dependency_overrides uses the embedded session, and the override is cleared afterwards
   - Edge: a real database behind the override (not a mock), cleaned per test
   - Technical: benchmark FastAPI (src-fastapi-testing.md); SOTA src-fastapi-testing.md; check C-TST-09.
@@ -1173,7 +1173,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-TST-12 run the same tests with and without a system database service and know which path is exerc**
   - What it does: run the same tests with and without a system database service and know which path is exercised
   - Kind: new (testing). Status: missing today. Action class: act.
-  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
+  - Serves: use PostgreSQL in pytest with no setup - measure matrix legs (embedded vs service) and pass rate per leg (target 100%).
   - Acceptance: the workflow declares a matrix and each leg states whether it used the embedded server or the service container
   - Edge: the matrix proves the embedded server is equivalent to a stock server on the same suite, a differential test (distinct from J-TST-13 - 12 compares the embedded server with a stock one, 13 proves the built wheel installs)
   - Technical: benchmark GitHub Actions (src-gha-services.md); SOTA src-gha-services.md; check C-TST-12.
@@ -1182,7 +1182,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-TST-13 prove the built wheel works after install, not just the source checkout**
   - What it does: prove the built wheel works after install, not just the source checkout
   - Kind: new (testing). Status: missing today. Action class: act.
-  - Serves: ship an app carrying its database - measure clean-machine install success.
+  - Serves: ship an app carrying its database - measure wheel smoke pass rate per platform (target 100%); source-tree-only runs (target 0).
   - Acceptance: the wheel installs into a clean environment and a smoke test starts a server
   - Edge: the smoke test runs inside the built wheel's environment (CIBW_TEST), catching pginstall path bugs (distinct from J-TST-12 - 13 proves the wheel, 12 proves server equivalence)
   - Technical: benchmark cibuildwheel (src-cibuildwheel.md); SOTA src-cibuildwheel.md; check C-TST-13.
@@ -1191,7 +1191,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-TST-14 split the suite across workers by measured duration, not by file count**
   - What it does: split the suite across workers by measured duration, not by file count
   - Kind: new (testing). Status: missing today. Action class: act.
-  - Serves: run tests in parallel safely - measure cross-worker collisions at -n 4 (target 0).
+  - Serves: run tests in parallel safely - measure makespan at -n N vs even split (tolerance stated); worker imbalance.
   - Acceptance: a shard map from recorded durations balances the workers within a stated tolerance
   - Edge: durations recorded from this suite, re-balanced on request, with the makespan reported before and after (distinct from J-TST-04 - 14 balances tests across workers, 04 isolates their servers)
   - Technical: benchmark pytest-xdist (src-pytest-xdist.md); SOTA src-pytest-xdist.md; check C-TST-14.
@@ -1200,7 +1200,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-TST-15 quarantine a flaky test without hiding a real bug**
   - What it does: quarantine a flaky test without hiding a real bug
   - Kind: new (testing). Status: missing today. Action class: recommend.
-  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
+  - Serves: use PostgreSQL in pytest with no setup - measure quarantined tests with recorded history; expiry date.
   - Acceptance: the test is marked, its history recorded, and its database state reset between attempts
   - Edge: the quarantine list carries evidence (attempts, failure texts) and expires (distinct from J-TST-35 - 15 marks an individual flaky test, 35 measures resource growth over cycles)
   - Technical: benchmark pytest-rerunfailures (src-pytest-rerunfailures.md); SOTA src-pytest-rerunfailures.md; check C-TST-15.
@@ -1209,7 +1209,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-TST-16 catch an unintended change in a query's result shape or values**
   - What it does: catch an unintended change in a query's result shape or values
   - Kind: new (testing). Status: missing today. Action class: act.
-  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
+  - Serves: use PostgreSQL in pytest with no setup - measure snapshot diffs accepted or rejected (target: every diff reviewed); silent updates (target 0).
   - Acceptance: the result is snapshotted and a diff shows exactly what changed, to be accepted or rejected
   - Edge: deterministic normalization (ordered rows, stable types) so the snapshot diff is meaningful (distinct from J-DAT-19 - 16 snapshots a query's output in a test, 19 compares two databases after a migration)
   - Technical: benchmark pytest-snapshot (src-pytest-snapshot.md); SOTA src-pytest-snapshot.md; check C-TST-16.
@@ -1218,7 +1218,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-TST-19 request exactly the extensions a test needs and get a database with them**
   - What it does: request exactly the extensions a test needs and get a database with them
   - Kind: improve (testing). Status: exists today (documented, not yet checked). Action class: act.
-  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
+  - Serves: use PostgreSQL in pytest with no setup - measure requested extensions installed (target 100%); leakage to other tests (target 0).
   - Acceptance: a fixture creates them in the test database (or a template) and the test sees them installed
   - Edge: a per-test extension set on top of a template, not a global one
   - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-createextension.md); SOTA src-pg-createextension.md; check C-TST-19.
@@ -1227,7 +1227,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-TST-24 generate edge-case data instead of hand-writing three examples**
   - What it does: generate edge-case data instead of hand-writing three examples
   - Kind: new (testing). Status: missing today. Action class: act.
-  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
+  - Serves: use PostgreSQL in pytest with no setup - measure counterexamples shrunk to minimal rows (target 1 per failure); inputs tried.
   - Acceptance: a property test runs generated inputs, and a counterexample is shrunk to a minimal failing row
   - Edge: generated values respect the schema's types, and the shrunk counterexample is inserted into the report as SQL (distinct from J-TST-25 - 24 generates inputs for a property, 25 measures whether tests would catch a mutant)
   - Technical: benchmark Hypothesis (src-hypothesis.md); SOTA src-hypothesis.md; check C-TST-24.
@@ -1236,7 +1236,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-TST-25 know whether my tests would catch a bug, not just that they pass**
   - What it does: know whether my tests would catch a bug, not just that they pass
   - Kind: new (testing). Status: missing today. Action class: act.
-  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
+  - Serves: use PostgreSQL in pytest with no setup - measure mutation score per helper; surviving mutants listed.
   - Acceptance: mutations of the helper are killed by the tests, and survivors are listed
   - Edge: mutation score per helper, with the surviving mutants shown as concrete missed bugs (distinct from J-TST-24 - 25 scores test strength, 24 generates the inputs)
   - Technical: benchmark mutmut (src-mutmut.md); SOTA src-mutmut.md; check C-TST-25.
@@ -1245,7 +1245,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-TST-26 find wrong results in my query layer by comparing against an oracle**
   - What it does: find wrong results in my query layer by comparing against an oracle
   - Kind: new (testing). Status: missing today. Action class: act.
-  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
+  - Serves: use PostgreSQL in pytest with no setup - measure oracle disagreements found and minimized queries; false positives.
   - Acceptance: generated SQL runs against the server, and a disagreement between oracles is reported with the query
   - Edge: oracles suited to a real server (ternary logic, differential against a simpler model), not random text (distinct from J-TST-24 - 26 fuzzes SQL against oracles, 24 generates values for one property)
   - Technical: benchmark SQLancer (src-sqlancer.md); SOTA src-sqlancer.md; check C-TST-26.
@@ -1254,7 +1254,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-TST-27 assert database behaviour from inside the database**
   - What it does: assert database behaviour from inside the database
   - Kind: new (testing). Status: missing today. Action class: act.
-  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
+  - Serves: use PostgreSQL in pytest with no setup - measure TAP assertions read by the runner (target 100%); unparsed output (target 0).
   - Acceptance: TAP assertions run in SQL and their results are read by the test runner
   - Edge: the assertion runs in the same transaction as the behaviour, so it sees what the server sees (distinct from J-TST-05 - 27 asserts inside the database, 05 rolls the test back)
   - Technical: benchmark pgTAP (src-pgtap.md); SOTA src-pgtap.md; check C-TST-27.
@@ -1263,7 +1263,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-TST-28 pin the clock so now() and timestamps are reproducible**
   - What it does: pin the clock so now() and timestamps are reproducible
   - Kind: new (testing). Status: missing today. Action class: act.
-  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
+  - Serves: use PostgreSQL in pytest with no setup - measure tests stable across a real date change (target 100%); clock sources pinned (target 2: client and SQL).
   - Acceptance: the server's and the client's notion of now are frozen for the test, and the same assertions pass tomorrow
   - Edge: both clocks (Python and the SQL session's) are pinned consistently (distinct from J-TST-33 - 28 pins time, 33 interleaves two connections)
   - Technical: benchmark freezegun (src-freezegun.md); SOTA src-freezegun.md; check C-TST-28.
@@ -1272,7 +1272,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-TST-29 fail the build when a query gets slower, not when it is slow**
   - What it does: fail the build when a query gets slower, not when it is slow
   - Kind: new (testing). Status: missing today. Action class: act.
-  - Serves: keep performance from regressing - measure p95 per guarded query against a stored baseline.
+  - Serves: keep performance from regressing - measure p95 per guarded query vs stored baseline; regressions beyond noise (target detected).
   - Acceptance: a benchmark runs, statistics are compared with a stored baseline, and a regression beyond the noise fails
   - Edge: the baseline is per machine class, so a laptop is not compared with CI (distinct from J-TST-30 - 29 fails on a regression, 30 reports a load)
   - Technical: benchmark pytest-benchmark (src-pytest-benchmark.md); SOTA src-pytest-benchmark.md; check C-TST-29.
@@ -1281,7 +1281,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-TST-30 stress the server at a realistic concurrent load and keep the result**
   - What it does: stress the server at a realistic concurrent load and keep the result
   - Kind: new (testing). Status: missing today. Action class: act.
-  - Serves: keep performance from regressing - measure p95 per guarded query against a stored baseline.
+  - Serves: keep performance from regressing - measure TPS and p95 latency at stated clients/duration, with server settings recorded.
   - Acceptance: pgbench runs a workload at stated clients/duration, and latency and TPS are recorded with the settings
   - Edge: the embedded server's settings are recorded with the numbers, so a result can be reproduced (distinct from J-TST-29 - 30 measures a load, 29 gates it)
   - Technical: benchmark pgbench (src-pgbench.md); SOTA src-pgbench.md; check C-TST-30.
@@ -1290,7 +1290,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-TST-31 seed a database with plausible, referentially valid data**
   - What it does: seed a database with plausible, referentially valid data
   - Kind: new (testing). Status: missing today. Action class: act.
-  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
+  - Serves: use PostgreSQL in pytest with no setup - measure rows per locale generated; FK violations (target 0); seed reproduces the dataset (target exact).
   - Acceptance: rows are generated per locale and inserted respecting foreign keys, with the seed recorded for reproducibility
   - Edge: referential integrity is enforced during generation, and the seed reproduces the dataset exactly (distinct from J-TST-37 - 31 generates data, 37 loads real data)
   - Technical: benchmark Faker (src-faker.md); SOTA src-faker.md; check C-TST-31.
@@ -1299,7 +1299,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-TST-33 reproduce a race between two connections deterministically**
   - What it does: reproduce a race between two connections deterministically
   - Kind: new (testing). Status: missing today. Action class: act.
-  - Serves: test my app against database failures - measure app error handling exercised at named injection points.
+  - Serves: test my app against database failures - measure interleavings run; conflicting outcomes observed (target exactly 1 per case).
   - Acceptance: two sessions interleave at a controlled point, and exactly one of the conflicting outcomes happens
   - Edge: a barrier between the two sessions, not a sleep, and the interleaving is stated in the test (distinct from J-TST-28 - 33 interleaves two connections, 28 pins the clock)
   - Technical: benchmark psycopg 3 (src-tool-psycopg.md); SOTA src-pg-transaction-iso.md; check C-TST-33.
@@ -1308,7 +1308,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-TST-34 prove an upgrade from the previous wheel keeps a user's data and tests green**
   - What it does: prove an upgrade from the previous wheel keeps a user's data and tests green
   - Kind: new (testing). Status: missing today. Action class: recommend.
-  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
+  - Serves: use PostgreSQL in pytest with no setup - measure old-wheel cluster upgraded (target 1); suite pass rate after (target 100%); data comparison (target exact).
   - Acceptance: a cluster created by the old version is upgraded, the suite runs against it, and the data matches
   - Edge: the old wheel is installed from a release, not from the source tree, so the test exercises the real upgrade path (distinct from J-DAT-30 - 34 tests the upgrade path from the previous wheel, 30 performs an upgrade)
   - Technical: benchmark pg_upgrade (src-pg-upgrade.md); SOTA src-pg-upgrade.md; check C-TST-34.
@@ -1317,7 +1317,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-TST-35 know the plugin does not leak processes, file descriptors or shared memory over a long run**
   - What it does: know the plugin does not leak processes, file descriptors or shared memory over a long run
   - Kind: new (testing). Status: missing today. Action class: report.
-  - Serves: keep running without a babysitter - measure file-descriptor, process and shared-memory delta after N start-stop cycles.
+  - Serves: keep running without a babysitter - measure fd, process and SysV deltas after N cycles (target flat within noise).
   - Acceptance: fd counts, process counts and SysV segment counts before and after a soak stay flat
   - Edge: the resources are counted across cycles, with the postmaster count asserted after each (distinct from J-TST-15 - 35 measures resources over cycles, 15 quarantines one flaky test)
   - Technical: benchmark pytest-leaks (src-tool-pytest-leaks.md); SOTA src-tool-pytest-leaks.md; check C-TST-35.
@@ -1326,7 +1326,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-TST-36 choose pooling that cannot leak state between tests**
   - What it does: choose pooling that cannot leak state between tests
   - Kind: new (testing). Status: missing today. Action class: act.
-  - Serves: run tests in parallel safely - measure cross-worker collisions at -n 4 (target 0).
+  - Serves: run tests in parallel safely - measure connections surviving a test (target 0); pool class asserted.
   - Acceptance: the pool class is right for the test (NullPool or a rolled-back connection), and a test proves no connection survives
   - Edge: the choice is asserted by a leak test, not left to the user's memory (distinct from J-TST-04 - 36 isolates connections per test, 04 isolates servers per worker)
   - Technical: benchmark SQLAlchemy (src-sqlalchemy-engine.md); SOTA src-sqlalchemy-engine.md; check C-TST-36.
@@ -1335,7 +1335,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-TST-37 load a real dump into the test database before the suite**
   - What it does: load a real dump into the test database before the suite
   - Kind: new (testing). Status: missing today. Action class: recommend.
-  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
+  - Serves: use PostgreSQL in pytest with no setup - measure restored row counts vs the archive (target 100%); restore time.
   - Acceptance: a custom-format archive restores into the test database and the row counts match the archive's
   - Edge: the wrapper verifies the restored counts against the archive instead of trusting the exit code (distinct from J-DAT-22 - 37 loads a realistic dump for tests, 22 clones a database for an experiment)
   - Technical: benchmark pg_restore (src-pg-restore.md); SOTA src-pg-restore.md; check C-TST-37.
@@ -1344,7 +1344,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` and th
 - **J-TST-38 notice a test that generates far more WAL than it should**
   - What it does: notice a test that generates far more WAL than it should
   - Kind: new (testing). Status: missing today. Action class: act.
-  - Serves: know the disk budget before it fills - measure warned margin in GB before exhaustion; false-warning rate.
+  - Serves: know the disk budget before it fills - measure WAL bytes per test vs budget; offenders named (target all over budget).
   - Acceptance: WAL bytes before and after are compared, and a per-test budget fails the offender
   - Edge: a per-test WAL budget attributed to the test, not a global server counter (distinct from J-SRV-06 - 38 budgets WAL per test, 6 predicts WAL growth for the server's disk)
   - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-wal-config.md); SOTA src-pg-wal-config.md; check C-TST-38.
