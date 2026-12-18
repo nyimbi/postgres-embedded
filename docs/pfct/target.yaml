@@ -735,11 +735,11 @@ jobs:
     done: a named advisory lock is held for the transaction or session and released on exit
     benchmark:
       product: psycopg 3
-      does: runs pg_advisory locks through ordinary SQL, released by the server
+      does: runs SQL, leaving lock scope (session or transaction) to the user's own statements
       source: docs/research/sources/src-tool-psycopg.md
     edge: context-manager scoping with the key namespace documented, and the lock level (shared/exclusive, session/transaction) chosen explicitly (distinct from J-DAT-13 - 12 takes a named lock, 13 filters rows by role)
     sota:
-      method: pg_advisory_xact_lock for transaction scope, pg_advisory_lock for session scope
+      method: advisory locks can be held at session level or transaction level, and are released when the session or transaction ends
       source: docs/research/sources/src-pg-advisory-lock.md
     checks: [C-DAT-12]
   - id: J-DAT-13
@@ -776,7 +776,7 @@ jobs:
       source: docs/research/sources/src-tool-pgrepack.md
     edge: ranks by cost-recovery, names the action (vacuum, analyze, reindex) and explains it (distinct from J-DAT-29 - 14 ranks bloat, 29 finds the transaction blocking its reclamation)
     sota:
-      method: dead-tuple and last_autovacuum statistics from pg_stat_user_tables, with age(datfrozenxid) as the wraparound bound
+      method: transaction and multixact IDs need aging management, storage cleanup and wraparound protection; ranking tables by dead tuples and last autovacuum is this run's design
       source: docs/research/sources/src-pg-vacuum.md
     checks: [C-DAT-14]
   - id: J-DAT-15
@@ -846,7 +846,7 @@ jobs:
     done: old partitions are dropped in one statement and the space is really freed
     benchmark:
       product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: declarative partitioning with DROP TABLE of the expired partition, which frees space immediately instead of leaving dead tuples
+      does: DELETE the old rows and VACUUM, which cannot prune by partition bounds and leaves dead tuples
       source: docs/research/sources/src-pg-partitioning.md
     edge: a retention helper that requires a partitioned table and refuses a plain DELETE path, with space measured after (distinct from J-DAT-21 - 18 drops old table partitions, 21 deletes old backups)
     sota:
@@ -919,11 +919,11 @@ jobs:
     done: an independent copy exists and changes to it do not touch the original
     benchmark:
       product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: CREATE DATABASE ... TEMPLATE clones at file-copy speed, while pg_restore from a custom archive works from a live source
+      does: restores a dump into a database, copying every byte through SQL
       source: docs/research/sources/src-pg-restore.md
     edge: the copy path is chosen by size (template clone when idle, dump/restore otherwise) and the isolation is tested (distinct from J-DAT-26 - 22 is a disposable clone, 26 is a continuously updated standby)
     sota:
-      method: CREATE DATABASE ... TEMPLATE clones at file-copy speed, while pg_restore from a custom archive works from a live source
+      method: pg_restore can restore archive contents directly into a database, or emit a script
       source: docs/research/sources/src-pg-restore.md
     checks: [C-DAT-22]
   - id: J-DAT-23
@@ -1637,7 +1637,7 @@ jobs:
     done: a logical slot streams inserts/updates/deletes, the consumer acknowledges them, and the slot's retained WAL stays bounded
     benchmark:
       product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: logical decoding through a replication slot, consumed over the streaming protocol or SQL functions, with the consumer advancing confirmed_flush_lsn
+      does: consume changes over the streaming protocol or SQL functions, advancing the slot
       source: docs/research/sources/src-pg-logical-decoding.md
     edge: acknowledgement and retained-WAL accounting are visible, so an abandoned consumer cannot fill the disk silently (distinct from J-DAT-17 - 25 consumes changes, 17 accounts for their retention)
     sota:
@@ -1751,7 +1751,7 @@ jobs:
       source: docs/research/sources/src-tool-pgbackrest.md
     edge: the target is derived from what the WAL actually contains, not from the operator's memory (distinct from J-DAT-27 - 28 finds a target, 27 proves the archive is whole)
     sota:
-      method: recovery_target_time / _lsn / _xid stop replay at the chosen point; the WAL records around it identify the bad transaction
+      method: a recovery target (date/time or LSN) stops replay at the chosen point; choosing the target is the operator's work
       source: docs/research/sources/src-pg-pitr.md
     checks: [C-DAT-28]
   - id: J-TST-28
@@ -1894,7 +1894,7 @@ jobs:
     done: the cluster runs from the new path with identical content, or a refusal names the stored path it cannot rewrite
     benchmark:
       product: rsync and a text editor
-      does: copy the directory and fix paths by hand
+      does: reports the running server's pid and command line from the data directory; no relocation tool exists
       source: docs/research/sources/src-pg-ctl.md
     edge: a pre-move inventory of stored absolute paths and a checked move with a content comparison
     checks: [C-DAT-31]

@@ -120,6 +120,11 @@
 
 > In rare cases, PostgreSQL may attempt to re-archive a WAL file that was previously archived. For example, if the system crashes before the server makes a durable record of archival success, the server will attempt to archive the file again after restarting (provided archiving is still enabled). When an archive command or library encounters a pre-existing file, it should return a zero status or `true`
 
+## Passage 17
+- locator: "§ recovery target, first paragraph"
+
+> If you want to recover to some previous point in time (say, right before the junior DBA dropped your main transaction table), just specify the required stopping point. You can specify the stop point, known as the “recovery target”, either by date/time, named restore point or by completion of a specific transaction ID. As of this writing only the date/time and named restore point options are very usable, since there are no tools to help you identify with any accuracy which transaction ID to use.
+
 ## Claim
 
 PostgreSQL documents continuous archiving plus WAL replay as the mechanism behind point-in-time recovery, and treats physical base backups as a different class from logical pg_dump dumps.
