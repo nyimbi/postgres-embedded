@@ -141,3 +141,5 @@ pgbuild/*
 !pgbuild/prepare.sh
 !pgbuild/prune_install.py
 src/postgres_embedded/pginstall
+
+.DS_Store
