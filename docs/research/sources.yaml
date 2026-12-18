@@ -232,6 +232,9 @@ sources:
   used_in: []
   claims:
   - PostGIS provides geometry and geography types with spatial indexes and operators for them.
+  cited_by:
+  - J-EXT-11
+  - J-EXT-13
 - id: src-geo-postgis
   title: PostGIS README
   publisher: PostGIS project
@@ -251,8 +254,6 @@ sources:
   - PostGIS adds geometry/geography types, spatial indexes and spatial functions to PostgreSQL.
   cited_by:
   - J-EXT-11
-  - J-EXT-12
-  - J-EXT-13
 - id: src-geo-stisvalid
   title: 'PostGIS documentation: ST_IsValid'
   publisher: PostGIS project
@@ -328,8 +329,7 @@ sources:
   used_in: []
   claims:
   - h3-pg exposes the H3 hexagonal spatial index as PostgreSQL functions and an indexable type.
-  cited_by:
-  - J-EXT-20
+  cited_by: []
 - id: src-hypothesis
   title: Hypothesis README
   publisher: Hypothesis project
@@ -502,9 +502,7 @@ sources:
   claims:
   - pg_basebackup takes full and incremental base backups, in plain or tar format, with a manifest.
   cited_by:
-  - J-DAT-03
   - J-DAT-21
-  - J-SRV-14
   - J-SRV-15
 - id: src-pg-checksums
   title: 'PostgreSQL documentation: pg_checksums'
@@ -680,7 +678,6 @@ sources:
   - J-DAT-02
   - J-DAT-07
   - J-DAT-19
-  - J-TST-20
 - id: src-pg-explain
   title: 'PostgreSQL documentation: Using EXPLAIN'
   publisher: PostgreSQL Global Development Group
@@ -760,7 +757,6 @@ sources:
   cited_by:
   - J-DAT-16
   - J-SRV-25
-  - J-TST-11
 - id: src-pg-logical-decoding
   title: 'PostgreSQL documentation: Logical Decoding'
   publisher: PostgreSQL Global Development Group
@@ -804,7 +800,6 @@ sources:
   - J-DAT-29
   - J-SRV-12
   - J-SRV-22
-  - J-TST-10
 - id: src-pg-partitioning
   title: 'PostgreSQL documentation: Table Partitioning'
   publisher: PostgreSQL Global Development Group
@@ -867,8 +862,7 @@ sources:
   claims:
   - pg_replication_slots shows each slot's active state and the LSNs (restart_lsn, confirmed_flush_lsn)
     that determine retained WAL.
-  cited_by:
-  - J-DAT-17
+  cited_by: []
 - id: src-pg-restore
   title: 'PostgreSQL documentation: pg_restore'
   publisher: PostgreSQL Global Development Group
@@ -890,6 +884,7 @@ sources:
   cited_by:
   - J-DAT-08
   - J-DAT-22
+  - J-TST-37
 - id: src-pg-rls
   title: 'PostgreSQL documentation: Row Security Policies'
   publisher: PostgreSQL Global Development Group
@@ -910,7 +905,6 @@ sources:
     are enabled.
   cited_by:
   - J-DAT-13
-  - J-TST-32
 - id: src-pg-runtime-config
   title: 'PostgreSQL documentation: Connection Settings'
   publisher: PostgreSQL Global Development Group
@@ -931,6 +925,7 @@ sources:
     to share a host.
   cited_by:
   - J-SRV-16
+  - J-SRV-22
 - id: src-pg-savepoint
   title: 'PostgreSQL documentation: SAVEPOINT'
   publisher: PostgreSQL Global Development Group
@@ -1094,6 +1089,7 @@ sources:
     is about to be exceeded.'
   cited_by:
   - J-SRV-06
+  - J-TST-38
 - id: src-pgbench
   title: 'PostgreSQL documentation: pgbench'
   publisher: PostgreSQL Global Development Group
@@ -1426,6 +1422,7 @@ sources:
   cited_by:
   - J-SRV-28
   - J-TST-07
+  - J-TST-36
 - id: src-sqlancer
   title: SQLancer README
   publisher: SQLancer project
@@ -1484,6 +1481,24 @@ sources:
   - testcontainers-python provides throwaway Docker instances for tests
   - its Postgres container returns a SQLAlchemy-compatible URL
   cited_by: []
+- id: src-tool-chaostoolkit
+  title: Chaos Toolkit README
+  publisher: the project's maintainers
+  url: https://github.com/chaostoolkit/chaostoolkit
+  fetched: '2026-12-18'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-tool-chaostoolkit.md
+  raw: docs/research/sources/raw/src-tool-chaostoolkit.html
+  markdown: docs/research/sources/md/src-tool-chaostoolkit.md
+  sha256: 2e9392b70e78cd8779a5080f820119c2a885025a92326f6508c340950bc8d7b0
+  used_in: []
+  claims:
+  - Chaos Toolkit runs chaos experiments described as declarative JSON/YAML with probes and steady-state
+    checks.
 - id: src-tool-patroni
   title: Patroni README
   publisher: the project's maintainers
@@ -1502,6 +1517,8 @@ sources:
   claims:
   - Patroni is a PostgreSQL HA template using a distributed configuration store for leader election and
     failover.
+  cited_by:
+  - J-SRV-23
 - id: src-tool-pgbackrest
   title: pgBackRest README
   publisher: the project's maintainers
@@ -1520,6 +1537,12 @@ sources:
   claims:
   - pgBackRest performs full, differential and incremental PostgreSQL backups with retention, archive
     management and restore verification.
+  cited_by:
+  - J-DAT-03
+  - J-DAT-21
+  - J-DAT-27
+  - J-DAT-28
+  - J-SRV-14
 - id: src-tool-pgbadger
   title: pgBadger README
   publisher: the project's maintainers
@@ -1537,6 +1560,8 @@ sources:
   used_in: []
   claims:
   - pgBadger parses PostgreSQL logs and builds a detailed activity report with graphs.
+  cited_by:
+  - J-DAT-16
 - id: src-tool-pgloader
   title: pgloader README
   publisher: the project's maintainers
@@ -1554,6 +1579,25 @@ sources:
   used_in: []
   claims:
   - pgloader migrates data into PostgreSQL from files and other databases with a declarative command language.
+  cited_by:
+  - J-DAT-20
+- id: src-tool-pgmustard
+  title: pgMustard
+  publisher: the project's maintainers
+  url: https://www.pgmustard.com/
+  fetched: '2026-12-18'
+  tier: T2
+  kind: vendor_blog
+  publisher_sells: true
+  credibility: 0.35
+  stale: false
+  archive: docs/research/sources/src-tool-pgmustard.md
+  raw: docs/research/sources/raw/src-tool-pgmustard.html
+  markdown: docs/research/sources/md/src-tool-pgmustard.md
+  sha256: 07c573773f46d0eb9e014c16af504de9a04aa2da72b9d778d28de496deb97b49
+  used_in: []
+  claims:
+  - pgMustard analyses EXPLAIN plans and points at the slow parts with tuning tips.
 - id: src-tool-pgrepack
   title: pg_repack README
   publisher: the project's maintainers
@@ -1571,6 +1615,26 @@ sources:
   used_in: []
   claims:
   - pg_repack removes table and index bloat online, without holding an exclusive lock for the duration.
+  cited_by:
+  - J-DAT-14
+- id: src-tool-pgvectorscale
+  title: pgvectorscale README
+  publisher: the project's maintainers
+  url: https://github.com/timescale/pgvectorscale
+  fetched: '2026-12-18'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-tool-pgvectorscale.md
+  raw: docs/research/sources/raw/src-tool-pgvectorscale.html
+  markdown: docs/research/sources/md/src-tool-pgvectorscale.md
+  sha256: b0c32fbb1afe5f0deb7a875f9aa6f37a31ac6d5556fe145494db4324928bd8df
+  used_in: []
+  claims:
+  - pgvectorscale adds StreamingDiskANN and statistical binary quantization to pgvector for larger vector
+    workloads.
 - id: src-tool-postgres-exporter
   title: postgres_exporter README
   publisher: the project's maintainers
@@ -1588,6 +1652,43 @@ sources:
   used_in: []
   claims:
   - postgres_exporter exposes PostgreSQL metrics for Prometheus.
+  cited_by:
+  - J-SRV-05
+- id: src-tool-psycopg
+  title: psycopg README
+  publisher: the project's maintainers
+  url: https://github.com/psycopg/psycopg
+  fetched: '2026-12-18'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-tool-psycopg.md
+  raw: docs/research/sources/raw/src-tool-psycopg.html
+  markdown: docs/research/sources/md/src-tool-psycopg.md
+  sha256: 493440e36be9849ffdbb1f73a3c97d2c7289eb79d7ab4ee972d3f4357c858528
+  used_in: []
+  claims:
+  - psycopg is the PostgreSQL driver for Python, with typed cursors, connection pooling and server-side
+    cursors.
+- id: src-tool-pytest-leaks
+  title: pytest-leaks README
+  publisher: the project's maintainers
+  url: https://github.com/abalkin/pytest-leaks
+  fetched: '2026-12-18'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-tool-pytest-leaks.md
+  raw: docs/research/sources/raw/src-tool-pytest-leaks.html
+  markdown: docs/research/sources/md/src-tool-pytest-leaks.md
+  sha256: 1c40b139944770c7c24649e9ac66b9bff8779dbaf2207cc0cdd76e9100a7f2b5
+  used_in: []
+  claims:
+  - pytest-leaks detects objects, file descriptors and threads that leak between tests.
 - id: src-tool-pytest-repeat
   title: pytest-repeat README
   publisher: the project's maintainers
@@ -1605,6 +1706,8 @@ sources:
   used_in: []
   claims:
   - pytest-repeat repeats a test or the whole session N times, useful for exposing flakiness.
+  cited_by:
+  - J-TST-35
 - id: src-tool-toxiproxy
   title: Toxiproxy README
   publisher: the project's maintainers
@@ -1623,6 +1726,8 @@ sources:
   claims:
   - Toxiproxy simulates network conditions and failures (latency, errors, timeouts) between an app and
     its dependencies.
+  cited_by:
+  - J-SRV-04
 - id: src-vec-pgvector
   title: pgvector README
   publisher: pgvector project

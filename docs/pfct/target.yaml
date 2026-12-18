@@ -406,9 +406,9 @@ jobs:
     trigger: the process was killed or the machine crashed
     done: the server starts, recovery is reported (whether it ran, the last checkpoint, the outcome), and a query answers
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: on start after an unclean stop, the server performs crash recovery from the last checkpoint; pg_ctl start and its log are the documented interface
-      source: docs/research/sources/src-pg-ctl.md
+      product: Chaos Toolkit
+      does: runs declarative chaos experiments with steady-state probes
+      source: docs/research/sources/src-tool-chaostoolkit.md
     edge: a recovery verdict read from the log and the server state, not a raw log dump (distinct from J-SRV-20 - 24 reports recovery after a crash, 20 repairs a partial init)
     sota:
       method: on start after an unclean stop, the server performs crash recovery from the last checkpoint; pg_ctl start and its log are the documented interface
@@ -495,9 +495,9 @@ jobs:
     trigger: a query is needed
     done: rows come back as dicts; a type without a JSON cast fails with a named error, never a traceback
     benchmark:
-      product: pgserver / embedded-postgres
-      does: expose a psql() wrapper returning raw text output
-      source: docs/research/sources/src-pgserver-pypi.md
+      product: psycopg 3
+      does: provides typed cursors and a connection API for PostgreSQL
+      source: docs/research/sources/src-tool-psycopg.md
     edge: rows() returns structured dicts via json_agg, with a typed fallback for types JSON cannot carry
     checks: [C-DAT-01]
   - id: J-DAT-02
@@ -736,9 +736,9 @@ jobs:
     trigger: a new version or a new index
     done: plans for a saved query set are captured before and after, and a changed plan is reported with both plans
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: EXPLAIN (ANALYZE, BUFFERS) with estimated versus actual rows; the plan structure, not just time, is the regression signal
-      source: docs/research/sources/src-pg-explain.md
+      product: pgMustard
+      does: analyses EXPLAIN plans and points at the slow parts
+      source: docs/research/sources/src-tool-pgmustard.md
     edge: a stored plan fingerprint per query, diffed across versions, with the row-estimate error named (distinct from J-DAT-16 - 15 compares query plans across versions, 16 ranks statements from the log)
     sota:
       method: EXPLAIN (ANALYZE, BUFFERS) with estimated versus actual rows; the plan structure, not just time, is the regression signal
@@ -1002,9 +1002,9 @@ jobs:
     trigger: the table grows past exact-search speed
     done: a recommendation (HNSW vs IVFFlat, parameters) with the reasoning and a measured recall/latency comparison
     benchmark:
-      product: pgvector
-      does: HNSW for incremental, query-heavy use; IVFFlat for bulk-built, memory-cheap sets, tuned by recall at fixed k measured against exact search
-      source: docs/research/sources/src-vec-pgvector.md
+      product: pgvectorscale
+      does: adds DiskANN indexes for larger vector workloads
+      source: docs/research/sources/src-tool-pgvectorscale.md
     edge: measures recall against exact search on the user's own data before recommending (distinct from J-EXT-07 - 06 chooses an ANN index, 07 watches its build)
     sota:
       method: HNSW for incremental, query-heavy use; IVFFlat for bulk-built, memory-cheap sets, tuned by recall at fixed k measured against exact search
@@ -1878,9 +1878,9 @@ jobs:
     trigger: an engine is shared or created per test
     done: the pool class is right for the test (NullPool or a rolled-back connection), and a test proves no connection survives
     benchmark:
-      product: SQLAlchemy
-      does: offers pooling choices (QueuePool default, NullPool) whose consequences the user must know
-      source: docs/research/sources/src-sqlalchemy-engine.md
+      product: pytest-leaks
+      does: detects leaked objects and file descriptors between tests
+      source: docs/research/sources/src-tool-pytest-leaks.md
     edge: the choice is asserted by a leak test, not left to the user's memory
     sota:
       method: a non-pooling engine opens and closes per checkout, while a pooled engine keeps connections, so test isolation depends on the pool (the pool class choice is this run's design)

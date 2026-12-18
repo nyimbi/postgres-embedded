@@ -154,6 +154,10 @@ Class breakdown: five classes (regulator 1, oss 4, repo 4, vendor_blog 2, press 
 - **Ranked by the four axes rather than by popularity**, because no adoption figure was archived. Evidence that would reverse it: download statistics or user surveys showing a different ranking.
 - **Treated C-02 as a competitor even though it is the target's ancestor.** Rejected alternative: excluding the lineage as "not a competitor". The buyer chooses between them, so they compete; the lineage is recorded, not hidden.
 - **Recorded `?` instead of guessing** in the matrix. Rejected alternative: filling cells from memory of these projects.
+- **One archived source is background, not evidence:** `src-pg-replication-slots-view` was fetched for the slot-retention method, but its converted page does not carry the LSN columns, so the method cites the logical-decoding page and the slot-view archive is kept only as background. It is not cited by any job.
+- **One search lane ran (native).** The Ollama lane was absent (no key) and the corpus lane was not needed; the queries are logged above.
+- **User evidence is one source class so far** (the pgserver issue tracker). It shows users of the ancestor product hit start failures; it does not establish frequency or willingness to pay.
+- **Most sources inform this note rather than target.yaml.** `cited_by` records target citations only; a source with an empty `cited_by` may still be the evidence behind a competitor profile here.
 - **`used_in` stays empty in the source registry.** It is defined as lane numbers from the previous brief's lane pipeline, which this run does not have. Usage is recorded instead as source-id citations in `target.yaml` and in this note's Sources table; a lane number would be a false reference.
 
 ## Rejected options

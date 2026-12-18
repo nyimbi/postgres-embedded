@@ -81,12 +81,17 @@ is worse.
 | src-sqlancer | df955e04fc14a374 | 299851 | T2 | repo | 0.3 | raw/src-sqlancer.html | src-sqlancer.md | competitive-landscape |
 | src-testcontainers-docs | e058ad9d7234c1c5 | 24770 | T2 | vendor_blog | 0.35 | raw/src-testcontainers-docs.html | src-testcontainers-docs.md | competitive-landscape |
 | src-testcontainers-pypi | 094add2a1a27096a | 102036 | T2 | oss | 0.6 | raw/src-testcontainers-pypi.json | src-testcontainers-pypi.md | competitive-landscape |
+| src-tool-chaostoolkit | 2e9392b70e78cd87 | 275387 | T2 | repo | 0.3 | raw/src-tool-chaostoolkit.html | src-tool-chaostoolkit.md | competitive-landscape |
 | src-tool-patroni | 5d1fcbcbcadc076a | 350467 | T2 | repo | 0.3 | raw/src-tool-patroni.html | src-tool-patroni.md | competitive-landscape |
 | src-tool-pgbackrest | 965736461996b8b9 | 319986 | T2 | repo | 0.3 | raw/src-tool-pgbackrest.html | src-tool-pgbackrest.md | competitive-landscape |
 | src-tool-pgbadger | 4f303f3019e80510 | 427290 | T2 | repo | 0.3 | raw/src-tool-pgbadger.html | src-tool-pgbadger.md | competitive-landscape |
 | src-tool-pgloader | 956e1f392edb3f2a | 309043 | T2 | repo | 0.3 | raw/src-tool-pgloader.html | src-tool-pgloader.md | competitive-landscape |
+| src-tool-pgmustard | 07c573773f46d0eb | 106700 | T2 | vendor_blog | 0.35 | raw/src-tool-pgmustard.html | src-tool-pgmustard.md | competitive-landscape |
 | src-tool-pgrepack | fd2e6fb7640af9d8 | 223776 | T2 | repo | 0.3 | raw/src-tool-pgrepack.html | src-tool-pgrepack.md | competitive-landscape |
+| src-tool-pgvectorscale | b0c32fbb1afe5f0d | 366190 | T2 | repo | 0.3 | raw/src-tool-pgvectorscale.html | src-tool-pgvectorscale.md | competitive-landscape |
 | src-tool-postgres-exporter | e11792a293189cbb | 418216 | T2 | repo | 0.3 | raw/src-tool-postgres-exporter.html | src-tool-postgres-exporter.md | competitive-landscape |
+| src-tool-psycopg | 493440e36be9849f | 250111 | T2 | repo | 0.3 | raw/src-tool-psycopg.html | src-tool-psycopg.md | competitive-landscape |
+| src-tool-pytest-leaks | 1c40b139944770c7 | 258133 | T2 | repo | 0.3 | raw/src-tool-pytest-leaks.html | src-tool-pytest-leaks.md | competitive-landscape |
 | src-tool-pytest-repeat | f0424bc8f8915f40 | 241940 | T2 | repo | 0.3 | raw/src-tool-pytest-repeat.html | src-tool-pytest-repeat.md | competitive-landscape |
 | src-tool-toxiproxy | bb77d65afa1a9849 | 473304 | T2 | repo | 0.3 | raw/src-tool-toxiproxy.html | src-tool-toxiproxy.md | competitive-landscape |
 | src-vec-pgvector | e83fdc5ade4b181b | 675820 | T2 | repo | 0.3 | raw/src-vec-pgvector.html | src-vec-pgvector.md | competitive-landscape |
