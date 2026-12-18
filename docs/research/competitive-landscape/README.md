@@ -124,7 +124,7 @@ No genuine source-against-source contradiction was found. This register is empty
 ## Limitations
 
 - No adoption, download, star or revenue figures were archived: "who is winning" is unproven.
-- No user complaints were archived: the pain section of the target rests on the repositories' own stated goals and on the target's README, not on independent user evidence. A second pass should sample issue trackers and forum threads.
+- User complaints: a first pass archived none; a second pass archived the pgserver issue tracker through the GitHub API (start failures on macOS 14 and unprivileged RHEL 9, a vector extension that does not create, Python 3.13 and port requests). pytest-postgresql's tracker was mostly maintainer chores and yielded no quotable user complaint beyond one comment; no forum or Stack Overflow sample was archived. The pain statement in target.yaml generalizes from the pgserver reports and says so.
 - One search lane only (native, via RustXNG); the Ollama lane was absent (no key in the environment) and the corpus lane was not needed.
 - Pricing: every product found is free OSS. Whether any buyer pays for an embedded-Postgres product in another form (support, managed CI database) was not established.
 - GitHub HTML converts lossily; inline-code details are quoted from the PyPI JSON description where it exists.

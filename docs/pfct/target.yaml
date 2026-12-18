@@ -15,8 +15,8 @@ pain:
   who: developers and data engineers who need a real PostgreSQL inside their own process, and the teams whose CI runs depend on it
   moment: a test suite or desktop app needs a real planner, real extensions and real auth, and the machine has no server, no root and no Docker
   cost: unknown in money (no archived measurement); the documented cost is setup failure or a fallback to SQLite/mocks, which loses exactly the behaviour under test
-  in_their_words: unknown. No user quote is archived yet; the recorded gap is in docs/research/competitive-landscape/README.md section Limitations
-  evidence: docs/research/competitive-landscape/README.md
+  in_their_words: "I'm running into an issue where pgserver fails to start for unprivileged users on RHEL 9. (pgserver user, issue #5; the generalization beyond that platform is this run's inference, not the user's words)"
+  evidence: docs/research/sources/src-issues-pgserver.md
 
 jobs:
   # ------------------------------------------------------------------ server
@@ -358,7 +358,7 @@ jobs:
     benchmark:
       product: the current workaround
       does: the server hits max_connections and everything fails at once, including admin access
-    source: docs/research/sources/src-pg-monitoring-stats.md
+      source: docs/research/sources/src-pg-monitoring-stats.md
     edge: reserves a slot for the wrapper's own administration connection, which a plain max_connections cannot
     sota:
       method: max_connections bounds backends, and pg_stat_activity counts what is live; a reserved superuser slot is PostgreSQL's own superuser_reserved_connections idea
