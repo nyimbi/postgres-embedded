@@ -7,6 +7,11 @@
 - conversion: trafilatura 2.0 (markdown)
 - locator: "keyword 'partition' selected from the stored markdown (passage 1)"
 - locator: "keyword 'partition' selected from the stored markdown (passage 2)"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "method-supporting line selected from the stored markdown"
+- locator: "method-supporting line selected from the stored markdown"
+- locator: "method-supporting line selected from the stored markdown"
 
 ## Passage 1
 - locator: "selected from the stored markdown"
@@ -19,19 +24,34 @@
 > SET enable_partition_pruning = off; EXPLAIN SELECT count(*) FROM measurement WHERE logdate >= DATE '2008-01-01'; QUERY PLAN ----------------------------------------------------------------------------------- Aggregate (cost=188.76..188.77 rows=1 width=8) -> Append (cost=0.00..181.05 rows=3085 width=0) -> Seq Scan on measurement_y2006m02 (cost=0.00..33.12 rows=617 width=0) Filter: (logdate >= '2008-01-01'::date) -> Seq Scan on measurement_y2006m03 (cost=0.00..33.12 rows=617 width=0) Filter: (logdate >= '2008-01-01'::date) ... -> Seq Scan on measurement_y2007m11 (cost=0.00..33.12 rows=617 width=0) Filter: (logdate >= '2008-01-01'::date) -> Seq Scan on measurement_y2007m12 (cost=0.00..33.12 rows=617 width=0) Filter: (logdate >= '2008-01-01'::date) -> Seq Scan on measurement_y2008m01 (cost=0.00..33.12 rows=617 width=0) Filter: (logdate >= '2008-01-01'::date)
 
 ## Passage 3
-- locator: "method-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > While the built-in declarative partitioning is suitable for most common use cases, there are some circumstances where a more flexible approach may be useful. Partitioning can be implemented using table inheritance, which allows for several features not supported by declarative partitioning, such as:
 
 ## Passage 4
-- locator: "method-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > constraints — which gives it its name — whereas partition pruning uses the table's partition bounds, which exist only in the case of declarative partitioning. Another difference is that constraint exclusion is only applied at plan time; there is no attempt to remove partitions at execution time.
 
 ## Passage 5
-- locator: "method-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > Declarative partitioning only supports range, list and hash partitioning, whereas table inheritance allows data to be divided in a manner of the user's choosing. (Note, however, that if constraint exclusion is unable to prune child tables effectively, query performance might be poor.)
+
+## Passage 6
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> Triggers or rules will be needed to route rows to the desired child table, unless the application is explicitly aware of the partitioning scheme. Triggers may be complicated to write, and will be much slower than the tuple routing performed internally by declarative partitioning.
+
+## Passage 7
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> Create several “child” tables that each inherit from the root table. Normally, these tables will not add any columns to the set inherited from the root. Just as with declarative partitioning, these tables are in every way normal PostgreSQL tables (or foreign tables).
+
+## Passage 8
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> For declarative partitioning, partitions must have exactly the same set of columns as the partitioned table, whereas with table inheritance, child tables may have extra columns not present in the parent.
 
 ## Claim
 

@@ -38,7 +38,7 @@ themselves.
 
 The IFR is the end state where the problem removes itself: the database needs no installation, no configuration, no management and no waiting, because it is simply present in the application, and a failure either cannot happen or is explained with its cause and next action (and repaired automatically only where PostgreSQL itself allows it, such as crash recovery).
 
-Concretely: `pip install` is the whole setup; `get_server()` returns a ready server in the time it takes to open a file; every extension is available without a build; backups cannot be unusable because a restore runs before they count; an upgrade cannot lose data because it verifies; a crash leaves nothing to clean by hand. No competitor approaches this today (no embedded product documents restore-proven backups, PITR, upgrades or supervision), which is why the run aims here rather than at parity. That claim is provisional: it rests on F-LAND-07, which is inferred from the absence of documentation in the archived sources and unresolved until a competitor's issue tracker or source is read for these features.
+Concretely: `pip install` is the whole setup; `get_server()` returns a ready server in the time it takes to open a file; every extension is available without a build; backups cannot be unusable because a restore runs before they count; an upgrade cannot lose data because it verifies; a crash leaves nothing to clean by hand. No competitor approaches this today (no embedded product documents restore-proven backups, PITR, upgrades or supervision), which is why the run aims here rather than at parity. That claim rests on F-LAND-07, supported within the archived sources: the competitors' documentation and the pgserver issue tracker were read, and none describes these operations. It is an absence of documentation, not proof of absence.
 
 ## What "better" means
 
@@ -72,16 +72,14 @@ See `catalog.md` A1-A4: no-Docker value, extension breadth as differentiator, op
 tester as the same buyer, and pip-only distribution. Each has a test in the table and a
 consequence if wrong. None is settled by this run's evidence alone.
 
-## How this aim follows the owner's judgement file
+## How this aim follows the owner's judgement file## How this aim follows the owner's judgement file
 
-The judgement file's lessons were read before aiming. Four bear on this target, and none was departed from:
+The judgement file's lessons were read before aiming.
 
-- **Lesson 1 (quota padding surfaces).** Three domains carry exactly 20 new jobs, so every one is checked for distinctness (a `distinct from` clause naming its nearest sibling) and the reviewers named duplicates that were merged, not split further.
-- **Lesson 2 (template fields are defects).** Every job's done-state, edge, benchmark and method is written per job; no family template fills them.
-- **Lesson 4 (benchmarks must show doing/not-doing in the extract).** Each benchmark names a product or the concrete incumbent, and its claim is checked against the archived extract.
-- **Lesson 5 (the SOTA source must contain the method).** Methods were re-pointed to the pages that document them, or reworded to the source's own vocabulary with the composed part labelled as this run's design.
-
-Where the evidence later contradicts one of these, the departure will be recorded here with its reason.
+- **Lesson 1 (quota padding surfaces).** Departed from in shape: the target keeps exactly 20 new jobs in each domain because the brief sets that floor, not because 20 is the right number. Mitigation: every new job has a distinctness clause naming its nearest sibling, duplicates the reviewers found were merged, and the reviewers judge whether any remains padding. This is a departure, not a compliance.
+- **Lesson 2 (template fields are defects).** Partly departed from: the catalog's target rows are generated from target.yaml (outcome and measure columns), which is templating by construction. The hand-authored fields are the job, trigger, done, edge and benchmark texts. The generated columns are declared as such rather than passed off as judgement.
+- **Lesson 4 (benchmarks must show doing/not-doing in the extract).** Followed: each benchmark names one product or the concrete incumbent, and its claim is checked against the archived extract.
+- **Lesson 5 (the SOTA source must contain the method).** Followed where possible: methods were re-pointed to the pages that document them or reworded to the source's vocabulary, with composed parts labelled as this run's design. Some sources still support the concept but not every word; those are the remaining review items.
 
 ## What this run will not do
 

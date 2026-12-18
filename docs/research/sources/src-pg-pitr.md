@@ -26,6 +26,19 @@
 - locator: "method-supporting line selected from the stored markdown"
 - locator: "line containing 'archive_command' selected from the stored markdown"
 - locator: "line containing 'recovery_target' selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "benchmark-supporting line selected from the stored markdown"
 
 ## Passage 1
 - locator: "selected from the stored markdown"
@@ -88,9 +101,24 @@
 > or the target timeline ID in recovery_target_timeline. You cannot recover into timelines that branched off earlier than the base backup.
 
 ## Passage 13
-- locator: "benchmark-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > archive_command = 'test ! -f "/mnt/server/archivedir/%f" && cp "%p" "/mnt/server/archivedir/%f"' # Unix archive_command = 'copy "%p" "C:\\server\\archivedir\\%f"' # Windows
+
+## Passage 14
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> Archive commands and libraries should generally be designed to refuse to overwrite any pre-existing archive file. This is an important safety feature to preserve the integrity of your archive in case of administrator error (such as sending the output of two different servers to the same archive directory). It is advisable to test your proposed archive library to ensure that it does not overwrite an existing file.
+
+## Passage 15
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> Since you have to keep around all the archived WAL files back to your last base backup, the interval between base backups should usually be chosen based on how much storage you want to expend on archived WAL files. You should also consider how long you are prepared to spend recovering, if recovery should be necessary — the system will have to replay all those WAL segments, and that could take awhile if it has been a long time since the last base backup.
+
+## Passage 16
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> In rare cases, PostgreSQL may attempt to re-archive a WAL file that was previously archived. For example, if the system crashes before the server makes a durable record of archival success, the server will attempt to archive the file again after restarting (provided archiving is still enabled). When an archive command or library encounters a pre-existing file, it should return a zero status or `true`
 
 ## Claim
 

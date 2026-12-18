@@ -23,6 +23,16 @@
 - locator: "selected from the stored markdown"
 - locator: "method-supporting line selected from the stored markdown"
 - locator: "method-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "evidence-supporting line selected from the stored markdown"
 
 ## Passage 1
 - locator: "selected from the stored markdown"
@@ -70,9 +80,24 @@
 > `SELECT phase, round(100.0 * blocks_done / nullif(blocks_total, 0), 1) AS "%" FROM pg_stat_progress_create_index;`
 
 ## Passage 10
-- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > By default, pgvector performs exact nearest neighbor search, which provides perfect recall.
+
+## Passage 11
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> You can use half-precision vectors or half-precision indexing to index up to 4,000 dimensions or binary quantization to index up to 64,000 dimensions. Other options are indexing subvectors (for models that support it) or dimensionality reduction.
+
+## Passage 12
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> For applications with multiple tenants, sharing an approximate index between tenants means vectors from one tenant can affect recall (and speed) for other tenants.
+
+## Passage 13
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> To speed up queries with an IVFFlat index, increase the number of inverted lists (at the expense of recall).
 
 ## Claim
 

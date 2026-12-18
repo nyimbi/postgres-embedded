@@ -14,6 +14,14 @@
 - locator: "evidence-supporting line selected from the stored markdown"
 - locator: "evidence-supporting line selected from the stored markdown"
 - locator: "evidence-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "evidence-supporting line selected from the stored markdown"
 
 ## Passage 1
 - locator: "selected from the stored markdown"
@@ -46,14 +54,19 @@
 > For master branch (may include documentation fixes): pytest-benchmark.readthedocs.io/en/latest.
 
 ## Passage 7
-- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > For latest release: pytest-benchmark.readthedocs.org/en/stable.
 
 ## Passage 8
-- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > # Sometimes you may want to check the result, fast functions
+
+## Passage 9
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> Compare between mode (`pytest-benchmark compare --between`
 
 ## Claim
 

@@ -19,6 +19,16 @@
 - locator: "method-supporting line selected from the stored markdown"
 - locator: "method-supporting line selected from the stored markdown"
 - locator: "method-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 ## Passage 1
 - locator: "selected from the stored markdown"
@@ -69,6 +79,21 @@
 - locator: "selected from the stored markdown"
 
 > | `backend_xmin`{.structfield} `xid`{.type}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+
+## Passage 11
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> `pg_stat_get_activity`{.function}, the underlying function of the `pg_stat_activity`{.structname} view, returns a set of records containing all the available information about each backend process. Sometimes it may be more convenient to obtain just a subset of this information. In such cases, another set of per-backend statistics access functions can be used; these are shown in [Table 27.40](monitoring-stats.html#MONITORING-STATS-BACKEND-FUNCS-TABLE "Table 27.40. Per-Backend Statistics Functions"){.xref}. These access functions use the session\'s backend ID number, which is a small integer (\>= 0) that is distinct from the backend ID of any concurrent session, although a session\'s ID can be recycled as soon as it exits. The backend ID is used, among other things, to identify the session\'s temporary schema if it has one. The function `pg_stat_get_backend_idset`{.function} provides a convenient way to list all the active backends\' ID numbers for invoking these functions. For example, to show the PIDs and current queries of all backends:
+
+## Passage 12
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> | Identifier of this backend\'s most recent query. If `state`{.structfield} is `active`{.literal} this field shows the identifier of the currently executing query. In all other states, it shows the identifier of last query that was executed. Query identifiers are not computed by default so this field will be null unless [compute_query_id](runtime-config-statistics.html#GUC-COMPUTE-QUERY-ID){.xref} parameter is enabled or a third-party module that computes query identifiers is configured.                                                                          |
+
+## Passage 13
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> | Text of this backend\'s most recent query. If `state`{.structfield} is `active`{.literal} this field shows the currently executing query. In all other states, it shows the last query that was executed. By default the query text is truncated at 1024 bytes; this value can be changed via the parameter [track_activity_query_size](runtime-config-statistics.html#GUC-TRACK-ACTIVITY-QUERY-SIZE){.xref}.                                                                                                                                                                       |
 
 ## Claim
 

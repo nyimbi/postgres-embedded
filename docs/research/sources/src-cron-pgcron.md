@@ -7,6 +7,12 @@
 - conversion: trafilatura 2.0 (markdown)
 - locator: "keyword 'pg_cron' selected from the stored markdown (passage 1)"
 - locator: "keyword 'pg_cron' selected from the stored markdown (passage 2)"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "method-supporting line selected from the stored markdown"
+- locator: "method-supporting line selected from the stored markdown"
+- locator: "line containing 'job_run_details' selected from the stored markdown"
+- locator: "line about concurrency selected from the stored markdown"
 
 ## Passage 1
 - locator: "selected from the stored markdown"
@@ -19,24 +25,39 @@
 > By default, the pg_cron background worker expects its metadata tables to be created in the "postgres" database. However, you can configure this by setting the `cron.database_name`
 
 ## Passage 3
-- locator: "method-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > The records in the table are not cleaned automatically, but every user that can schedule cron jobs also has permission to delete their own `cron.job_run_details`
 
 ## Passage 4
-- locator: "method-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > SELECT cron.schedule('delete-job-run-details', '0 12 * * *', $$DELETE FROM cron.job_run_details WHERE end_time < now() - interval '7 days'$$);
 
 ## Passage 5
-- locator: "line containing 'job_run_details' selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > -- Delete old cron.job_run_details records of the current user every day at noon
 
 ## Passage 6
-- locator: "line about concurrency selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > Alternatively, pg_cron can be configured to use background workers. In that case, the number of concurrent jobs is limited by the `max_worker_processes`
+
+## Passage 7
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> in postgresql.conf. Note that pg_cron does not run any jobs as a long a server is in hot standby mode, but it automatically starts when the server is promoted.
+
+## Passage 8
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> Especially when you have jobs that run every few seconds, it can be a good idea to clean up regularly, which can easily be done using pg_cron itself:
+
+## Passage 9
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> After restarting PostgreSQL, you can create the pg_cron functions and metadata tables using `CREATE EXTENSION pg_cron`
 
 ## Claim
 

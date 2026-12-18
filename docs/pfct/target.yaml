@@ -94,7 +94,7 @@ jobs:
     kind: improve
     outcome: keep running without a babysitter
     action: report
-    provisional: [F-LAND-07, A3]
+    provisional: [A3]
     who: operator running the server for a long time
     job: watch the server's health with the monitoring stack I already have
     trigger: a Prometheus-family collector exists
@@ -132,7 +132,7 @@ jobs:
     kind: new
     outcome: keep running without a babysitter
     action: recommend
-    provisional: [F-LAND-07, A3]
+    provisional: [A3]
     who: operator stopping a production-ish local server
     job: stop the server without cutting off work in flight
     trigger: cleanup or stop is requested while sessions are open
@@ -225,7 +225,7 @@ jobs:
     kind: new
     outcome: prove a backup restores
     action: report
-    provisional: [F-LAND-07, A3]
+    provisional: [A3]
     who: operator
     job: know my WAL archive is continuous and readable before I need to restore
     trigger: archiving is enabled
@@ -244,7 +244,7 @@ jobs:
     kind: new
     outcome: prove a backup restores
     action: recommend
-    provisional: [F-LAND-07, A3]
+    provisional: [A3]
     who: operator with a large database
     job: take an incremental backup and know the chain restores
     trigger: a full base backup exists
@@ -264,7 +264,7 @@ jobs:
     kind: new
     outcome: keep running without a babysitter
     action: act
-    provisional: [F-LAND-07]
+
     who: developer running several servers on one machine
     job: keep each server's sockets apart and clean up the ones nobody owns
     trigger: two servers start, or a process dies leaving a socket dir
@@ -283,7 +283,7 @@ jobs:
     kind: new
     outcome: move between PostgreSQL versions safely
     action: recommend
-    provisional: [F-LAND-07]
+
     who: developer needing two PostgreSQL majors at once
     job: run clusters of different versions side by side and move data between them deliberately
     trigger: a wheel upgrade or a second major is installed
@@ -375,7 +375,7 @@ jobs:
     kind: new
     outcome: keep running without a babysitter
     action: act
-    provisional: [F-LAND-07, A3]
+    provisional: [A3]
     who: operator of a small single-node service
     job: cap how many connections the server accepts and get a clear error past the cap
     trigger: a load generator opens more connections than the machine can serve
@@ -394,7 +394,7 @@ jobs:
     kind: new
     outcome: keep running without a babysitter
     action: recommend
-    provisional: [F-LAND-07, A3]
+    provisional: [A3]
     who: operator of a long-running single-node service
     job: keep the server supervised even when my Python process exits
     trigger: the embedding process dies
@@ -420,9 +420,9 @@ jobs:
     trigger: the process was killed or the machine crashed
     done: the server starts, recovery is reported (whether it ran, the last checkpoint, the outcome), and a query answers
     benchmark:
-      product: Chaos Toolkit
-      does: runs declarative chaos experiments with steady-state probes
-      source: docs/research/sources/src-tool-chaostoolkit.md
+      product: pg_ctl
+      does: reports whether the server is running, leaving recovery judgement to the log
+      source: docs/research/sources/src-pg-ctl.md
     edge: a recovery verdict read from the log and the server state, not a raw log dump (distinct from J-SRV-20 - 24 reports recovery after a crash, 20 repairs a partial init)
     sota:
       method: on start after an unclean stop, the server performs crash recovery from the last checkpoint; pg_ctl start and its log are the documented interface
@@ -510,7 +510,9 @@ jobs:
       product: pgserver
       does: failed with PermissionError on a root-owned runtime dir for unprivileged users (issue #5)
       source: docs/research/sources/src-issues-pgserver.md
-    edge: the directory choice is reported, and a read-only default degrades to a temp dir instead of failing
+    edge: the directory choice is reported, and a read-only default degrades to a temp dir instead of failing (distinct from J-SRV-03 - 03 explains a failure after it happens, 29 prevents the runtime-dir failure)
+    outcome: minimise time to a ready server
+    action: act
     checks: [C-SRV-29]
   # -------------------------------------------------------------------- data
   - id: J-DAT-01
@@ -526,7 +528,7 @@ jobs:
       product: psycopg 3
       does: provides typed cursors and a connection API for PostgreSQL
       source: docs/research/sources/src-tool-psycopg.md
-    edge: rows() returns structured dicts via json_agg, with a typed fallback for types JSON cannot carry
+    edge: rows() returns structured dicts via json_agg, with a typed fallback for types JSON cannot carry (distinct from J-DAT-05 - 01 is the ordinary row path, 05 is the typed fallback for unsupported column types)
     checks: [C-DAT-01]
   - id: J-DAT-02
     domain: data
@@ -541,7 +543,7 @@ jobs:
       product: pg_dump / pg_restore
       does: dump and restore with format-specific flags
       source: docs/research/sources/src-pg-dump.md
-    edge: the wrapper pairs the right format with the right parallelism and verifies the restored row counts
+    edge: the wrapper pairs the right format with the right parallelism and verifies the restored row counts (distinct from J-DAT-07 - 02 is the general dump/restore, 07 parallelizes it and 19 verifies it)
     checks: [C-DAT-02]
   - id: J-DAT-03
     domain: data
@@ -564,7 +566,7 @@ jobs:
     kind: gap
     outcome: recover to a point in time
     action: recommend
-    provisional: [F-LAND-07, A3]
+    provisional: [A3]
     who: operator on Windows
     job: restore to a point in time on Windows
     trigger: a bad change happened on a Windows install
@@ -587,7 +589,7 @@ jobs:
     done: the value comes back typed (text or binary decoded), or a named UnsupportedTypeError says which type and what to use instead
     benchmark:
       product: psycopg 3
-      does: provides cursors and a connection API for PostgreSQL, without the wrapper's helpers
+      does: exposes column type OIDs through its cursors, so a typed fallback is possible
       source: docs/research/sources/src-tool-psycopg.md
     edge: a typed fallback path chosen from the cursor description, not a global switch (distinct from J-DAT-23 - 05 reads result types, 23 writes an export format)
     sota:
@@ -605,7 +607,7 @@ jobs:
     done: rows arrive in bounded chunks and memory stays flat
     benchmark:
       product: psycopg 3
-      does: provides cursors and a connection API for PostgreSQL, without the wrapper's helpers
+      does: has server-side cursors that fetch a large result in batches
       source: docs/research/sources/src-tool-psycopg.md
     edge: a chunked iterator on the Server API with the cursor closed on error (distinct from J-DAT-05 - 06 streams a large result, 05 types a result)
     sota:
@@ -697,7 +699,7 @@ jobs:
     done: the transaction is retried with backoff up to a bound, and the final outcome is reported
     benchmark:
       product: psycopg 3
-      does: provides cursors and a connection API for PostgreSQL, without the wrapper's helpers
+      does: raises SerializationFailure for the retryable SQLSTATE
       source: docs/research/sources/src-tool-psycopg.md
     edge: retries only the documented serialization SQLSTATE, never general errors, with a bounded attempt count (distinct from J-DAT-24 - 11 retries a serialization failure, 24 rolls back part of one transaction)
     sota:
@@ -715,7 +717,7 @@ jobs:
     done: a named advisory lock is held for the transaction or session and released on exit
     benchmark:
       product: psycopg 3
-      does: provides cursors and a connection API for PostgreSQL, without the wrapper's helpers
+      does: runs pg_advisory locks through ordinary SQL, released by the server
       source: docs/research/sources/src-tool-psycopg.md
     edge: context-manager scoping with the key namespace documented, and the lock level (shared/exclusive, session/transaction) chosen explicitly (distinct from J-DAT-13 - 12 takes a named lock, 13 filters rows by role)
     sota:
@@ -874,7 +876,7 @@ jobs:
     kind: new
     outcome: prove a backup restores
     action: recommend
-    provisional: [F-LAND-07, A3]
+    provisional: [A3]
     who: operator with a backup history
     job: keep only the useful backups without breaking the chains that still restore
     trigger: the archive grows
@@ -935,7 +937,7 @@ jobs:
     done: a savepoint rolls back the inner part and the outer transaction commits
     benchmark:
       product: psycopg 3
-      does: provides cursors and a connection API for PostgreSQL, without the wrapper's helpers
+      does: supports savepoints through SQL inside a transaction
       source: docs/research/sources/src-tool-psycopg.md
     edge: a context manager that emits SAVEPOINT / ROLLBACK TO / RELEASE and keeps the outer transaction alive (distinct from J-DAT-11 - 24 nests inside a transaction, 11 retries a whole one)
     sota:
@@ -954,7 +956,7 @@ jobs:
     trigger: the app needs an extension
     done: the extension is listed, created, and reported installed with its version
     benchmark:
-      product: pgserver / embedded-postgres
+      product: pgserver
       does: ship pgvector (and contrib for embedded-postgres) with no catalogue API
       source: docs/research/sources/src-pgserver-pypi.md
     edge: a full inventory of 57 extensions with versions and a create/verify pair, not one bundled extension
@@ -1124,7 +1126,7 @@ jobs:
     domain: extensions
     kind: new
     outcome: use vectors, graphs and text
-    action: report
+    action: act
     who: developer storing locations
     job: know which spatial index to build and whether it is being used
     trigger: geometry queries get slow
@@ -1439,7 +1441,7 @@ jobs:
       product: SQLAlchemy
       does: create_engine with the embedded URI, disposing at teardown
       source: docs/research/sources/src-sqlalchemy-engine.md
-    edge: the URL comes from the running server, and pool settings are chosen for tests (NullPool or rollback)
+    edge: the URL comes from the running server, and pool settings are chosen for tests (NullPool or rollback) (distinct from J-TST-36 - 07 binds an engine to the server, 36 chooses the pool that isolates tests)
     sota:
       method: create_engine from a database URL; disposing the engine at teardown is this run's design
       source: docs/research/sources/src-sqlalchemy-engine.md
@@ -1628,7 +1630,7 @@ jobs:
     domain: testing
     kind: new
     outcome: use PostgreSQL in pytest with no setup
-    action: report
+    action: act
     who: developer trusting a test suite
     job: know whether my tests would catch a bug, not just that they pass
     trigger: a database helper is well tested by count
@@ -1664,7 +1666,7 @@ jobs:
     domain: testing
     kind: new
     outcome: use PostgreSQL in pytest with no setup
-    action: report
+    action: act
     who: developer hardening SQL generation
     job: find wrong results in my query layer by comparing against an oracle
     trigger: a query builder or migration generates SQL
@@ -1683,7 +1685,7 @@ jobs:
     kind: new
     outcome: prove a backup restores
     action: report
-    provisional: [F-LAND-07, A3]
+    provisional: [A3]
     who: operator configuring archiving
     job: know my archive_command cannot corrupt the archive before I rely on it
     trigger: archive_to is configured
@@ -1720,7 +1722,7 @@ jobs:
     kind: new
     outcome: recover to a point in time
     action: report
-    provisional: [F-LAND-07, A3]
+    provisional: [A3]
     who: operator recovering from a mistake
     job: find the exact recovery target (time or LSN) just before the bad change
     trigger: someone dropped a table an hour ago
@@ -1839,7 +1841,7 @@ jobs:
     done: two sessions interleave at a controlled point, and exactly one of the conflicting outcomes happens
     benchmark:
       product: psycopg 3
-      does: provides cursors and a connection API for PostgreSQL, without the wrapper's helpers
+      does: opens several connections, the raw material for a concurrency test
       source: docs/research/sources/src-tool-psycopg.md
     edge: a barrier between the two sessions, not a sleep, and the interleaving is stated in the test
     sota:
@@ -1851,7 +1853,7 @@ jobs:
     kind: improve
     outcome: move between PostgreSQL versions safely
     action: recommend
-    provisional: [F-LAND-07, A3]
+    provisional: [A3]
     who: operator
     job: upgrade a major version with my data
     trigger: a new wheel ships a new major
@@ -1860,7 +1862,7 @@ jobs:
       product: pg_upgrade
       does: upgrades with --old-bindir and --new-bindir, requiring both binary trees
       source: docs/research/sources/src-pg-upgrade.md
-    edge: the wrapper locates both trees, checks the preconditions (checksums, sockets) and verifies the data after
+    edge: the wrapper locates both trees, checks the preconditions (checksums, sockets) and verifies the data after (distinct from J-TST-34 - 30 is the upgrade operation itself, 34 tests it from the previous wheel and 17 runs versions side by side)
     checks: [C-DAT-30]
   - id: J-DAT-31
     domain: data
@@ -1901,15 +1903,15 @@ jobs:
     kind: new
     outcome: keep running without a babysitter
     action: report
-    provisional: [F-LAND-07, A3]
+    provisional: [A3]
     who: operator running many tests
     job: know the plugin does not leak processes, file descriptors or shared memory over a long run
     trigger: hundreds of server start/stop cycles
     done: fd counts, process counts and SysV segment counts before and after a soak stay flat
     benchmark:
-      product: pytest-repeat
-      does: repeats tests to expose flakiness, accounting for no resources
-      source: docs/research/sources/src-tool-pytest-repeat.md
+      product: pytest-leaks
+      does: detects leaked objects and file descriptors between tests
+      source: docs/research/sources/src-tool-pytest-leaks.md
     edge: the resources are counted across cycles, with the postmaster count asserted after each
     sota:
       method: pgbench generates a sustained workload; sampling process, fd and shared-memory counts across start/stop cycles is this run's design

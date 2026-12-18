@@ -7,6 +7,12 @@
 - conversion: trafilatura 2.0 (markdown)
 - locator: keyword 'backup' selected from the stored markdown
 - locator: keyword 'backup' selected from the stored markdown
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "benchmark-supporting line selected from the stored markdown"
+- locator: "benchmark-supporting line selected from the stored markdown"
+- locator: "benchmark-supporting line selected from the stored markdown"
+- locator: "line containing 'point-in-time' selected from the stored markdown"
 
 ## Passage 1
 - locator: "selected from the stored markdown"
@@ -19,24 +25,29 @@
 > Backups in the repository may be stored in the same format as a standard PostgreSQL cluster (including tablespaces). If compression is disabled and hard links are enabled it is possible to snapshot a backup in the repository and bring up a PostgreSQL cluster directly on the snapshot. This is advantageous for terabyte-scale databases that are time consuming to restore in the traditional way.
 
 ## Passage 3
-- locator: "benchmark-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > Retention policies can be set for full and differential backups to create coverage for any time frame. The WAL archive can be maintained for all backups or strictly for the most recent backups. In the latter case WAL required to make older backups consistent will be maintained in the archive.
 
 ## Passage 4
-- locator: "benchmark-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > Full, differential, and incremental backups are supported. pgBackRest is not susceptible to the time resolution issues of rsync, making differential and incremental backups safe without the requirement to checksum each file. Block-level backups save space by only copying the parts of files that have changed.
 
 ## Passage 5
-- locator: "benchmark-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > If page checksums are enabled pgBackRest will validate the checksums for every file that is copied during a backup. All page checksums are validated during a full backup and checksums in files that have changed are validated during differential and incremental backups.
 
 ## Passage 6
-- locator: "line containing 'point-in-time' selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > When the repository is stored on versioned object storage, pgBackRest can read the repository as it was at a point-in-time. If backups are deleted or corrupted by accident, malware, or ransomware, a target time can be used to recover data from before the damage occurred.
+
+## Passage 7
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> An interrupted backup can be resumed from the point where it was stopped. Files that were already copied are compared with the checksums in the manifest to ensure integrity. Since this operation can take place entirely on the repository host, it reduces load on the PostgreSQL host and saves time since checksum calculation is faster than compressing and retransmitting data.
 
 ## Claim
 

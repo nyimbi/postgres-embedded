@@ -18,6 +18,14 @@
 - locator: "method-supporting line selected from the stored markdown"
 - locator: "line containing 'ag_catalog' selected from the stored markdown"
 - locator: "line containing 'cypher' selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "evidence-supporting line selected from the stored markdown"
 
 ## Passage 1
 - locator: "selected from the stored markdown"
@@ -55,9 +63,24 @@
 > `cypher('g', $$ CREATE (:L {...}) $$)` |
 
 ## Passage 8
-- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > Refer to our latest Apache AGE documentation to learn about installation, features, built-in functions, and Cypher queries.
+
+## Passage 9
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> v3 or JDBC — you must understand how PostgreSQL's transaction semantics apply to AGE's setup and DDL-like functions. Otherwise, you may see graphs or labels that appear to be created successfully, but are not visible from new connections.
+
+## Passage 10
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> This is **not** a bug in AGE — it is standard PostgreSQL behavior. AGE's DDL-like functions write to the catalog, and catalog writes only become visible to other sessions after the enclosing transaction is committed.
+
+## Passage 11
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> If an AGE call creates, drops, or modifies a graph, label, vertex, edge, or property, it is a
 
 ## Claim
 
