@@ -77,6 +77,11 @@
 
 > , etc., and automatically overwrite last week's log with this week's log, set `log_filename`
 
+## Passage 12
+- locator: "line containing 'log_rotation_size' selected from the stored markdown"
+
+> , and `log_rotation_size`
+
 ## Claim
 
 log_min_duration_statement logs statements slower than a threshold, the basis of slow-query analysis.

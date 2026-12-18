@@ -53,6 +53,11 @@
 
 > For declarative partitioning, partitions must have exactly the same set of columns as the partitioned table, whereas with table inheritance, child tables may have extra columns not present in the parent.
 
+## Passage 9
+- locator: "line containing 'DROP TABLE' selected from the stored markdown"
+
+> Bulk loads and deletes can be accomplished by adding or removing partitions, if the usage pattern is accounted for in the partitioning design. Dropping an individual partition using `DROP TABLE`
+
 ## Claim
 
 Declarative partitioning splits a table by range, list or hash, enabling partition pruning and cheap bulk removal.

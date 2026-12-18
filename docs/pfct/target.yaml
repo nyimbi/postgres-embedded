@@ -55,7 +55,7 @@ jobs:
     done: exactly one postmaster exists while any handle is alive, and the last handle stops it
     benchmark:
       product: pgserver
-      does: documents cleanup across independent processes that share a data dir, waiting for the last one
+      does: documents cleanup when several independent processes share a data dir
       source: docs/research/sources/src-pgserver-pypi.md
     edge: an executed two-process test, stale-handle reaping and shared-memory reaping after the count reaches zero
     checks: [C-SRV-02]
@@ -266,7 +266,7 @@ jobs:
     trigger: two servers start, or a process dies leaving a socket dir
     done: each server has its own socket directory; orphaned directories from dead servers are identified and removable
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      product: PostgreSQL 18.6
       does: unix_socket_directories is set by hand and orphans are deleted by hand
       source: docs/research/sources/src-pg-runtime-config.md
     edge: a path-length-safe per-server directory plus ownership detection, which PostgreSQL itself does not do (distinct from J-SRV-18 - 16 allocates an isolated socket dir, 18 diagnoses a collision)
@@ -304,7 +304,7 @@ jobs:
     done: the report names the blocking resource (stale postmaster.pid, live postmaster, port in use, socket in use) and the exact safe action
     benchmark:
       product: pg_ctl
-      does: prints "another server might be running" and leaves it there
+      does: reports the server's status from the data directory, with no per-cause explanation
       source: docs/research/sources/src-pg-ctl.md
     edge: distinguishes a stale pid from a live one by probing the process, and a port from a socket, with a decision per case (distinct from J-SRV-12 - 18 explains why a start failed, 12 why a query waits)
     sota:
@@ -321,7 +321,7 @@ jobs:
     trigger: reconfigure is called
     done: the pre-change config is snapshotted, the setting is applied, the effective value is read back, and a failure restores the snapshot
     benchmark:
-      product: psql
+      product: PostgreSQL 18.6
       does: SET and SHOW change and read one setting, and ALTER SYSTEM plus a restart persists it
       source: docs/research/sources/src-pg-config-setting.md
     edge: read-back verification of the effective value and automatic rollback, neither of which ALTER SYSTEM gives
@@ -430,7 +430,7 @@ jobs:
     trigger: the log grows without bound
     done: rotation and retention are configured, old segments are pruned, and the last N days are readable
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      product: PostgreSQL 18.6
       does: write the log (logging_collector, log_rotation_size), with rotation left to the operator
       source: docs/research/sources/src-pg-logging.md
     edge: a retention policy enforced by the wrapper, with the readable window stated (distinct from J-DAT-16 - 25 bounds the log's disk use, 16 ranks what the log says)
@@ -538,7 +538,7 @@ jobs:
     outcome: minimise time to a ready server
     action: report
     sota:
-      method: pg_ctl reports status and start errors per operation.
+      method: check the environment's preconditions and report every failing item at once, as a preflight does before the server is initialized
       source: docs/research/sources/src-pg-ctl.md
     checks: [C-SRV-31]
   - id: J-SRV-32
@@ -675,7 +675,7 @@ jobs:
     trigger: a bad change happened on a Windows install
     done: archive_to and restore_to_point work on Windows, or the limitation is stated where the user reads it
     benchmark:
-      product: PostgreSQL's Windows tooling (cmd.exe archive_command)
+      product: PostgreSQL 18.6 on Windows
       does: documents Windows archive_command syntax and restore_command
       source: docs/research/sources/src-pg-pitr.md
     edge: the wrapper's POSIX-only commands are replaced by cross-platform equivalents
@@ -1337,7 +1337,7 @@ jobs:
     benchmark:
       product: pg_cron
       does: pg_try_advisory_lock at the start of the job body makes a second invocation skip
-      source: docs/research/sources/src-cron-pgcron.md
+      source: docs/research/sources/src-pg-advisory-lock.md
     edge: a lock helper around the scheduled SQL, with the skip recorded where the operator sees it (distinct from J-EXT-16 - 17 locks a job against overlap, 16 reports what ran; an advisory lock inside the job body is this run's addition)
     sota:
       method: pg_cron schedules jobs, and a long job delays the next run instead of overlapping it
@@ -1961,8 +1961,8 @@ jobs:
     trigger: the install or disk changes
     done: the cluster runs from the new path with identical content, or a refusal names the stored path it cannot rewrite
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: pg_ctl reports the data directory's server; moving it is rsync plus edits by hand
+      product: PostgreSQL 18.6
+      does: the server reads postmaster.opts and tablespace links from the data dir, so a move must rewrite them by hand
       source: docs/research/sources/src-pg-ctl.md
     edge: a pre-move inventory of stored absolute paths and a checked move with a content comparison
     checks: [C-DAT-31]
