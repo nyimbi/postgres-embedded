@@ -26,9 +26,7 @@ domain_rationale:
   extensions: "the extension surface and the features it enables: vector, graph, spatial, text, scheduling."
   testing: "the harness and distribution: pytest fixtures, parallel isolation, CI, the shipped wheel's ergonomics."
 jobs:
-
-
-  # ------------------------------------------------------------------ server
+  # -------------------------------------------------------------------- server
   - id: J-SRV-01
     domain: server
     kind: improve
@@ -64,6 +62,7 @@ jobs:
     kind: improve
     outcome: know why a start failed and what to do
     action: report
+    provisional: [F-LAND-08]
     who: developer on a broken install
     job: know why the server did not start, from the error, without reading logs
     trigger: get_server raises or times out
@@ -220,42 +219,6 @@ jobs:
       method: pg_blocking_pids(pid) returns the pids blocking a backend, which the documentation recommends over joining pg_locks and pg_stat_activity
       source: docs/research/sources/src-pg-locks-view.md
     checks: [C-SRV-12]
-  - id: J-SRV-14
-    domain: data
-    kind: new
-    outcome: prove a backup restores
-    action: report
-    who: operator
-    job: know my WAL archive is continuous and readable before I need to restore
-    trigger: archiving is enabled
-    done: a check walks the archived segments, reports gaps, unreadable segments and timeline switches
-    benchmark:
-      product: pgBackRest
-      does: manages WAL archive integrity as part of backup
-      source: docs/research/sources/src-tool-pgbackrest.md
-    edge: a continuity check across timelines, which a plain file listing cannot do (distinct from J-SRV-06 - 14 checks archived WAL for gaps, 06 predicts WAL volume)
-    sota:
-      method: timeline history files plus segment naming give the expected sequence; comparing it with the archive directory proves continuity
-      source: docs/research/sources/src-pg-pitr.md
-    checks: [C-SRV-14]
-  - id: J-SRV-15
-    domain: data
-    kind: new
-    outcome: prove a backup restores
-    action: recommend
-    who: operator with a large database
-    job: take an incremental backup and know the chain restores
-    trigger: a full base backup exists
-    done: an incremental backup is taken, the chain is combined, and a restore of the combined backup answers
-    benchmark:
-      product: pgBackRest
-      does: takes full, differential and incremental backups with retention
-      source: docs/research/sources/src-tool-pgbackrest.md
-    edge: the chain is tracked and verified as a whole (summaries present, checksum state constant), not just each piece (distinct from J-SRV-21 - 15 verifies a backup chain, 21 replays a start command)
-    sota:
-      method: pg_basebackup --incremental, pg_combinebackup to rebuild the chain, pg_verifybackup to check it
-      source: docs/research/sources/src-pg-basebackup.md
-    checks: [C-SRV-15]
   - id: J-SRV-16
     domain: server
     kind: new
@@ -631,7 +594,7 @@ jobs:
     done: a cached cluster template is initialised once, cloned per start, and the clone is independent (a write does not leak)
     benchmark:
       product: initdb (PostgreSQL 18.6)
-      does: creates a cluster from scratch on every start, taking the full initdb time
+      does: creating a cluster takes the full initdb time; there is no template cache to start from
       source: docs/research/sources/src-pg-initdb.md
     edge: the template is checksum-verified before reuse and invalidated when the binaries change (distinct from J-SRV-01 - 37 clones a pre-initialised cluster, 01 starts from scratch)
     outcome: minimise time to a ready server
@@ -641,25 +604,6 @@ jobs:
       method: CREATE DATABASE ... TEMPLATE copies an existing database instead of building it again; the same copy idea applied to a whole cluster is this run's design, built on initdb's one-time cost
       source: docs/research/sources/src-pg-templatedbs.md
     checks: [C-SRV-37]
-  - id: J-SRV-38
-    domain: server
-    kind: new
-    who: developer after installing a wheel
-    job: know the bundled binaries and extension scripts are the versions the package claims
-    trigger: a wheel is installed or upgraded
-    done: postgres --version, PG_VERSION and every available extension's version are compared with the manifest, and a mismatch is named
-    benchmark:
-      product: PostgreSQL 18.6
-      does: the server knows its own version, but nothing compares the tree against the package's claim
-      source: docs/research/sources/src-pg-createextension.md
-    edge: a per-file inventory of the bundled tree against the manifest, not a single version string
-    outcome: keep extensions working across upgrades
-    action: report
-    sota:
-      method: an extension's control file declares its version, and pg_available_extensions lists what the tree actually carries
-      source: docs/research/sources/src-pg-createextension.md
-    checks: [C-SRV-38]
-
   # -------------------------------------------------------------------- data
   - id: J-DAT-01
     domain: data
@@ -671,9 +615,9 @@ jobs:
     trigger: a query is needed
     done: rows come back as dicts; a type without a JSON cast fails with a named error, never a traceback
     benchmark:
-      product: psycopg 3
-      does: provides typed cursors and a connection API for PostgreSQL
-      source: docs/research/sources/src-tool-psycopg.md
+      product: psql
+      does: raw text output that the caller parses
+      source: docs/research/sources/src-pg-copy.md
     edge: rows() returns structured dicts via json_agg, with a typed fallback for types JSON cannot carry (distinct from J-DAT-05 - 01 is the ordinary row path, 05 is the typed fallback for unsupported column types)
     checks: [C-DAT-01]
   - id: J-DAT-02
@@ -696,6 +640,7 @@ jobs:
     kind: improve
     outcome: prove a backup restores
     action: recommend
+    provisional: [F-LAND-08]
     who: operator
     job: take a backup I can prove restores
     trigger: before a risky change
@@ -711,6 +656,7 @@ jobs:
     kind: gap
     outcome: recover to a point in time
     action: recommend
+    provisional: [F-LAND-08]
     who: operator on Windows
     job: restore to a point in time on Windows
     trigger: a bad change happened on a Windows install
@@ -732,9 +678,9 @@ jobs:
     trigger: a query returns agtype or a custom type
     done: the value comes back typed (text or binary decoded), or a named UnsupportedTypeError says which type and what to use instead
     benchmark:
-      product: psycopg 3
-      does: exposes column type OIDs through its cursors, so a typed fallback is possible
-      source: docs/research/sources/src-tool-psycopg.md
+      product: psql
+      does: every value as text, so the caller casts
+      source: docs/research/sources/src-pg-copy.md
     edge: a typed fallback path chosen from the cursor description, not a global switch (distinct from J-DAT-23 - 05 reads result types, 23 writes an export format)
     sota:
       method: COPY in text or binary format carries every type the server can output, so a typed result can be read through it
@@ -750,9 +696,9 @@ jobs:
     trigger: the result is larger than RAM
     done: rows arrive in bounded chunks and memory stays flat
     benchmark:
-      product: psycopg 3
-      does: has server-side cursors that fetch a large result in batches
-      source: docs/research/sources/src-tool-psycopg.md
+      product: psql
+      does: the whole result is materialized
+      source: docs/research/sources/src-pg-declare.md
     edge: a chunked iterator on the Server API with the cursor closed on error (distinct from J-DAT-05 - 06 streams a large result, 05 types a result)
     sota:
       method: a server-side cursor declared with DECLARE and fetched in bounded batches
@@ -840,9 +786,9 @@ jobs:
     trigger: the server aborts a transaction with a serialization failure
     done: the transaction is retried with backoff up to a bound, and the final outcome is reported
     benchmark:
-      product: psycopg 3
-      does: raises SerializationFailure for the retryable SQLSTATE
-      source: docs/research/sources/src-tool-psycopg.md
+      product: psql
+      does: an error aborts the transaction and the user retries by hand
+      source: docs/research/sources/src-pg-transaction-iso.md
     edge: retries only the documented serialization SQLSTATE, never general errors, with a bounded attempt count (distinct from J-DAT-24 - 11 retries a serialization failure, 24 rolls back part of one transaction)
     sota:
       method: serializable isolation can abort a transaction with a serialization failure, and the client must retry the whole transaction
@@ -858,9 +804,9 @@ jobs:
     trigger: two workers must not run a job twice
     done: a named advisory lock is held for the transaction or session and released on exit
     benchmark:
-      product: psycopg 3
-      does: runs SQL, leaving lock scope (session or transaction) to the user's own statements
-      source: docs/research/sources/src-tool-psycopg.md
+      product: psql
+      does: advisory locks are taken with SQL by hand
+      source: docs/research/sources/src-pg-advisory-lock.md
     edge: context-manager scoping with the key namespace documented, and the lock level (shared/exclusive, session/transaction) chosen explicitly (distinct from J-DAT-13 - 12 takes a named lock, 13 filters rows by role)
     sota:
       method: advisory locks can be held at session level or transaction level, and are released when the session or transaction ends
@@ -884,6 +830,24 @@ jobs:
       method: ALTER TABLE ... ENABLE ROW LEVEL SECURITY with per-command policies using USING and WITH CHECK; the owner bypasses unless FORCE is set
       source: docs/research/sources/src-pg-rls.md
     checks: [C-DAT-13]
+  - id: J-SRV-14
+    domain: data
+    kind: new
+    outcome: prove a backup restores
+    action: report
+    who: operator
+    job: know my WAL archive is continuous and readable before I need to restore
+    trigger: archiving is enabled
+    done: a check walks the archived segments, reports gaps, unreadable segments and timeline switches
+    benchmark:
+      product: pgBackRest
+      does: manages WAL archive integrity as part of backup
+      source: docs/research/sources/src-tool-pgbackrest.md
+    edge: a continuity check across timelines, which a plain file listing cannot do (distinct from J-SRV-06 - 14 checks archived WAL for gaps, 06 predicts WAL volume)
+    sota:
+      method: timeline history files plus segment naming give the expected sequence; comparing it with the archive directory proves continuity
+      source: docs/research/sources/src-pg-pitr.md
+    checks: [C-SRV-14]
   - id: J-DAT-14
     domain: data
     kind: new
@@ -894,14 +858,32 @@ jobs:
     trigger: disk usage grows without data growth
     done: a report lists dead tuples, last autovacuum, wraparound risk and the recommended action per table, and can run the action on request
     benchmark:
-      product: pgstattuple
-      does: reports the dead-tuple fraction and free space, which the user must query per table
-      source: docs/research/sources/src-pg-pgstattuple.md
+      product: pg_repack
+      does: removes table and index bloat online, leaving the choice of what to repack to the operator
+      source: docs/research/sources/src-tool-pgrepack.md
     edge: ranks by cost-recovery, names the action (vacuum, analyze, reindex) and explains it (distinct from J-DAT-29 - 14 ranks bloat, 29 finds the transaction blocking its reclamation)
     sota:
       method: transaction and multixact IDs need aging management, storage cleanup and wraparound protection.
       source: docs/research/sources/src-pg-vacuum.md
     checks: [C-DAT-14]
+  - id: J-SRV-15
+    domain: data
+    kind: new
+    outcome: prove a backup restores
+    action: recommend
+    who: operator with a large database
+    job: take an incremental backup and know the chain restores
+    trigger: a full base backup exists
+    done: an incremental backup is taken, the chain is combined, and a restore of the combined backup answers
+    benchmark:
+      product: pgBackRest
+      does: takes full, differential and incremental backups with retention
+      source: docs/research/sources/src-tool-pgbackrest.md
+    edge: the chain is tracked and verified as a whole (summaries present, checksum state constant), not just each piece (distinct from J-SRV-21 - 15 verifies a backup chain, 21 replays a start command)
+    sota:
+      method: pg_basebackup --incremental, pg_combinebackup to rebuild the chain, pg_verifybackup to check it
+      source: docs/research/sources/src-pg-basebackup.md
+    checks: [C-SRV-15]
   - id: J-DAT-15
     domain: data
     kind: new
@@ -1074,9 +1056,9 @@ jobs:
     trigger: part of a transaction may fail without aborting all of it
     done: a savepoint rolls back the inner part and the outer transaction commits
     benchmark:
-      product: psycopg 3
-      does: supports savepoints through SQL inside a transaction
-      source: docs/research/sources/src-tool-psycopg.md
+      product: psql
+      does: savepoints are written by hand
+      source: docs/research/sources/src-pg-savepoint.md
     edge: a context manager that emits SAVEPOINT / ROLLBACK TO / RELEASE and keeps the outer transaction alive (distinct from J-DAT-11 - 24 nests inside a transaction, 11 retries a whole one)
     sota:
       method: SAVEPOINT, ROLLBACK TO SAVEPOINT and RELEASE inside a transaction
@@ -1084,6 +1066,129 @@ jobs:
     checks: [C-DAT-24]
 
   # -------------------------------------------------------------- extensions
+  - id: J-DAT-25
+    domain: data
+    kind: new
+    outcome: move data in and out safely
+    action: recommend
+    who: developer feeding another system from the database
+    job: consume database changes as a stream instead of polling
+    trigger: another service must react to rows changing
+    done: a logical slot streams inserts/updates/deletes, the consumer acknowledges them, and the slot's retained WAL stays bounded
+    benchmark:
+      product: Debezium
+      does: captures row changes from databases as a log-based change data capture platform
+      source: docs/research/sources/src-tool-debezium.md
+    edge: acknowledgement and retained-WAL accounting are visible, so an abandoned consumer cannot fill the disk silently (distinct from J-DAT-17 - 25 consumes changes, 17 accounts for their retention)
+    sota:
+      method: logical decoding reads the WAL through a replication slot, consumed over the streaming protocol or SQL functions.
+      source: docs/research/sources/src-pg-logical-decoding.md
+    checks: [C-DAT-25]
+  - id: J-DAT-26
+    domain: data
+    kind: new
+    outcome: move data in and out safely
+    action: act
+    who: developer needing a read-only copy that keeps up
+    job: run a warm standby of my local database for read queries
+    trigger: readers should not compete with writers
+    done: a standby from a base backup streams WAL, stays current, and serves read-only queries
+    benchmark:
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: the operator sets up a standby by hand from a base backup and WAL
+      source: docs/research/sources/src-pg-pitr.md
+    edge: the standby is managed through the same lifecycle (start, stop, catch-up reported) (distinct from J-DAT-22 - 26 keeps a standby current, 22 clones once)
+    sota:
+      method: feed archived WAL to a machine loaded with the same base backup; it becomes a warm standby that can be brought up with a nearly-current copy
+      source: docs/research/sources/src-pg-pitr.md
+    checks: [C-DAT-26]
+  - id: J-DAT-27
+    domain: data
+    kind: new
+    outcome: prove a backup restores
+    action: report
+    who: operator configuring archiving
+    job: know my archive_command cannot corrupt the archive before I rely on it
+    trigger: archive_to is configured
+    done: the command is checked for overwrite refusal and for a nonzero exit on failure, and a test simulates both
+    benchmark:
+      product: pgBackRest
+      does: owns the archive push and checks it
+      source: docs/research/sources/src-tool-pgbackrest.md
+    edge: a behavioural test (it runs the command against an existing file and a failing copy) rather than a string check (distinct from J-DAT-28 - 27 checks the archive, 28 finds a recovery target in it)
+    sota:
+      method: archive commands must refuse to overwrite an existing archive file and must return zero if and only if they succeed, or the server recycles WAL that was not archived
+      source: docs/research/sources/src-pg-pitr.md
+    checks: [C-DAT-27]
+  - id: J-DAT-28
+    domain: data
+    kind: new
+    outcome: recover to a point in time
+    action: report
+    who: operator recovering from a mistake
+    job: find the exact recovery target (time or LSN) just before the bad change
+    trigger: someone dropped a table an hour ago
+    done: candidate targets are shown from WAL/archive contents with what happened around them, and one can be chosen for restore
+    benchmark:
+      product: pgBackRest
+      does: restores to a point in time from its archive
+      source: docs/research/sources/src-tool-pgbackrest.md
+    edge: the target is derived from what the WAL actually contains, not from the operator's memory (distinct from J-DAT-27 - 28 finds a target, 27 proves the archive is whole)
+    sota:
+      method: a recovery target (date/time or LSN) stops replay at the chosen point; choosing the target is the operator's work
+      source: docs/research/sources/src-pg-pitr.md
+    checks: [C-DAT-28]
+  - id: J-DAT-29
+    domain: data
+    kind: new
+    outcome: know the disk budget before it fills
+    action: report
+    who: operator whose disk will not shrink
+    job: find the transaction that blocks vacuum and space reclamation
+    trigger: dead tuples do not go away
+    done: the oldest xmin holder is named with its SQL, age and duration, and the consequence is stated
+    benchmark:
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: pg_stat_activity shows transactions, and the operator infers who blocks vacuum
+      source: docs/research/sources/src-pg-monitoring-stats.md
+    edge: names the specific backend holding the xmin horizon instead of only reporting bloat (distinct from J-DAT-14 - 29 names who blocks vacuum, 14 reports what is bloated)
+    sota:
+      method: the xmin horizon is held by the oldest active transaction; pg_stat_activity's xact_start and backend_xmin identify it
+      source: docs/research/sources/src-pg-monitoring-stats.md
+    checks: [C-DAT-29]
+
+
+  - id: J-DAT-30
+    domain: data
+    kind: improve
+    outcome: move between PostgreSQL versions safely
+    action: recommend
+    who: operator
+    job: upgrade a major version with my data
+    trigger: a new wheel ships a new major
+    done: the upgraded cluster serves the same data (or the run records the unexecuted entry naming PG_OLD_BINDIR)
+    benchmark:
+      product: pg_upgrade
+      does: upgrades with --old-bindir and --new-bindir, requiring both binary trees
+      source: docs/research/sources/src-pg-upgrade.md
+    edge: the wrapper locates both trees, checks the preconditions (checksums, sockets) and verifies the data after (distinct from J-TST-34 - 30 is the upgrade operation itself, 34 tests it from the previous wheel and 17 runs versions side by side)
+    checks: [C-DAT-30]
+  - id: J-DAT-31
+    domain: data
+    kind: improve
+    outcome: minimise the chance of corrupting a data directory
+    action: recommend
+    who: operator
+    job: move the data directory to a new path or disk
+    trigger: the install or disk changes
+    done: the cluster runs from the new path with identical content, or a refusal names the stored path it cannot rewrite
+    benchmark:
+      product: PostgreSQL 18.6
+      does: the server reads postmaster.opts and tablespace links from the data dir, so a move must rewrite them by hand
+      source: docs/research/sources/src-pg-ctl.md
+    edge: a pre-move inventory of stored absolute paths and a checked move with a content comparison
+    checks: [C-DAT-31]
+  # -------------------------------------------------------------------- extensions
   - id: J-EXT-01
     domain: extensions
     kind: improve
@@ -1137,6 +1242,7 @@ jobs:
     kind: new
     outcome: turn on what I need and know it works
     action: recommend
+    provisional: [F-LAND-08]
     who: operator after a wheel upgrade
     job: upgrade every enabled extension to the new scripts and know which cannot
     trigger: the wheel changed
@@ -1477,6 +1583,7 @@ jobs:
     checks: [C-EXT-23]
 
   # ----------------------------------------------------------------- testing
+  # -------------------------------------------------------------------- testing
   - id: J-TST-01
     domain: testing
     kind: improve
@@ -1536,7 +1643,7 @@ jobs:
     done: the test's writes disappear afterwards while the schema and seeded data remain
     benchmark:
       product: Django
-      does: runs each test inside a transaction to provide isolation, with rollback emulation for other databases
+      does: runs each test inside a transaction to provide isolation
       source: docs/research/sources/src-django-testing.md
     edge: savepoint-based nesting, so a test that commits inside still rolls back to the outer savepoint (distinct from J-DAT-19 - this job prevents a test's writes from persisting; J-DAT-19 detects a data difference)
     sota:
@@ -1741,24 +1848,6 @@ jobs:
       method: property-based testing with strategies and shrinking
       source: docs/research/sources/src-hypothesis.md
     checks: [C-TST-24]
-  - id: J-DAT-25
-    domain: data
-    kind: new
-    outcome: move data in and out safely
-    action: recommend
-    who: developer feeding another system from the database
-    job: consume database changes as a stream instead of polling
-    trigger: another service must react to rows changing
-    done: a logical slot streams inserts/updates/deletes, the consumer acknowledges them, and the slot's retained WAL stays bounded
-    benchmark:
-      product: Debezium
-      does: captures row changes from databases as a log-based change data capture platform
-      source: docs/research/sources/src-tool-debezium.md
-    edge: acknowledgement and retained-WAL accounting are visible, so an abandoned consumer cannot fill the disk silently (distinct from J-DAT-17 - 25 consumes changes, 17 accounts for their retention)
-    sota:
-      method: logical decoding reads the WAL through a replication slot, consumed over the streaming protocol or SQL functions.
-      source: docs/research/sources/src-pg-logical-decoding.md
-    checks: [C-DAT-25]
   - id: J-TST-25
     domain: testing
     kind: new
@@ -1777,24 +1866,6 @@ jobs:
       method: mutation testing (mutate the source, run the tests, report unkilled mutants)
       source: docs/research/sources/src-mutmut.md
     checks: [C-TST-25]
-  - id: J-DAT-26
-    domain: data
-    kind: new
-    outcome: move data in and out safely
-    action: act
-    who: developer needing a read-only copy that keeps up
-    job: run a warm standby of my local database for read queries
-    trigger: readers should not compete with writers
-    done: a standby from a base backup streams WAL, stays current, and serves read-only queries
-    benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: the operator sets up a standby by hand from a base backup and WAL
-      source: docs/research/sources/src-pg-pitr.md
-    edge: the standby is managed through the same lifecycle (start, stop, catch-up reported) (distinct from J-DAT-22 - 26 keeps a standby current, 22 clones once)
-    sota:
-      method: feed archived WAL to a machine loaded with the same base backup; it becomes a warm standby that can be brought up with a nearly-current copy
-      source: docs/research/sources/src-pg-pitr.md
-    checks: [C-DAT-26]
   - id: J-TST-26
     domain: testing
     kind: new
@@ -1813,24 +1884,6 @@ jobs:
       method: SQLancer's oracle-based approach (generate SQL, compare oracles, minimize the failing case)
       source: docs/research/sources/src-sqlancer.md
     checks: [C-TST-26]
-  - id: J-DAT-27
-    domain: data
-    kind: new
-    outcome: prove a backup restores
-    action: report
-    who: operator configuring archiving
-    job: know my archive_command cannot corrupt the archive before I rely on it
-    trigger: archive_to is configured
-    done: the command is checked for overwrite refusal and for a nonzero exit on failure, and a test simulates both
-    benchmark:
-      product: pgBackRest
-      does: owns the archive push and checks it
-      source: docs/research/sources/src-tool-pgbackrest.md
-    edge: a behavioural test (it runs the command against an existing file and a failing copy) rather than a string check (distinct from J-DAT-28 - 27 checks the archive, 28 finds a recovery target in it)
-    sota:
-      method: archive commands must refuse to overwrite an existing archive file and must return zero if and only if they succeed, or the server recycles WAL that was not archived
-      source: docs/research/sources/src-pg-pitr.md
-    checks: [C-DAT-27]
   - id: J-TST-27
     domain: testing
     kind: new
@@ -1849,24 +1902,6 @@ jobs:
       method: pgTAP is a unit testing framework for PostgreSQL, implemented as SQL functions that emit TAP
       source: docs/research/sources/src-pgtap.md
     checks: [C-TST-27]
-  - id: J-DAT-28
-    domain: data
-    kind: new
-    outcome: recover to a point in time
-    action: report
-    who: operator recovering from a mistake
-    job: find the exact recovery target (time or LSN) just before the bad change
-    trigger: someone dropped a table an hour ago
-    done: candidate targets are shown from WAL/archive contents with what happened around them, and one can be chosen for restore
-    benchmark:
-      product: pgBackRest
-      does: restores to a point in time from its archive
-      source: docs/research/sources/src-tool-pgbackrest.md
-    edge: the target is derived from what the WAL actually contains, not from the operator's memory (distinct from J-DAT-27 - 28 finds a target, 27 proves the archive is whole)
-    sota:
-      method: a recovery target (date/time or LSN) stops replay at the chosen point; choosing the target is the operator's work
-      source: docs/research/sources/src-pg-pitr.md
-    checks: [C-DAT-28]
   - id: J-TST-28
     domain: testing
     kind: new
@@ -1885,26 +1920,6 @@ jobs:
       method: now() is the transaction start time and transaction_timestamp() is its explicit synonym, so SQL time is set by the transaction and the test must inject a fixed value
       source: docs/research/sources/src-pg-functions-datetime.md
     checks: [C-TST-28]
-  - id: J-DAT-29
-    domain: data
-    kind: new
-    outcome: know the disk budget before it fills
-    action: report
-    who: operator whose disk will not shrink
-    job: find the transaction that blocks vacuum and space reclamation
-    trigger: dead tuples do not go away
-    done: the oldest xmin holder is named with its SQL, age and duration, and the consequence is stated
-    benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: pg_stat_activity shows transactions, and the operator infers who blocks vacuum
-      source: docs/research/sources/src-pg-monitoring-stats.md
-    edge: names the specific backend holding the xmin horizon instead of only reporting bloat (distinct from J-DAT-14 - 29 names who blocks vacuum, 14 reports what is bloated)
-    sota:
-      method: the xmin horizon is held by the oldest active transaction; pg_stat_activity's xact_start and backend_xmin identify it
-      source: docs/research/sources/src-pg-monitoring-stats.md
-    checks: [C-DAT-29]
-
-
   - id: J-TST-29
     domain: testing
     kind: new
@@ -1941,21 +1956,6 @@ jobs:
       method: pgbench with a stated scale, clients and duration, reporting TPS and latency
       source: docs/research/sources/src-pgbench.md
     checks: [C-TST-30]
-  - id: J-DAT-30
-    domain: data
-    kind: improve
-    outcome: move between PostgreSQL versions safely
-    action: recommend
-    who: operator
-    job: upgrade a major version with my data
-    trigger: a new wheel ships a new major
-    done: the upgraded cluster serves the same data (or the run records the unexecuted entry naming PG_OLD_BINDIR)
-    benchmark:
-      product: pg_upgrade
-      does: upgrades with --old-bindir and --new-bindir, requiring both binary trees
-      source: docs/research/sources/src-pg-upgrade.md
-    edge: the wrapper locates both trees, checks the preconditions (checksums, sockets) and verifies the data after (distinct from J-TST-34 - 30 is the upgrade operation itself, 34 tests it from the previous wheel and 17 runs versions side by side)
-    checks: [C-DAT-30]
   - id: J-TST-31
     domain: testing
     kind: new
@@ -1974,21 +1974,6 @@ jobs:
       method: provider-based fake data generation per locale with a fixed seed
       source: docs/research/sources/src-faker.md
     checks: [C-TST-31]
-  - id: J-DAT-31
-    domain: data
-    kind: improve
-    outcome: minimise the chance of corrupting a data directory
-    action: recommend
-    who: operator
-    job: move the data directory to a new path or disk
-    trigger: the install or disk changes
-    done: the cluster runs from the new path with identical content, or a refusal names the stored path it cannot rewrite
-    benchmark:
-      product: PostgreSQL 18.6
-      does: the server reads postmaster.opts and tablespace links from the data dir, so a move must rewrite them by hand
-      source: docs/research/sources/src-pg-ctl.md
-    edge: a pre-move inventory of stored absolute paths and a checked move with a content comparison
-    checks: [C-DAT-31]
   - id: J-TST-33
     domain: testing
     kind: new
@@ -1999,9 +1984,9 @@ jobs:
     trigger: a counter or a booking must be safe under concurrency
     done: two sessions interleave at a controlled point, and exactly one of the conflicting outcomes happens
     benchmark:
-      product: psycopg 3
-      does: opens several connections, the raw material for a concurrency test
-      source: docs/research/sources/src-tool-psycopg.md
+      product: psql
+      does: several sessions are opened by hand
+      source: docs/research/sources/src-pg-transaction-iso.md
     edge: a barrier between the two sessions, not a sleep, and the interleaving is stated in the test (distinct from J-TST-28 - 33 interleaves two connections, 28 pins the clock)
     sota:
       method: two connections with explicit transactions and a synchronization barrier, asserting the isolation outcome (serializable aborts, lock waits)

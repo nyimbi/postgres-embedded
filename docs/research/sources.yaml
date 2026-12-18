@@ -749,6 +749,7 @@ sources:
   - COPY moves data between PostgreSQL tables and files in text, CSV and binary formats, server-side or
     client-side.
   cited_by:
+  - J-DAT-01
   - J-DAT-05
   - J-DAT-20
   - J-DAT-23
@@ -775,7 +776,6 @@ sources:
   - J-EXT-05
   - J-EXT-22
   - J-EXT-23
-  - J-SRV-38
   - J-TST-19
 - id: src-pg-ctl
   title: 'PostgreSQL documentation: pg_ctl'
@@ -1061,8 +1061,7 @@ sources:
   claims:
   - pgstattuple reports the fraction of dead tuples and free space in a table, the measurement a bloat
     report needs.
-  cited_by:
-  - J-DAT-14
+  cited_by: []
 - id: src-pg-pitr
   title: 'PostgreSQL documentation: Continuous Archiving and Point-In-Time Recovery'
   publisher: PostgreSQL Global Development Group
@@ -1936,7 +1935,8 @@ sources:
   used_in: []
   claims:
   - pg_repack removes table and index bloat online, without holding an exclusive lock for the duration.
-  cited_by: []
+  cited_by:
+  - J-DAT-14
 - id: src-tool-pgvectorscale
   title: pgvectorscale README
   publisher: the project's maintainers
@@ -1995,14 +1995,7 @@ sources:
   claims:
   - psycopg is the PostgreSQL driver for Python, with typed cursors, connection pooling and server-side
     cursors.
-  cited_by:
-  - J-DAT-01
-  - J-DAT-05
-  - J-DAT-06
-  - J-DAT-11
-  - J-DAT-12
-  - J-DAT-24
-  - J-TST-33
+  cited_by: []
 - id: src-tool-pytest-leaks
   title: pytest-leaks README
   publisher: the project's maintainers

@@ -120,7 +120,7 @@ Rejected candidates, and why:
 
 ```
 - Parquet export | analogy | rejected | needs a dependency and a format spec not in the sources
-- logical replication subscriber setup | technology push | rejected | a second server is a different product
+- logical replication subscriber setup | technology push | rejected | a subscriber is an independent writable cluster with its own lifecycle, unlike a read-only standby of the same lineage
 - foreign data wrappers | analogy | rejected | no user evidence
 - table-level encryption | regulator | rejected | no archived method
 - automatic VACUUM FULL / repack | inversion | rejected | destructive; pgstattuple is the benchmark for the bloat report; pg_repack removes the bloat it finds
@@ -427,7 +427,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: minimise time to a ready server - measure p95 seconds from call to a connectable URI; postmasters after stop = 0.
   - Acceptance: a server is running, ready, and its URI is returned; stopping it leaves no process behind
   - Edge: the 57-extension set, backup/PITR/upgrade/supervision beyond the ancestor, and a measured readiness contract instead of a documented one
-  - Does not: Not a service manager or an OS process supervisor: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark embedded-postgres (src-embedded-postgres-pypi.md); SOTA n/a; check C-SRV-01.
 
 
@@ -437,7 +437,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: minimise the chance of corrupting a data directory - measure postmasters while two processes hold handles = 1; after the last release = 0.
   - Acceptance: exactly one postmaster exists while any handle is alive, and the last handle stops it
   - Edge: an executed two-process test, stale-handle reaping and shared-memory reaping after the count reaches zero
-  - Does not: Not a service manager or an OS process supervisor: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark pgserver (src-pgserver-pypi.md); SOTA n/a; check C-SRV-02.
 
 
@@ -447,7 +447,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: know why a start failed and what to do - measure share of injected failure classes whose error names phase, cause and next action (target 100%).
   - Acceptance: the error names the phase (initdb, start, readiness), the cause class (permissions, port, stale pid, missing binaries) and the next action
   - Edge: a structured cause taxonomy over the log and process state, proven by injecting each failure (distinct from J-SRV-18 - this job diagnoses a broken install (permissions, missing binaries); J-SRV-18 identifies a blocking resource (lock, pid, port))
-  - Does not: Not a service manager or an OS process supervisor: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark pg_ctl (src-pg-ctl.md); SOTA n/a; check C-SRV-03.
 
 
@@ -457,7 +457,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: test my app against database failures - measure injection points that produce the documented error and recover (target 3 of 3).
   - Acceptance: the server dies at the chosen point (start, mid-query, checkpoint), the app sees the documented error, and recovery succeeds
   - Edge: named injection points tied to the lifecycle (not random kills), a steady-state assertion around each, and a recorded recovery verdict (distinct from J-SRV-24 - 04 injects a failure on purpose, J-SRV-24 reconstructs one after the fact)
-  - Does not: Not a service manager or an OS process supervisor: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark Chaos Toolkit (src-tool-chaostoolkit.md); SOTA src-chaos-principles.md; check C-SRV-04.
 
 
@@ -467,7 +467,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: keep running without a babysitter - measure scrape-parseable metric families exposed (target >= 6).
   - Acceptance: the server exposes counters and gauges (connections, WAL bytes, disk, uptime, checkpoint pressure) at a scrapeable endpoint
   - Edge: an OpenMetrics-compatible exposition with the embedded-server fields as first-class metric names, not a generic exporter bolted on
-  - Does not: Not a service manager or an OS process supervisor: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark postgres_exporter (src-tool-postgres-exporter.md); SOTA src-prometheus-exposition.md; check C-SRV-05.
 
 
@@ -477,7 +477,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: know the disk budget before it fills - measure predicted WAL ceiling vs actual peak error (target <= 10%); warning margin in MB.
   - Acceptance: an advisor reports the checkpoint-based WAL ceiling (max_wal_size), current WAL usage, and a warning with the margin left
   - Edge: predicts from the server's own settings (checkpoint_timeout, max_wal_size) and measured WAL rate rather than a static disk check (distinct from J-SRV-14 - 06 predicts WAL growth from settings, 14 proves the archive is continuous)
-  - Does not: Not a service manager or an OS process supervisor: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark postgres_exporter (src-tool-postgres-exporter.md); SOTA src-pg-wal-config.md; check C-SRV-06.
 
 
@@ -487,7 +487,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: keep running without a babysitter - measure seconds from stop request to server gone; sessions cut before the timeout (target 0).
   - Acceptance: new connections are refused, existing sessions finish (bounded by a timeout), then the server stops
   - Edge: the smart-to-fast sequence as one call, with the wait observed and the escalated mode reported (distinct from J-SRV-23 - 07 drains connections before a stop, 23 keeps the server running)
-  - Does not: Not a service manager or an OS process supervisor: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark pg_ctl (src-pg-ctl.md); SOTA src-pg-shutdown.md; check C-SRV-07.
 
 
@@ -497,7 +497,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: configure access safely - measure unsafe facts reported per unsafe fixture (target 100%).
   - Acceptance: a report names trust-auth exposure, missing password encryption and weak hba rules, with the exact lines
   - Edge: parses the actual hba file and listener state and cross-checks them (a trust rule only matters if the address is reachable) (distinct from J-SRV-27 - 08 audits authentication exposure, 27 sets up access to begin with)
-  - Does not: Not a service manager or an OS process supervisor: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark pg_hba.conf and psql (src-pg-hba.md); SOTA src-pg-auth-password.md; check C-SRV-08.
 
 
@@ -507,7 +507,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: minimise the chance of corrupting a data directory - measure affected indexes named / affected indexes present (target 100%).
   - Acceptance: a check compares the cluster's provider/locale against the current default and names affected indexes before any upgrade
   - Edge: a before-upgrade comparison of the collation actually stored per database against the new default, with EXISTS queries over pg_index using text types (distinct from J-SRV-10 - 09 detects a silent collation hazard, 10 enables a collation feature)
-  - Does not: Not a service manager or an OS process supervisor: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark pg_upgrade (src-pg-upgrade.md); SOTA src-pg-collation.md; check C-SRV-09.
 
 
@@ -517,7 +517,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: get correct rows and types back - measure case-insensitive matches through the collation (target 100%).
   - Acceptance: a nondeterministic collation exists in the database and a query using it matches across case
   - Edge: one call creates the nondeterministic collation and an index, and a test proves the index is used by the query
-  - Does not: Not a service manager or an OS process supervisor: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark PostgreSQL 18.6 (src-pg-collation.md); SOTA src-pg-collation.md; check C-SRV-10.
 
 
@@ -527,7 +527,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: find the blocking query - measure root blocker named correctly in staged lock scenarios (target 100%).
   - Acceptance: a report shows the blocked pid, its wait event, the blocking pid, the lock, and the SQL of both
   - Edge: one call that names the root blocker and shows each participant's SQL, which the function alone does not give (distinct from J-SRV-18 - 12 finds the query blocker, 18 a start blocker)
-  - Does not: Not a service manager or an OS process supervisor: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark psql (src-pg-monitoring-stats.md); SOTA src-pg-locks-view.md; check C-SRV-12.
 
 
@@ -537,7 +537,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: keep running without a babysitter - measure orphan socket dirs found after a kill (target 1 of 1); socket collisions (target 0).
   - Acceptance: each server has its own socket directory; orphaned directories from dead servers are identified and removable
   - Edge: a path-length-safe per-server directory plus ownership detection (both this run's design on top of the documented setting) (distinct from J-SRV-18 - 16 allocates an isolated socket dir, 18 diagnoses a collision)
-  - Does not: Not a service manager or an OS process supervisor: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark PostgreSQL 18.6 (src-pg-runtime-config.md); SOTA src-pg-runtime-config.md; check C-SRV-16.
 
 
@@ -547,7 +547,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: move between PostgreSQL versions safely - measure versions serving simultaneously (target 2); wrong-binary starts refused (target 100%).
   - Acceptance: both versions run from their own binaries, and a planned upgrade path is named with its binaries
   - Edge: per-cluster version detection and a refusal to start a cluster with the wrong binaries (PostgreSQL itself only complains late) (distinct from J-SRV-22 - 17 makes a version move deliberate, 22 bounds connections)
-  - Does not: Not a service manager or an OS process supervisor: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark pg_upgrade (src-pg-upgrade.md); SOTA src-pg-upgrade.md; check C-SRV-17.
 
 
@@ -557,7 +557,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: know why a start failed and what to do - measure blocked-resource classes named correctly across 4 injected cases (target 100%).
   - Acceptance: the report names the blocking resource (stale postmaster.pid, live postmaster, port in use, socket in use) and the exact safe action
   - Edge: distinguishes a stale pid from a live one by probing the process, and a port from a socket, with a decision per case (distinct from J-SRV-12 - 18 explains why a start failed, 12 why a query waits)
-  - Does not: Not a service manager or an OS process supervisor: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark pg_ctl (src-pg-ctl.md); SOTA src-pg-ctl.md; check C-SRV-18.
 
 
@@ -567,7 +567,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: keep running without a babysitter - measure effective value after apply = requested; rollback restores the snapshot byte-identically.
   - Acceptance: the pre-change config is snapshotted, the setting is applied, the effective value is read back, and a failure restores the snapshot
   - Edge: a stored snapshot and automatic rollback on failure (SHOW read-back is PostgreSQL's own), which ALTER SYSTEM does not give
-  - Does not: Not a service manager or an OS process supervisor: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark PostgreSQL 18.6 (src-pg-config-setting.md); SOTA src-pg-config-setting.md; check C-SRV-19.
 
 
@@ -577,7 +577,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: minimise the chance of corrupting a data directory - measure partial-init cases recovered with the action named (target 100%).
   - Acceptance: the next start detects the partial init (no PG_VERSION or a lock without server) and either completes or re-inits, saying which
   - Edge: a completeness test for a cluster directory before trusting it, with an explicit, logged re-init instead of silent deletion (distinct from J-SRV-24 - 20 recovers a half-initialised directory, 24 reports crash recovery)
-  - Does not: Not a service manager or an OS process supervisor: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark pg_ctl (src-pg-ctl.md); SOTA src-paper-crashconsistency.md; check C-SRV-20.
 
 
@@ -587,7 +587,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: minimise time to a ready server - measure replayed start equal to the previous command line (target 100%).
   - Acceptance: the start command, options and data dir are read back from the cluster and replayed, or a refusal explains why they are stale
   - Edge: reads postmaster.opts and validates it against the live cluster before replaying, instead of trusting it blindly (distinct from J-SRV-15 - 21 replays the last start, 15 verifies a backup chain)
-  - Does not: Not a service manager or an OS process supervisor: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark pg_ctl (src-pg-ctl.md); SOTA src-pg-ctl.md; check C-SRV-21.
 
 
@@ -597,7 +597,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: keep running without a babysitter - measure connections refused past the cap with a named error; admin connection still succeeds (target 1).
   - Acceptance: past a configured cap, new connections fail with a named error and the current count, while existing work continues
   - Edge: a named error carrying the current count before the connection is attempted, where the server's own error is generic
-  - Does not: Not a service manager or an OS process supervisor: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark PostgreSQL 18.6 (max_connections) (src-pg-runtime-config.md); SOTA src-pg-runtime-config.md; check C-SRV-22.
 
 
@@ -607,7 +607,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: keep running without a babysitter - measure restarts after kills; seconds for the stop command to end the supervisor (target <= 5).
   - Acceptance: a detached supervisor keeps restarting the postmaster, and a stop command ends it cleanly
   - Edge: zero-configuration single node (Patroni needs a distributed configuration store), with a stop command and a status file (distinct from J-SRV-07 - 23 keeps the server running detached, 07 drains before a stop)
-  - Does not: Not a service manager or an OS process supervisor: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark Patroni (src-tool-patroni.md); SOTA src-pg-error-handling.md; check C-SRV-23.
 
 
@@ -617,7 +617,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: minimise the chance of corrupting a data directory - measure crash cases with recovery reported and the checkpoint named (target 3 of 3).
   - Acceptance: the server starts, recovery is reported (whether it ran, the last checkpoint, the outcome), and a query answers
   - Edge: a recovery verdict read from the log and the server state, not a raw log dump (distinct from J-SRV-20 - 24 reports recovery after a crash, 20 repairs a partial init)
-  - Does not: Not a service manager or an OS process supervisor: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark pg_ctl (src-pg-ctl.md); SOTA src-pg-ctl.md; check C-SRV-24.
 
 
@@ -627,7 +627,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: know the disk budget before it fills - measure days of log retained; segments pruned (measured).
   - Acceptance: rotation and retention are configured, old segments are pruned, and the last N days are readable
   - Edge: a retention policy enforced by the wrapper (it rotates and prunes), with the readable window stated (distinct from J-DAT-16 - 25 bounds the log's disk use, 16 ranks what the log says)
-  - Does not: Not a service manager or an OS process supervisor: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark PostgreSQL 18.6 (src-pg-logging.md); SOTA src-pg-logging.md; check C-SRV-25.
 
 
@@ -637,7 +637,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: configure access safely - measure writes rejected (target 100%); selects succeeding (target 100%).
   - Acceptance: the session rejects writes with the server's own error, while selects work
   - Edge: the mode is enforced at start (default_transaction_read_only) and reported by the server, not a client-side convention (distinct from J-SRV-08 - 26 enforces read-only exploration, 08 audits authentication)
-  - Does not: Not a service manager or an OS process supervisor: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-config-setting.md); SOTA src-pg-config-setting.md; check C-SRV-26.
 
 
@@ -647,7 +647,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: configure access safely - measure role connections succeeding (target 1); hba lines matched (target 1).
   - Acceptance: the role exists, a password is set, an hba line matches its address, and a real connection as that role succeeds
   - Edge: the wrapper writes the hba line and proves it by connecting as the role
-  - Does not: Not a service manager or an OS process supervisor: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark PostgreSQL's own tools (createuser, psql ALTER ROLE, hand-edited pg_hba.conf) (src-pg-hba.md); SOTA n/a; check C-SRV-27.
 
 
@@ -657,7 +657,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: minimise time to a ready server - measure driver forms exercised by the real driver (target 5 of 5).
   - Acceptance: the DSN/URI for each supported driver form is produced and actually used by that driver in a test
   - Edge: every generated form is exercised by the real driver, not only by a string comparison (distinct from J-SRV-16 - 28 builds driver-correct connection strings, 16 isolates the socket those strings reach)
-  - Does not: Not a service manager or an OS process supervisor: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark SQLAlchemy (src-sqlalchemy-engine.md); SOTA src-sqlalchemy-engine.md; check C-SRV-28.
 
 
@@ -667,7 +667,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: minimise time to a ready server - measure unprivileged starts when the default runtime dir is unwritable (target 1); directory reason reported (target 1).
   - Acceptance: a private runtime dir is chosen (or XDG_RUNTIME_DIR honoured), the server starts, and the reason for the directory choice is reported
   - Edge: the directory choice is reported, and a read-only default degrades to a temp dir instead of failing (distinct from J-SRV-03 - 03 explains a failure after it happens, 29 prevents the runtime-dir failure)
-  - Does not: Not a service manager or an OS process supervisor: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark pgserver (src-issues-pgserver.md); SOTA src-issues-pgserver.md; check C-SRV-29.
 
 
@@ -677,7 +677,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: minimise time to a ready server - measure port collisions (target 0); URI port equals the chosen port.
   - Acceptance: a free port is chosen (or the requested one used), reported in the URI, and a collision is explained
   - Edge: the collision explanation names the process holding the port, not just "address in use"
-  - Does not: Not a service manager or an OS process supervisor: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark pgserver (src-issues-pgserver.md); SOTA n/a; check C-SRV-30.
 
 
@@ -687,7 +687,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: minimise time to a ready server - measure preflight items checked (target 5); failing items named (target 100%).
   - Acceptance: one report covers permissions, disk space, shared memory, port and executable bit, and names each failing item
   - Edge: one aggregated report instead of per-error discovery, so a fix cycle is one round
-  - Does not: Not a service manager or an OS process supervisor: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark initdb (PostgreSQL 18.6) (src-pg-initdb.md); SOTA src-pg-initdb.md; check C-SRV-31.
 
 
@@ -697,7 +697,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: configure access safely - measure credential-shaped strings in error and log for a hostile password (target 0).
   - Acceptance: a scan of the error and the server log finds no credential-shaped value, including the DSN
   - Edge: a test with a hostile password that asserts its absence everywhere it could surface (distinct from J-SRV-08 - 32 keeps secrets out of output, 08 audits who may connect)
-  - Does not: Not a service manager or an OS process supervisor: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-ctl.md); SOTA src-pg-auth-password.md; check C-SRV-32.
 
 
@@ -707,7 +707,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: minimise time to a ready server - measure suite pass rate on the newest supported Python (target 100%).
   - Acceptance: the suite passes on the newest supported Python, and requires-python states the range honestly
   - Edge: the CI matrix covers the newest Python, and pyproject's range matches what is tested
-  - Does not: Not a service manager or an OS process supervisor: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark pgserver (src-issues-pgserver.md); SOTA n/a; check C-SRV-33.
 
 
@@ -717,7 +717,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: know why a start failed and what to do - measure platforms classified start or unsupported with the triple named (target 100%).
   - Acceptance: either the server starts, or the error names the platform triple and the supported ones
   - Edge: the platform is checked before initdb, so the error is a platform statement, not a raw command dump
-  - Does not: Not a service manager or an OS process supervisor: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark pgserver (src-issues-pgserver.md); SOTA n/a; check C-SRV-34.
 
 
@@ -727,7 +727,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: know why a start failed and what to do - measure Windows smoke: server starts and a query answers, or an explicit unsupported statement.
   - Acceptance: the wheel starts a server and runs a query, or the error names the platform and what is supported
   - Edge: the platform support is asserted by a smoke test on the wheel, not by a classifier entry
-  - Does not: Not a service manager or an OS process supervisor: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark pytest-postgresql (src-issues-pytest-postgresql.md); SOTA n/a; check C-SRV-35.
 
 
@@ -737,7 +737,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: get correct rows and types back - measure new databases created UTF-8 by default (target 100%); non-ASCII round-trip passes.
   - Acceptance: a new database is UTF-8 unless the caller asks otherwise, and the choice is reported
   - Edge: the encoding is explicit in the create call and tested with non-ASCII data
-  - Does not: Not a service manager or an OS process supervisor: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark pgserver (src-issues-pgserver.md); SOTA n/a; check C-SRV-36.
 
 
@@ -747,41 +747,11 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: minimise time to a ready server - measure warm start p95 in milliseconds versus a cold initdb start in seconds.
   - Acceptance: a cached cluster template is initialised once, cloned per start, and the clone is independent (a write does not leak)
   - Edge: the template is checksum-verified before reuse and invalidated when the binaries change (distinct from J-SRV-01 - 37 clones a pre-initialised cluster, 01 starts from scratch)
-  - Does not: Not a service manager or an OS process supervisor: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark initdb (PostgreSQL 18.6) (src-pg-initdb.md); SOTA src-pg-templatedbs.md; check C-SRV-37.
 
 
-- **J-SRV-38 know the bundled binaries and extension scripts are the versions the package claims**
-  - What it does: know the bundled binaries and extension scripts are the versions the package claims
-  - Kind: new (server). Status: missing today. Action class: report.
-  - Serves: keep extensions working across upgrades - measure keep extensions working across upgrades.
-  - Acceptance: postgres --version, PG_VERSION and every available extension's version are compared with the manifest, and a mismatch is named
-  - Edge: a per-file inventory of the bundled tree against the manifest, not a single version string
-  - Does not: Not a service manager or an OS process supervisor: systemd, compose or Kubernetes own the machine-level process.
-  - Technical: benchmark PostgreSQL 18.6 (src-pg-createextension.md); SOTA src-pg-createextension.md; check C-SRV-38.
-
-
 ### data
-
-
-- **J-SRV-14 know my WAL archive is continuous and readable before I need to restore**
-  - What it does: know my WAL archive is continuous and readable before I need to restore
-  - Kind: new (data). Status: missing today. Action class: report.
-  - Serves: prove a backup restores - measure archive gaps reported (target 0 unexplained); timeline switches listed.
-  - Acceptance: a check walks the archived segments, reports gaps, unreadable segments and timeline switches
-  - Edge: a continuity check across timelines, which a plain file listing cannot do (distinct from J-SRV-06 - 14 checks archived WAL for gaps, 06 predicts WAL volume)
-  - Does not: Not a query engine or an ORM: it runs PostgreSQL's own tools and does not reimplement SQL semantics.
-  - Technical: benchmark pgBackRest (src-tool-pgbackrest.md); SOTA src-pg-pitr.md; check C-SRV-14.
-
-
-- **J-SRV-15 take an incremental backup and know the chain restores**
-  - What it does: take an incremental backup and know the chain restores
-  - Kind: new (data). Status: missing today. Action class: recommend.
-  - Serves: prove a backup restores - measure combined restore answers after N incrementals (target 1 chain); restore time in seconds.
-  - Acceptance: an incremental backup is taken, the chain is combined, and a restore of the combined backup answers
-  - Edge: the chain is tracked and verified as a whole (summaries present, checksum state constant), not just each piece (distinct from J-SRV-21 - 15 verifies a backup chain, 21 replays a start command)
-  - Does not: Not a query engine or an ORM: it runs PostgreSQL's own tools and does not reimplement SQL semantics.
-  - Technical: benchmark pgBackRest (src-tool-pgbackrest.md); SOTA src-pg-basebackup.md; check C-SRV-15.
 
 
 - **J-DAT-01 run SQL and get rows back with the right types**
@@ -791,7 +761,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Acceptance: rows come back as dicts; a type without a JSON cast fails with a named error, never a traceback
   - Edge: rows() returns structured dicts via json_agg, with a typed fallback for types JSON cannot carry (distinct from J-DAT-05 - 01 is the ordinary row path, 05 is the typed fallback for unsupported column types)
   - Does not: Not a query engine or an ORM: it runs PostgreSQL's own tools and does not reimplement SQL semantics.
-  - Technical: benchmark psycopg 3 (src-tool-psycopg.md); SOTA n/a; check C-DAT-01.
+  - Technical: benchmark psql (src-pg-copy.md); SOTA n/a; check C-DAT-01.
 
 
 - **J-DAT-02 dump and restore a database without surprises**
@@ -831,7 +801,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Acceptance: the value comes back typed (text or binary decoded), or a named UnsupportedTypeError says which type and what to use instead
   - Edge: a typed fallback path chosen from the cursor description, not a global switch (distinct from J-DAT-23 - 05 reads result types, 23 writes an export format)
   - Does not: Not a query engine or an ORM: it runs PostgreSQL's own tools and does not reimplement SQL semantics.
-  - Technical: benchmark psycopg 3 (src-tool-psycopg.md); SOTA src-pg-copy.md; check C-DAT-05.
+  - Technical: benchmark psql (src-pg-copy.md); SOTA src-pg-copy.md; check C-DAT-05.
 
 
 - **J-DAT-06 stream a huge result without holding it in memory**
@@ -841,7 +811,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Acceptance: rows arrive in bounded chunks and memory stays flat
   - Edge: a chunked iterator on the Server API with the cursor closed on error (distinct from J-DAT-05 - 06 streams a large result, 05 types a result)
   - Does not: Not a query engine or an ORM: it runs PostgreSQL's own tools and does not reimplement SQL semantics.
-  - Technical: benchmark psycopg 3 (src-tool-psycopg.md); SOTA src-pg-declare.md; check C-DAT-06.
+  - Technical: benchmark psql (src-pg-declare.md); SOTA src-pg-declare.md; check C-DAT-06.
 
 
 - **J-DAT-07 dump and restore in parallel**
@@ -891,7 +861,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Acceptance: the transaction is retried with backoff up to a bound, and the final outcome is reported
   - Edge: retries only the documented serialization SQLSTATE, never general errors, with a bounded attempt count (distinct from J-DAT-24 - 11 retries a serialization failure, 24 rolls back part of one transaction)
   - Does not: Not a query engine or an ORM: it runs PostgreSQL's own tools and does not reimplement SQL semantics.
-  - Technical: benchmark psycopg 3 (src-tool-psycopg.md); SOTA src-pg-transaction-iso.md; check C-DAT-11.
+  - Technical: benchmark psql (src-pg-transaction-iso.md); SOTA src-pg-transaction-iso.md; check C-DAT-11.
 
 
 - **J-DAT-12 take a named lock that my database releases for me**
@@ -901,7 +871,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Acceptance: a named advisory lock is held for the transaction or session and released on exit
   - Edge: context-manager scoping with the key namespace documented, and the lock level (shared/exclusive, session/transaction) chosen explicitly (distinct from J-DAT-13 - 12 takes a named lock, 13 filters rows by role)
   - Does not: Not a query engine or an ORM: it runs PostgreSQL's own tools and does not reimplement SQL semantics.
-  - Technical: benchmark psycopg 3 (src-tool-psycopg.md); SOTA src-pg-advisory-lock.md; check C-DAT-12.
+  - Technical: benchmark psql (src-pg-advisory-lock.md); SOTA src-pg-advisory-lock.md; check C-DAT-12.
 
 
 - **J-DAT-13 restrict rows by role without hand-writing every WHERE clause**
@@ -914,6 +884,16 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Technical: benchmark PostgreSQL row security (src-pg-rls.md); SOTA src-pg-rls.md; check C-DAT-13.
 
 
+- **J-SRV-14 know my WAL archive is continuous and readable before I need to restore**
+  - What it does: know my WAL archive is continuous and readable before I need to restore
+  - Kind: new (data). Status: missing today. Action class: report.
+  - Serves: prove a backup restores - measure archive gaps reported (target 0 unexplained); timeline switches listed.
+  - Acceptance: a check walks the archived segments, reports gaps, unreadable segments and timeline switches
+  - Edge: a continuity check across timelines, which a plain file listing cannot do (distinct from J-SRV-06 - 14 checks archived WAL for gaps, 06 predicts WAL volume)
+  - Does not: Not a query engine or an ORM: it runs PostgreSQL's own tools and does not reimplement SQL semantics.
+  - Technical: benchmark pgBackRest (src-tool-pgbackrest.md); SOTA src-pg-pitr.md; check C-SRV-14.
+
+
 - **J-DAT-14 know which tables are bloating and what to do**
   - What it does: know which tables are bloating and what to do
   - Kind: new (data). Status: missing today. Action class: act.
@@ -921,7 +901,17 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Acceptance: a report lists dead tuples, last autovacuum, wraparound risk and the recommended action per table, and can run the action on request
   - Edge: ranks by cost-recovery, names the action (vacuum, analyze, reindex) and explains it (distinct from J-DAT-29 - 14 ranks bloat, 29 finds the transaction blocking its reclamation)
   - Does not: Not a query engine or an ORM: it runs PostgreSQL's own tools and does not reimplement SQL semantics.
-  - Technical: benchmark pgstattuple (src-pg-pgstattuple.md); SOTA src-pg-vacuum.md; check C-DAT-14.
+  - Technical: benchmark pg_repack (src-tool-pgrepack.md); SOTA src-pg-vacuum.md; check C-DAT-14.
+
+
+- **J-SRV-15 take an incremental backup and know the chain restores**
+  - What it does: take an incremental backup and know the chain restores
+  - Kind: new (data). Status: missing today. Action class: recommend.
+  - Serves: prove a backup restores - measure combined restore answers after N incrementals (target 1 chain); restore time in seconds.
+  - Acceptance: an incremental backup is taken, the chain is combined, and a restore of the combined backup answers
+  - Edge: the chain is tracked and verified as a whole (summaries present, checksum state constant), not just each piece (distinct from J-SRV-21 - 15 verifies a backup chain, 21 replays a start command)
+  - Does not: Not a query engine or an ORM: it runs PostgreSQL's own tools and does not reimplement SQL semantics.
+  - Technical: benchmark pgBackRest (src-tool-pgbackrest.md); SOTA src-pg-basebackup.md; check C-SRV-15.
 
 
 - **J-DAT-15 catch a query plan regression before it hurts**
@@ -1021,7 +1011,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Acceptance: a savepoint rolls back the inner part and the outer transaction commits
   - Edge: a context manager that emits SAVEPOINT / ROLLBACK TO / RELEASE and keeps the outer transaction alive (distinct from J-DAT-11 - 24 nests inside a transaction, 11 retries a whole one)
   - Does not: Not a query engine or an ORM: it runs PostgreSQL's own tools and does not reimplement SQL semantics.
-  - Technical: benchmark psycopg 3 (src-tool-psycopg.md); SOTA src-pg-savepoint.md; check C-DAT-24.
+  - Technical: benchmark psql (src-pg-savepoint.md); SOTA src-pg-savepoint.md; check C-DAT-24.
 
 
 - **J-DAT-25 consume database changes as a stream instead of polling**
@@ -1547,7 +1537,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Acceptance: two sessions interleave at a controlled point, and exactly one of the conflicting outcomes happens
   - Edge: a barrier between the two sessions, not a sleep, and the interleaving is stated in the test (distinct from J-TST-28 - 33 interleaves two connections, 28 pins the clock)
   - Does not: Not a test framework: it provides the database and fixtures, not assertions or runners.
-  - Technical: benchmark psycopg 3 (src-tool-psycopg.md); SOTA src-pg-transaction-iso.md; check C-TST-33.
+  - Technical: benchmark psql (src-pg-transaction-iso.md); SOTA src-pg-transaction-iso.md; check C-TST-33.
 
 
 - **J-TST-34 prove an upgrade from the previous wheel keeps a user's data and tests green**
