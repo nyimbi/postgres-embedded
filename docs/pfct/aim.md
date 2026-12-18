@@ -36,6 +36,12 @@ themselves, and an agent-facing surface that an AI assistant can use safely.
 4. **Safe for agents.** A bounded tool surface for an agent acting for a user, with authority
    visible per tool.
 
+## Ideal Final Result
+
+The IFR is the end state where the problem removes itself: the database needs no installation, no configuration, no management and no waiting, because it is simply present in the application, and a failure either cannot happen or explains and repairs itself.
+
+Concretely: `pip install` is the whole setup; `get_server()` returns a ready server in the time it takes to open a file; every extension is available without a build; backups cannot be unusable because a restore runs before they count; an upgrade cannot lose data because it verifies; a crash leaves nothing to clean by hand; and an agent can act through a bounded, audited surface. No competitor approaches this today (no embedded product documents restore-proven backups, PITR, upgrades or supervision), which is why the run aims here rather than at parity.
+
 ## What "better" means
 
 North star: database-backed jobs completed inside the user's own process, with no external

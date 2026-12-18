@@ -174,22 +174,6 @@ jobs:
       method: a nondeterministic collation (ICU, deterministic = false) gives case/accent-insensitive comparison at the collation layer
       source: docs/research/sources/src-pg-collation.md
     checks: [C-SRV-10]
-  - id: J-SRV-11
-    domain: server
-    kind: new
-    who: developer using an AI agent against the database
-    job: let an agent discover and call what the database can do, safely
-    trigger: an agent is connected to this server
-    done: an MCP server exposes bounded tools (query read-only, describe schema, take a backup) with the authority rules visible to the agent
-    benchmark:
-      product: an agent shelling out to psql
-      does: the agent runs psql commands directly, with no discovery of what exists and no per-tool guardrails
-      source: docs/research/sources/src-mcp-spec.md
-    edge: DB-specific tools with per-tool authority (read-only by default), not a generic shell tool
-    sota:
-      method: the Model Context Protocol server feature set (resources, prompts, tools) over a documented transport
-      source: docs/research/sources/src-mcp-spec.md
-    checks: [C-SRV-11]
   - id: J-SRV-12
     domain: server
     kind: new
@@ -429,6 +413,22 @@ jobs:
     edge: the wrapper writes the hba line and proves it by connecting as the role
     checks: [C-SRV-27]
 
+  - id: J-SRV-28
+    domain: server
+    kind: new
+    who: developer wiring a driver or ORM
+    job: get a connection string that is correct for my driver, not just for psql
+    trigger: the app connects with psycopg, SQLAlchemy or libpq
+    done: the DSN/URI for each supported driver form is produced and actually used by that driver in a test
+    benchmark:
+      product: SQLAlchemy
+      does: documents the URL forms it accepts, which the user must assemble correctly by hand
+      source: docs/research/sources/src-sqlalchemy-engine.md
+    edge: every generated form is exercised by the real driver, not only by a string comparison
+    sota:
+      method: SQLAlchemy engines are created from a URL, and the URL grammar differs by driver (socket host query parameter vs TCP host and port)
+      source: docs/research/sources/src-sqlalchemy-engine.md
+    checks: [C-SRV-28]
   # -------------------------------------------------------------------- data
   - id: J-DAT-01
     domain: data
@@ -1388,38 +1388,6 @@ jobs:
       method: pytest-snapshot compares and accepts snapshots; normalizing nondeterminism is this run's design
       source: docs/research/sources/src-pytest-snapshot.md
     checks: [C-TST-16]
-  - id: J-TST-17
-    domain: testing
-    kind: new
-    who: developer maintaining a large conftest
-    job: know my fixtures are wired correctly before the suite runs
-    trigger: conftest changes
-    done: a graph of fixture dependencies is validated (no cycles, no unused fixtures, no missing ones)
-    benchmark:
-      product: pytest
-      does: pytest resolves fixtures by name at collection
-      source: docs/research/sources/src-pytest-fixtures.md
-    edge: a static check at collection time, naming the unused fixture (dead code) as well as the broken one
-    sota:
-      method: pytest resolves fixtures by name at collection; validating the dependency graph from the collected definitions is this run's design
-      source: docs/research/sources/src-pytest-fixtures.md
-    checks: [C-TST-17]
-  - id: J-TST-18
-    domain: testing
-    kind: new
-    who: developer whose tests call the network
-    job: fail a test that touches the network unexpectedly
-    trigger: a test runs offline or must not call out
-    done: any socket to a non-local address raises with the test name and destination
-    benchmark:
-      product: pytest
-      does: a socket-disabling fixture (pytest-socket) configured to allow loopback, so the database socket still works
-      source: docs/research/sources/src-pytest-fixtures.md
-    edge: an opt-in fixture that blocks egress but allows loopback (the database socket), so the database still works
-    sota:
-      method: a socket-disabling fixture (pytest-socket) configured to allow loopback, so the database socket still works
-      source: docs/research/sources/src-pytest-socket.md
-    checks: [C-TST-18]
   - id: J-TST-19
     domain: testing
     kind: improve
@@ -1720,6 +1688,38 @@ jobs:
       source: docs/research/sources/src-pg-ctl.md
     edge: a pre-move inventory of stored absolute paths and a checked move with a content comparison
     checks: [C-DAT-31]
+  - id: J-TST-34
+    domain: testing
+    kind: new
+    who: maintainer of the wheel
+    job: prove an upgrade from the previous wheel keeps a user's data and tests green
+    trigger: a new wheel is released
+    done: a cluster created by the old version is upgraded, the suite runs against it, and the data matches
+    benchmark:
+      product: pg_upgrade
+      does: upgrades between binary trees, which the user must stage
+      source: docs/research/sources/src-pg-upgrade.md
+    edge: the old wheel is installed from a release, not from the source tree, so the test exercises the real upgrade path
+    sota:
+      method: pg_upgrade with both bindirs present, followed by running the application's suite against the upgraded cluster
+      source: docs/research/sources/src-pg-upgrade.md
+    checks: [C-TST-34]
+  - id: J-TST-35
+    domain: testing
+    kind: new
+    who: operator running many tests
+    job: know the plugin does not leak processes, file descriptors or shared memory over a long run
+    trigger: hundreds of server start/stop cycles
+    done: fd counts, process counts and SysV segment counts before and after a soak stay flat
+    benchmark:
+      product: pgbench
+      does: generates a sustained database load, the closest thing to a soak driver
+      source: docs/research/sources/src-pgbench.md
+    edge: the resources are counted across cycles, with the postmaster count asserted after each
+    sota:
+      method: a sustained workload (pgbench) during repeated start/stop cycles, with process, fd and shared-memory counts sampled
+      source: docs/research/sources/src-pgbench.md
+    checks: [C-TST-35]
 
 architecture:
   layers: [facade (__init__), runtime (postgres_server), shared kernel (_commands, errors, utils), feature modules (extensions, vector, graph, text, web, doctor, build), interfaces (__main__, pytest_plugin)]
@@ -1729,6 +1729,22 @@ architecture:
     extension catalogue: src/postgres_embedded/extensions.py
     public API: src/postgres_embedded/__init__.py
     test contract: src/postgres_embedded/pytest_plugin.py
+    pytest fixtures and options: src/postgres_embedded/pytest_plugin.py
+    test helpers and seeding: tests/conftest.py
+  runtime_split_plan:
+    order: [server_config.py, server_diagnostics.py, server_auth.py, server_backup.py, server_disk.py, server_locale.py, server_metrics.py, server_versions.py, server_faults.py, mcp_server.py]
+    moves:
+      - {from: postgres_server.py, to: server_config.py, content: reconfigure, effective-value read-back, snapshot/rollback, read-only mode}
+      - {from: postgres_server.py, to: server_diagnostics.py, content: health, info, metrics, log parsing, lock and connection forensics, start-failure forensics, crash-recovery verdict}
+      - {from: postgres_server.py, to: server_auth.py, content: create_user, set_password, hba lines, auth hardening}
+      - {from: postgres_server.py, to: server_backup.py, content: backup, verify, basebackup, archive, restore_to_point, upgrade and its checks}
+      - {from: postgres_server.py, to: server_disk.py, content: check_disk, WAL budget}
+      - {from: postgres_server.py, to: server_locale.py, content: collation detection and nondeterministic collations}
+      - {from: postgres_server.py, to: server_metrics.py, content: metrics exposition}
+      - {from: postgres_server.py, to: server_versions.py, content: per-cluster version detection, multi-version starts}
+      - {from: postgres_server.py, to: server_faults.py, content: fault injection}
+      - {from: postgres_server.py, to: mcp_server.py, content: the bounded agent tool surface}
+    acceptance: each move is behaviour-preserving; the gate output and the full test suite are identical before and after; one module per commit; postgres_server.py ends at lifecycle only and below 800 lines
   rules:
     - the facade re-exports; it holds no logic
     - feature modules may import the runtime and the kernel, never the facade

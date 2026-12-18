@@ -121,6 +121,8 @@ Orphan affordances: none found in the documented surface. The CLI's `--follow-lo
 
 **What it does.** `get_server()` initialises a cluster in a temp dir (or a given `pgdata`), starts it, and returns a handle with a URI. One shared server per process by default; handles are refcounted across processes; `cleanup_mode` decides whether the data dir survives.
 
+**Does not.** Install or manage a system PostgreSQL, run as a service manager (systemd/compose), or provide TLS in this build.
+
 **Status.** Works per README and code. **This run:** improve (measure startup, prove multi-process safety, prove crash recovery).
 
 **Serves.** Outcomes "minimise setup time", "minimise the chance of corrupting a data directory". Evidence: README lifecycle section; HANDOFF tradeoff 8.
@@ -134,6 +136,8 @@ Orphan affordances: none found in the documented surface. The CLI's `--follow-lo
 ### Query, dump and restore (J-DAT-01, J-DAT-02, J-DAT-03, J-DAT-06)
 
 **What it does.** `rows()` runs `psql` with JSON aggregation; `execute()`/`transaction()` use one cached DBAPI connection; dump/restore helpers wrap the PostgreSQL tools; `backup()` plus `verify_backup()` prove a backup; databases can be created and branched.
+
+**Does not.** Replace a driver for high-throughput OLTP, guarantee JSON for types without a JSON cast (it names the type instead), or encrypt backups at rest by itself.
 
 **Status.** Works per README and code. **This run:** improve (error surfaces, JSON-cast limits, backup restore executed in a test).
 
@@ -149,6 +153,8 @@ Orphan affordances: none found in the documented surface. The CLI's `--follow-lo
 
 **What it does.** `archive_to()` enables WAL archiving (ALTER SYSTEM + restart), `basebackup()` takes a base backup, `restore_to_point()` replays to a target; `upgrade()` runs `pg_upgrade` against an old bindir.
 
+**Does not.** Run on Windows where the archive commands are POSIX-tested only, choose a retention policy for the operator, or promise zero downtime during a major upgrade.
+
 **Status.** Partial: PITR is POSIX-tested only; the upgrade test skips without `PG_OLD_BINDIR` (HANDOFF).
 
 **This run:** improve (Windows story recorded where users read it; a bundled old version for the upgrade test if feasible).
@@ -161,6 +167,8 @@ Orphan affordances: none found in the documented surface. The CLI's `--follow-lo
 
 **What it does.** Lists and enables the 57-extension set; vector store and hybrid search over pgvector; AGE graph helpers; pg_cron scheduling; chunking and web fetch for text.
 
+**Does not.** Build new extensions against the wheel automatically, repair a pruned update path, or guarantee every extension works on every platform.
+
 **Status.** Works per README and code. **This run:** improve (per-extension upgrade paths after a wheel upgrade, vector query correctness at scale).
 
 **Serves.** Outcomes "minimise time to a Postgres feature", "maximise the fraction of the stack one process carries". Evidence: README Extensions, Vector search documents and graphs; HANDOFF open item on `ALTER EXTENSION ... UPDATE`.
@@ -171,6 +179,8 @@ Orphan affordances: none found in the documented surface. The CLI's `--follow-lo
 
 **What it does.** Registers `pg`, `pg_uri`, `pg_database`, `pg_conn` fixtures and CLI options through the `pytest11` entry point.
 
+**Does not.** Provide an xdist-safe server today (J-TST-04 is the target), a Django database router, or an async fixture.
+
 **Status.** Works per README and code; parallel runs (xdist) are an open item.
 
 **This run:** improve (an xdist contract test under `-n 2`, or a recorded unexecuted entry).
@@ -180,6 +190,8 @@ Orphan affordances: none found in the documented surface. The CLI's `--follow-lo
 **Success.** `pytest -n 2` with two workers passes without collisions.
 
 ## Out of scope for this run
+
+- **MCP agent surface, fixture-graph validation, offline test mode.** Considered as new capabilities and dropped from this run: no user evidence shows the pain (the foundation reviewer named them as cleverness), so they wait for evidence rather than shipping on plausibility.
 
 - **PyPI publication.** An owner action (needs a trusted publisher registered on pypi.org). Recorded in the run report, not done here.
 - **musllinux wheels.** A second toolchain for GEOS/PROJ/AGE, a packaging project rather than a capability.
