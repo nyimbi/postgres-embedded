@@ -17,7 +17,7 @@ pain:
   who: developers and data engineers who need a real PostgreSQL inside their own process, and the teams whose CI runs depend on it
   moment: a test suite or desktop app needs a real planner, real extensions and real auth, and the machine has no server, no root and no Docker
   cost: unknown in money (no archived measurement); the documented cost is setup failure or a fallback to SQLite/mocks, which loses exactly the behaviour under test
-  in_their_words: "I'm running into an issue where pgserver fails to start for unprivileged users on RHEL 9. (pgserver user, issue #5; the generalization beyond that platform is this run's inference, not the user's words)"
+  in_their_words: "I'm running into an issue where pgserver fails to start for unprivileged users on RHEL 9. (pgserver user, issue #5) and 'Hello! Would it be possible to run pgserver with Python 3.13?' (issue #7); the generalization beyond those platforms is this run's inference, not the users' words"
   evidence: docs/research/sources/src-issues-pgserver.md
 
 domain_rationale:
@@ -267,7 +267,7 @@ jobs:
     done: each server has its own socket directory; orphaned directories from dead servers are identified and removable
     benchmark:
       product: PostgreSQL 18.6
-      does: unix_socket_directories is set by hand and orphans are deleted by hand
+      does: unix_socket_directories is a server setting; nothing tracks which directory belongs to a live server
       source: docs/research/sources/src-pg-runtime-config.md
     edge: a path-length-safe per-server directory plus ownership detection (both this run's design on top of the documented setting) (distinct from J-SRV-18 - 16 allocates an isolated socket dir, 18 diagnoses a collision)
     sota:
@@ -308,7 +308,7 @@ jobs:
       source: docs/research/sources/src-pg-ctl.md
     edge: distinguishes a stale pid from a live one by probing the process, and a port from a socket, with a decision per case (distinct from J-SRV-12 - 18 explains why a start failed, 12 why a query waits)
     sota:
-      method: pg_ctl status and the postmaster.pid contents (pid, data dir, port, socket dir, start time) are the authoritative state
+      method: pg_ctl reports the server's status from the data directory; the pid file and the socket or port state are what a failed start leaves behind
       source: docs/research/sources/src-pg-ctl.md
     checks: [C-SRV-18]
   - id: J-SRV-19
@@ -398,8 +398,8 @@ jobs:
       source: docs/research/sources/src-tool-patroni.md
     edge: zero-configuration single node (Patroni needs a distributed configuration store), with a stop command and a status file (distinct from J-SRV-07 - 23 keeps the server running detached, 07 drains before a stop)
     sota:
-      method: pg_ctl starts and stops the server as a background process.
-      source: docs/research/sources/src-pg-ctl.md
+      method: restart_after_crash makes the postmaster restart after a backend crash, which covers crashes inside the process; a supervisor is needed when the postmaster itself exits
+      source: docs/research/sources/src-pg-error-handling.md
     checks: [C-SRV-23]
 
   - id: J-SRV-24
@@ -538,7 +538,7 @@ jobs:
     outcome: minimise time to a ready server
     action: report
     sota:
-      method: check the environment's preconditions and report every failing item at once, as a preflight does before the server is initialized
+      method: pg_ctl starts, stops and reports the status of a server, failing on the first error it meets
       source: docs/research/sources/src-pg-ctl.md
     checks: [C-SRV-31]
   - id: J-SRV-32
@@ -1161,7 +1161,7 @@ jobs:
     edge: separates "building" from "waiting on a lock" from "idle" using server state (distinct from J-EXT-06 - 07 monitors the build, 06 chooses the index)
     sota:
       method: pg_stat_progress_create_index exposes the build phase and tuples done; pg_stat_activity shows lock waits
-      source: docs/research/sources/src-vec-pgvector.md
+      source: docs/research/sources/src-pg-monitoring-stats.md
     checks: [C-EXT-07]
   - id: J-EXT-08
     domain: extensions
@@ -1571,7 +1571,7 @@ jobs:
       source: docs/research/sources/src-fastapi-testing.md
     edge: a real database behind the override (not a mock), cleaned per test
     sota:
-      method: TestClient exercises the app's routes in-process, with dependencies replaced in the test
+      method: TestClient sends requests to the app in-process, so a test asserts the HTTP response
       source: docs/research/sources/src-fastapi-testing.md
     checks: [C-TST-09]
   - id: J-TST-12
@@ -2065,8 +2065,7 @@ architecture:
     bundled binary resolution: src/postgres_embedded/_commands.py
     extension catalogue: src/postgres_embedded/extensions.py
     public API: src/postgres_embedded/__init__.py
-    test contract: src/postgres_embedded/pytest_plugin.py
-    pytest fixtures and options: src/postgres_embedded/pytest_plugin.py
+    test contract (fixtures and options): src/postgres_embedded/pytest_plugin.py
     test helpers and seeding: tests/conftest.py
     data helpers (typed results, streaming, CSV, retention): src/postgres_embedded/server_data.py
     change-data-capture consumer: src/postgres_embedded/server_cdc.py
@@ -2090,7 +2089,9 @@ architecture:
       - {from: postgres_server.py, to: server_recovery.py, content: restore_to_point, recovery target, warm standby}
       - {from: postgres_server.py, to: server_upgrade.py, content: upgrade and its checks}
       - {from: postgres_server.py, to: server_cdc.py, content: logical decoding consumer}
-      - {from: postgres_server.py, to: server_data.py, content: typed results, streaming cursors, CSV import and export}
+      - {from: postgres_server.py, to: server_data.py, content: typed results, streaming cursors, CSV import and export, serialization retry, advisory locks, retention}
+      - {from: postgres_server.py, to: server_diagnostics.py, content: checksums, amcheck, bloat and slow-log ranking}
+      - {from: postgres_server.py, to: server_auth.py, content: row security}
       - {from: postgres_server.py, to: server_disk.py, content: check_disk, WAL budget}
       - {from: postgres_server.py, to: server_locale.py, content: collation detection and nondeterministic collations}
       - {from: postgres_server.py, to: server_metrics.py, content: metrics exposition}

@@ -2,144 +2,124 @@
 # Verdicts are judgements, so each carries its reasoning.
 
 foundation:
-  reviewer: fresh foundation reviewer (SubQ Savant 1.4 Free), given target.yaml, catalog.md, aim.md, docs/research and the repository, plus the owner's judgement file
+  reviewer: fresh foundation reviewer (SubQ Savant 1.4 Free), given target.yaml, catalog.md, aim.md, docs/research and the repository, plus the owner's judgement file; none of the target was written by this reviewer
   date: 2026-12-18
   verdict: not yet
   why: |
-    I judged the current tree, not the revision notes. I read target.yaml end
-    to end (2,146 lines), catalog.md, aim.md, the owner's judgement file and the
-    review schema; parsed target.yaml and sources.yaml (97 entries) to compare
-    jobs, domains, kinds, sota blocks, checks and cited_by against the actual
-    citations; and opened the extracts behind the claims I doubted
-    (src-pg-ctl, src-pg-logging, src-pg-advisory-lock, src-cron-pgcron,
-    src-pg-functions-datetime, src-pg-amcheck, src-fastapi-testing,
-    src-vec-pgvector, src-pg-wal-config, src-pg-runtime-config, src-pg-pitr,
-    src-pg-collation, src-pg-shutdown, src-pg-upgrade, src-pg-basebackup,
-    src-freezegun), plus findings.yaml, HANDOFF.md and the competitive
-    synthesis. I did not read all 97 extracts end to end and say so rather than
-    imply more. An independent web search was attempted twice (embedded
-    PostgreSQL alternatives; PostgreSQL fault injection) and returned only
-    Wikipedia/MDN noise, so my benchmark judgements rest on the archived corpus
-    and internal consistency, not on an outside hunt.
+    I judged the current tree, not the revision notes. I read target.yaml end to
+    end (2,151 lines), catalog.md end to end, aim.md, the owner's judgement file
+    and the review schema; parsed target.yaml and sources.yaml to compare jobs,
+    domains, kinds, sota blocks, checks and cited_by against the actual
+    citations; and opened the extracts behind every claim I doubted
+    (src-cron-pgcron, src-pg-ctl, src-pg-logging, src-pg-amcheck, src-pg-pitr,
+    src-vec-pgvector, src-pg-functions-datetime, src-fastapi-testing,
+    src-pg-wal-config, src-issues-pgserver), falling back to the stored markdown
+    under sources/md/ when an extract was silent. I did not read all 97 extracts
+    end to end and say so rather than imply more. An outside web search for a
+    stronger embedded-PostgreSQL benchmark returned only MDN/Wikipedia noise, so
+    my benchmark judgements rest on the archived corpus and internal
+    consistency, not on an outside hunt.
 
-    What holds. The form is complete: 115 jobs in four domains (server 32, data
-    33, extensions 22, testing 28), each with a domain, kind, actor, job,
-    trigger, done-state, benchmark, edge, outcome, action and one unique check;
-    new jobs per domain are 20/22/20/20, so every domain clears the 20 floor
-    exactly or with margin; all 82 new jobs carry a sota block and a
-    distinctness clause; every cited source is registered. The 24 templated
-    feature measures are genuinely gone: parsing the catalog table, no Measure
-    cell is now identical to its Outcome or its Target (it was 24 of 115). In
-    target.yaml J-SRV-04's sibling now names J-SRV-24, J-SRV-16 and J-SRV-31
-    label their design halves, and three as-is rows carry related/gap
-    qualifiers. The direction is right and the domain cut is right: the four
-    domains are areas a user experiences, none reaches 20 by splitting one
-    capability, and I could not name a padding capability; the thinnest are
-    J-EXT-05 and J-EXT-20, which need user evidence but are not duplicates. The
-    aim has a real IFR, the north star measures user value, and assumptions
-    A1-A4 each carry a test.
+    What holds. The form is complete and mechanically clean: 115 jobs in four
+    domains (server 32, data 33, extensions 22, testing 28), 82 new at
+    20/22/20/20 per domain, every new job carrying a sota block, no duplicate
+    job/done/edge text, one unique check each, every cited source registered,
+    and cited_by now exactly matching the citations (0 mismatches across 97
+    sources; 77 cited). Several earlier repairs are real: J-EXT-17's benchmark
+    now states pg_cron's queueing and src-cron-pgcron Passage 1 contains that
+    sentence verbatim; src-pg-advisory-lock is no longer cited by it; J-TST-38's
+    sota no longer claims pg_current_wal_lsn from a source without it; the
+    logging_collector, bt_index_parent_check and restore_command passages are now
+    in their extracts; catalog.md's feature entries are regenerated from
+    target.yaml, the jobs table and measures.yaml (now named at line 295), and
+    the benchmark-product drift for J-SRV-16/19/25, J-DAT-04/31 and the
+    J-SRV-04 sibling text is gone. The domain cut is right - each domain is an
+    area a user experiences, each clears 20 step-distinct new capabilities, and
+    I could not name a padding capability. The aim has a real IFR and a
+    value-measuring north star, and the pgserver issue set is used across jobs
+    (J-SRV-29/30/33/34/36, J-SRV-35 via pytest-postgresql #1437).
 
     What must change before this is sound.
 
-    1. Catalog drift: catalog.md was not regenerated from target.yaml, so the
-       two documents still disagree about the same jobs. J-EXT-17's catalog
-       acceptance (line 1046) says "the second run skips with a recorded
-       reason" while target.yaml says "a delayed run is reported with its
-       reason", and its catalog benchmark (line 1048) is pg_cron /
-       src-cron-pgcron while target.yaml cites src-pg-advisory-lock. J-TST-28's
-       catalog acceptance (line 1267) still requires "the server's and the
-       client's notion of now are frozen", which target.yaml correctly
-       abandoned, and its catalog SOTA (line 1269) is src-freezegun while
-       target.yaml cites src-pg-functions-datetime. J-SRV-04's catalog edge
-       (line 335) still says "25 reconstructs one after the fact" where
-       target.yaml says J-SRV-24. Benchmark products also differ for J-SRV-16,
-       J-SRV-19 (catalog "psql"), J-SRV-25, J-DAT-04 (catalog "PostgreSQL's
-       Windows tooling (cmd.exe archive_command)") and J-DAT-31. Regenerate the
-       catalog from the target rather than patching rows. Minor in the same
-       area: the catalog's A- rows still share one Measure across different
-       target jobs (A-SRV-04/05/06, A-SRV-02/A-DAT-07, A-DAT-02/A-DAT-06,
-       A-EXT-01/04, A-EXT-02/03); measures.yaml overrides them but neither
-       catalog.md nor target.yaml points to that file.
+    1. J-EXT-07's sota (target.yaml:1162-1164; catalog.md:952-958) says
+       pg_stat_activity shows lock waits and cites src-vec-pgvector.md, which
+       mentions pg_stat_activity zero times in the extract and in the stored
+       markdown. Cite src-pg-monitoring-stats.md for that half, or drop it; keep
+       the pg_stat_progress_create_index half, which the pgvector README does
+       document (md lines 299-301, 385-387).
 
-    2. J-EXT-17's benchmark claim is still not in its source. target.yaml says
-       "pg_try_advisory_lock at the start of the job body makes a second
-       invocation skip", citing src-pg-advisory-lock.md; no archived extract
-       contains pg_try_advisory_lock (0 hits across all 97), and that extract
-       documents only session- versus transaction-level advisory locks.
-       pg_cron's own extract says a second instance "is queued and starts as
-       soon as the first one completes" (src-cron-pgcron Passage 1). State the
-       queue as the benchmark and keep the lock helper as this run's design, as
-       the edge already does. Also add J-EXT-17 to src-pg-advisory-lock's
-       cited_by, which is currently absent.
+    2. J-TST-09's sota (target.yaml:1573-1575; catalog.md:1164-1170) says
+       dependencies are replaced in the test and cites src-fastapi-testing.md,
+       but that archived page (FastAPI's Testing tutorial) never mentions
+       dependency overrides - 0 hits in the extract and the stored markdown.
+       Archive FastAPI's dependency-overrides testing page, or reword to what
+       this page shows (TestClient plus pytest).
 
-    3. J-SRV-18's sota still cites what src-pg-ctl does not contain. The only
-       postmaster.pid text in the rebuilt extract is the bare term (Passage 12;
-       Passage 25, line 236); the enumerated contents (pid, data dir, port,
-       socket dir, start time) appear nowhere in it. Archive a source that
-       documents the file's fields, or state only that the server's status is
-       read from the data directory. The re-converted extract is also still
-       fragmentary (passages beginning "mode shuts down the server...") with
-       generic locators, so it is not usable evidence for the finer claims.
+    3. J-SRV-18's sota (target.yaml:310-312) states that postmaster.pid's
+       contents (pid, data dir, port, socket dir, start time) are the
+       authoritative state and cites src-pg-ctl.md. The extract carries only
+       the bare term (Passages 12 and 25) and pg_ctl's -D data-directory line
+       (Passage 26); the stored markdown says only that pg_ctl examines the
+       file to determine whether the server is running (md lines 309-311).
+       Archive the postgres reference page that documents the file's fields,
+       or state only that status is read from the data directory.
 
-    4. J-SRV-25's sota names logging_collector, absent from src-pg-logging.md's
-       extract (0 hits) although the stored markdown contains it 9 times.
-       Rebuild the extract with that passage. Retention is the wrapper's file
-       policy, not the source's method, and should be labelled as design.
+    4. J-TST-28's method sentence is in the stored markdown
+       (md/src-pg-functions-datetime.md:1025-1033) but still not quoted in the
+       extract (Passages 1-3 are keyword fragments; the Claim line is authored,
+       not source). Append the verbatim passage. And catalog.md:185 still says
+       "the server's and the client's notion of now are frozen" with "clock
+       sources pinned (target 2: client and SQL)" while target.yaml:1837 says
+       the Python clock is frozen and the SQL timestamp injected; it is the
+       only J- row whose Done still differs from the target (checked all 91),
+       so regenerate it - as written it sends an implementer after a server
+       clock freeze the target abandoned.
 
-    5. J-TST-28's clock source is archived but its extract does not show the
-       method. src-pg-functions-datetime.md's passages are keyword fragments;
-       the sentence that now() is transaction_timestamp() and the transaction
-       start time is in the stored markdown (lines 1025-1033) but is not quoted
-       in the extract. Add the verbatim passage, and add J-TST-28 to that
-       source's cited_by, which is also absent.
+    5. J-SRV-31's sota (target.yaml:540-542) credits pg_ctl with a preflight
+       that reports every failing item at once. pg_ctl is fail-fast and the
+       extract shows nothing else; the edge already labels the aggregation as
+       this run's design. Reword the sota to pg_ctl's actual behaviour.
 
-    6. Extracts that omit the method their job cites even though the stored
-       markdown contains it: J-DAT-10 (bt_index_parent_check: 0 in the extract,
-       11 in the md) and J-DAT-04 (restore_command on Windows: 0 in the extract,
-       present in the md). Rebuild both extracts.
+    6. J-SRV-23's sota (target.yaml:400-402), "pg_ctl starts and stops the
+       server as a background process", describes no supervision method while
+       the done-state promises a detached supervisor. HANDOFF.md:107 records
+       that supervise() is a loop, not a process supervisor. Label the detached
+       supervisor as design, or cite a real supervision method (Patroni's
+       watchdog), not pg_ctl.
 
-    7. SOTA sources that do not contain the named method at all:
-       J-TST-09 (dependency_overrides is not in src-fastapi-testing: the
-       archived page is tutorial/testing, which does not cover dependency
-       overrides; 0 hits in extract or md -- archive FastAPI's dependency
-       testing page or reword); J-EXT-07 (pg_stat_activity is not in the
-       pgvector README -- cite src-pg-monitoring-stats, which contains it, or
-       reword); J-TST-38 (pg_current_wal_lsn is not in src-pg-wal-config --
-       cite a source that documents the function, or keep only the max_wal_size
-       half).
+    7. J-SRV-16's benchmark does (target.yaml:270) says orphan socket dirs "are
+       deleted by hand". That is an inference from the runtime-config extract's
+       silence, not something the source says; mark it as inference or find a
+       source.
 
-    8. Architecture ownership is still incomplete for data capabilities.
-       new_capability_owners and runtime_split_plan name no owner for J-DAT-09
-       (checksums), J-DAT-10 (amcheck), J-DAT-11 (serialization retry),
-       J-DAT-12 (advisory locks), J-DAT-13 (RLS), J-DAT-14 (bloat ranking),
-       J-DAT-16 (slow-query log ranking) or J-DAT-19 (migration verification).
-       Name a module (or a named postgres_server section) for each, and
-       de-duplicate the owners map (the server_recovery and server_cdc entries
-       each appear twice).
+    8. The pain still rests on one quote (target.yaml:20). The archived corpus
+       holds more user words - pgserver #2 (encoding), #6 (macOS 14 Intel), #7
+       (Python 3.13), #8 (port), pytest-postgresql #1437 (Windows), summarized in
+       the issues extract at line 70. Use them in in_their_words, or say why #5
+       represents the set; the competitive synthesis itself lists user evidence
+       as a gap.
 
-    9. Lower priority, same class: J-SRV-23's sota ("pg_ctl starts and stops the
-       server as a background process") describes no supervision method; the
-       detached supervisor is design, and HANDOFF.md itself says supervise()
-       cannot survive the process. J-SRV-31's sota still credits pg_ctl with an
-       aggregated preflight the extract does not show (the edge now labels the
-       aggregation as design, so reword the sota to pg_ctl's actual fail-fast
-       behaviour). J-SRV-16's benchmark says orphans "are deleted by hand",
-       which is an inference from the runtime-config extract's silence, not
-       something it says.
+    9. Architecture ownership is still not internally consistent. The owners
+       map repeats itself within the same map (target.yaml:2072-2082):
+       server_recovery.py appears twice (warm standby/recovery target; PITR
+       drill/recovery target/warm standby) and server_cdc.py twice
+       (change-data-capture consumer; logical decoding consumer), and the
+       data-helpers entry repeats in new_capability_owners (2148). Worse, the
+       new owner entries are not reflected in runtime_split_plan's move lists:
+       owners assigns checksums/amcheck, bloat and slow-log ranking to
+       server_diagnostics.py, row security to server_auth.py, and migration
+       verification, advisory locks and serialization retry to server_data.py,
+       but those modules' move entries list none of that content. Add the moves
+       or move the owners to modules that will receive the code.
 
-    10. The pain rests on one quote. in_their_words is pgserver issue #5 alone;
-        the archived corpus holds more (#2 encoding, #6 macOS 14 Intel, #7
-        Python 3.13, #8 port; pytest-postgresql #1437 Windows). Use them, or say
-        why #5 represents the set. The competitive synthesis itself lists user
-        evidence as a gap.
+    Minor, same class: the J-TST-12 feature heading is truncated mid-word
+    ("which path is exerc", catalog.md:1173); and per-feature non-goals are only
+    the domain's, so 115 entries share four non-goals - acceptable because
+    catalog.md:295 declares it, but repeat the domain non-goal in each entry or
+    link each entry to it so a reader of one entry sees it.
 
-    A research lead, not a defect: no job covers passing libpq connection
-    parameters (sslmode, statement_timeout, application_name); J-SRV-28 covers
-    DSN forms only. The pytest-postgresql corpus was said to mention
-    connection-parameter requests, but its archived passages show only Windows
-    pg_ctl discovery, so archive that issue body before adding a job.
-
-    I would not bet the team's next six months on this target yet. With 1-8
-    fixed (9-10 on the next pass), it would be sound: the product direction, the
-    domain cut and the aim are strong, and the measures, the sibling pair and
-    the design labels are real repairs, not restatements.
+    I would not bet the team's next six months on the target as written,
+    because items 1-4 leave claims a builder would take as fact while their
+    named source does not support them. The direction, the domain cut, the
+    capability set and the aim are strong; with 1-9 fixed I would expect to say
+    sound.

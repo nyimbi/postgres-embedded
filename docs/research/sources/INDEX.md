@@ -47,6 +47,7 @@ is worse.
 | src-pg-ctl | 8eb07f567ec6f584 | 39799 | T1 | regulator | 0.9 | raw/src-pg-ctl.html | src-pg-ctl.md | competitive-landscape |
 | src-pg-declare | 7bff7a6700512102 | 28123 | T1 | regulator | 0.9 | raw/src-pg-declare.html | src-pg-declare.md | competitive-landscape |
 | src-pg-dump | e32c6017852df68d | 89829 | T1 | regulator | 0.9 | raw/src-pg-dump.html | src-pg-dump.md | competitive-landscape |
+| src-pg-error-handling | 57659422eae750b8 | 17638 | T1 | regulator | 0.9 | raw/src-pg-error-handling.html | src-pg-error-handling.md | competitive-landscape |
 | src-pg-explain | 91fddc2a96d73094 | 72722 | T1 | regulator | 0.9 | raw/src-pg-explain.html | src-pg-explain.md | competitive-landscape |
 | src-pg-functions-datetime | d47374583ea4ae30 | 111244 | T1 | regulator | 0.9 | raw/src-pg-functions-datetime.html | src-pg-functions-datetime.md | competitive-landscape |
 | src-pg-hba | 8d296254a9e48505 | 52737 | T1 | regulator | 0.9 | raw/src-pg-hba.html | src-pg-hba.md | competitive-landscape |

@@ -760,7 +760,6 @@ sources:
   - J-SRV-18
   - J-SRV-20
   - J-SRV-21
-  - J-SRV-23
   - J-SRV-24
   - J-SRV-31
   - J-SRV-32
@@ -804,6 +803,25 @@ sources:
   - J-DAT-02
   - J-DAT-07
   - J-DAT-19
+- id: src-pg-error-handling
+  title: 'PostgreSQL documentation: Error Handling'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/runtime-config-error-handling.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-error-handling.md
+  raw: docs/research/sources/raw/src-pg-error-handling.html
+  markdown: docs/research/sources/md/src-pg-error-handling.md
+  sha256: 57659422eae750b80e440ec3c97cc1fa5e2df22a0bb1d6f9c65e179d9b5d9bbc
+  used_in: []
+  claims:
+  - restart_after_crash makes the postmaster restart itself after a backend crash.
+  cited_by:
+  - J-SRV-23
 - id: src-pg-explain
   title: 'PostgreSQL documentation: Using EXPLAIN'
   publisher: PostgreSQL Global Development Group
@@ -943,6 +961,7 @@ sources:
     statistics views.
   cited_by:
   - J-DAT-29
+  - J-EXT-07
   - J-SRV-12
   - J-SRV-22
 - id: src-pg-partitioning
