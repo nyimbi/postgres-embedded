@@ -12,6 +12,14 @@
 - locator: "method-supporting line selected from the stored markdown"
 - locator: "method-supporting line selected from the stored markdown"
 - locator: "method-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "evidence-supporting line selected from the stored markdown"
 
 ## Passage 1
 - locator: "selected from the stored markdown"
@@ -39,19 +47,29 @@
 > Run the most time-consuming steps of pg_restore — those that load data, create indexes, or create constraints — concurrently, using up to * njobs* concurrent sessions. This option can dramatically reduce the time to restore a large database to a server running on a multiprocessor machine. This option is ignored when emitting a script rather than connecting directly to a database server.
 
 ## Passage 6
-- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > pg_restore — restore a PostgreSQL database from an archive file created by pg_dump
 
 ## Passage 7
-- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > database, be careful to load the output of pg_restore into a truly empty database; otherwise you are likely to get errors due to duplicate definitions of the added objects. To make an empty database without any local additions, copy from `template0`
 
 ## Passage 8
-- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > switch can be any database existing in the cluster; pg_restore only uses it to issue the `CREATE DATABASE`
+
+## Passage 9
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> ) lacks privileges needed by pg_restore, but can switch to a role with the required rights. Some installations have a policy against logging in directly as a superuser, and use of this option allows restores to be performed without violating the policy.`PGHOST`
+
+## Passage 10
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> , pg_restore also restores the database's comment if any, and any configuration variable settings that are specific to this database, that is, any `ALTER DATABASE ... SET ...`
 
 ## Claim
 

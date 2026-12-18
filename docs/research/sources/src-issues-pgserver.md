@@ -1,31 +1,44 @@
 # src-issues-pgserver
-
 - title: orm011/pgserver issue tracker (GitHub API)
 - publisher: pgserver users and maintainer
 - url: https://github.com/orm011/pgserver/issues
 - fetched: 2026-12-18
 - sha256: 1838420655a59e69e373aa1e933113c788f34db9a4d09b23ddecfd936c9e07e0
 - conversion: GitHub REST API JSON rendered to markdown
+- locator: "issue body, quoted verbatim from the rendered markdown"
+- locator: "issue body, quoted verbatim from the rendered markdown"
+- locator: "issue body, quoted verbatim from the rendered markdown"
+- locator: "issue header selected from the rendered markdown"
 
 ## Passage 1
-- locator: "issue body, quoted verbatim from the rendered markdown"
+- locator: "selected from the stored markdown"
 
 > Thanks for this incredible work on helping me circumvent the sudo privilege and giving me a quick start to use
 
 ## Passage 2
-- locator: "issue body, quoted verbatim from the rendered markdown"
+- locator: "selected from the stored markdown"
 
 > I'm running into an issue where pgserver fails to start for unprivileged users on RHEL 9. Upon server setup it will fail with `PermissionError: [Errno 13]: Permission denied: b'/run/user/0/python_PostgresServer'`.
 
 ## Passage 3
-- locator: "issue body, quoted verbatim from the rendered markdown"
+- locator: "selected from the stored markdown"
 
 > Failed postgres command (1, ['/Users/michaelhonaker/.pyenv/versions/wdu-2.0/lib/python3.11/site-packages/pgserver/pginstall/bin/initdb', '-D', '/private/var/folders/bl/7bs4d4z53blc6y7pn118vs780000gn/T/tmpvomlgq3v', '--auth=trust', '--auth-local=trust', '--encoding=utf8', '-U', 'postgres']) with kwargs: `{'user': None}`:
 
 ## Passage 4
-- locator: "issue header selected from the rendered markdown"
+- locator: "selected from the stored markdown"
 
 > ### #5 Customize location of runtime dir
+
+## Passage 5
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> I'm running into an issue where pgserver fails to start for unprivileged users on RHEL 9. Upon server setup it will fail with `PermissionError: [Errno 13]: Permission denied: b'/run/user/0/python_PostgresServer'`. I believe this is due to platformdirs incorrectly resolving a directory and not the fault of pgserver. I can workaround by running under my user `$ export XDG_RUNTIME_DIR=/home/admin`, but I would like to eliminate the need for this, possibly by using the 'env' parameter of subprocess.run() which spawns the PG server.
+
+## Passage 6
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> Command '['/Users/michaelhonaker/.pyenv/versions/wdu-2.0/lib/python3.11/site-packages/pgserver/pginstall/bin/initdb', '-D', '/private/var/folders/bl/7bs4d4z53blc6y7pn118vs780000gn/T/tmpvomlgq3v', '--auth=trust', '--auth-local=trust', '--encoding=utf8', '-U', 'postgres']' returned non-zero exit status 1.
 
 ## Claim
 

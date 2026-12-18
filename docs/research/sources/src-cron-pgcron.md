@@ -13,6 +13,15 @@
 - locator: "method-supporting line selected from the stored markdown"
 - locator: "line containing 'job_run_details' selected from the stored markdown"
 - locator: "line about concurrency selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "evidence-supporting line selected from the stored markdown"
 
 ## Passage 1
 - locator: "selected from the stored markdown"
@@ -45,19 +54,29 @@
 > Alternatively, pg_cron can be configured to use background workers. In that case, the number of concurrent jobs is limited by the `max_worker_processes`
 
 ## Passage 7
-- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > in postgresql.conf. Note that pg_cron does not run any jobs as a long a server is in hot standby mode, but it automatically starts when the server is promoted.
 
 ## Passage 8
-- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > Especially when you have jobs that run every few seconds, it can be a good idea to clean up regularly, which can easily be done using pg_cron itself:
 
 ## Passage 9
-- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > After restarting PostgreSQL, you can create the pg_cron functions and metadata tables using `CREATE EXTENSION pg_cron`
+
+## Passage 10
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> To start the pg_cron background worker, you need to add pg_cron to `shared_preload_libraries`
+
+## Passage 11
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> # required to load pg_cron background worker on start-up
 
 ## Claim
 

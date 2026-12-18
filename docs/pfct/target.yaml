@@ -2074,12 +2074,16 @@ architecture:
     pytest fixtures and options: src/postgres_embedded/pytest_plugin.py
     test helpers and seeding: tests/conftest.py
   runtime_split_plan:
-    order: [server_config.py, server_diagnostics.py, server_auth.py, server_backup.py, server_disk.py, server_locale.py, server_metrics.py, server_versions.py, server_faults.py]
+    order: [server_config.py, server_diagnostics.py, server_auth.py, server_data.py, server_backup.py, server_recovery.py, server_upgrade.py, server_cdc.py, server_disk.py, server_locale.py, server_metrics.py, server_versions.py, server_faults.py]
     moves:
       - {from: postgres_server.py, to: server_config.py, content: reconfigure, effective-value read-back, snapshot/rollback, read-only mode}
       - {from: postgres_server.py, to: server_diagnostics.py, content: health, info, metrics, log parsing, lock and connection forensics, start-failure forensics, crash-recovery verdict}
       - {from: postgres_server.py, to: server_auth.py, content: create_user, set_password, hba lines, auth hardening}
-      - {from: postgres_server.py, to: server_backup.py, content: backup, verify, basebackup, archive, restore_to_point, upgrade and its checks}
+      - {from: postgres_server.py, to: server_backup.py, content: backup, verify, basebackup, archive}
+      - {from: postgres_server.py, to: server_recovery.py, content: restore_to_point, recovery target, warm standby}
+      - {from: postgres_server.py, to: server_upgrade.py, content: upgrade and its checks}
+      - {from: postgres_server.py, to: server_cdc.py, content: logical decoding consumer}
+      - {from: postgres_server.py, to: server_data.py, content: typed results, streaming cursors, CSV import and export}
       - {from: postgres_server.py, to: server_disk.py, content: check_disk, WAL budget}
       - {from: postgres_server.py, to: server_locale.py, content: collation detection and nondeterministic collations}
       - {from: postgres_server.py, to: server_metrics.py, content: metrics exposition}
@@ -2100,7 +2104,11 @@ architecture:
     audit: "every mutation returns and logs a record (command, actor process and OS user, outcome, before/after summary); destructive actions are logged before and after; nothing is deleted that the wrapper did not create without confirmation"
   line_budget:
     postgres_server.py: 799
-    server_backup.py: 600
+    server_backup.py: 500
+    server_recovery.py: 400
+    server_upgrade.py: 350
+    server_cdc.py: 250
+    server_data.py: 400
     server_diagnostics.py: 500
     server_config.py: 300
     server_auth.py: 300
@@ -2126,7 +2134,11 @@ architecture:
     collation and locale safety: src/postgres_embedded/server_locale.py
     lock, connection and start-failure forensics: src/postgres_embedded/server_diagnostics.py
     log incident timeline: src/postgres_embedded/server_diagnostics.py
-    backup, PITR drill, archive integrity, incremental chains: src/postgres_embedded/server_backup.py
+    backup, archive integrity, incremental chains: src/postgres_embedded/server_backup.py
+    PITR drill, recovery target, warm standby: src/postgres_embedded/server_recovery.py
+    major upgrade and its checks: src/postgres_embedded/server_upgrade.py
+    logical decoding consumer: src/postgres_embedded/server_cdc.py
+    data helpers (typed results, streaming, CSV import/export): src/postgres_embedded/server_data.py
     multi-version clusters: src/postgres_embedded/server_versions.py
     config snapshot and rollback, read-only mode: src/postgres_embedded/server_config.py
     graceful drain and partial-init recovery: src/postgres_embedded/postgres_server.py (named sections, lifecycle-owned)

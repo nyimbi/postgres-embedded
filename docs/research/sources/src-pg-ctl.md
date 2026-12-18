@@ -63,6 +63,28 @@
 - locator: "evidence-supporting line selected from the stored markdown"
 - locator: "evidence-supporting line selected from the stored markdown"
 - locator: "line containing 'status' selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "line containing 'postmaster.opts' selected from the stored markdown"
 
 ## Passage 1
 - locator: "selected from the stored markdown"
@@ -155,24 +177,34 @@
 > exits with a nonzero exit status. But note that the operation might continue in the background and eventually succeed.
 
 ## Passage 19
-- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > Restarting the server is almost equivalent to stopping the server and starting it again, except that by default, `pg_ctl`
 
 ## Passage 20
-- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > pg_ctl — initialize, start, stop, or control a PostgreSQL server
 
 ## Passage 21
-- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > If this file exists in the data directory, pg_ctl (in `restart`
 
 ## Passage 22
-- locator: "line containing 'postmaster.opts' selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > `postmaster.opts`
+
+## Passage 23
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> saves and reuses the command line options that were passed to the previously-running instance. To restart the server using the same options as before, use:
+
+## Passage 24
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> , etc.). This allows changing configuration-file options that do not require a full server restart to take effect.
 
 ## Claim
 
