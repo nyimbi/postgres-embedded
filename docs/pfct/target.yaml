@@ -158,11 +158,11 @@ jobs:
     benchmark:
       product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
       does: per-connection records (type, database, user, address, auth method), with SCRAM-SHA-256 as the password method that avoids sniffable exchanges
-      source: docs/research/sources/src-pg-hba.md
+      source: docs/research/sources/src-pg-auth-password.md
     edge: parses the actual hba file and listener state and cross-checks them (a trust rule only matters if the address is reachable) (distinct from J-SRV-27 - 08 audits authentication exposure, 27 sets up access to begin with)
     sota:
       method: per-connection records (type, database, user, address, auth method), with SCRAM-SHA-256 as the password method that avoids sniffable exchanges
-      source: docs/research/sources/src-pg-hba.md
+      source: docs/research/sources/src-pg-auth-password.md
     checks: [C-SRV-08]
   - id: J-SRV-09
     domain: server
@@ -183,6 +183,7 @@ jobs:
       method: collations are deterministic or nondeterministic and depend on the provider; comparing the stored provider/locale per database is the only sound check
       source: docs/research/sources/src-pg-collation.md
     checks: [C-SRV-09]
+    prior_research: docs/research/backups-locale-move
   - id: J-SRV-10
     domain: server
     kind: new
@@ -257,6 +258,7 @@ jobs:
       method: pg_basebackup --incremental with WAL summarization enabled, pg_combinebackup to rebuild, pg_verifybackup to check
       source: docs/research/sources/src-pg-basebackup.md
     checks: [C-SRV-15]
+    prior_research: docs/research/backups-locale-move
   - id: J-SRV-16
     domain: server
     kind: new
@@ -531,7 +533,7 @@ jobs:
   - id: J-DAT-03
     domain: data
     kind: improve
-    outcome: get correct rows and types back
+    outcome: prove a backup restores
     action: recommend
     provisional: [A3]
     who: operator
@@ -933,7 +935,7 @@ jobs:
     domain: extensions
     kind: improve
     outcome: turn on what I need and know it works
-    action: report
+    action: act
     who: developer
     job: know which extensions this build carries and turn one on
     trigger: the app needs an extension
@@ -1230,7 +1232,7 @@ jobs:
       source: docs/research/sources/src-cron-pgcron.md
     edge: a lock helper around the scheduled SQL, with the skip recorded where the operator sees it (distinct from J-EXT-16 - 17 locks a job against overlap, 16 reports what ran)
     sota:
-      method: pg_try_advisory_lock at the start of the job body makes a second invocation skip
+      method: pg_cron schedules jobs in a queue, so a long job delays the next run instead of overlapping it; detecting and reporting that delay is this run's design
       source: docs/research/sources/src-cron-pgcron.md
     checks: [C-EXT-17]
   - id: J-EXT-18
@@ -1345,7 +1347,7 @@ jobs:
   - id: J-TST-03
     domain: testing
     kind: improve
-    outcome: use PostgreSQL in pytest with no setup
+    outcome: ship an app carrying its database
     action: act
     who: developer shipping a Postgres-backed app
     job: ship the app and have it work on a machine with no PostgreSQL
@@ -1606,7 +1608,7 @@ jobs:
       source: docs/research/sources/src-pg-logical-decoding.md
     edge: acknowledgement and retained-WAL accounting are visible, so an abandoned consumer cannot fill the disk silently (distinct from J-DAT-17 - 25 consumes changes, 17 accounts for their retention)
     sota:
-      method: logical decoding through a replication slot, consumed over the streaming protocol or SQL functions; the consumer advances the slot so WAL can be recycled (the acknowledgement accounting is this run's design)
+      method: logical decoding reads the WAL through a replication slot, consumed over the streaming protocol or SQL functions; advancing the slot after consuming is this run's design
       source: docs/research/sources/src-pg-logical-decoding.md
     checks: [C-DAT-25]
   - id: J-TST-25
@@ -1761,7 +1763,7 @@ jobs:
   - id: J-TST-29
     domain: testing
     kind: new
-    outcome: use PostgreSQL in pytest with no setup
+    outcome: keep performance from regressing
     action: act
     who: developer guarding performance
     job: fail the build when a query gets slower, not when it is slow
@@ -1816,7 +1818,7 @@ jobs:
   - id: J-TST-33
     domain: testing
     kind: new
-    outcome: use PostgreSQL in pytest with no setup
+    outcome: get correct rows and types back
     action: act
     who: developer testing concurrency
     job: reproduce a race between two connections deterministically
@@ -1957,7 +1959,7 @@ jobs:
     checks: [C-TST-38]
 
 architecture:
-  layers: [facade (__init__), runtime (postgres_server), shared kernel (_commands, errors, utils), feature modules (extensions, vector, graph, text, web, doctor, build), interfaces (__main__, pytest_plugin)]
+  layers: [facade (__init__), runtime (postgres_server), shared kernel (_commands, errors, utils), feature modules (extensions, vector, graph, text, web, doctor, build), planned runtime modules (server_config, server_diagnostics, server_auth, server_backup, server_disk, server_locale, server_metrics, server_versions, server_faults), interfaces (__main__, pytest_plugin)]
   owners:
     lifecycle and server process: src/postgres_embedded/postgres_server.py
     bundled binary resolution: src/postgres_embedded/_commands.py

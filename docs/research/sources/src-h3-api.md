@@ -42,6 +42,11 @@
 
 > ### h3_latlng_to_cell(`geometry`, resolution `integer`) ⇒ `h3index`
 
+## Passage 7
+- locator: "line containing 'B-tree' selected from the stored markdown"
+
+> ## B-tree operators
+
 ## Claim
 
 h3-pg exposes H3 core functions including h3_lat_lng_to_cell and index operators.

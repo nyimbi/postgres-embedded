@@ -23,6 +23,11 @@
 
 > are applied only when starting a fresh database session. They override values obtained from the configuration files or server command line, and constitute defaults for the rest of the session. Note that some settings cannot be changed after server start, and so cannot be set with these commands (or the ones listed below).
 
+## Passage 4
+- locator: "line containing 'SHOW' selected from the stored markdown"
+
+> Querying this view is similar to using `SHOW ALL`
+
 ## Claim
 
 ALTER SYSTEM writes parameter changes to postgresql.auto.conf, and SIGHUP or pg_reload_conf applies reloadable settings.

@@ -169,6 +169,11 @@
 
 > If this file exists in the data directory, pg_ctl (in `restart`
 
+## Passage 22
+- locator: "line containing 'postmaster.opts' selected from the stored markdown"
+
+> `postmaster.opts`
+
 ## Claim
 
 pg_ctl starts, stops, restarts and reports the status of a PostgreSQL server, with stop modes and a wait option.

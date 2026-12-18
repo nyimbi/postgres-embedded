@@ -33,6 +33,11 @@
 
 > -- Delete old cron.job_run_details records of the current user every day at noon
 
+## Passage 6
+- locator: "line about concurrency selected from the stored markdown"
+
+> Alternatively, pg_cron can be configured to use background workers. In that case, the number of concurrent jobs is limited by the `max_worker_processes`
+
 ## Claim
 
 pg_cron runs SQL on a schedule inside the database, with a job table and a history view.
