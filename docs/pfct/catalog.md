@@ -70,6 +70,10 @@ Importance (1-10) and satisfaction with today's alternatives (1-10) are **inferr
 | data | move between PostgreSQL versions safely | 8 | 2 | high | upgrade drill passes; post-upgrade suite green |
 | data | keep performance from regressing | 8 | 2 | high | p95 per guarded query against a stored baseline |
 
+## Sourcing strategy
+
+Where the benchmark product is also the owner of the method - PostgreSQL for SQL semantics, row security, vacuum, COPY and shutdown; pgvector for vector indexing; pytest for fixtures - the `sota` and the benchmark cite the same document deliberately: it is the primary source for both, and splitting it would mean quoting a secondary summary instead of the specification. Where a separate technique source exists and is stronger (the HNSW paper, reciprocal rank fusion, Jepsen, the OSDI crash-consistency paper, the MCP specification, Prometheus exposition), that source is cited for the method and the product's own documentation for the benchmark. An automated guard re-points a method only when the new source supports it better than the old one; it rejected four such moves, which is why the shared-document count stays where it is.
+
 ## Non-goals
 
 - A TLS-enabled build (the current wheel is `--without-openssl`; a build project with its own review).
