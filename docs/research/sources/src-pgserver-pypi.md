@@ -17,6 +17,11 @@
 
 > convenience python methods that handle db initialization and server process management, that deals with things that would normally prevent you from running your python app seamlessly on environments like docker containers, a machine you have no root access in, machines with other running postgres servers, google colab, etc.  One main goal of the project is robustness around this.
 
+## Passage 3
+- locator: "line containing 'psql' selected from the stored markdown"
+
+> * For lower-level control, wrappers to all binaries, such as `initdb`, `pg_ctl`, `psql`, `pg_config`. Includes header files in case you wish to build some other extension and use it against these binaries.
+
 ## Claim
 
 pgserver targets pip-only Postgres apps and invests in process management across root-less, container and Colab environments.

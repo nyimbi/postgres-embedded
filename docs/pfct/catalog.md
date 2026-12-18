@@ -174,7 +174,7 @@ Orphan affordances: none found in the documented surface. The CLI's `--follow-lo
 
 **Success.** Every enabled extension reports its version; upgrading the wheel keeps them usable.
 
-### pytest fixtures (J-TST-01, J-TST-02)
+### pytest fixtures (J-TST-01, J-TST-04)
 
 **What it does.** Registers `pg`, `pg_uri`, `pg_database`, `pg_conn` fixtures and CLI options through the `pytest11` entry point.
 

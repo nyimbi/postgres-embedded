@@ -25,6 +25,11 @@
 > Configure flags: `--without-readline --without-icu`. No OpenSSL — the server
 > is meant to listen on localhost or a Unix socket.
 
+## Passage 4
+- locator: "line containing 'get_server' selected from the stored markdown"
+
+> with embedded_postgres.get_server("/path/to/pgdata") as pg:
+
 ## Claim
 
 embedded-postgres is an early pgserver fork aiming at current PostgreSQL with contrib modules, built without OpenSSL for localhost/socket use.

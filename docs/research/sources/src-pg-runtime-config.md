@@ -23,6 +23,11 @@
 
 > When using this setting, CRLs in the specified directory are loaded on-demand at connection time. New CRLs can be added to the directory and will be used immediately. This is unlike ssl_crl_file, which causes the CRL in the file to be loaded at server start time or when the configuration is reloaded. Both settings can be used together.
 
+## Passage 4
+- locator: "line containing 'max_connections' selected from the stored markdown"
+
+> ) #Determines the number of connection “slots” that are reserved for connections by PostgreSQL superusers. At most max_connections connections can ever be active simultaneously. Whenever the number of active concurrent connections is at least `max_connections`
+
 ## Claim
 
 unix_socket_directories sets where the server creates its Unix-domain sockets, allowing several servers to share a host.

@@ -73,7 +73,7 @@ jobs:
       product: ad-hoc kill -9 scripts
       does: chaos experiments defined as steady-state hypotheses, with real-world-style events prioritized by impact or frequency, run against measurable output rather than internal attributes
       source: docs/research/sources/src-chaos-principles.md
-    edge: named injection points tied to the lifecycle (not random kills), a steady-state assertion around each, and a recorded recovery verdict
+    edge: named injection points tied to the lifecycle (not random kills), a steady-state assertion around each, and a recorded recovery verdict (distinct from J-SRV-25 - 04 injects a failure on purpose, 25 reconstructs one after the fact)
     sota:
       method: chaos experiments defined as steady-state hypotheses, with real-world-style events prioritized by impact or frequency, run against measurable output rather than internal attributes
       source: docs/research/sources/src-chaos-principles.md
@@ -105,7 +105,7 @@ jobs:
       product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
       does: the checkpointer bounds WAL between checkpoints (checkpoint_timeout or max_wal_size, whichever comes first), so a budget is max_wal_size plus the in-flight rate times the timeout
       source: docs/research/sources/src-pg-wal-config.md
-    edge: predicts from the server's own settings (checkpoint_timeout, max_wal_size) and measured WAL rate rather than a static disk check
+    edge: predicts from the server's own settings (checkpoint_timeout, max_wal_size) and measured WAL rate rather than a static disk check (distinct from J-SRV-14 - 06 predicts WAL growth from settings, 14 proves the archive is continuous)
     sota:
       method: the checkpointer bounds WAL between checkpoints (checkpoint_timeout or max_wal_size, whichever comes first), so a budget is max_wal_size plus the in-flight rate times the timeout
       source: docs/research/sources/src-pg-wal-config.md
@@ -121,7 +121,7 @@ jobs:
       product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
       does: PostgreSQL's shutdown ladder, smart (wait for sessions) then fast (terminate) then immediate, chosen by timeout
       source: docs/research/sources/src-pg-shutdown.md
-    edge: the smart-to-fast sequence as one call, with the wait observed and the escalated mode reported
+    edge: the smart-to-fast sequence as one call, with the wait observed and the escalated mode reported (distinct from J-SRV-23 - 07 drains connections before a stop, 23 keeps the server running)
     sota:
       method: PostgreSQL's shutdown ladder, smart (wait for sessions) then fast (terminate) then immediate, chosen by timeout
       source: docs/research/sources/src-pg-shutdown.md
@@ -137,7 +137,7 @@ jobs:
       product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
       does: per-connection records (type, database, user, address, auth method), with SCRAM-SHA-256 as the password method that avoids sniffable exchanges
       source: docs/research/sources/src-pg-hba.md
-    edge: parses the actual hba file and listener state and cross-checks them (a trust rule only matters if the address is reachable)
+    edge: parses the actual hba file and listener state and cross-checks them (a trust rule only matters if the address is reachable) (distinct from J-SRV-27 - 08 audits authentication exposure, 27 sets up access to begin with)
     sota:
       method: per-connection records (type, database, user, address, auth method), with SCRAM-SHA-256 as the password method that avoids sniffable exchanges
       source: docs/research/sources/src-pg-hba.md
@@ -153,7 +153,7 @@ jobs:
       product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
       does: collations are deterministic or nondeterministic and depend on the provider; comparing the stored provider/locale per database is the only sound check
       source: docs/research/sources/src-pg-collation.md
-    edge: a before-upgrade comparison of the collation actually stored per database against the new default, with EXISTS queries over pg_index using text types
+    edge: a before-upgrade comparison of the collation actually stored per database against the new default, with EXISTS queries over pg_index using text types (distinct from J-SRV-10 - 09 detects a silent collation hazard, 10 enables a collation feature)
     sota:
       method: collations are deterministic or nondeterministic and depend on the provider; comparing the stored provider/locale per database is the only sound check
       source: docs/research/sources/src-pg-collation.md
@@ -169,7 +169,7 @@ jobs:
       product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
       does: a nondeterministic collation (ICU, deterministic = false) gives case/accent-insensitive comparison at the collation layer
       source: docs/research/sources/src-pg-collation.md
-    edge: a managed nondeterministic collation with the equality semantics stated, so a user knows when 'a' = 'A'
+    edge: a managed nondeterministic collation with the equality semantics stated, so a user knows when 'a' = 'A' (distinct from J-SRV-09 - 10 enables case-insensitive matching, 09 detects when collation changes break indexes)
     sota:
       method: a nondeterministic collation (ICU, deterministic = false) gives case/accent-insensitive comparison at the collation layer
       source: docs/research/sources/src-pg-collation.md
@@ -185,7 +185,7 @@ jobs:
       product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
       does: pg_locks shows held and awaited locks with pid and granted state; pg_stat_activity names the waiting backend, so joining them follows the wait graph to the holder
       source: docs/research/sources/src-pg-monitoring-stats.md
-    edge: one call that walks the wait graph and names the root blocker, with the SQL of each participant
+    edge: one call that walks the wait graph and names the root blocker, with the SQL of each participant (distinct from J-SRV-18 - 12 finds the query blocking a query, 18 finds what blocks a start)
     sota:
       method: pg_locks shows held and awaited locks with pid and granted state; pg_stat_activity names the waiting backend, so joining them follows the wait graph to the holder
       source: docs/research/sources/src-pg-locks-view.md
@@ -201,7 +201,7 @@ jobs:
       product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
       does: timeline history files plus segment naming give the expected sequence; comparing it with the archive directory proves continuity
       source: docs/research/sources/src-pg-basebackup.md
-    edge: a continuity check across timelines, which a plain file listing cannot do
+    edge: a continuity check across timelines, which a plain file listing cannot do (distinct from J-SRV-06 - 14 checks archived WAL for gaps, 06 predicts WAL volume)
     sota:
       method: timeline history files plus segment naming give the expected sequence; comparing it with the archive directory proves continuity
       source: docs/research/sources/src-pg-pitr.md
@@ -217,7 +217,7 @@ jobs:
       product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
       does: pg_basebackup --incremental with WAL summarization enabled, pg_combinebackup to rebuild, pg_verifybackup to check
       source: docs/research/sources/src-pg-basebackup.md
-    edge: the chain is tracked and verified as a whole (summaries present, checksum state constant), not just each piece
+    edge: the chain is tracked and verified as a whole (summaries present, checksum state constant), not just each piece (distinct from J-SRV-21 - 15 runs two server versions at once, 21 replays one start command)
     sota:
       method: pg_basebackup --incremental with WAL summarization enabled, pg_combinebackup to rebuild, pg_verifybackup to check
       source: docs/research/sources/src-pg-basebackup.md
@@ -233,7 +233,7 @@ jobs:
       product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
       does: unix_socket_directories is a server setting, so a wrapper can give each server its own short directory and record ownership
       source: docs/research/sources/src-pg-runtime-config.md
-    edge: a path-length-safe per-server directory plus ownership detection, which PostgreSQL itself does not do
+    edge: a path-length-safe per-server directory plus ownership detection, which PostgreSQL itself does not do (distinct from J-SRV-18 - 16 allocates an isolated socket dir, 18 diagnoses a collision)
     sota:
       method: unix_socket_directories is a server setting, so a wrapper can give each server its own short directory and record ownership
       source: docs/research/sources/src-pg-runtime-config.md
@@ -249,7 +249,7 @@ jobs:
       product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
       does: pg_upgrade with --old-bindir and --new-bindir, which requires both binary trees present
       source: docs/research/sources/src-pg-upgrade.md
-    edge: per-cluster version detection and a refusal to start a cluster with the wrong binaries (PostgreSQL itself only complains late)
+    edge: per-cluster version detection and a refusal to start a cluster with the wrong binaries (PostgreSQL itself only complains late) (distinct from J-SRV-22 - 17 makes a version move deliberate, 22 bounds connections)
     sota:
       method: pg_upgrade with --old-bindir and --new-bindir, which requires both binary trees present
       source: docs/research/sources/src-pg-upgrade.md
@@ -265,7 +265,7 @@ jobs:
       product: pg_ctl
       does: prints "another server might be running" and leaves it there
       source: docs/research/sources/src-pg-ctl.md
-    edge: distinguishes a stale pid from a live one by probing the process, and a port from a socket, with a decision per case
+    edge: distinguishes a stale pid from a live one by probing the process, and a port from a socket, with a decision per case (distinct from J-SRV-12 - 18 explains why a start failed, 12 why a query waits)
     sota:
       method: pg_ctl status and the postmaster.pid contents (pid, data dir, port, socket dir, start time) are the authoritative state
       source: docs/research/sources/src-pg-ctl.md
@@ -297,7 +297,7 @@ jobs:
       product: pg_ctl
       does: the server fails on a directory that "looks" populated, and the user deletes it by hand
       source: docs/research/sources/src-pg-ctl.md
-    edge: a completeness test for a cluster directory before trusting it, with an explicit, logged re-init instead of silent deletion
+    edge: a completeness test for a cluster directory before trusting it, with an explicit, logged re-init instead of silent deletion (distinct from J-SRV-24 - 20 recovers a half-initialised directory, 24 reports crash recovery)
     sota:
       method: pg_ctl is the documented utility that initializes, starts, stops, restarts and shows the status of a cluster; the PG_VERSION completeness test is this run's design
       source: docs/research/sources/src-pg-ctl.md
@@ -313,7 +313,7 @@ jobs:
       product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
       does: postmaster.opts records the exact command line of the last start, so replaying it reproduces the configuration
       source: docs/research/sources/src-pg-ctl.md
-    edge: reads postmaster.opts and validates it against the live cluster before replaying, instead of trusting it blindly
+    edge: reads postmaster.opts and validates it against the live cluster before replaying, instead of trusting it blindly (distinct from J-SRV-15 - 21 replays the last start, 15 starts another version deliberately)
     sota:
       method: postmaster.opts records the exact command line of the last start, so replaying it reproduces the configuration
       source: docs/research/sources/src-pg-ctl.md
@@ -329,10 +329,10 @@ jobs:
       product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
       does: pg_stat_activity reports the live backends
       source: docs/research/sources/src-pg-monitoring-stats.md
-    edge: reserves a slot for the wrapper's own administration connection, which a plain server connection limit cannot
+    edge: reserves a slot for the wrapper's own administration connection, which a plain server connection limit cannot (distinct from J-SRV-17 - 22 caps connections, 17 moves between versions)
     sota:
-      method: pg_stat_activity reports the live backends; the connection cap builds on the server's own connection limit, and the reserved admin slot is this run's design
-      source: docs/research/sources/src-pg-monitoring-stats.md
+      method: max_connections bounds backends and superuser_reserved_connections keeps slots for superusers; reserving one for the wrapper's admin connection is this run's design
+      source: docs/research/sources/src-pg-runtime-config.md
     checks: [C-SRV-22]
   - id: J-SRV-23
     domain: server
@@ -345,7 +345,7 @@ jobs:
       product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
       does: pg_ctl starts and stops the server as a background process
       source: docs/research/sources/src-pg-ctl.md
-    edge: a detached mode with a stop command and a status file, not an in-process loop
+    edge: a detached mode with a stop command and a status file, not an in-process loop (distinct from J-SRV-07 - 23 supervises detached, 07 drains before a stop)
     sota:
       method: pg_ctl starts and stops the server as a background process; running the supervisor as its own detached process is this run's design
       source: docs/research/sources/src-pg-ctl.md
@@ -362,7 +362,7 @@ jobs:
       product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
       does: on start after an unclean stop, the server performs crash recovery from the last checkpoint; pg_ctl start and its log are the documented interface
       source: docs/research/sources/src-pg-ctl.md
-    edge: a recovery verdict read from the log and the server state, not a raw log dump
+    edge: a recovery verdict read from the log and the server state, not a raw log dump (distinct from J-SRV-20 - 24 reports recovery after a crash, 20 repairs a partial init)
     sota:
       method: on start after an unclean stop, the server performs crash recovery from the last checkpoint; pg_ctl start and its log are the documented interface
       source: docs/research/sources/src-pg-ctl.md
@@ -378,7 +378,7 @@ jobs:
       product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
       does: the server writes structured lines per log_line_prefix; grouping by timestamp and severity reconstructs the timeline
       source: docs/research/sources/src-pg-logging.md
-    edge: parses the server's own log_line_prefix format instead of guessing, and separates lifecycle events from query noise
+    edge: parses the server's own log_line_prefix format instead of guessing, and separates lifecycle events from query noise (distinct from J-SRV-04 - 25 reads the log as a timeline, 04 injects the event)
     sota:
       method: the server writes structured lines per log_line_prefix; grouping by timestamp and severity reconstructs the timeline
       source: docs/research/sources/src-pg-logging.md
@@ -394,7 +394,7 @@ jobs:
       product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
       does: set default_transaction_read_only by hand, or just be careful
       source: docs/research/sources/src-pg-config-setting.md
-    edge: the mode is enforced at start (default_transaction_read_only) and reported by the server, not a client-side convention
+    edge: the mode is enforced at start (default_transaction_read_only) and reported by the server, not a client-side convention (distinct from J-SRV-08 - 26 enforces read-only exploration, 08 audits authentication)
     sota:
       method: read-only enforcement uses the server's own settings interface, a SET at session or server scope plus SHOW to read the effective value (the specific setting is this run's choice)
       source: docs/research/sources/src-pg-config-setting.md
@@ -424,7 +424,7 @@ jobs:
       product: SQLAlchemy
       does: documents the URL forms it accepts, which the user must assemble correctly by hand
       source: docs/research/sources/src-sqlalchemy-engine.md
-    edge: every generated form is exercised by the real driver, not only by a string comparison
+    edge: every generated form is exercised by the real driver, not only by a string comparison (distinct from J-SRV-16 - 28 builds driver-correct connection strings, 16 isolates the socket those strings reach)
     sota:
       method: SQLAlchemy engines are created from a URL, and the URL grammar differs by driver (socket host query parameter vs TCP host and port)
       source: docs/research/sources/src-sqlalchemy-engine.md
@@ -1036,7 +1036,7 @@ jobs:
       source: docs/research/sources/src-age-docs.md
     edge: a parameterized cypher helper with an injection regression test, which the AGE examples do not show (distinct from J-EXT-14 - 15 parameterizes cypher, 14 discovers its labels)
     sota:
-      method: cypher runs as a SQL function call (ag_catalog.cypher), so a user value can be passed as a SQL parameter rather than concatenated (the parameterized helper is this run's design)
+      method: cypher runs as a SQL function call (ag_catalog.cypher); binding a user value as a function argument instead of concatenating it is this run's design
       source: docs/research/sources/src-age-docs.md
     checks: [C-EXT-15]
   - id: J-EXT-16
@@ -1113,7 +1113,7 @@ jobs:
     benchmark:
       product: h3-pg
       does: h3_latlng_to_cell for assignment
-      source: docs/research/sources/src-h3-pg.md
+      source: docs/research/sources/src-h3-api.md
     edge: a resolution advisor from the expected points-per-cell, and an index on the h3 column (distinct from J-EXT-11 - 20 buckets points hexagonally, 11 advises the spatial index)
     sota:
       method: h3_latlng_to_cell for assignment; the index on the cell type is this run's addition (B-tree operators are listed in the same API reference)
@@ -1449,7 +1449,7 @@ jobs:
       source: docs/research/sources/src-pg-logical-decoding.md
     edge: acknowledgement and retained-WAL accounting are visible, so an abandoned consumer cannot fill the disk silently (distinct from J-DAT-17 - 25 consumes changes, 17 accounts for their retention)
     sota:
-      method: logical decoding through a replication slot, consumed over the streaming protocol or SQL functions, with the consumer advancing confirmed_flush_lsn
+      method: logical decoding through a replication slot, consumed over the streaming protocol or SQL functions; the consumer advances the slot so WAL can be recycled (the acknowledgement accounting is this run's design)
       source: docs/research/sources/src-pg-logical-decoding.md
     checks: [C-DAT-25]
   - id: J-TST-25

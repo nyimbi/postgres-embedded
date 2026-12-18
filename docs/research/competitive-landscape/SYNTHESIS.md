@@ -39,7 +39,7 @@ State of the art, job by job, from the archived sources:
 - Is single-connection WASM (PGlite) a viable long-term route for Python too, or does a process server remain necessary? Open: no Python WASM PostgreSQL was archived.
 - How much adoption do pgserver and embedded-postgres have? Unproven: no numbers archived.
 - Does the buyer want one big wheel or split extension wheels? The target's HANDOFF records this as deferred; no source prices it.
-- What do users actually complain about? Not researched in this pass; the register is empty after named searches, not because nobody complains.
+- What do users actually complain about? Partly researched: the pgserver issue tracker was archived in a second pass (start failures on macOS 14 and unprivileged RHEL 9, a vector extension that does not create), but no forum or Stack Overflow sample exists yet.
 - Which is the right default locale? The target's own HANDOFF calls it an open product decision with silent index-invalidation risk.
 
 ## Implications for design
