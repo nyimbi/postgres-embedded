@@ -52,6 +52,20 @@ The opportunity ranking (importance vs satisfaction, inferred, in `catalog.md`):
 opportunities are proving a backup restores, recovering to a point in time, knowing why a start
 failed, and keeping extensions working across upgrades.
 
+## Budgets (provisional until measured in step 3)
+
+| Surface | Budget |
+|---|---|
+| cold start (empty cluster, first `get_server`) | p95 <= 5 s on a developer laptop |
+| warm start (existing pgdata) | p95 <= 2 s |
+| `rows()` on 10,000 rows | p95 <= 300 ms |
+| connection acquire | p95 <= 50 ms |
+| backup plus verify, 100 MB database | <= 30 s |
+| PITR drill, 100 MB database | <= 60 s |
+| idle wrapper RSS | <= 100 MB |
+
+These are design targets, not measurements; step 3 turns each into an executed check or records why it cannot be measured here.
+
 ## Assumptions and how they are tested
 
 See `catalog.md` A1-A4: no-Docker value, extension breadth as differentiator, operator and

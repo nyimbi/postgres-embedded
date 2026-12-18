@@ -29,8 +29,8 @@ Open source, Apache-2.0, no pricing evidence archived. The plausible models (pai
 | # | Assumption | Evidence today | How it is tested | If wrong |
 |---|---|---|---|---|
 | A1 | Users value a no-Docker, no-install route | pgserver users report unprivileged-start failures; Testcontainers documents the Docker requirement | usage of the pytest fixtures on CI runners without Docker | the container route is the real benchmark and the extension set is the only edge |
-| A2 | The extension breadth differentiates | pgserver ships only pgvector, embedded-postgres contrib+pgvector | which extensions users actually enable (needs telemetry, absent) | extension work drops in priority |
-| A3 | Operators of long-running servers are the same buyer as test-suite developers | no evidence yet | whether backup/upgrade/supervise jobs are used at all | the operations surface is over-built for the buyer |
+| A2 | The extension breadth differentiates | pgserver ships only pgvector, embedded-postgres contrib+pgvector | in this run: compare the extension set with what the target's tests exercise (grep create_extension in tests); later: which extensions users enable (telemetry, absent) | extension work drops in priority |
+| A3 | Operators of long-running servers are the same buyer as test-suite developers | no evidence yet | in this run: check whether the backup/upgrade/supervise jobs have tests and docs a test-suite developer would need; if not, treat operators as a separate segment | the operations surface is over-built for the buyer |
 | A4 | pip-only distribution is enough | PyPI publication pending (HANDOFF) | installs after publication | packaging/delivery becomes a plan item |
 
 ## Segments
