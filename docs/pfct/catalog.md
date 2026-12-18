@@ -279,6 +279,899 @@ Orphan affordances: none found in the documented surface. The CLI's `--follow-lo
 
 **Success.** `pytest -n 2` with two workers passes without collisions.
 
+
+## Feature entries by domain
+
+One entry per target job, grouped by domain. Generated from `target.yaml` so it cannot drift from the jobs table above; the non-goal is the domain's.
+
+### server
+
+**Domain non-goal.** Not a service manager or an OS process supervisor: systemd, compose or Kubernetes own the machine-level process, and the product manages only the server it started.
+
+- **J-SRV-01 run a real PostgreSQL with no server install and no container runtime**
+  - What it does: run a real PostgreSQL with no server install and no container runtime
+  - Kind: improve (server). Status: exists today (documented, not yet checked). Action class: recommend.
+  - Serves: minimise time to a ready server - measure seconds from import to a connectable URI (p50/p95).
+  - Acceptance: a server is running, ready, and its URI is returned; stopping it leaves no process behind
+  - Edge: the 57-extension set, backup/PITR/upgrade/supervision beyond the ancestor, and a measured readiness contract instead of a documented one
+  - Check: C-SRV-01
+
+- **J-SRV-02 share one server across a process and stop it safely across processes**
+  - What it does: share one server across a process and stop it safely across processes
+  - Kind: improve (server). Status: exists today (documented, not yet checked). Action class: recommend.
+  - Serves: minimise the chance of corrupting a data directory - measure failed starts that leave a corrupt data directory (must be 0).
+  - Acceptance: exactly one postmaster exists while any handle is alive, and the last handle stops it
+  - Edge: an executed two-process test, stale-handle reaping and shared-memory reaping after the count reaches zero
+  - Check: C-SRV-02
+
+- **J-SRV-03 know why the server did not start, from the error, without reading logs**
+  - What it does: know why the server did not start, from the error, without reading logs
+  - Kind: improve (server). Status: exists today (documented, not yet checked). Action class: report.
+  - Serves: know why a start failed and what to do - measure share of injected failures whose error names the cause class (target 100%).
+  - Acceptance: the error names the phase (initdb, start, readiness), the cause class (permissions, port, stale pid, missing binaries) and the next action
+  - Edge: a structured cause taxonomy over the log and process state, proven by injecting each failure (distinct from J-SRV-18 - this job diagnoses a broken install (permissions, missing binaries); J-SRV-18 identifies a blocking resource (lock, pid, port))
+  - Check: C-SRV-03
+
+- **J-SRV-04 make the database fail on purpose at a chosen moment and prove the app survives **
+  - What it does: make the database fail on purpose at a chosen moment and prove the app survives it
+  - Kind: new (server). Status: missing today. Action class: act.
+  - Serves: test my app against database failures - measure app error handling exercised at named injection points.
+  - Acceptance: the server dies at the chosen point (start, mid-query, checkpoint), the app sees the documented error, and recovery succeeds
+  - Edge: named injection points tied to the lifecycle (not random kills), a steady-state assertion around each, and a recorded recovery verdict (distinct from J-SRV-25 - 04 injects a failure on purpose, 25 reconstructs one after the fact)
+  - Check: C-SRV-04
+
+- **J-SRV-05 watch the server's health with the monitoring stack I already have**
+  - What it does: watch the server's health with the monitoring stack I already have
+  - Kind: improve (server). Status: exists today (documented, not yet checked). Action class: report.
+  - Serves: keep running without a babysitter - measure restarts after a killed postmaster; uptime.
+  - Acceptance: the server exposes counters and gauges (connections, WAL bytes, disk, uptime, checkpoint pressure) at a scrapeable endpoint
+  - Edge: an OpenMetrics-compatible exposition with the embedded-server fields as first-class metric names, not a generic exporter bolted on
+  - Check: C-SRV-05
+
+- **J-SRV-06 know before the disk fills whether WAL growth will exhaust it**
+  - What it does: know before the disk fills whether WAL growth will exhaust it
+  - Kind: new (server). Status: missing today. Action class: report.
+  - Serves: know the disk budget before it fills - measure warned margin in GB before exhaustion; false-warning rate.
+  - Acceptance: an advisor reports the checkpoint-based WAL ceiling (max_wal_size), current WAL usage, and a warning with the margin left
+  - Edge: predicts from the server's own settings (checkpoint_timeout, max_wal_size) and measured WAL rate rather than a static disk check (distinct from J-SRV-14 - 06 predicts WAL growth from settings, 14 proves the archive is continuous)
+  - Check: C-SRV-06
+
+- **J-SRV-07 stop the server without cutting off work in flight**
+  - What it does: stop the server without cutting off work in flight
+  - Kind: new (server). Status: missing today. Action class: recommend.
+  - Serves: keep running without a babysitter - measure restarts after a killed postmaster; uptime.
+  - Acceptance: new connections are refused, existing sessions finish (bounded by a timeout), then the server stops
+  - Edge: the smart-to-fast sequence as one call, with the wait observed and the escalated mode reported (distinct from J-SRV-23 - 07 drains connections before a stop, 23 keeps the server running)
+  - Check: C-SRV-07
+
+- **J-SRV-08 know my authentication setup is unsafe before someone else connects**
+  - What it does: know my authentication setup is unsafe before someone else connects
+  - Kind: new (server). Status: missing today. Action class: report.
+  - Serves: configure access safely - measure hba/role matrix passes; no trust rule reachable off-loopback.
+  - Acceptance: a report names trust-auth exposure, missing password encryption and weak hba rules, with the exact lines
+  - Edge: parses the actual hba file and listener state and cross-checks them (a trust rule only matters if the address is reachable) (distinct from J-SRV-27 - 08 audits authentication exposure, 27 sets up access to begin with)
+  - Check: C-SRV-08
+
+- **J-SRV-09 know whether a locale or collation change will silently invalidate my text index**
+  - What it does: know whether a locale or collation change will silently invalidate my text indexes
+  - Kind: new (server). Status: missing today. Action class: report.
+  - Serves: minimise the chance of corrupting a data directory - measure failed starts that leave a corrupt data directory (must be 0).
+  - Acceptance: a check compares the cluster's provider/locale against the current default and names affected indexes before any upgrade
+  - Edge: a before-upgrade comparison of the collation actually stored per database against the new default, with EXISTS queries over pg_index using text types (distinct from J-SRV-10 - 09 detects a silent collation hazard, 10 enables a collation feature)
+  - Check: C-SRV-09
+
+- **J-SRV-10 search case- and accent-insensitively without LOWER() indexes everywhere**
+  - What it does: search case- and accent-insensitively without LOWER() indexes everywhere
+  - Kind: new (server). Status: missing today. Action class: act.
+  - Serves: get correct rows and types back - measure type-fidelity checks passing; named errors for unsupported types.
+  - Acceptance: a nondeterministic collation exists in the database and a query using it matches across case
+  - Edge: a managed nondeterministic collation with the equality semantics stated, so a user knows when 'a' = 'A' (distinct from J-SRV-09 - 10 enables case-insensitive matching, 09 detects when collation changes break indexes)
+  - Check: C-SRV-10
+
+- **J-SRV-12 find which query is blocking which, and who holds the lock**
+  - What it does: find which query is blocking which, and who holds the lock
+  - Kind: new (server). Status: missing today. Action class: report.
+  - Serves: find the blocking query - measure seconds to name the root blocker.
+  - Acceptance: a report shows the blocked pid, its wait event, the blocking pid, the lock, and the SQL of both
+  - Edge: one call that walks the wait graph and names the root blocker, with the SQL of each participant (distinct from J-SRV-18 - 12 finds the query blocking a query, 18 finds what blocks a start)
+  - Check: C-SRV-12
+
+- **J-SRV-14 know my WAL archive is continuous and readable before I need to restore**
+  - What it does: know my WAL archive is continuous and readable before I need to restore
+  - Kind: new (server). Status: missing today. Action class: report.
+  - Serves: prove a backup restores - measure restores executed per backup taken (target 100%).
+  - Acceptance: a check walks the archived segments, reports gaps, unreadable segments and timeline switches
+  - Edge: a continuity check across timelines, which a plain file listing cannot do (distinct from J-SRV-06 - 14 checks archived WAL for gaps, 06 predicts WAL volume)
+  - Check: C-SRV-14
+
+- **J-SRV-15 take an incremental backup and know the chain restores**
+  - What it does: take an incremental backup and know the chain restores
+  - Kind: new (server). Status: missing today. Action class: recommend.
+  - Serves: prove a backup restores - measure restores executed per backup taken (target 100%).
+  - Acceptance: an incremental backup is taken, the chain is combined, and a restore of the combined backup answers
+  - Edge: the chain is tracked and verified as a whole (summaries present, checksum state constant), not just each piece (distinct from J-SRV-21 - 15 runs two server versions at once, 21 replays one start command)
+  - Check: C-SRV-15
+
+- **J-SRV-16 keep each server's sockets apart and clean up the ones nobody owns**
+  - What it does: keep each server's sockets apart and clean up the ones nobody owns
+  - Kind: new (server). Status: missing today. Action class: act.
+  - Serves: keep running without a babysitter - measure restarts after a killed postmaster; uptime.
+  - Acceptance: each server has its own socket directory; orphaned directories from dead servers are identified and removable
+  - Edge: a path-length-safe per-server directory plus ownership detection, which PostgreSQL itself does not do (distinct from J-SRV-18 - 16 allocates an isolated socket dir, 18 diagnoses a collision)
+  - Check: C-SRV-16
+
+- **J-SRV-17 run clusters of different versions side by side and move data between them delib**
+  - What it does: run clusters of different versions side by side and move data between them deliberately
+  - Kind: new (server). Status: missing today. Action class: recommend.
+  - Serves: move between PostgreSQL versions safely - measure upgrade drill passes; post-upgrade suite green.
+  - Acceptance: both versions run from their own binaries, and a planned upgrade path is named with its binaries
+  - Edge: per-cluster version detection and a refusal to start a cluster with the wrong binaries (PostgreSQL itself only complains late) (distinct from J-SRV-22 - 17 makes a version move deliberate, 22 bounds connections)
+  - Check: C-SRV-17
+
+- **J-SRV-18 find out which lock, pid or port is blocking me and what to do**
+  - What it does: find out which lock, pid or port is blocking me and what to do
+  - Kind: new (server). Status: missing today. Action class: report.
+  - Serves: know why a start failed and what to do - measure share of injected failures whose error names the cause class (target 100%).
+  - Acceptance: the report names the blocking resource (stale postmaster.pid, live postmaster, port in use, socket in use) and the exact safe action
+  - Edge: distinguishes a stale pid from a live one by probing the process, and a port from a socket, with a decision per case (distinct from J-SRV-12 - 18 explains why a start failed, 12 why a query waits)
+  - Check: C-SRV-18
+
+- **J-SRV-19 change a setting, prove it took effect, and undo it if it did not**
+  - What it does: change a setting, prove it took effect, and undo it if it did not
+  - Kind: improve (server). Status: exists today (documented, not yet checked). Action class: recommend.
+  - Serves: keep running without a babysitter - measure restarts after a killed postmaster; uptime.
+  - Acceptance: the pre-change config is snapshotted, the setting is applied, the effective value is read back, and a failure restores the snapshot
+  - Edge: read-back verification of the effective value and automatic rollback, neither of which ALTER SYSTEM gives
+  - Check: C-SRV-19
+
+- **J-SRV-20 recover from a half-initialised data directory instead of a confusing failure**
+  - What it does: recover from a half-initialised data directory instead of a confusing failure
+  - Kind: new (server). Status: missing today. Action class: act.
+  - Serves: minimise the chance of corrupting a data directory - measure failed starts that leave a corrupt data directory (must be 0).
+  - Acceptance: the next start detects the partial init (no PG_VERSION or a lock without server) and either completes or re-inits, saying which
+  - Edge: a completeness test for a cluster directory before trusting it, with an explicit, logged re-init instead of silent deletion (distinct from J-SRV-24 - 20 recovers a half-initialised directory, 24 reports crash recovery)
+  - Check: C-SRV-20
+
+- **J-SRV-21 restart a server exactly as it was last started**
+  - What it does: restart a server exactly as it was last started
+  - Kind: new (server). Status: missing today. Action class: act.
+  - Serves: minimise time to a ready server - measure seconds from import to a connectable URI (p50/p95).
+  - Acceptance: the start command, options and data dir are read back from the cluster and replayed, or a refusal explains why they are stale
+  - Edge: reads postmaster.opts and validates it against the live cluster before replaying, instead of trusting it blindly (distinct from J-SRV-15 - 21 replays the last start, 15 starts another version deliberately)
+  - Check: C-SRV-21
+
+- **J-SRV-22 cap how many connections the server accepts and get a clear error past the cap**
+  - What it does: cap how many connections the server accepts and get a clear error past the cap
+  - Kind: new (server). Status: missing today. Action class: act.
+  - Serves: keep running without a babysitter - measure restarts after a killed postmaster; uptime.
+  - Acceptance: past a configured cap, new connections fail with a named error and the current count, while existing work continues
+  - Edge: reserves a slot for the wrapper's own administration connection, which a plain server connection limit cannot (distinct from J-SRV-17 - 22 caps connections, 17 moves between versions)
+  - Check: C-SRV-22
+
+- **J-SRV-23 keep the server supervised even when my Python process exits**
+  - What it does: keep the server supervised even when my Python process exits
+  - Kind: new (server). Status: missing today. Action class: recommend.
+  - Serves: keep running without a babysitter - measure restarts after a killed postmaster; uptime.
+  - Acceptance: a detached supervisor keeps restarting the postmaster, and a stop command ends it cleanly
+  - Edge: a detached mode with a stop command and a status file, not an in-process loop (distinct from J-SRV-07 - 23 supervises detached, 07 drains before a stop)
+  - Check: C-SRV-23
+
+- **J-SRV-24 know the server recovered safely before I trust it again**
+  - What it does: know the server recovered safely before I trust it again
+  - Kind: new (server). Status: missing today. Action class: report.
+  - Serves: minimise the chance of corrupting a data directory - measure failed starts that leave a corrupt data directory (must be 0).
+  - Acceptance: the server starts, recovery is reported (whether it ran, the last checkpoint, the outcome), and a query answers
+  - Edge: a recovery verdict read from the log and the server state, not a raw log dump (distinct from J-SRV-20 - 24 reports recovery after a crash, 20 repairs a partial init)
+  - Check: C-SRV-24
+
+- **J-SRV-25 keep the server log from filling the disk, without losing the window I need for **
+  - What it does: keep the server log from filling the disk, without losing the window I need for diagnosis
+  - Kind: new (server). Status: missing today. Action class: recommend.
+  - Serves: know the disk budget before it fills - measure warned margin in GB before exhaustion; false-warning rate.
+  - Acceptance: rotation and retention are configured, old segments are pruned, and the last N days are readable
+  - Edge: a retention policy enforced by the wrapper, with the readable window stated
+  - Check: C-SRV-25
+
+- **J-SRV-26 open a database read-only so nothing I type can change it**
+  - What it does: open a database read-only so nothing I type can change it
+  - Kind: new (server). Status: missing today. Action class: act.
+  - Serves: configure access safely - measure hba/role matrix passes; no trust rule reachable off-loopback.
+  - Acceptance: the session rejects writes with the server's own error, while selects work
+  - Edge: the mode is enforced at start (default_transaction_read_only) and reported by the server, not a client-side convention (distinct from J-SRV-08 - 26 enforces read-only exploration, 08 audits authentication)
+  - Check: C-SRV-26
+
+- **J-SRV-27 create a role, set its password and let it connect**
+  - What it does: create a role, set its password and let it connect
+  - Kind: improve (server). Status: exists today (documented, not yet checked). Action class: act.
+  - Serves: configure access safely - measure hba/role matrix passes; no trust rule reachable off-loopback.
+  - Acceptance: the role exists, a password is set, an hba line matches its address, and a real connection as that role succeeds
+  - Edge: the wrapper writes the hba line and proves it by connecting as the role
+  - Check: C-SRV-27
+
+- **J-SRV-28 get a connection string that is correct for my driver, not just for psql**
+  - What it does: get a connection string that is correct for my driver, not just for psql
+  - Kind: new (server). Status: missing today. Action class: report.
+  - Serves: minimise time to a ready server - measure seconds from import to a connectable URI (p50/p95).
+  - Acceptance: the DSN/URI for each supported driver form is produced and actually used by that driver in a test
+  - Edge: every generated form is exercised by the real driver, not only by a string comparison (distinct from J-SRV-16 - 28 builds driver-correct connection strings, 16 isolates the socket those strings reach)
+  - Check: C-SRV-28
+
+- **J-SRV-29 start the server when the default runtime directory is not writable**
+  - What it does: start the server when the default runtime directory is not writable
+  - Kind: improve (server). Status: exists today (documented, not yet checked). Action class: act.
+  - Serves: minimise time to a ready server - measure seconds from import to a connectable URI (p50/p95).
+  - Acceptance: a private runtime dir is chosen (or XDG_RUNTIME_DIR honoured), the server starts, and the reason for the directory choice is reported
+  - Edge: the directory choice is reported, and a read-only default degrades to a temp dir instead of failing (distinct from J-SRV-03 - 03 explains a failure after it happens, 29 prevents the runtime-dir failure)
+  - Check: C-SRV-29
+
+- **J-SRV-30 choose the port, or let one be chosen, without collisions**
+  - What it does: choose the port, or let one be chosen, without collisions
+  - Kind: improve (server). Status: exists today (documented, not yet checked). Action class: act.
+  - Serves: minimise time to a ready server - measure seconds from import to a connectable URI (p50/p95).
+  - Acceptance: a free port is chosen (or the requested one used), reported in the URI, and a collision is explained
+  - Edge: the collision explanation names the process holding the port, not just "address in use"
+  - Check: C-SRV-30
+
+### data
+
+**Domain non-goal.** Not a query engine or an ORM: it runs PostgreSQL's own tools and returns their results, and it does not reimplement SQL semantics.
+
+- **J-DAT-01 run SQL and get rows back with the right types**
+  - What it does: run SQL and get rows back with the right types
+  - Kind: improve (data). Status: exists today (documented, not yet checked). Action class: act.
+  - Serves: get correct rows and types back - measure type-fidelity checks passing; named errors for unsupported types.
+  - Acceptance: rows come back as dicts; a type without a JSON cast fails with a named error, never a traceback
+  - Edge: rows() returns structured dicts via json_agg, with a typed fallback for types JSON cannot carry (distinct from J-DAT-05 - 01 is the ordinary row path, 05 is the typed fallback for unsupported column types)
+  - Check: C-DAT-01
+
+- **J-DAT-02 dump and restore a database without surprises**
+  - What it does: dump and restore a database without surprises
+  - Kind: improve (data). Status: exists today (documented, not yet checked). Action class: recommend.
+  - Serves: move data in and out safely - measure round-trip row counts equal; selective restores exact.
+  - Acceptance: a dump restores into a fresh database and the row counts match
+  - Edge: the wrapper pairs the right format with the right parallelism and verifies the restored row counts (distinct from J-DAT-07 - 02 is the general dump/restore, 07 parallelizes it and 19 verifies it)
+  - Check: C-DAT-02
+
+- **J-DAT-03 take a backup I can prove restores**
+  - What it does: take a backup I can prove restores
+  - Kind: improve (data). Status: exists today (documented, not yet checked). Action class: recommend.
+  - Serves: prove a backup restores - measure restores executed per backup taken (target 100%).
+  - Acceptance: the backup verifies and a restored server answers a consistency query
+  - Edge: the wrapper runs the restore drill, not only the manifest check
+  - Check: C-DAT-03
+
+- **J-DAT-04 restore to a point in time on Windows**
+  - What it does: restore to a point in time on Windows
+  - Kind: gap (data). Status: missing today (competitors have it). Action class: recommend.
+  - Serves: recover to a point in time - measure PITR drills passing; recovery time in seconds.
+  - Acceptance: archive_to and restore_to_point work on Windows, or the limitation is stated where the user reads it
+  - Edge: the wrapper's POSIX-only commands are replaced by cross-platform equivalents
+  - Check: C-DAT-04
+
+- **J-DAT-05 read results whose column types have no JSON cast**
+  - What it does: read results whose column types have no JSON cast
+  - Kind: new (data). Status: missing today. Action class: report.
+  - Serves: get correct rows and types back - measure type-fidelity checks passing; named errors for unsupported types.
+  - Acceptance: the value comes back typed (text or binary decoded), or a named UnsupportedTypeError says which type and what to use instead
+  - Edge: a typed fallback path chosen from the cursor description, not a global switch (distinct from J-DAT-23 - 05 reads result types, 23 writes an export format)
+  - Check: C-DAT-05
+
+- **J-DAT-06 stream a huge result without holding it in memory**
+  - What it does: stream a huge result without holding it in memory
+  - Kind: new (data). Status: missing today. Action class: act.
+  - Serves: get correct rows and types back - measure type-fidelity checks passing; named errors for unsupported types.
+  - Acceptance: rows arrive in bounded chunks and memory stays flat
+  - Edge: a chunked iterator on the Server API with the cursor closed on error (distinct from J-DAT-05 - 06 streams a large result, 05 types a result)
+  - Check: C-DAT-06
+
+- **J-DAT-07 dump and restore in parallel**
+  - What it does: dump and restore in parallel
+  - Kind: improve (data). Status: exists today (documented, not yet checked). Action class: recommend.
+  - Serves: move data in and out safely - measure round-trip row counts equal; selective restores exact.
+  - Acceptance: the dump runs with N jobs in directory format and restores with N jobs
+  - Edge: format and job flags chosen together (parallel dump requires directory format), refusing impossible combinations (distinct from J-DAT-19 - 07 moves data fast, 19 proves the move was exact)
+  - Check: C-DAT-07
+
+- **J-DAT-08 restore only the objects I choose**
+  - What it does: restore only the objects I choose
+  - Kind: new (data). Status: missing today. Action class: recommend.
+  - Serves: move data in and out safely - measure round-trip row counts equal; selective restores exact.
+  - Acceptance: a list file selects objects, and the restore creates exactly them
+  - Edge: a generated list file from table names, with the exact-object assertion (distinct from J-DAT-19 - 08 restores a chosen subset, 19 verifies the whole)
+  - Check: C-DAT-08
+
+- **J-DAT-09 prove the data files are checksum-clean before trusting them**
+  - What it does: prove the data files are checksum-clean before trusting them
+  - Kind: improve (data). Status: exists today (documented, not yet checked). Action class: report.
+  - Serves: minimise the chance of corrupting a data directory - measure failed starts that leave a corrupt data directory (must be 0).
+  - Acceptance: a checksum verification over the stopped cluster reports ok or the bad blocks
+  - Edge: the check is exposed as a lifecycle step (stop, verify, restart) with the result recorded (distinct from J-DAT-10 - 09 checks page checksums offline, 10 checks index and heap consistency online)
+  - Check: C-DAT-09
+
+- **J-DAT-10 verify index and heap consistency while the server runs**
+  - What it does: verify index and heap consistency while the server runs
+  - Kind: improve (data). Status: exists today (documented, not yet checked). Action class: report.
+  - Serves: minimise the chance of corrupting a data directory - measure failed starts that leave a corrupt data directory (must be 0).
+  - Acceptance: amcheck reports ok or names the failing relation and block
+  - Edge: a structured verdict per relation, not a boolean, and no rebuild before the verdict
+  - Check: C-DAT-10
+
+- **J-DAT-11 retry a serialization failure correctly instead of crashing**
+  - What it does: retry a serialization failure correctly instead of crashing
+  - Kind: new (data). Status: missing today. Action class: recommend.
+  - Serves: get correct rows and types back - measure type-fidelity checks passing; named errors for unsupported types.
+  - Acceptance: the transaction is retried with backoff up to a bound, and the final outcome is reported
+  - Edge: retries only the documented serialization SQLSTATE, never general errors, with a bounded attempt count (distinct from J-DAT-24 - 11 retries a serialization failure, 24 rolls back part of one transaction)
+  - Check: C-DAT-11
+
+- **J-DAT-12 take a named lock that my database releases for me**
+  - What it does: take a named lock that my database releases for me
+  - Kind: new (data). Status: missing today. Action class: act.
+  - Serves: run tests in parallel safely - measure cross-worker collisions at -n 4 (target 0).
+  - Acceptance: a named advisory lock is held for the transaction or session and released on exit
+  - Edge: context-manager scoping with the key namespace documented, and the lock level (shared/exclusive, session/transaction) chosen explicitly (distinct from J-DAT-13 - 12 takes a named lock, 13 filters rows by role)
+  - Check: C-DAT-12
+
+- **J-DAT-13 restrict rows by role without hand-writing every WHERE clause**
+  - What it does: restrict rows by role without hand-writing every WHERE clause
+  - Kind: new (data). Status: missing today. Action class: recommend.
+  - Serves: configure access safely - measure hba/role matrix passes; no trust rule reachable off-loopback.
+  - Acceptance: RLS is enabled with policies for select/insert/update/delete and a test per role proves the filter
+  - Edge: a helper that enables RLS and creates a policy per verb, with a matrix test showing each role sees exactly its rows (distinct from J-DAT-12 - 13 filters rows by role, 12 coordinates two processes)
+  - Check: C-DAT-13
+
+- **J-DAT-14 know which tables are bloating and what to do**
+  - What it does: know which tables are bloating and what to do
+  - Kind: new (data). Status: missing today. Action class: report.
+  - Serves: know the disk budget before it fills - measure warned margin in GB before exhaustion; false-warning rate.
+  - Acceptance: a report lists dead tuples, last autovacuum, wraparound risk and the recommended action per table
+  - Edge: ranks by cost-recovery, names the action (vacuum, analyze, reindex) and explains it (distinct from J-DAT-29 - 14 ranks bloat, 29 finds the transaction blocking its reclamation)
+  - Check: C-DAT-14
+
+- **J-DAT-15 catch a query plan regression before it hurts**
+  - What it does: catch a query plan regression before it hurts
+  - Kind: new (data). Status: missing today. Action class: act.
+  - Serves: keep performance from regressing - measure p95 per guarded query against a stored baseline.
+  - Acceptance: plans for a saved query set are captured before and after, and a changed plan is reported with both plans
+  - Edge: a stored plan fingerprint per query, diffed across versions, with the row-estimate error named (distinct from J-DAT-16 - 15 compares query plans across versions, 16 ranks statements from the log)
+  - Check: C-DAT-15
+
+- **J-DAT-16 turn the slow-query log into a ranked list of what to fix**
+  - What it does: turn the slow-query log into a ranked list of what to fix
+  - Kind: new (data). Status: missing today. Action class: act.
+  - Serves: keep performance from regressing - measure p95 per guarded query against a stored baseline.
+  - Acceptance: a report ranks statements by total time, groups them by normalized form, and names the worst
+  - Edge: parses the actual log format the server emits, normalizes parameters, and separates count from duration (distinct from J-DAT-15 - 16 ranks log statements, 15 detects a plan regression)
+  - Check: C-DAT-16
+
+- **J-DAT-17 manage replication slots so WAL does not grow without bound**
+  - What it does: manage replication slots so WAL does not grow without bound
+  - Kind: new (data). Status: missing today. Action class: recommend.
+  - Serves: know the disk budget before it fills - measure warned margin in GB before exhaustion; false-warning rate.
+  - Acceptance: a report lists slots with retained WAL, lag and active state, and can drop an abandoned slot after confirming it
+  - Edge: names the slot responsible for retained WAL before the disk fills, with the safe-drop confirmation (distinct from J-DAT-25 - this job manages slot retention; J-DAT-25 consumes the change stream)
+  - Check: C-DAT-17
+
+- **J-DAT-18 keep the database small by dropping old data cheaply**
+  - What it does: keep the database small by dropping old data cheaply
+  - Kind: new (data). Status: missing today. Action class: recommend.
+  - Serves: know the disk budget before it fills - measure warned margin in GB before exhaustion; false-warning rate.
+  - Acceptance: old partitions are dropped in one statement and the space is really freed
+  - Edge: a retention helper that requires a partitioned table and refuses a plain DELETE path, with space measured after (distinct from J-DAT-21 - 18 drops old table partitions, 21 deletes old backups)
+  - Check: C-DAT-18
+
+- **J-DAT-19 know a migration moved all the data and exactly the data**
+  - What it does: know a migration moved all the data and exactly the data
+  - Kind: new (data). Status: missing today. Action class: report.
+  - Serves: move data in and out safely - measure round-trip row counts equal; selective restores exact.
+  - Acceptance: per-table row counts and checksums match the source, and a mismatch names the table
+  - Edge: a full comparison (count plus per-table checksum) that names every differing table, not a spot check (distinct from J-DAT-08 - 19 verifies a whole restore, 8 restores a subset)
+  - Check: C-DAT-19
+
+- **J-DAT-20 load a CSV with the right column types without hand-writing a schema**
+  - What it does: load a CSV with the right column types without hand-writing a schema
+  - Kind: new (data). Status: missing today. Action class: act.
+  - Serves: move data in and out safely - measure round-trip row counts equal; selective restores exact.
+  - Acceptance: a CREATE TABLE with inferred types and a COPY that loads it, with a preview before the load
+  - Edge: inference limited to a closed type set with a preview and a refusal to coerce ambiguous columns silently (distinct from J-DAT-23 - 20 imports a CSV, 23 exports one)
+  - Check: C-DAT-20
+
+- **J-DAT-21 keep only the useful backups without breaking the chains that still restore**
+  - What it does: keep only the useful backups without breaking the chains that still restore
+  - Kind: new (data). Status: missing today. Action class: recommend.
+  - Serves: prove a backup restores - measure restores executed per backup taken (target 100%).
+  - Acceptance: old backups beyond a policy are removed only when no retained incremental depends on them
+  - Edge: dependency-aware retention over the chain, refusing to delete an anchor that a kept incremental needs (distinct from J-DAT-27 - 21 deletes backups safely, 27 checks the archive is continuous)
+  - Check: C-DAT-21
+
+- **J-DAT-22 clone a database quickly for an experiment or a test**
+  - What it does: clone a database quickly for an experiment or a test
+  - Kind: improve (data). Status: exists today (documented, not yet checked). Action class: act.
+  - Serves: move data in and out safely - measure round-trip row counts equal; selective restores exact.
+  - Acceptance: an independent copy exists and changes to it do not touch the original
+  - Edge: the copy path is chosen by size (template clone when idle, dump/restore otherwise) and the isolation is tested (distinct from J-DAT-26 - 22 is a disposable clone, 26 is a continuously updated standby)
+  - Check: C-DAT-22
+
+- **J-DAT-23 export a query to CSV so a spreadsheet or pandas reads it unchanged**
+  - What it does: export a query to CSV so a spreadsheet or pandas reads it unchanged
+  - Kind: improve (data). Status: exists today (documented, not yet checked). Action class: act.
+  - Serves: move data in and out safely - measure round-trip row counts equal; selective restores exact.
+  - Acceptance: a CSV file with a header, correct quoting, and NULLs distinguishable from empty strings
+  - Edge: NULL versus empty-string kept distinct in the output, which a naive CSV export loses
+  - Check: C-DAT-23
+
+- **J-DAT-24 nest transactions safely**
+  - What it does: nest transactions safely
+  - Kind: new (data). Status: missing today. Action class: act.
+  - Serves: test my app against database failures - measure app error handling exercised at named injection points.
+  - Acceptance: a savepoint rolls back the inner part and the outer transaction commits
+  - Edge: a context manager that emits SAVEPOINT / ROLLBACK TO / RELEASE and keeps the outer transaction alive (distinct from J-DAT-11 - 24 nests inside a transaction, 11 retries a whole one)
+  - Check: C-DAT-24
+
+- **J-DAT-25 consume database changes as a stream instead of polling**
+  - What it does: consume database changes as a stream instead of polling
+  - Kind: new (data). Status: missing today. Action class: recommend.
+  - Serves: move data in and out safely - measure round-trip row counts equal; selective restores exact.
+  - Acceptance: a logical slot streams inserts/updates/deletes, the consumer acknowledges them, and the slot's retained WAL stays bounded
+  - Edge: acknowledgement and retained-WAL accounting are visible, so an abandoned consumer cannot fill the disk silently (distinct from J-DAT-17 - 25 consumes changes, 17 accounts for their retention)
+  - Check: C-DAT-25
+
+- **J-DAT-26 run a warm standby of my local database for read queries**
+  - What it does: run a warm standby of my local database for read queries
+  - Kind: new (data). Status: missing today. Action class: act.
+  - Serves: move data in and out safely - measure round-trip row counts equal; selective restores exact.
+  - Acceptance: a standby from a base backup streams WAL, stays current, and serves read-only queries
+  - Edge: the standby is managed through the same lifecycle (start, stop, catch-up reported) (distinct from J-DAT-22 - 26 keeps a standby current, 22 clones once)
+  - Check: C-DAT-26
+
+- **J-DAT-27 know my archive_command cannot corrupt the archive before I rely on it**
+  - What it does: know my archive_command cannot corrupt the archive before I rely on it
+  - Kind: new (data). Status: missing today. Action class: report.
+  - Serves: prove a backup restores - measure restores executed per backup taken (target 100%).
+  - Acceptance: the command is checked for overwrite refusal and for a nonzero exit on failure, and a test simulates both
+  - Edge: a behavioural test (it runs the command against an existing file and a failing copy) rather than a string check (distinct from J-DAT-28 - 27 checks the archive, 28 finds a recovery target in it)
+  - Check: C-DAT-27
+
+- **J-DAT-28 find the exact recovery target (time or LSN) just before the bad change**
+  - What it does: find the exact recovery target (time or LSN) just before the bad change
+  - Kind: new (data). Status: missing today. Action class: report.
+  - Serves: recover to a point in time - measure PITR drills passing; recovery time in seconds.
+  - Acceptance: candidate targets are shown from WAL/archive contents with what happened around them, and one can be chosen for restore
+  - Edge: the target is derived from what the WAL actually contains, not from the operator's memory (distinct from J-DAT-27 - 28 finds a target, 27 proves the archive is whole)
+  - Check: C-DAT-28
+
+- **J-DAT-29 find the transaction that blocks vacuum and space reclamation**
+  - What it does: find the transaction that blocks vacuum and space reclamation
+  - Kind: new (data). Status: missing today. Action class: report.
+  - Serves: know the disk budget before it fills - measure warned margin in GB before exhaustion; false-warning rate.
+  - Acceptance: the oldest xmin holder is named with its SQL, age and duration, and the consequence is stated
+  - Edge: names the specific backend holding the xmin horizon instead of only reporting bloat (distinct from J-DAT-14 - 29 names who blocks vacuum, 14 reports what is bloated)
+  - Check: C-DAT-29
+
+- **J-DAT-30 upgrade a major version with my data**
+  - What it does: upgrade a major version with my data
+  - Kind: improve (data). Status: exists today (documented, not yet checked). Action class: recommend.
+  - Serves: move between PostgreSQL versions safely - measure upgrade drill passes; post-upgrade suite green.
+  - Acceptance: the upgraded cluster serves the same data (or the run records the unexecuted entry naming PG_OLD_BINDIR)
+  - Edge: the wrapper locates both trees, checks the preconditions (checksums, sockets) and verifies the data after (distinct from J-TST-34 - 30 is the upgrade operation itself, 34 tests it from the previous wheel and 17 runs versions side by side)
+  - Check: C-DAT-30
+
+- **J-DAT-31 move the data directory to a new path or disk**
+  - What it does: move the data directory to a new path or disk
+  - Kind: improve (data). Status: exists today (documented, not yet checked). Action class: recommend.
+  - Serves: minimise the chance of corrupting a data directory - measure failed starts that leave a corrupt data directory (must be 0).
+  - Acceptance: the cluster runs from the new path with identical content, or a refusal names the stored path it cannot rewrite
+  - Edge: a pre-move inventory of stored absolute paths and a checked move with a content comparison
+  - Check: C-DAT-31
+
+### extensions
+
+**Domain non-goal.** Not a package manager for arbitrary extensions: it manages the set the wheel carries and what PostgreSQL itself provides for them.
+
+- **J-EXT-01 know which extensions this build carries and turn one on**
+  - What it does: know which extensions this build carries and turn one on
+  - Kind: improve (extensions). Status: exists today (documented, not yet checked). Action class: act.
+  - Serves: turn on what I need and know it works - measure extensions created per requested; smoke calls passed.
+  - Acceptance: the extension is listed, created, and reported installed with its version
+  - Edge: a full inventory of 57 extensions with versions and a create/verify pair, not one bundled extension
+  - Check: C-EXT-01
+
+- **J-EXT-02 store embeddings and search them well**
+  - What it does: store embeddings and search them well
+  - Kind: improve (extensions). Status: exists today (documented, not yet checked). Action class: act.
+  - Serves: use vectors, graphs and text - measure recall@k against exact search; cypher round-trips.
+  - Acceptance: nearest neighbours come back in order and an ANN index is used
+  - Edge: helpers that choose the index type, monitor the build and tune hybrid weights
+  - Check: C-EXT-02
+
+- **J-EXT-03 enable an extension whose dependencies are missing, and understand the failure**
+  - What it does: enable an extension whose dependencies are missing, and understand the failure
+  - Kind: new (extensions). Status: missing today. Action class: act.
+  - Serves: turn on what I need and know it works - measure extensions created per requested; smoke calls passed.
+  - Acceptance: the missing prerequisites are named and CASCADE resolves them, with the resulting set reported
+  - Edge: a pre-flight dependency report before the attempt, and the final set listed after (distinct from J-EXT-22 - 03 resolves dependencies at creation, 22 reproduces an exact set elsewhere)
+  - Check: C-EXT-03
+
+- **J-EXT-04 upgrade every enabled extension to the new scripts and know which cannot**
+  - What it does: upgrade every enabled extension to the new scripts and know which cannot
+  - Kind: new (extensions). Status: missing today. Action class: recommend.
+  - Serves: turn on what I need and know it works - measure extensions created per requested; smoke calls passed.
+  - Acceptance: each enabled extension is at its target version or named as un-upgradable with the reason
+  - Edge: a matrix of enabled vs available versions across every database, not just the default one (distinct from J-EXT-23 - 04 upgrades enabled extensions, 23 audits which update paths pruning removed)
+  - Check: C-EXT-04
+
+- **J-EXT-05 know which extension costs me disk**
+  - What it does: know which extension costs me disk
+  - Kind: new (extensions). Status: missing today. Action class: report.
+  - Serves: know the disk budget before it fills - measure warned margin in GB before exhaustion; false-warning rate.
+  - Acceptance: a report lists the bytes per extension (library and share files)
+  - Edge: attribution per extension from its control file's files, not a directory guess (distinct from J-EXT-09 - 05 reports disk per extension, 09 reduces vector storage)
+  - Check: C-EXT-05
+
+- **J-EXT-06 choose the right vector index for my data size and query pattern**
+  - What it does: choose the right vector index for my data size and query pattern
+  - Kind: new (extensions). Status: missing today. Action class: act.
+  - Serves: use vectors, graphs and text - measure recall@k against exact search; cypher round-trips.
+  - Acceptance: a recommendation (HNSW vs IVFFlat, parameters) with the reasoning and a measured recall/latency comparison
+  - Edge: measures recall against exact search on the user's own data before recommending (distinct from J-EXT-07 - 06 chooses an ANN index, 07 watches its build)
+  - Check: C-EXT-06
+
+- **J-EXT-07 see an ANN index build progress and know whether it is stuck**
+  - What it does: see an ANN index build progress and know whether it is stuck
+  - Kind: new (extensions). Status: missing today. Action class: report.
+  - Serves: use vectors, graphs and text - measure recall@k against exact search; cypher round-trips.
+  - Acceptance: progress (phase, rows done) is reported or a reason it cannot be is given
+  - Edge: separates "building" from "waiting on a lock" from "idle" using server state (distinct from J-EXT-06 - 07 monitors the build, 06 chooses the index)
+  - Check: C-EXT-07
+
+- **J-EXT-08 migrate a vector column to a new dimension without losing the table**
+  - What it does: migrate a vector column to a new dimension without losing the table
+  - Kind: new (extensions). Status: missing today. Action class: act.
+  - Serves: use vectors, graphs and text - measure recall@k against exact search; cypher round-trips.
+  - Acceptance: the column is altered with a plan that states the downtime, or a new column is filled beside the old one
+  - Edge: a staged plan (new column, backfill, index, swap) with the index rebuild cost measured (distinct from J-EXT-09 - 08 changes vector dimension, 09 changes vector precision)
+  - Check: C-EXT-08
+
+- **J-EXT-09 cut vector storage without destroying search quality**
+  - What it does: cut vector storage without destroying search quality
+  - Kind: new (extensions). Status: missing today. Action class: act.
+  - Serves: use vectors, graphs and text - measure recall@k against exact search; cypher round-trips.
+  - Acceptance: a quantization choice (halfvec, bit) is offered with its measured recall loss
+  - Edge: the recall loss is measured on the user's data before the storage win is taken (distinct from J-EXT-08 - 09 changes precision, 08 changes dimension)
+  - Check: C-EXT-09
+
+- **J-EXT-10 know whether my keyword or my vector side is winning, and tune the blend**
+  - What it does: know whether my keyword or my vector side is winning, and tune the blend
+  - Kind: new (extensions). Status: missing today. Action class: report.
+  - Serves: use vectors, graphs and text - measure recall@k against exact search; cypher round-trips.
+  - Acceptance: a report shows each side's rank contribution and a blended ranking with a stated fusion rule
+  - Edge: the fusion rule is explicit (RRF vs weighted) and the weights are derived from measured contribution (distinct from J-EXT-19 - 10 tunes hybrid ranking weights, 19 diffs statement statistics)
+  - Check: C-EXT-10
+
+- **J-EXT-11 know which spatial index to build and whether it is being used**
+  - What it does: know which spatial index to build and whether it is being used
+  - Kind: new (extensions). Status: missing today. Action class: act.
+  - Serves: use vectors, graphs and text - measure recall@k against exact search; cypher round-trips.
+  - Acceptance: a GiST index exists and EXPLAIN shows it used for the query
+  - Edge: checks index usage in the actual plan, not only its existence (distinct from J-EXT-13 - 11 picks the spatial index, 13 gets the units right)
+  - Check: C-EXT-11
+
+- **J-EXT-12 find invalid geometries before they break spatial queries**
+  - What it does: find invalid geometries before they break spatial queries
+  - Kind: new (extensions). Status: missing today. Action class: report.
+  - Serves: use vectors, graphs and text - measure recall@k against exact search; cypher round-trips.
+  - Acceptance: invalid rows are listed with the validity reason and can be repaired explicitly
+  - Edge: a full-table audit with per-row reasons and an explicit repair list, not an auto-fix (distinct from J-EXT-13 - 12 audits geometry validity, 13 measures distances)
+  - Check: C-EXT-12
+
+- **J-EXT-13 get distances in the units I mean, not degrees**
+  - What it does: get distances in the units I mean, not degrees
+  - Kind: new (extensions). Status: missing today. Action class: act.
+  - Serves: use vectors, graphs and text - measure recall@k against exact search; cypher round-trips.
+  - Acceptance: the query uses geography or a projected CRS and the units are stated
+  - Edge: a check that flags degree-based distance on a geographic CRS and suggests the right operator (distinct from J-EXT-12 - 13 measures in the right units, 12 repairs invalid shapes)
+  - Check: C-EXT-13
+
+- **J-EXT-14 discover the labels and properties my graph actually has**
+  - What it does: discover the labels and properties my graph actually has
+  - Kind: new (extensions). Status: missing today. Action class: report.
+  - Serves: use vectors, graphs and text - measure recall@k against exact search; cypher round-trips.
+  - Acceptance: labels, edge labels and property keys are listed with counts
+  - Edge: a discovery call over the graph's own catalogue rather than a written-down schema (distinct from J-EXT-15 - 14 discovers the graph schema, 15 passes values into cypher safely)
+  - Check: C-EXT-14
+
+- **J-EXT-15 pass user values into cypher without injection**
+  - What it does: pass user values into cypher without injection
+  - Kind: new (extensions). Status: missing today. Action class: recommend.
+  - Serves: use vectors, graphs and text - measure recall@k against exact search; cypher round-trips.
+  - Acceptance: the value is a bound parameter, and a test with a quote and a comment proves it is data
+  - Edge: a parameterized cypher helper with an injection regression test, which the AGE examples do not show (distinct from J-EXT-14 - 15 parameterizes cypher, 14 discovers its labels)
+  - Check: C-EXT-15
+
+- **J-EXT-16 see whether my cron jobs ran, failed or overlapped**
+  - What it does: see whether my cron jobs ran, failed or overlapped
+  - Kind: new (extensions). Status: missing today. Action class: report.
+  - Serves: turn on what I need and know it works - measure extensions created per requested; smoke calls passed.
+  - Acceptance: a report lists each job with its last runs, outcomes and duration, and flags overlaps
+  - Edge: overlap detection by comparing run intervals per job, which the history view alone does not name (distinct from J-EXT-17 - 16 observes cron runs, 17 prevents overlapping runs)
+  - Check: C-EXT-16
+
+- **J-EXT-17 stop a cron job from running twice at once**
+  - What it does: stop a cron job from running twice at once
+  - Kind: new (extensions). Status: missing today. Action class: recommend.
+  - Serves: turn on what I need and know it works - measure extensions created per requested; smoke calls passed.
+  - Acceptance: the second run skips with a recorded reason, or the job uses a lock the first holds
+  - Edge: a lock helper around the scheduled SQL, with the skip recorded where the operator sees it (distinct from J-EXT-16 - 17 locks a job against overlap, 16 reports what ran)
+  - Check: C-EXT-17
+
+- **J-EXT-18 find rows despite typos**
+  - What it does: find rows despite typos
+  - Kind: new (extensions). Status: missing today. Action class: report.
+  - Serves: use vectors, graphs and text - measure recall@k against exact search; cypher round-trips.
+  - Acceptance: fuzzy matches are returned ranked by similarity, with a threshold named
+  - Edge: a ranked similarity with a GIN index able to serve the operator, not a full scan (distinct from J-EXT-10 - 18 fuzzy text search, 10 fuses vector and keyword rankings)
+  - Check: C-EXT-18
+
+- **J-EXT-19 compare statement statistics before and after a change**
+  - What it does: compare statement statistics before and after a change
+  - Kind: new (extensions). Status: missing today. Action class: report.
+  - Serves: keep performance from regressing - measure p95 per guarded query against a stored baseline.
+  - Acceptance: a snapshot of pg_stat_statements is taken, the change applied, another snapshot taken, and the top movers reported
+  - Edge: a normalized diff (calls, total time, rows) that survives server restarts and parameter changes (distinct from J-EXT-10 - 19 diffs statement stats, 10 tunes a ranking)
+  - Check: C-EXT-19
+
+- **J-EXT-20 group points into hexagonal cells for aggregation and indexing**
+  - What it does: group points into hexagonal cells for aggregation and indexing
+  - Kind: new (extensions). Status: missing today. Action class: act.
+  - Serves: use vectors, graphs and text - measure recall@k against exact search; cypher round-trips.
+  - Acceptance: points are assigned an h3 cell at a chosen resolution and aggregated per cell
+  - Edge: a resolution advisor from the expected points-per-cell, and an index on the h3 column (distinct from J-EXT-11 - 20 buckets points hexagonally, 11 advises the spatial index)
+  - Check: C-EXT-20
+
+- **J-EXT-22 recreate exactly this extension set, with versions, somewhere else**
+  - What it does: recreate exactly this extension set, with versions, somewhere else
+  - Kind: new (extensions). Status: missing today. Action class: act.
+  - Serves: turn on what I need and know it works - measure extensions created per requested; smoke calls passed.
+  - Acceptance: a manifest of enabled extensions and versions is exported, and applying it elsewhere reproduces the set or names the impossible ones
+  - Edge: versions are pinned per database and the apply step reports mismatches instead of failing midway (distinct from J-EXT-03 - 22 reproduces a set, 03 resolves what creating it needs)
+  - Check: C-EXT-22
+
+- **J-EXT-23 know which extension upgrade paths this wheel's prune mode removed**
+  - What it does: know which extension upgrade paths this wheel's prune mode removed
+  - Kind: new (extensions). Status: missing today. Action class: report.
+  - Serves: keep extensions working across upgrades - measure extensions still loading after an upgrade (target 100%).
+  - Acceptance: a report lists, per extension, the update scripts present and the target versions unreachable because of pruning
+  - Edge: the report is generated from the shipped script files, so it describes this wheel exactly, not a generic upstream (distinct from J-EXT-04 - 23 audits pruned update paths, 04 upgrades what is enabled)
+  - Check: C-EXT-23
+
+### testing
+
+**Domain non-goal.** Not a test framework: it provides the database and fixtures, not assertions, runners or report formats.
+
+- **J-TST-01 use PostgreSQL in pytest with no setup**
+  - What it does: use PostgreSQL in pytest with no setup
+  - Kind: improve (testing). Status: exists today (documented, not yet checked). Action class: act.
+  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
+  - Acceptance: fixtures hand the test a connection, a URI and a database; options configure the server
+  - Edge: the server comes from the wheel, so no system PostgreSQL and no Docker is needed
+  - Check: C-TST-01
+
+- **J-TST-03 ship the app and have it work on a machine with no PostgreSQL**
+  - What it does: ship the app and have it work on a machine with no PostgreSQL
+  - Kind: improve (testing). Status: exists today (documented, not yet checked). Action class: act.
+  - Serves: ship an app carrying its database - measure clean-machine install success.
+  - Acceptance: the wheel installs and the app starts its own server on a clean machine
+  - Edge: a larger extension set and operational features in the same wheel
+  - Check: C-TST-03
+
+- **J-TST-04 give every xdist worker its own isolated server**
+  - What it does: give every xdist worker its own isolated server
+  - Kind: new (testing). Status: missing today. Action class: act.
+  - Serves: run tests in parallel safely - measure cross-worker collisions at -n 4 (target 0).
+  - Acceptance: N workers run concurrently, each with its own data dir and sockets, and no cross-worker interference
+  - Edge: isolation derived from the worker id, with orphan cleanup after a worker dies
+  - Check: C-TST-04
+
+- **J-TST-05 roll every test back so each starts from the same state**
+  - What it does: roll every test back so each starts from the same state
+  - Kind: improve (testing). Status: exists today (documented, not yet checked). Action class: act.
+  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
+  - Acceptance: the test's writes disappear afterwards while the schema and seeded data remain
+  - Edge: savepoint-based nesting, so a test that commits inside still rolls back to the outer savepoint (distinct from J-DAT-19 - this job prevents a test's writes from persisting; J-DAT-19 detects a data difference)
+  - Check: C-TST-05
+
+- **J-TST-06 point Django's test database at the embedded server**
+  - What it does: point Django's test database at the embedded server
+  - Kind: improve (testing). Status: exists today (documented, not yet checked). Action class: act.
+  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
+  - Acceptance: DATABASES carries the embedded URI and the suite runs with no external PostgreSQL
+  - Edge: the settings injection respects Django's own test-database creation (test_<name>) instead of bypassing it
+  - Check: C-TST-06
+
+- **J-TST-07 get an engine and session bound to the embedded server**
+  - What it does: get an engine and session bound to the embedded server
+  - Kind: improve (testing). Status: exists today (documented, not yet checked). Action class: report.
+  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
+  - Acceptance: create_engine(pg_uri) yields a working engine, a session fixture commits and rolls back
+  - Edge: the URL comes from the running server, and pool settings are chosen for tests (NullPool or rollback) (distinct from J-TST-36 - 07 binds an engine to the server, 36 chooses the pool that isolates tests)
+  - Check: C-TST-07
+
+- **J-TST-08 run my migrations up before a test and down after it, against a real database**
+  - What it does: run my migrations up before a test and down after it, against a real database
+  - Kind: improve (testing). Status: exists today (documented, not yet checked). Action class: recommend.
+  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
+  - Acceptance: alembic upgrade head runs, the test runs, downgrade returns to base
+  - Edge: each migration's downgrade is exercised, which create_all() never does
+  - Check: C-TST-08
+
+- **J-TST-09 override the database dependency so an API test uses the embedded server**
+  - What it does: override the database dependency so an API test uses the embedded server
+  - Kind: improve (testing). Status: exists today (documented, not yet checked). Action class: act.
+  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
+  - Acceptance: app.dependency_overrides uses the embedded session, and the override is cleared afterwards
+  - Edge: a real database behind the override (not a mock), cleaned per test
+  - Check: C-TST-09
+
+- **J-TST-12 run the same tests with and without a system database service and know which pat**
+  - What it does: run the same tests with and without a system database service and know which path is exercised
+  - Kind: new (testing). Status: missing today. Action class: act.
+  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
+  - Acceptance: the workflow declares a matrix and each leg states whether it used the embedded server or the service container
+  - Edge: the matrix proves the embedded server is equivalent to a stock server on the same suite, a differential test
+  - Check: C-TST-12
+
+- **J-TST-13 prove the built wheel works after install, not just the source checkout**
+  - What it does: prove the built wheel works after install, not just the source checkout
+  - Kind: new (testing). Status: missing today. Action class: act.
+  - Serves: ship an app carrying its database - measure clean-machine install success.
+  - Acceptance: the wheel installs into a clean environment and a smoke test starts a server
+  - Edge: the smoke test runs inside the built wheel's environment (CIBW_TEST), catching pginstall path bugs
+  - Check: C-TST-13
+
+- **J-TST-14 split the suite across workers by measured duration, not by file count**
+  - What it does: split the suite across workers by measured duration, not by file count
+  - Kind: new (testing). Status: missing today. Action class: act.
+  - Serves: run tests in parallel safely - measure cross-worker collisions at -n 4 (target 0).
+  - Acceptance: a shard map from recorded durations balances the workers within a stated tolerance
+  - Edge: durations recorded from this suite, re-balanced on request, with the makespan reported before and after
+  - Check: C-TST-14
+
+- **J-TST-15 quarantine a flaky test without hiding a real bug**
+  - What it does: quarantine a flaky test without hiding a real bug
+  - Kind: new (testing). Status: missing today. Action class: recommend.
+  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
+  - Acceptance: the test is marked, its history recorded, and its database state reset between attempts
+  - Edge: the quarantine list carries evidence (attempts, failure texts) and expires
+  - Check: C-TST-15
+
+- **J-TST-16 catch an unintended change in a query's result shape or values**
+  - What it does: catch an unintended change in a query's result shape or values
+  - Kind: new (testing). Status: missing today. Action class: act.
+  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
+  - Acceptance: the result is snapshotted and a diff shows exactly what changed, to be accepted or rejected
+  - Edge: deterministic normalization (ordered rows, stable types) so the snapshot diff is meaningful
+  - Check: C-TST-16
+
+- **J-TST-19 request exactly the extensions a test needs and get a database with them**
+  - What it does: request exactly the extensions a test needs and get a database with them
+  - Kind: improve (testing). Status: exists today (documented, not yet checked). Action class: act.
+  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
+  - Acceptance: a fixture creates them in the test database (or a template) and the test sees them installed
+  - Edge: a per-test extension set on top of a template, not a global one
+  - Check: C-TST-19
+
+- **J-TST-24 generate edge-case data instead of hand-writing three examples**
+  - What it does: generate edge-case data instead of hand-writing three examples
+  - Kind: new (testing). Status: missing today. Action class: act.
+  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
+  - Acceptance: a property test runs generated inputs, and a counterexample is shrunk to a minimal failing row
+  - Edge: generated values respect the schema's types, and the shrunk counterexample is inserted into the report as SQL
+  - Check: C-TST-24
+
+- **J-TST-25 know whether my tests would catch a bug, not just that they pass**
+  - What it does: know whether my tests would catch a bug, not just that they pass
+  - Kind: new (testing). Status: missing today. Action class: act.
+  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
+  - Acceptance: mutations of the helper are killed by the tests, and survivors are listed
+  - Edge: mutation score per helper, with the surviving mutants shown as concrete missed bugs
+  - Check: C-TST-25
+
+- **J-TST-26 find wrong results in my query layer by comparing against an oracle**
+  - What it does: find wrong results in my query layer by comparing against an oracle
+  - Kind: new (testing). Status: missing today. Action class: act.
+  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
+  - Acceptance: generated SQL runs against the server, and a disagreement between oracles is reported with the query
+  - Edge: oracles suited to a real server (ternary logic, differential against a simpler model), not random text
+  - Check: C-TST-26
+
+- **J-TST-27 assert database behaviour from inside the database**
+  - What it does: assert database behaviour from inside the database
+  - Kind: new (testing). Status: missing today. Action class: act.
+  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
+  - Acceptance: TAP assertions run in SQL and their results are read by the test runner
+  - Edge: the assertion runs in the same transaction as the behaviour, so it sees what the server sees
+  - Check: C-TST-27
+
+- **J-TST-28 pin the clock so now() and timestamps are reproducible**
+  - What it does: pin the clock so now() and timestamps are reproducible
+  - Kind: new (testing). Status: missing today. Action class: act.
+  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
+  - Acceptance: the server's and the client's notion of now are frozen for the test, and the same assertions pass tomorrow
+  - Edge: both clocks (Python and the SQL session's) are pinned consistently
+  - Check: C-TST-28
+
+- **J-TST-29 fail the build when a query gets slower, not when it is slow**
+  - What it does: fail the build when a query gets slower, not when it is slow
+  - Kind: new (testing). Status: missing today. Action class: act.
+  - Serves: keep performance from regressing - measure p95 per guarded query against a stored baseline.
+  - Acceptance: a benchmark runs, statistics are compared with a stored baseline, and a regression beyond the noise fails
+  - Edge: the baseline is per machine class, so a laptop is not compared with CI
+  - Check: C-TST-29
+
+- **J-TST-30 stress the server at a realistic concurrent load and keep the result**
+  - What it does: stress the server at a realistic concurrent load and keep the result
+  - Kind: new (testing). Status: missing today. Action class: act.
+  - Serves: keep performance from regressing - measure p95 per guarded query against a stored baseline.
+  - Acceptance: pgbench runs a workload at stated clients/duration, and latency and TPS are recorded with the settings
+  - Edge: the embedded server's settings are recorded with the numbers, so a result can be reproduced
+  - Check: C-TST-30
+
+- **J-TST-31 seed a database with plausible, referentially valid data**
+  - What it does: seed a database with plausible, referentially valid data
+  - Kind: new (testing). Status: missing today. Action class: act.
+  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
+  - Acceptance: rows are generated per locale and inserted respecting foreign keys, with the seed recorded for reproducibility
+  - Edge: referential integrity is enforced during generation, and the seed reproduces the dataset exactly
+  - Check: C-TST-31
+
+- **J-TST-33 reproduce a race between two connections deterministically**
+  - What it does: reproduce a race between two connections deterministically
+  - Kind: new (testing). Status: missing today. Action class: act.
+  - Serves: test my app against database failures - measure app error handling exercised at named injection points.
+  - Acceptance: two sessions interleave at a controlled point, and exactly one of the conflicting outcomes happens
+  - Edge: a barrier between the two sessions, not a sleep, and the interleaving is stated in the test
+  - Check: C-TST-33
+
+- **J-TST-34 prove an upgrade from the previous wheel keeps a user's data and tests green**
+  - What it does: prove an upgrade from the previous wheel keeps a user's data and tests green
+  - Kind: new (testing). Status: missing today. Action class: recommend.
+  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
+  - Acceptance: a cluster created by the old version is upgraded, the suite runs against it, and the data matches
+  - Edge: the old wheel is installed from a release, not from the source tree, so the test exercises the real upgrade path
+  - Check: C-TST-34
+
+- **J-TST-35 know the plugin does not leak processes, file descriptors or shared memory over **
+  - What it does: know the plugin does not leak processes, file descriptors or shared memory over a long run
+  - Kind: new (testing). Status: missing today. Action class: report.
+  - Serves: keep running without a babysitter - measure restarts after a killed postmaster; uptime.
+  - Acceptance: fd counts, process counts and SysV segment counts before and after a soak stay flat
+  - Edge: the resources are counted across cycles, with the postmaster count asserted after each
+  - Check: C-TST-35
+
+- **J-TST-36 choose pooling that cannot leak state between tests**
+  - What it does: choose pooling that cannot leak state between tests
+  - Kind: new (testing). Status: missing today. Action class: act.
+  - Serves: run tests in parallel safely - measure cross-worker collisions at -n 4 (target 0).
+  - Acceptance: the pool class is right for the test (NullPool or a rolled-back connection), and a test proves no connection survives
+  - Edge: the choice is asserted by a leak test, not left to the user's memory
+  - Check: C-TST-36
+
+- **J-TST-37 load a real dump into the test database before the suite**
+  - What it does: load a real dump into the test database before the suite
+  - Kind: new (testing). Status: missing today. Action class: recommend.
+  - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures.
+  - Acceptance: a custom-format archive restores into the test database and the row counts match the archive's
+  - Edge: the wrapper verifies the restored counts against the archive instead of trusting the exit code (distinct from J-TST-21 - 37 loads a realistic dump for tests, 21 loads a big fixture in parallel into a template)
+  - Check: C-TST-37
+
+- **J-TST-38 notice a test that generates far more WAL than it should**
+  - What it does: notice a test that generates far more WAL than it should
+  - Kind: new (testing). Status: missing today. Action class: act.
+  - Serves: know the disk budget before it fills - measure warned margin in GB before exhaustion; false-warning rate.
+  - Acceptance: WAL bytes before and after are compared, and a per-test budget fails the offender
+  - Edge: a per-test WAL budget attributed to the test, not a global server counter (distinct from J-SRV-06 - 38 budgets WAL per test, 6 predicts WAL growth for the server's disk)
+  - Check: C-TST-38
+
 ## Out of scope for this run
 
 - **MCP agent surface, fixture-graph validation, offline test mode.** Considered as new capabilities and dropped from this run: no user evidence shows the pain (the foundation reviewer named them as cleverness), so they wait for evidence rather than shipping on plausibility.
