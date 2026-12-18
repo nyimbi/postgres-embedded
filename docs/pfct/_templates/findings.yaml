@@ -1,0 +1,9 @@
+# Copy to docs/research/findings.yaml. Every claim the lanes rely on is one finding.
+# status: supported (sources agree), contradicted (sources disagree; cite both sides),
+# or unresolved (the evidence does not settle it; say what would).
+schema_version: 1
+findings:
+  - id: F-001
+    status: supported
+    claim: "<one claim, stated so it can be checked against its sources>"
+    sources: [<src-short-id>]

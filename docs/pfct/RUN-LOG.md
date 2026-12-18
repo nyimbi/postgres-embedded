@@ -1,0 +1,46 @@
+# Run log
+
+Append-only within a run. A re-run starts a new section headed `## Run <timestamp>` and does not delete prior sections (see RUNBOOK.md section 4).
+
+Each run section records, in this order:
+
+1. Phase start and end timestamps.
+2. Every command that failed, with exit code and reason.
+3. Every finding rejected at pre-verification, with its `verify_cmd` and the observed result.
+4. Every degradation, with its reason and the affected lanes.
+5. Every question written to `REQUESTS.md`, with the request ID.
+6. Every coverage change, with the lane number.
+
+## Run YYYY-MM-DDTHH-MM-SSZ
+
+model:
+routing:
+prompts:
+tokens: unmeasured (fill after Phase 10 validation)
+
+<!-- Template for one run:
+
+## Run 2026-12-10T19:00:00Z
+
+model: <model id and endpoint, e.g. qwen3.6-35b-a3b via ollama>
+routing: <tier A/B/C assignment for this run, e.g. A frontier, B/C local; escalation rule used>
+prompts: <prose | compiled(<model-family>) from $KIT/dspy_spike/results/compiled_prompts.md>
+
+### Phase 0
+- start: 2026-12-10T19:00:00Z
+- end: 2026-12-10T19:23:10Z
+- check: pass (see _phases/00.done)
+- failures: none
+- rejected findings: none
+- degradations: none
+- requests: none
+-->
+
+## 2026-12-18 session 1 (pfct/2026-12-18T02-59-58Z)
+
+- bootstrap: tree seeded, fingerprint a0e614c11ce4 recorded (pre-existing dirty: HANDOFF.md, uv.lock, .githooks/pre-commit, .vscode/settings.json), run opened on branch pfct/2026-12-18T02-59-58Z.
+- intake complete: `intake` gate exits 0 (149 checks). Stack python-package-postgres-wheel (measured). Local Postgres 127.0.0.1:5432 read-only. Search lane native ok; ollama absent (no key).
+- competitive landscape archived: 12 sources (5 classes: regulator, oss, repo, vendor_blog, press), extracts + sha256 + INDEX + registry under docs/research/sources/; landscape README and SYNTHESIS written; `research` gate exits 0 (320 checks). Selected competitors C-01 pgserver, C-02 embedded-postgres, C-03 pytest-postgresql, C-04 Testcontainers; PGlite evaluated, not selected.
+- prior research inventoried: docs/research/backups-locale-move (its source archive is absent; claims are leads to re-verify). A SYNTHESIS.md was written for it from its README.
+- references: docs/pfct/intake.yaml, docs/research/competitive-landscape/{README,SYNTHESIS}.md, docs/research/sources.yaml.
+- next: step 1 architecture investigation (prompts/architecture.md) -> docs/pfct/architecture-inventory.yaml, diagrams/, architecture.html; then step 2 (catalog.md, target.yaml, aim.md).

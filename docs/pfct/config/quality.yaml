@@ -1,0 +1,43 @@
+# Operator-supplied quality bar. Read by pfct_check.py quality and by every
+# domain lane's `## Quality bar` section. Defaults are set by QUALITY.md; a
+# target may tighten them and may add competitors. It may not drop a property.
+
+schema_version: 1
+
+# How many of the scored candidates Intake promotes to the competitor set.
+# Default 5. The top of the ranking is selected, never a hand-picked subset.
+competitor_count: 5
+
+# What "better" is measured on. One axis per run keeps the ranking rule honest.
+axis: "core job completion"
+
+# Named competitors. Empty means no leadership claim is possible, and every
+# position is recorded as `unproven`. That is a legitimate outcome; an unearned
+# `leads` is not. Two is the floor for a market claim.
+competitors: []
+#  - {id: C-01, name: "Example Platform", url: "https://example.com", category: direct}
+#  - {id: C-02, name: "Adjacent Tool", url: "https://example.org", category: adjacent}
+
+thresholds:
+  reliability:
+    p95_ms: 300
+    error_budget: 0.001
+    lcp_ms: 2500
+  robustness:
+    network_timeout_required: true
+    swallowed_errors_allowed: 0
+    idempotent_mutations_required: true
+  ergonomics:
+    max_interactions_per_core_job: 3
+    keyboard_path_required: true
+  beauty:
+    hardcoded_colors_allowed: 0
+    off_scale_spacing_allowed: 0
+    contrast_ratio: 4.5
+    required_states: [loading, empty, error, success]
+    reduced_motion_required: true
+
+# The jobs a new user must complete. Interaction counts are measured against
+# these, not against a page list.
+core_jobs: []
+#  - {id: J-01, name: "Create an order", entry: "/orders/new", success: "order visible in list"}

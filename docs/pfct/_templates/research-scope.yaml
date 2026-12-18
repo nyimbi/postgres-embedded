@@ -1,0 +1,8 @@
+# Copy to docs/pfct/research-scope.yaml. The research gate checks the topics listed under
+# `topics` in full. Topics listed under `legacy` are reported as advisories, not checked.
+# Once this file exists, every research topic folder must appear in one of the two lists.
+schema_version: 1
+topics:
+  - <topic-folder-this-run-created>
+legacy: []
+#  - {topic: <existing-folder>, reason: "predates this run"}

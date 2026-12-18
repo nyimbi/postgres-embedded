@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PFCT intake",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "completed_at",
+    "stack"
+  ],
+  "properties": {
+    "schema_version": {},
+    "completed_at": {},
+    "stack": {}
+  }
+}

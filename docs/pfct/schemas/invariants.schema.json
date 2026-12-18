@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PFCT invariants",
+  "type": "object",
+  "required": [
+    "invariants"
+  ],
+  "properties": {
+    "invariants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "statement",
+          "run",
+          "severity"
+        ]
+      }
+    }
+  }
+}

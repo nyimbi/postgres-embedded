@@ -1,0 +1,219 @@
+schema_version: 1
+freshness_sweep: '2026-12-18'
+sources:
+- id: src-pglite-about
+  title: What is PGlite
+  publisher: Electric SQL
+  url: https://pglite.dev/docs/about
+  fetched: '2026-12-18'
+  tier: T2
+  kind: vendor_blog
+  publisher_sells: false
+  credibility: 0.35
+  stale: false
+  archive: docs/research/sources/src-pglite-about.md
+  raw: docs/research/sources/raw/src-pglite-about.html
+  markdown: docs/research/sources/md/src-pglite-about.md
+  sha256: 2d30f6ca14cad7bcc139ae4335ade3c66b6d44c0e293dee966d594d94a33fb8f
+  used_in: []
+  claims:
+  - PGlite runs Postgres in the browser, Node and Bun as WASM with no external dependencies
+  - PGlite supports Postgres extensions including pgvector
+- id: src-pglite-github
+  title: electric-sql/pglite README
+  publisher: Electric SQL
+  url: https://github.com/electric-sql/pglite
+  fetched: '2026-12-18'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-pglite-github.md
+  raw: docs/research/sources/raw/src-pglite-github.html
+  markdown: docs/research/sources/md/src-pglite-github.md
+  sha256: c92cc3e17d98104828a5c2960454a791f193c724dc3bf0aa7cfe3145db71ad7d
+  used_in: []
+  claims:
+  - PGlite is a single-user, single-connection engine
+  - PGlite ships pgvector and PostGIS
+- id: src-pgserver-pypi
+  title: pgserver 0.1.4 on PyPI
+  publisher: Oscar Moll
+  url: https://pypi.org/project/pgserver/
+  fetched: '2026-12-18'
+  tier: T2
+  kind: oss
+  publisher_sells: false
+  credibility: 0.6
+  stale: false
+  archive: docs/research/sources/src-pgserver-pypi.md
+  raw: docs/research/sources/raw/src-pgserver-pypi.json
+  markdown: docs/research/sources/md/src-pgserver-pypi.md
+  sha256: 77cddd2f11f3f3b822318040850867923576f0f4724c2f67ee2efea09095a61c
+  used_in: []
+  claims:
+  - pgserver ships Postgres binaries in Python wheels
+  - pgserver handles root-less, container and Colab process management
+- id: src-pgserver-github
+  title: orm011/pgserver README
+  publisher: Oscar Moll
+  url: https://github.com/orm011/pgserver
+  fetched: '2026-12-18'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-pgserver-github.md
+  raw: docs/research/sources/raw/src-pgserver-github.html
+  markdown: docs/research/sources/md/src-pgserver-github.md
+  sha256: 1662f075f39e0a3657b5a2477bd69846914a8c623e9329157b36b1852f721b51
+  used_in: []
+  claims:
+  - pgserver's management layer aims at robustness in hostile local environments
+  - pgserver bundles pgvector
+- id: src-embedded-postgres-pypi
+  title: embedded-postgres 18.6.3 on PyPI
+  publisher: Valeriy V. Pushkar
+  url: https://pypi.org/project/embedded-postgres/
+  fetched: '2026-12-18'
+  tier: T2
+  kind: oss
+  publisher_sells: false
+  credibility: 0.6
+  stale: false
+  archive: docs/research/sources/src-embedded-postgres-pypi.md
+  raw: docs/research/sources/raw/src-embedded-postgres-pypi.json
+  markdown: docs/research/sources/md/src-embedded-postgres-pypi.md
+  sha256: 0c79621de0fb70a91a10f73029093a57b56b2db3bbbbee6e6852026c102a7225
+  used_in: []
+  claims:
+  - embedded-postgres forked pgserver to track current PostgreSQL
+  - embedded-postgres ships contrib modules alongside pgvector
+  - embedded-postgres is built without OpenSSL for localhost or socket use
+- id: src-embedded-postgres-github
+  title: kainpl/embedded-postgres README
+  publisher: Valeriy V. Pushkar
+  url: https://github.com/kainpl/embedded-postgres
+  fetched: '2026-12-18'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-embedded-postgres-github.md
+  raw: docs/research/sources/raw/src-embedded-postgres-github.html
+  markdown: docs/research/sources/md/src-embedded-postgres-github.md
+  sha256: cd990aac009bcc5d398bd25623ea9073d90a81688ae015b6cd0793943000fdc6
+  used_in: []
+  claims:
+  - embedded-postgres is an early pgserver fork
+  - the project code is Apache-2.0 with PostgreSQL-licensed bundled binaries
+- id: src-pytest-postgresql-pypi
+  title: pytest-postgresql 11.0.0 on PyPI
+  publisher: dbfixtures
+  url: https://pypi.org/project/pytest-postgresql/
+  fetched: '2026-12-18'
+  tier: T2
+  kind: oss
+  publisher_sells: false
+  credibility: 0.6
+  stale: false
+  archive: docs/research/sources/src-pytest-postgresql-pypi.md
+  raw: docs/research/sources/raw/src-pytest-postgresql-pypi.json
+  markdown: docs/research/sources/md/src-pytest-postgresql-pypi.md
+  sha256: f5a4358df68cc782e3dbb4b67ebee74c8188defab609ad70607b94083d363ac7
+  used_in: []
+  claims:
+  - pytest-postgresql requires an existing PostgreSQL >= 14
+  - its client fixtures clone a template database per test
+- id: src-pytest-postgresql-github
+  title: dbfixtures/pytest-postgresql README
+  publisher: dbfixtures
+  url: https://github.com/dbfixtures/pytest-postgresql
+  fetched: '2026-12-18'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-pytest-postgresql-github.md
+  raw: docs/research/sources/raw/src-pytest-postgresql-github.html
+  markdown: docs/research/sources/md/src-pytest-postgresql-github.md
+  sha256: 7d80d74f3b93d2e430bf0233066e78f32bb7233a9b58cb3d190da82405a5e9b6
+  used_in: []
+  claims:
+  - pytest-postgresql provides process and connection fixtures
+  - noproc attaches to an already running server such as a Docker one
+- id: src-testcontainers-docs
+  title: Testcontainers PostgreSQL module
+  publisher: Testcontainers / AtomicJar
+  url: https://testcontainers.com/modules/postgresql/
+  fetched: '2026-12-18'
+  tier: T2
+  kind: vendor_blog
+  publisher_sells: false
+  credibility: 0.35
+  stale: false
+  archive: docs/research/sources/src-testcontainers-docs.md
+  raw: docs/research/sources/raw/src-testcontainers-docs.html
+  markdown: docs/research/sources/md/src-testcontainers-docs.md
+  sha256: e058ad9d7234c1c5ad98a8e858be60178ea4f6300b4201ab2bce1717b8c819cb
+  used_in: []
+  claims:
+  - Testcontainers runs PostgreSQL in Docker from several languages
+  - the Python module exposes PostgresContainer and a connection URL
+- id: src-testcontainers-pypi
+  title: testcontainers 4.15.0 on PyPI
+  publisher: Sergey Pirogov
+  url: https://pypi.org/project/testcontainers/
+  fetched: '2026-12-18'
+  tier: T2
+  kind: oss
+  publisher_sells: false
+  credibility: 0.6
+  stale: false
+  archive: docs/research/sources/src-testcontainers-pypi.md
+  raw: docs/research/sources/raw/src-testcontainers-pypi.json
+  markdown: docs/research/sources/md/src-testcontainers-pypi.md
+  sha256: 094add2a1a27096a2749f5ede2b2d67fc2f990df22768c857a2b104d5dd92915
+  used_in: []
+  claims:
+  - testcontainers-python provides throwaway Docker instances for tests
+  - its Postgres container returns a SQLAlchemy-compatible URL
+- id: src-simon-pglite
+  title: PGlite (Simon Willison's Weblog)
+  publisher: Simon Willison
+  url: https://simonwillison.net/2024/Feb/23/pglite/
+  fetched: '2026-12-18'
+  tier: T2
+  kind: press
+  publisher_sells: false
+  credibility: 0.6
+  stale: false
+  archive: docs/research/sources/src-simon-pglite.md
+  raw: docs/research/sources/raw/src-simon-pglite.html
+  markdown: docs/research/sources/md/src-simon-pglite.md
+  sha256: a31dce5b44dcbbc10230266476466e98e136b8bb8e1bba0027a24f4bf60b335e
+  used_in: []
+  claims:
+  - PGlite bundles compiled PostgreSQL in WASM at ~3.7MB gzipped
+- id: src-pg-pitr
+  title: 'PostgreSQL documentation: Continuous Archiving and Point-In-Time Recovery'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/continuous-archiving.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-pitr.md
+  raw: docs/research/sources/raw/src-pg-pitr.html
+  markdown: docs/research/sources/md/src-pg-pitr.md
+  sha256: ba981703004d582303cc393679e844cb65957ad9950ee30c7a2e2512933334d8
+  used_in: []
+  claims:
+  - continuous archiving plus WAL replay enables point-in-time recovery
+  - physical base backups and logical dumps are different classes

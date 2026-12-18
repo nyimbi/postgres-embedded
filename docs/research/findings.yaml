@@ -1,0 +1,37 @@
+schema_version: 1
+findings:
+  - id: F-LAND-01
+    statement: pgserver ships PostgreSQL binaries as Python wheels plus a management layer aimed at root-less, container and Colab environments
+    sources: [src-pgserver-pypi, src-pgserver-github]
+    strength: reported
+    status: supported
+  - id: F-LAND-02
+    statement: embedded-postgres is an early fork of pgserver targeting current PostgreSQL with contrib modules, built without OpenSSL for localhost or socket use
+    sources: [src-embedded-postgres-pypi, src-embedded-postgres-github]
+    strength: reported
+    status: supported
+  - id: F-LAND-03
+    statement: pytest-postgresql manages a PostgreSQL process per session or attaches to one, and clones a template database per test for speed, assuming a PostgreSQL installation
+    sources: [src-pytest-postgresql-pypi, src-pytest-postgresql-github]
+    strength: reported
+    status: supported
+  - id: F-LAND-04
+    statement: testcontainers-python provides throwaway PostgreSQL instances through Docker containers with a SQLAlchemy-compatible connection URL
+    sources: [src-testcontainers-docs, src-testcontainers-pypi]
+    strength: reported
+    status: supported
+  - id: F-LAND-05
+    statement: PGlite embeds PostgreSQL as WASM in JavaScript runtimes with pgvector and PostGIS, limited to a single user and connection
+    sources: [src-pglite-about, src-pglite-github, src-simon-pglite]
+    strength: reported
+    status: supported
+  - id: F-LAND-06
+    statement: PostgreSQL documents continuous archiving plus WAL replay as the mechanism for point-in-time recovery, distinct from logical dumps
+    sources: [src-pg-pitr]
+    strength: reported
+    status: supported
+  - id: F-LAND-07
+    statement: no archived source documents backup-with-restore, PITR, major-version upgrade or supervision in any competing embedded-PostgreSQL product
+    sources: [src-pgserver-pypi, src-embedded-postgres-pypi, src-pytest-postgresql-pypi, src-testcontainers-pypi]
+    strength: inferred
+    status: unresolved

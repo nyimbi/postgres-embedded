@@ -1,0 +1,127 @@
+schema_version: 1
+completed_at: 2026-12-18T03:20:00Z
+invocation: "run PFCT on /Users/nyimbiodero/src/pjs/tooling/postgres-embedded"
+stack:
+  id: python-package-postgres-wheel
+  confidence: measured
+  evidence: "pyproject.toml (setuptools, packages under src/, entry point pytest11 postgres_embedded.pytest_plugin); setup.py; src/postgres_embedded/ 14 modules 5224 lines; pgbuild/ builds PostgreSQL; tests/ 8 test modules; cibuildwheel config"
+  api_root: src/postgres_embedded
+constraints:
+  source: inferred
+  items:
+    - "tabs for indentation, Python >= 3.9, Apache-2.0"
+    - "no writes outside docs/pfct, docs/plans/pfct and docs/research"
+    - "the bundled server is the product; tests need shared memory (SysV segments) on macOS"
+git_baseline: a0e614c11ce424980a941f4e60ca0327d79eede3c3dcb346f88a12096f4ad6dd
+git_dirty:
+  - .githooks/pre-commit
+  - .vscode/settings.json
+  - HANDOFF.md
+  - uv.lock
+credentials:
+  status: ok
+  source: "local:127.0.0.1:5432"
+  read_only: true
+  host: 127.0.0.1
+  database: postgres
+  attempts:
+    - {rung: local, status: ok}
+market:
+  category: "embedded PostgreSQL for developers"
+  buyer: "Python developers and data engineers who need a real PostgreSQL in test suites, desktop apps, notebooks or small single-node services without a server install or Docker"
+  job: "get a real PostgreSQL running locally, managed by the application, without installing or administering a server"
+  deployment: "pip-installed wheel on the developer machine, CI runner, or shipped inside an application"
+  source: "README.md first paragraphs; pyproject.toml description; HANDOFF.md"
+competitors:
+  selection_rule: "top 5 by relevance score 0-12 (sum of four axes); ties broken by scale then alphabetically; k = min(5, admissible)"
+  candidates:
+    - id: C-01
+      name: pgserver
+      url: "https://github.com/orm011/pgserver"
+      axes: {user_overlap: 3, job_overlap: 3, scale: 2, availability: 3}
+      score: 11
+      selected: true
+      on_vendor_site: false
+      sources: [src-pgserver-pypi, src-pgserver-github]
+    - id: C-02
+      name: embedded-postgres
+      url: "https://github.com/kainpl/embedded-postgres"
+      axes: {user_overlap: 3, job_overlap: 3, scale: 2, availability: 3}
+      score: 11
+      selected: true
+      on_vendor_site: false
+      sources: [src-embedded-postgres-pypi, src-embedded-postgres-github]
+    - id: C-03
+      name: pytest-postgresql
+      url: "https://github.com/dbfixtures/pytest-postgresql"
+      axes: {user_overlap: 3, job_overlap: 2, scale: 2, availability: 3}
+      score: 10
+      selected: true
+      on_vendor_site: false
+      sources: [src-pytest-postgresql-pypi, src-pytest-postgresql-github]
+    - id: C-04
+      name: Testcontainers for PostgreSQL
+      url: "https://testcontainers.com/modules/postgresql/"
+      axes: {user_overlap: 3, job_overlap: 2, scale: 3, availability: 3}
+      score: 11
+      selected: true
+      on_vendor_site: true
+      sources: [src-testcontainers-docs, src-testcontainers-pypi]
+    - id: C-05
+      name: PGlite
+      url: "https://pglite.dev"
+      axes: {user_overlap: 1, job_overlap: 2, scale: 2, availability: 3}
+      score: 8
+      selected: false
+      on_vendor_site: true
+      sources: [src-pglite-about, src-pglite-github]
+      rejected_because: "JavaScript/WASM only, single user/connection: cannot serve the Python buyer's job in this ecosystem"
+  selected: [C-01, C-02, C-03, C-04]
+core_jobs:
+  - id: J1
+    name: "Run a real PostgreSQL from Python with no server install"
+    entry: "postgres_embedded.get_server()"
+    source: "README quick start"
+  - id: J2
+    name: "Use PostgreSQL in a pytest suite"
+    entry: "pytest fixtures pg, pg_uri, pg_database, pg_conn"
+    source: "README pytest fixtures"
+  - id: J3
+    name: "Operate a long-running local server (backup, PITR, upgrade, supervise, health)"
+    entry: "backup(), restore_to_point(), upgrade(), supervise(), health()"
+    source: "README running for a long time"
+  - id: J4
+    name: "Ship a Postgres-backed desktop or CLI app"
+    entry: "python -m postgres_embedded"
+    source: "README command line"
+  - id: J5
+    name: "Use vector, graph and text helpers"
+    entry: "vector.py, graph.py, text.py"
+    source: "README vector search, documents and graphs"
+research:
+  note: docs/research/competitive-landscape/README.md
+  search_lanes:
+    - {lane: native, status: ok}
+    - {lane: ollama, status: absent, reason: "OLLAMA_API_KEY not in the environment"}
+    - {lane: corpus, status: ok}
+thresholds:
+  source: defaults
+prior_research:
+  searched_paths: [docs/research, docs/adrs, docs/architecture, docs/plans, docs]
+  topics:
+    - path: docs/research/backups-locale-move
+      kind: research
+      use: "informs backup, PITR, locale and pgdata-move work; its source archive is absent from the checkout, so its claims are leads to re-verify"
+unknowns:
+  - id: adoption
+    question: "how many users each competitor has"
+    default_taken: "no adoption figure archived; competitors ranked by the four axes instead of popularity"
+    provisional: true
+  - id: user_pain
+    question: "what users actually complain about"
+    default_taken: "infer pain from each repository's stated goals and the target README; schedule a user-evidence pass"
+    provisional: true
+  - id: labour_cost
+    question: "what the no-software workflow costs in hours or money"
+    default_taken: "recorded unknown; the opportunity is not resized from it"
+    provisional: true

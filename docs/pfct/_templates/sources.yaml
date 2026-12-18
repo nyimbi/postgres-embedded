@@ -1,0 +1,17 @@
+# Copy to docs/research/sources.yaml. One entry per source the run relies on.
+# Every entry needs an archived copy under docs/research/sources/, listed in INDEX.md.
+# tier: T1 primary or regulatory, T2 independent press or review, T3 vendor or self-reported.
+# kind: one of the source kinds in DEEP-RESEARCH.md; credibility is at most that kind's ceiling.
+# archive_exception: scrape_markdown (raw HTML not kept), stub_page (page has no content,
+# requires exception_note), or another type listed in RESEARCH.md. Use it only with a reason.
+schema_version: 1
+sources:
+  - id: <src-short-id>
+    tier: T3
+    kind: vendor
+    credibility: 0.40
+    url: <https://...>
+    fetched: <YYYY-MM-DD>
+    archive: docs/research/sources/md/<src-short-id>.md
+    markdown: docs/research/sources/md/<src-short-id>-full.md
+    archive_exception: scrape_markdown

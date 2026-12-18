@@ -1,0 +1,25 @@
+# Sensitivity overrides for the keyword classifier (INTAKE.md, Phase 3 lane scoring).
+#
+# Absent or empty: the keyword rules apply unchanged.
+# Present: an entry for a domain replaces the keyword-derived weight for that
+# domain. The agent records, per domain, which source won (keyword or override).
+#
+# Weights are the four bands defined in 7.2:
+#   40 identity | 30 sensitive | 20 operational | 10 public
+#
+# Keep keys identical to the domain names produced by the Phase 0 dissection
+# (DISSECTION.md derivation ladder). A key that matches no dissected domain is
+# reported in RUN-LOG.md and ignored.
+
+schema_version: 1
+
+domains:
+  # Example: a domain whose name looks operational but carries identity data.
+  members:
+    weight: 40
+    note: "stores date of birth and national ID in members.member_profiles"
+
+  # Example: a domain whose name looks sensitive but holds only published data.
+  press_releases:
+    weight: 10
+    note: "published artifacts, no personal data"
