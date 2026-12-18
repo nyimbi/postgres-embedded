@@ -6,253 +6,222 @@ foundation:
   date: 2026-12-18
   verdict: not yet
   why: |
-    I judged the current tree, not the revision notes. I read all 108 jobs in target.yaml
-    with their fields, catalog.md, aim.md, the owner's judgement file and the review schema;
-    I opened the archived extracts named below and grepped each for the term it is cited
-    for; I diffed target.yaml's citations against sources.yaml's cited_by by parsing both;
-    I counted jobs, kinds per domain, sota blocks and their sources, repeated benchmark
-    texts, missing fields and catalog rows; and I read the repository (README, HANDOFF,
-    src/, and postgres_server.py's inter-process locking and handle accounting). I did not
-    open all 88 extracts; the ones below are the ones I checked, and I say so rather than
-    imply more.
+    I judged the current tree afresh, not the revision notes. I read all 108 jobs in
+    target.yaml with their fields, catalog.md, aim.md, the owner's judgement file,
+    the review schema and the competitive synthesis; I parsed target.yaml and
+    sources.yaml to count jobs, kinds per domain, sota blocks and their sources,
+    repeated benchmark texts, missing fields, catalog rows and citation consistency;
+    I grepped the archived extract behind every claim named below for the term it is
+    cited for; and I checked the repository (57 `.control` files under
+    pginstall/share/extension, postgres_server.py at 2,869 lines). I did not open all
+    88 extracts: I checked the ones named below and say so rather than imply more.
 
-    What holds. The direction is credible: a wheel carrying a real server, 57 extensions
-    and an operations surface is a genuine differentiator against pgserver, which the
-    archived source shows ships only pgvector (src-pgserver-pypi). The structure is
-    complete in form: every job has a domain, kind, actor, job, trigger, done-state,
-    benchmark, edge and a unique check; 80 jobs are kind new, at least 20 per domain; and
-    93 sota blocks cite 57 sources. cited_by now matches target.yaml for all 73 cited
-    sources, checked by parsing both files, so the registry is no longer stale. The pain
-    is quoted verbatim from src-issues-pgserver ("PermissionError ... b'/run/user/0/
-    python_PostgresServer'") and the generalization beyond RHEL 9 is labelled as this
-    run's inference. F-LAND-07 is labelled inferred and unresolved in findings.yaml and
-    provisional in target.yaml, and aim.md states that the competitive absence is
-    provisional. The architecture now has a per-module line budget and a runtime split
-    plan with an acceptance rule, which the earlier target lacked.
+    What holds. The direction is credible and the structure is complete in form:
+    every job has a domain, kind, actor, job, trigger, done-state, benchmark, edge,
+    outcome, action and a unique check; 80 jobs are kind new, exactly 20 per domain;
+    all 93 sota blocks cite a source in the registry; every target citation resolves
+    to a registered source; and the 57-extension claim is true of the wheel in the
+    tree. The pain is quoted verbatim from src-issues-pgserver. F-LAND-07 is now
+    resolved as an absence-of-documentation claim in findings.yaml (status
+    supported), and aim.md states the lesson-1 and lesson-2 departures instead of
+    claiming compliance.
 
     What must change before this is sound.
 
-    1. J-SRV-29 is the newest job and the least specified. It has no `outcome` and no
-       `action` (every other job has both; checked by parsing all 108), no `distinct
-       from` clause against J-SRV-01 or J-SRV-16, and no row in catalog.md. It is also the
-       only job drawn from actual user words, so leaving it unclassified is the opposite
-       of weighting the most painful job. Give it an outcome (e.g. "minimise time to a
-       ready server", or a new least-privilege outcome), action `act`, a distinctness
-       clause, a catalog row at P0, and a sota block. Its benchmark also says "(issue
-       #5)"; src-issues-pgserver records the PermissionError but no issue number or URL,
-       so cite the exact issue URL in sources.yaml or drop the number.
+    1. J-SRV-29 is completed in form but not in evidence. Its benchmark and the pain
+       quote both say "(issue #5)", and src-issues-pgserver records no issue number
+       or URL (its url is the tracker root); cite the exact issue URL in sources.yaml
+       or drop the number. It has no sota block, and its catalog row (P1) measures it
+       by "seconds from import to a connectable URI", which does not measure the
+       runtime-directory failure its done-state describes; derive the measure from
+       that done-state.
 
-    2. Duplicate and adjacent boundaries are still unstated. Each pair below is either
-       one job or needs an explicit boundary, and today neither edge names the other:
-       - J-DAT-02 against J-DAT-07 + J-DAT-19. Its own edge says it "pairs the right
-         format with the right parallelism and verifies the restored row counts", which
-         is J-DAT-07's mechanic plus J-DAT-19's verification. Merge it or state a boundary.
-       - J-DAT-01 against J-DAT-05. Both are "a column type with no JSON cast yields a
-         named error"; J-DAT-05's distinctness names J-DAT-23 (export), not J-DAT-01.
-       - J-DAT-30 against J-TST-34 (and J-SRV-17). All three upgrade a cluster and prove
-         the data survived; J-DAT-30 has neither a distinctness clause nor a sota.
-       - J-TST-05 against J-DAT-24. Both are the savepoint context manager; J-TST-05's
-         edge names J-DAT-19 instead.
-       - J-TST-07 against J-TST-36. J-TST-36 is the pool configuration of J-TST-07's
-         engine, and does not say so.
-       - J-EXT-19 against J-DAT-15. Both measure performance before and after a change;
-         J-EXT-19's distinctness names J-EXT-10 (hybrid ranking), not J-DAT-15.
-       - J-SRV-03 against J-SRV-18. J-SRV-03's done-state names "port, stale pid" while
-         its edge assigns exactly those to J-SRV-18.
+    2. The only user-voice source shows a need the target does not list. The
+       src-issues-pgserver Claim names "port choice" (and missing Python 3.13 support,
+       and macOS 14 start failures); nothing in target.yaml starts on a free port:
+       J-SRV-18 diagnoses a taken port and J-SRV-29 covers only the runtime
+       directory. Add "start on a free port and say which", or fold it into
+       J-SRV-01/J-SRV-18's done-state.
 
-    3. Extract/claim mismatches remain in bulk. Each field attributes to an archived
-       source a claim I could not find in it (I opened and grepped the extract):
-       - J-SRV-02: the benchmark says pgserver "documents cleanup across independent
-         processes that share a data dir, waiting for the last one". src-pgserver-pypi
-         (Passage 4) says only that cleanup happens when multiple independent processes
-         call; data-dir sharing and waiting for the last are not in it.
-       - J-SRV-12: the benchmark attributes pg_locks to src-pg-monitoring-stats; pg_locks
-         is absent there (src-pg-locks-view has it).
-       - J-SRV-22: the benchmark's "pg_stat_activity reports the live backends" is not the
-         incumbent for capping connections. Its own sota source, src-pg-runtime-config,
-         documents max_connections and superuser_reserved_connections; point the benchmark
-         at PostgreSQL itself with that `does`.
-       - J-DAT-04: the benchmark product is "PostgreSQL on Windows", a platform, not a
-         product; src-pg-pitr contains only a Windows archive_command example.
+    3. Extract/claim mismatches remain in bulk despite the appended passages. Each
+       item below attributes to its cited extract something I could not find there
+       (I opened and grepped the file):
+       - J-SRV-02: "documents cleanup across independent processes that share a data
+         dir, waiting for the last one"; src-pgserver-pypi says only that cleanup
+         happens when multiple independent processes call.
+       - J-SRV-12: pg_locks is attributed to src-pg-monitoring-stats; it is in
+         src-pg-locks-view, which the sota cites and the benchmark does not.
+       - J-SRV-22: the benchmark for capping connections is "pg_stat_activity reports
+         the live backends", an observation, not the incumbent; src-pg-runtime-config
+         documents max_connections and superuser_reserved_connections, which is what
+         the job actually competes with.
+       - J-DAT-04: the benchmark product is "PostgreSQL on Windows", a platform, not
+         a product; src-pg-pitr contains a Windows archive_command example only.
        - J-DAT-10: verify_heapam is absent from src-pg-amcheck (bt_index_check only).
        - J-DAT-12: pg_advisory_xact_lock / pg_advisory_lock are absent from
-         src-pg-advisory-lock.
+         src-pg-advisory-lock, which documents the concept but not the functions.
        - J-DAT-14: age(datfrozenxid) is absent from src-pg-vacuum.
-       - J-DAT-18: "DROP TABLE of a partition frees space" is absent from
+       - J-DAT-18: "DROP TABLE ... frees space immediately" is absent from
          src-pg-partitioning.
-       - J-DAT-22: CREATE DATABASE ... TEMPLATE and "clones at file-copy speed" are absent
-         from src-pg-restore; PostgreSQL 15+ defaults to STRATEGY=WAL_LOG, so the speed
-         claim is stale anyway.
-       - J-DAT-25: confirmed_flush_lsn is absent from src-pg-logical-decoding; it is in
-         src-pg-replication-slots-view, which no job cites.
-       - J-DAT-28: recovery_target_time/_lsn/_xid are absent from src-pg-pitr, which shows
-         recovery_target_timeline only.
-       - J-DAT-27: src-pg-pitr shows the overwrite test (`test ! -f ... && cp`), not the
-         "zero if and only if success" exit-code semantics the sota states.
-       - J-DAT-31: src-pg-ctl says nothing about moving a data directory or about rsync;
-         the benchmark's procedure is not in the cited source.
-       - J-EXT-08 and J-EXT-09: the additive dimension migration, halfvec and bit are
-         absent from src-vec-pgvector.
-       - J-EXT-10: the benchmark says "the two ranked lists are fused"; pgvector has no
-         fusion, and the RRF method the sota states is not in that source either.
-       - J-EXT-14: "AGE stores each label as a table" cites src-age-docs, which says
+       - J-DAT-22: CREATE DATABASE ... TEMPLATE and "clones at file-copy speed" are
+         absent from src-pg-restore (CREATE DATABASE appears only as pg_restore's
+         switch); PostgreSQL 15+ defaults to STRATEGY=WAL_LOG, so the speed claim is
+         stale anyway.
+       - J-DAT-25: confirmed_flush_lsn is absent from src-pg-logical-decoding; it is
+         in src-pg-replication-slots-view, which no job cites.
+       - J-DAT-27: the sota's "zero if and only if they succeed" is not in
+         src-pg-pitr; the overwrite-refusal passage is.
+       - J-DAT-28: recovery_target_time/_lsn/_xid are absent from src-pg-pitr, which
+         shows recovery_target_timeline only.
+       - J-DAT-31: "copy the directory and fix paths by hand" (rsync, a text editor)
+         is not described in src-pg-ctl.
+       - J-EXT-08: the additive dimension migration is absent from
+         src-vec-pgvector. (J-EXT-09 is now supported: the appended half-precision/
+         binary passage is there.)
+       - J-EXT-10: "the two ranked lists are fused" is absent; pgvector has no
+         fusion, and the RRF method is labelled this run's design in the sota but
+         stated as pgvector's doing in the benchmark.
+       - J-EXT-14: "AGE stores each label as a table" is absent; src-age-docs says
          "Hierarchical: graph label organization".
        - J-EXT-15: cypher parameters bound by a prepared statement are absent from
          src-age-docs.
-       - J-EXT-17: the benchmark asserts pg_try_advisory_lock; src-cron-pgcron says pg_cron
-         runs one instance of a job and queues the next, and has no such function.
+       - J-EXT-17: pg_try_advisory_lock is absent from src-cron-pgcron, which says
+         pg_cron runs one instance and queues the next.
        - J-EXT-18: "threshold chosen from the score distribution" is absent from
          src-pg-trgm.
        - J-EXT-22: reading the installed set back and replaying it is absent from
          src-pg-createextension.
        - J-TST-29: "a stored baseline" is in the benchmark `does`; src-pytest-benchmark
-         has repetitions and statistics, no baseline (its sota correctly calls it design).
-       - J-TST-33: the synchronization barrier is absent from src-pg-transaction-iso.
+         has repetitions and statistics, and the job's own sota admits the baseline is
+         this run's design.
+       - J-TST-33: the synchronization barrier is absent from
+         src-pg-transaction-iso.
        For each: re-point to the extract that contains it, reword to what the source
-       says, archive the missing page, or put the composed part in the benchmark `does`
-       as this run's design (as the sota already does in several).
+       says, archive the missing page, or move the composed part into `does` as this
+       run's design. The appended passages are mostly generic ("selected from the
+       stored markdown") and do not contain the named term, so they do not discharge
+       the item.
 
-    4. Benchmarks that are weak even where the extract supports the text:
-       - J-SRV-24 names Chaos Toolkit, a fault injector that runs experiments with
-         steady-state probes (src-tool-chaostoolkit); it does not report crash recovery.
-         The incumbent for a recovery verdict is pg_ctl/PostgreSQL itself, whose crash
-         recovery after an unclean stop is documented in src-pg-ctl (Passage 4). Keep
-         Chaos Toolkit for J-SRV-04, where injecting the failure is the job.
-       - J-TST-35 names pytest-repeat, which only repeats tests. pytest-leaks is the tool
-         that detects leaks by running tests repeatedly and comparing reference counts
-         (src-tool-pytest-leaks, Passage 3); it is the stronger benchmark for a leak soak.
-       - J-EXT-01's benchmark product is "pgserver / embedded-postgres", two products in
-         one field; name one.
-       - 36 jobs name "PostgreSQL's own tools (psql, pg_ctl, pg_dump)" as the benchmark
-         product. That is the substrate, not a product, and it is only honest where the
-         job really is core PostgreSQL behaviour; several `does` texts already name the
-         specific feature, which is the right form. J-DAT-31's "rsync and a text editor"
-         is a workaround, not a product: if no tool does it, say that in `does` and name
-         the operator procedure instead.
+    4. Duplicate and adjacent boundaries are still unstated:
+       - J-TST-05 against J-DAT-24: both are the savepoint context manager; J-TST-05's
+         edge names J-DAT-19, and J-DAT-24 names J-DAT-11.
+       - J-EXT-19 against J-DAT-15: both measure performance before and after a
+         change; J-EXT-19's distinctness names J-EXT-10.
+       - J-SRV-16 against J-SRV-29: both allocate a private short runtime/socket
+         directory; neither names the other (J-SRV-16 names J-SRV-18, J-SRV-29 names
+         J-SRV-03).
+       - J-SRV-03's done-state still lists "port, stale pid" while its edge assigns
+         exactly those to J-SRV-18; the done-state and the boundary contradict.
 
-    5. Templated benchmark text. Six jobs carry the identical psycopg `does`
-       ("provides cursors and a connection API for PostgreSQL, without the wrapper's
-       helpers"): J-DAT-05, 06, 11, 12, 24 and J-TST-33. Hand-author each: typed fallback
-       from the cursor description for J-DAT-05, server-side cursors for J-DAT-06, the
-       serialization-failure SQLSTATE for J-DAT-11, advisory-lock functions for J-DAT-12,
-       psycopg 3's nested transaction (which emits savepoints) for J-DAT-24, and the
-       two-connection isolation setup for J-TST-33. The judgement file names uniform
-       benchmark text as a recurring review defect, and this is the current instance.
+    5. Benchmarks that are weak or templated even where the extract supports them:
+       - J-SRV-22 (above), J-DAT-04 (above), J-DAT-31 ("rsync and a text editor" is a
+         workaround, not a product; if no tool does it, say so in `does` and name the
+         operator procedure instead).
+       - 35 jobs still name "PostgreSQL's own tools (psql, pg_ctl, pg_dump)" as the
+         benchmark product. That is the substrate; it is honest only where the job is
+         core PostgreSQL behaviour, and several `does` texts already name the
+         specific feature, which is the right form.
+       - J-EXT-01's product is now pgserver, but its `does` still says "and contrib
+         for embedded-postgres", a second product in the text.
+       - J-TST-35 and J-TST-36 now carry the identical pytest-leaks `does` ("detects
+         leaked objects and file descriptors between tests"). Hand-author each: a
+         soak across start/stop cycles for 35, a pool-class assertion for 36. The
+         judgement file names uniform benchmark text as a recurring defect.
 
-    6. The exactly-20-new-per-domain shape is the quota shape the judgement file warns
-       about: server 20, data 20, extensions 20, testing 20 (counted from kind: new).
-       Several testing capabilities are thin wrappers of their own benchmark with no
-       archived user evidence: J-TST-25 (mutmut), J-TST-31 (Faker), J-TST-26 (SQLancer),
-       J-TST-30 (pgbench), J-TST-24 (Hypothesis), J-TST-16 (pytest-snapshot), J-TST-15
-       (pytest-rerunfailures), J-TST-14 (xdist sharding as a shard map), J-DAT-20 (CSV type
-       inference), and, weaker, J-EXT-05 (per-extension disk). Each needs the pain
-       evidence that keeps it, or should be replaced by a capability only the embedded
-       server enables (J-TST-04's per-worker server is the good example). Relatedly,
-       aim.md says "Three domains carry exactly 20 new jobs"; it is four.
+    6. The exactly-20-new-per-domain shape is still the quota shape. aim.md now
+       declares it a departure, but the brief asks for a reason with evidence from
+       this domain, and none is given: the reason is only "the brief sets that
+       floor". Several testing capabilities remain thin wrappers of their own
+       benchmark with no archived user evidence: J-TST-14 (xdist shard map), 15
+       (rerunfailures), 16 (snapshot), 24 (Hypothesis), 25 (mutmut), 26 (SQLancer),
+       30 (pgbench), 31 (Faker), plus J-DAT-20 (CSV inference) and J-EXT-05
+       (per-extension disk). Each needs the pain evidence that keeps it, or should be
+       replaced by a capability only the embedded server enables (J-TST-04's
+       per-worker server is the good example).
 
-    7. The domain cut is defensible at four domains, but two boundaries are not drawn:
+    7. The four-domain cut is defensible, but two boundaries are not drawn:
        - Backup and PITR are split between server (J-SRV-14, J-SRV-15) and data
-         (J-DAT-03, J-DAT-21, J-DAT-27, J-DAT-28), and the jobs overlap (J-SRV-15's chain
-         restore against J-DAT-03's restore proof). Merge the pair or state which domain
-         owns backup/PITR.
-       - testing holds non-testing work: J-TST-12 (CI matrix), J-TST-13 (wheel install),
-         J-TST-34 (wheel upgrade), J-TST-30 (pgbench load) and J-TST-35 (soak) are
-         shipping and operations. data holds test-flavoured work: J-DAT-12's outcome is
-         literally "run tests in parallel safely", and J-DAT-25/J-DAT-26 sit under the
-         file's testing heading. J-DAT-12 and J-TST-33 also look swapped: the race
-         reproduction is parallel-test safety, and the advisory lock is process
-         coordination. Re-derive each outcome and move the job.
+         (J-DAT-03, J-DAT-21, J-DAT-27, J-DAT-28), with overlapping jobs (J-SRV-15's
+         chain restore against J-DAT-03's restore proof). State which domain owns
+         backup/PITR or merge.
+       - testing holds non-testing work: J-TST-12 (CI matrix), J-TST-13 (wheel
+         install), J-TST-34 (wheel upgrade), J-TST-30 (pgbench load) and J-TST-35
+         (soak) are shipping and operations. data holds test-flavoured work:
+         J-DAT-12's outcome is literally "run tests in parallel safely", and
+         J-DAT-25/J-DAT-26 sit under the file's testing heading. J-DAT-12 and
+         J-TST-33 also look swapped: the race reproduction is parallel-test safety,
+         the advisory lock is process coordination. Re-derive each outcome and move
+         the job.
 
-    8. Catalog completeness and measures:
-       - Eight target jobs have no catalog row of their own: J-SRV-08, J-SRV-23,
-         J-SRV-27, J-SRV-29, J-EXT-14, J-EXT-15, J-EXT-16, J-EXT-17 (diffed by id).
-       - There are five feature blocks for 108 jobs, so about 100 jobs have a done-state
-         but no acceptance criteria, success metric, non-goals or technical requirements.
-         The brief asks for those per feature; a senior PM cannot sign off per job today.
-       - The Measure column is the outcome's measure pasted onto every job under it, and
-         it does not fit many jobs: J-EXT-05 (disk per extension) is measured by "warned
-         margin in GB before exhaustion"; J-DAT-09 and J-DAT-10 (checksums, amcheck) by
-         "failed starts that leave a corrupt data directory"; J-SRV-25 (log retention) by
-         the disk-warning margin; J-TST-35 (leak soak) by "restarts after a killed
-         postmaster; uptime". Derive each measure from the job's own done-state.
-       - J-SRV-25's catalog actor ("developer debugging a misbehaving local server")
-         still disagrees with target.yaml ("operator of a long-running local server").
-       - The catalog table has no action column, so the action class cannot be checked
-         against the job map.
+    8. Catalog completeness. Seven target jobs still have no catalog row of their
+       own: J-SRV-08, J-SRV-23, J-SRV-27, J-EXT-14, J-EXT-15, J-EXT-16,
+       J-EXT-17 (diffed by id; J-SRV-29's row was added). There are five feature
+       blocks for 108 jobs, so about ninety jobs have a done-state but no acceptance
+       criteria, success metric, non-goals or technical requirements; a senior PM
+       cannot sign off per job today. The block "Point-in-time recovery and
+       upgrades (J-DAT-04, J-DAT-05)" names J-DAT-05, which is the typed-fallback
+       job, not the upgrade job (J-DAT-30). The Measure column is the outcome's
+       measure pasted onto every job under it: J-EXT-05 gets "warned margin in GB",
+       J-DAT-09/J-DAT-10 get "failed starts that leave a corrupt data directory",
+       and J-TST-35 gets "restarts after a killed postmaster; uptime". Derive each
+       measure from its job's done-state. The job table has no action column, so
+       the action class cannot be checked against the job map.
 
-    9. Action classes. J-SRV-29 has none. J-EXT-11 creates a GiST index but is `report`
-       (the policy puts local, reversible changes in `act`); J-TST-25 runs mutations and
-       J-TST-26 runs generated SQL, both `report` (act). The target's vocabulary is
-       act/recommend/report while architecture.action_policy names
-       act/recommend_then_confirm/report_only; state the mapping, or J-TST-34, J-DAT-30
-       and J-DAT-31 (upgrade, move a data directory) read as `recommend` when the policy
-       classes them recommend_then_confirm.
+    9. Action-class vocabulary. Jobs use act/recommend/report while
+       architecture.action_policy uses act/recommend_then_confirm/report_only, and
+       no mapping is stated. J-TST-34, J-DAT-30 and J-DAT-31 (upgrade, move pgdata)
+       are `recommend` in the job map but recommend_then_confirm in the policy; either
+       map the vocabularies or reclassify.
 
-    10. F-LAND-07 can now be resolved, and 33 jobs are provisional (14 carry F-LAND-07,
-        31 carry A3). It says "unresolved until a competitor's issue tracker or source is
-        read", and this run has archived src-issues-pgserver and fetched pgserver's GitHub
-        pages into sources/md/. Either resolve it against those pages, recording what was
-        read and what was absent, or name exactly which competitor source is still unread.
-        A3 is a different matter: it is a buyer assumption with no user research, and
-        keeping it provisional is honest.
+    10. The sota pool is one lens. Of 93 blocks over 57 sources, all but two
+        (src-chaos-principles, src-prometheus-exposition) are the PostgreSQL manual
+        or the named tool's own documentation; no paper or adjacent field appears.
+        For the genuinely new capabilities, search the adjacent literature and name a
+        newer method, or state explicitly that the manual is the frontier: fault
+        injection (J-SRV-04), backup verification (J-DAT-03), bloat ranking
+        (J-DAT-14), ANN index choice (J-EXT-06), flaky quarantine (J-TST-15),
+        mutation testing (J-TST-25), property-based SQL (J-TST-24, J-TST-26).
+        Several sota sources also still do not contain the method (item 3).
 
-    11. The sota pool is still one lens. Of 93 blocks over 57 sources, all but two
-        (src-chaos-principles, src-prometheus-exposition) are the PostgreSQL manual or the
-        named tool's own documentation; no paper or adjacent field appears. For the
-        genuinely new capabilities, search the adjacent literature and name a newer
-        method, or state that the manual is the frontier: fault injection (J-SRV-04),
-        backup verification (J-DAT-03), bloat ranking (J-DAT-14), ANN index choice
-        (J-EXT-06), flaky quarantine (J-TST-15), mutation testing (J-TST-25), and
-        property-based SQL (J-TST-24, J-TST-26). Several sota sources also do not contain
-        the method (J-DAT-10, J-DAT-12, J-DAT-14, J-TST-35; see item 3).
+    11. F-LAND-07 is now supported in findings.yaml and aim.md, but target.yaml's
+        header still lists it under `provisional` as inferred and unresolved. Drop it
+        there or explain the difference. A3 is a genuine buyer assumption with no
+        user research, and keeping it provisional is honest; 31 jobs carry it.
 
-    12. aim.md's alignment section is not accurate. It says "Four bear on this target,
-        and none was departed from", but the target departs from lesson 1 (exactly-20
-        padding), lesson 2 (six identical benchmark texts; measures copied from outcomes),
-        lesson 4 (benchmarks that overclaim their extract: J-SRV-02, J-EXT-10, J-DAT-31,
-        J-DAT-04) and lesson 5 (sota methods absent from their source: J-TST-35,
-        J-DAT-12, J-DAT-14). It also says three domains carry exactly 20 new jobs when
-        all four do. Either fix the target or record each departure with its reason, as
-        the section promises.
+    12. aim.md. Line 75 duplicates its own heading. Lesson 4 is marked "Followed" and
+        lesson 5 "Followed where possible", but the extract mismatches in item 3
+        show otherwise (J-SRV-02, J-DAT-31, J-EXT-10, J-DAT-12, J-DAT-14); say which
+        remain. The lesson-1 departure has no evidence from this domain, only the
+        brief's floor (item 6).
 
-    13. Research quality:
-        - The extract locators are mostly "selected from the stored markdown", not a
-          section or line, so a reviewer cannot find the passage in the raw page. The
-          archived raw bytes exist and the INDEX is complete, so this is a locator
-          defect, not a missing-archive defect.
-        - The pain's only evidence is the pgserver tracker. The cost sentence "a
-          fallback to SQLite/mocks" is not in the cited source: the landscape synthesis
-          mentions SQLite as an alternative, not a fallback, and mocks appear nowhere.
-          Either cite what supports it or label it inference like the RHEL 9 generality.
-        - The sources show a port-choice pain (src-issues-pgserver Claim) that the
-          target does not list as a job: J-SRV-18 diagnoses a taken port, but nothing
-          picks a free one, and J-SRV-29 covers only the runtime directory. Add "start on
-          a free port and say which" or fold it into J-SRV-01's done-state.
-        - Fifteen registry sources are cited by no job, including src-pgserver-github,
-          the PGlite pair and the Testcontainers pair; the competitive picture is
-          archived but does not reach the target.
+    13. Research reach and independence. Only one of the 88 sources is user voice
+        (src-issues-pgserver); the rest are PostgreSQL and tool documentation, one
+        blog, and vendor pages, so most jobs' need is inferred from how a feature
+        works, not from what users asked for. The synthesis itself says no forum or
+        Stack Overflow sample exists. Sixteen registry sources are cited by no job,
+        including src-pgserver-github, the PGlite pair and the Testcontainers pair:
+        the competitive picture is archived but does not reach the target. Extract
+        locators are still generic ("selected from the stored markdown"), so a
+        reviewer cannot find a passage in the raw page.
 
-    14. Architecture:
-        - The line budget now exists, but the arithmetic is not shown: postgres_server.py
-          is budgeted 800 lines while new_capability_owners also assigns graceful drain
-          and partial-init recovery to its named sections, and the rule says each
-          section is under 200. Show lifecycle + 2x200 < 800, or move a section out.
-        - Ownership overlaps: major-upgrade work is split across server_backup.py
-          (J-DAT-30, "upgrade and its checks"), server_versions.py (J-SRV-17) and the
-          pytest plugin (J-TST-34), with no stated boundary. Logical decoding
-          (J-DAT-25) and warm standby (J-DAT-26) have no owner in
-          new_capability_owners.
-        - The acceptance says postgres_server.py ends "below 800 lines" while the budget
-          says exactly 800; make them agree.
+    14. Architecture. The line-budget arithmetic is still not shown: postgres_server.py
+        is budgeted 800 lines, acceptance says "below 800", and new_capability_owners
+        assigns graceful drain and partial-init recovery to named sections of it while
+        the rule says each section is under 200; show lifecycle + 2x200 < 800 or move
+        a section out. Major-upgrade work is split across server_backup.py (J-DAT-30),
+        server_versions.py (J-SRV-17) and the pytest plugin (J-TST-34) with no stated
+        boundary. Logical decoding (J-DAT-25) and warm standby (J-DAT-26) have no
+        owner in new_capability_owners.
 
-    On intelligence work, the target mostly goes autopilot rightly: J-DAT-28 derives a
-    recovery target from WAL and hands off to restore, J-EXT-06 measures recall before
-    recommending, and J-SRV-06 predicts from the server's own settings. The one
-    copilot-shaped gap is J-SRV-03/J-SRV-18, which diagnose a stale pid or port but do
-    not offer the safe repair (reap a stale pid, choose a free port) that the IFR's
-    "repaired automatically only where PostgreSQL itself allows it" would permit.
+    On intelligence work the target mostly goes autopilot rightly: J-DAT-28 derives a
+    recovery target from WAL and hands off to restore, J-EXT-06 measures recall
+    before recommending, J-SRV-06 predicts from the server's own settings. The
+    copilot-shaped gap is J-SRV-03/J-SRV-18, which diagnose a stale pid or port but
+    do not offer the safe repair (reap a stale pid, choose a free port) that the
+    IFR's "repaired automatically only where PostgreSQL itself allows it" permits.
 
-    None of this rejects the direction. The largest remaining items are the extract and
-    claim corrections (3), the duplicate boundaries (2), the benchmark and sota
-    re-cutting (4, 5, 11), J-SRV-29's completion (1), the padding evidence (6), and the
-    catalog measures (8); with those made, this target would be sound to build toward.
+    None of this rejects the direction. The largest remaining items are the
+    extract/claim corrections (3), the unstated boundaries (4), the benchmark and
+    sota re-cutting (5, 10), J-SRV-29's evidence (1), the missing port job (2), the
+    padding evidence (6), and the catalog measures (8); with those made, this target
+    would be sound to build toward.

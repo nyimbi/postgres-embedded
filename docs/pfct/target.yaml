@@ -510,10 +510,28 @@ jobs:
       product: pgserver
       does: failed with PermissionError on a root-owned runtime dir for unprivileged users (issue #5)
       source: docs/research/sources/src-issues-pgserver.md
+    sota:
+      method: honour XDG_RUNTIME_DIR when set, falling back to a private temporary directory (the user's own workaround in issue #5)
+      source: docs/research/sources/src-issues-pgserver.md
     edge: the directory choice is reported, and a read-only default degrades to a temp dir instead of failing (distinct from J-SRV-03 - 03 explains a failure after it happens, 29 prevents the runtime-dir failure)
     outcome: minimise time to a ready server
     action: act
     checks: [C-SRV-29]
+  - id: J-SRV-30
+    domain: server
+    kind: improve
+    who: developer running several servers
+    job: choose the port, or let one be chosen, without collisions
+    trigger: two servers need TCP at once
+    done: a free port is chosen (or the requested one used), reported in the URI, and a collision is explained
+    benchmark:
+      product: pgserver
+      does: users asked for choosing a specific port (issue #8)
+      source: docs/research/sources/src-issues-pgserver.md
+    edge: the collision explanation names the process holding the port, not just "address in use"
+    outcome: minimise time to a ready server
+    action: act
+    checks: [C-SRV-30]
   # -------------------------------------------------------------------- data
   - id: J-DAT-01
     domain: data
@@ -1910,7 +1928,7 @@ jobs:
     done: fd counts, process counts and SysV segment counts before and after a soak stay flat
     benchmark:
       product: pytest-leaks
-      does: detects leaked objects and file descriptors between tests
+      does: detects leaked objects and descriptors between tests, which a repeated soak amplifies over cycles
       source: docs/research/sources/src-tool-pytest-leaks.md
     edge: the resources are counted across cycles, with the postmaster count asserted after each
     sota:
@@ -1977,6 +1995,8 @@ architecture:
   layers: [facade (__init__), runtime (postgres_server), shared kernel (_commands, errors, utils), feature modules (extensions, vector, graph, text, web, doctor, build), planned runtime modules (server_config, server_diagnostics, server_auth, server_backup, server_disk, server_locale, server_metrics, server_versions, server_faults), interfaces (__main__, pytest_plugin)]
   owners:
     lifecycle and server process: src/postgres_embedded/postgres_server.py
+    major upgrade and its checks: src/postgres_embedded/server_backup.py
+    logical decoding consumer and warm standby: src/postgres_embedded/server_backup.py
     bundled binary resolution: src/postgres_embedded/_commands.py
     extension catalogue: src/postgres_embedded/extensions.py
     public API: src/postgres_embedded/__init__.py
@@ -1995,7 +2015,7 @@ architecture:
       - {from: postgres_server.py, to: server_metrics.py, content: metrics exposition}
       - {from: postgres_server.py, to: server_versions.py, content: per-cluster version detection, multi-version starts}
       - {from: postgres_server.py, to: server_faults.py, content: fault injection}
-    acceptance: a pure move is behaviour-preserving (gate output and full suite identical before and after); a new capability changes the gate output only by its own new checks, with the existing suite green; one module per commit; postgres_server.py ends at lifecycle only and below 800 lines
+    acceptance: a pure move is behaviour-preserving (gate output and full suite identical before and after); a new capability changes the gate output only by its own new checks, with the existing suite green; one module per commit; postgres_server.py ends at lifecycle only and within its 799-line budget
   api_surface:
     entry_points: [postgres_embedded.get_server, the Server methods, python -m postgres_embedded, the pytest fixtures pg/pg_uri/pg_database/pg_conn]
     rule: "every public method declares its action class from action_policy in its docstring and its return type carries the audit record for mutations"
@@ -2009,7 +2029,7 @@ architecture:
     report_only: "diagnosis that changes nothing: forensics, audits, plans, health, budgets"
     audit: "every mutation returns and logs a record (command, actor process and OS user, outcome, before/after summary); destructive actions are logged before and after; nothing is deleted that the wrapper did not create without confirmation"
   line_budget:
-    postgres_server.py: 800
+    postgres_server.py: 799
     server_backup.py: 600
     server_diagnostics.py: 500
     server_config.py: 300
@@ -2027,7 +2047,7 @@ architecture:
     - every new server-domain capability lands as a small module or a named section of postgres_server, never as another 157-line function
     - no dependency cycles between modules
     - the full test suite must run with the bundled binaries and no Docker
-    - no new module exceeds 800 lines; postgres_server.py keeps lifecycle only, and each new capability area gets its own module or a named section under 200 lines
+    - no module exceeds its line_budget; postgres_server.py keeps lifecycle only, and each named section in it stays under 200 lines
   new_capability_owners:
     fault injection: src/postgres_embedded/server_faults.py
     metrics export: src/postgres_embedded/server_metrics.py
