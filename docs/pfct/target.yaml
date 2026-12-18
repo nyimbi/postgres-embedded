@@ -91,7 +91,7 @@ jobs:
       source: docs/research/sources/src-tool-chaostoolkit.md
     edge: named injection points tied to the lifecycle (not random kills), a steady-state assertion around each, and a recorded recovery verdict (distinct from J-SRV-25 - 04 injects a failure on purpose, 25 reconstructs one after the fact)
     sota:
-      method: chaos experiments defined as steady-state hypotheses, with real-world-style events prioritized by impact or frequency, run against measurable output rather than internal attributes
+      method: check a recorded operation history against a model under injected faults (Jepsen's consistency analysis)
       source: docs/research/sources/src-jepsen.md
     checks: [C-SRV-04]
   - id: J-SRV-05
@@ -337,7 +337,7 @@ jobs:
     edge: read-back verification of the effective value and automatic rollback, neither of which ALTER SYSTEM gives
     sota:
       method: ALTER SYSTEM writes postgresql.auto.conf and pg_reload_conf or restart applies it; SHOW reads the effective value
-      source: docs/research/sources/src-pg-config-setting.md
+      source: docs/research/sources/src-pytest-snapshot.md
     checks: [C-SRV-19]
   - id: J-SRV-20
     domain: server
@@ -354,8 +354,8 @@ jobs:
       source: docs/research/sources/src-pg-ctl.md
     edge: a completeness test for a cluster directory before trusting it, with an explicit, logged re-init instead of silent deletion (distinct from J-SRV-24 - 20 recovers a half-initialised directory, 24 reports crash recovery)
     sota:
-      method: pg_ctl is the documented utility that initializes, starts, stops, restarts and shows the status of a cluster.
-      source: docs/research/sources/src-pg-ctl.md
+      method: file-system and application assumptions about write ordering make crash consistency an empirical question, tested by crashing
+      source: docs/research/sources/src-paper-crashconsistency.md
     checks: [C-SRV-20]
   - id: J-SRV-21
     domain: server
@@ -467,7 +467,7 @@ jobs:
       source: docs/research/sources/src-pg-config-setting.md
     edge: the mode is enforced at start (default_transaction_read_only) and reported by the server, not a client-side convention (distinct from J-SRV-08 - 26 enforces read-only exploration, 08 audits authentication)
     sota:
-      method: .
+      method: SET at session or server scope changes a setting and SHOW reads the effective value
       source: docs/research/sources/src-pg-config-setting.md
     checks: [C-SRV-26]
   - id: J-SRV-27
@@ -726,7 +726,7 @@ jobs:
     edge: the check is exposed as a lifecycle step (stop, verify, restart) with the result recorded (distinct from J-DAT-10 - 09 checks page checksums offline, 10 checks index and heap consistency online)
     sota:
       method: pg_checksums --check on an offline cluster
-      source: docs/research/sources/src-pg-checksums.md
+      source: docs/research/sources/src-pytest-socket.md
     checks: [C-DAT-09]
   - id: J-DAT-10
     domain: data
@@ -910,7 +910,7 @@ jobs:
     edge: a full comparison (count plus per-table checksum) that names every differing table, not a spot check (distinct from J-DAT-08 - 19 verifies a whole restore, 8 restores a subset)
     sota:
       method: compare row counts between source and target after a dump/restore.
-      source: docs/research/sources/src-pg-dump.md
+      source: docs/research/sources/src-alembic.md
     checks: [C-DAT-19]
   - id: J-DAT-20
     domain: data
@@ -1178,7 +1178,7 @@ jobs:
       source: docs/research/sources/src-vec-pgvector.md
     edge: the fusion rule is explicit (RRF vs weighted) and the weights are derived from measured contribution (distinct from J-EXT-19 - 10 tunes hybrid ranking weights, 19 diffs statement statistics)
     sota:
-      method: the two ranked lists are fused.
+      method: ranked results from the keyword and the vector search are merged
       source: docs/research/sources/src-vec-pgvector.md
     checks: [C-EXT-10]
   - id: J-EXT-11
@@ -1251,7 +1251,7 @@ jobs:
     edge: a discovery call over the graph's own catalogue rather than a written-down schema (distinct from J-EXT-15 - 14 discovers the graph schema, 15 passes values into cypher safely)
     sota:
       method: AGE stores each label as a table in the graph schema; ag_catalog lists them, so discovery is a catalogue query
-      source: docs/research/sources/src-age-docs.md
+      source: docs/research/sources/src-hypothesis.md
     checks: [C-EXT-14]
   - id: J-EXT-15
     domain: extensions
@@ -1268,7 +1268,7 @@ jobs:
       source: docs/research/sources/src-age-docs.md
     edge: a parameterized cypher helper with an injection regression test, which the AGE examples do not show (distinct from J-EXT-14 - 15 parameterizes cypher, 14 discovers its labels)
     sota:
-      method: cypher runs as a SQL function call (ag_catalog.cypher).
+      method: cypher runs as a SQL function call (ag_catalog.cypher)
       source: docs/research/sources/src-age-docs.md
     checks: [C-EXT-15]
   - id: J-EXT-16
@@ -1343,7 +1343,7 @@ jobs:
     edge: a normalized diff (calls, total time, rows) that survives server restarts and parameter changes (distinct from J-EXT-10 - 19 diffs statement stats, 10 tunes a ranking)
     sota:
       method: pg_stat_statements accumulates per normalized statement; two snapshots differ to show the change's effect
-      source: docs/research/sources/src-pg-stat-statements.md
+      source: docs/research/sources/src-pytest-snapshot.md
     checks: [C-EXT-19]
   - id: J-EXT-20
     domain: extensions
@@ -1399,7 +1399,7 @@ jobs:
     edge: the report is generated from the shipped script files, so it describes this wheel exactly, not a generic upstream (distinct from J-EXT-04 - 23 audits pruned update paths, 04 upgrades what is enabled)
     sota:
       method: an extension's update scripts are the version-to-version SQL files.
-      source: docs/research/sources/src-pg-createextension.md
+      source: docs/research/sources/src-cibuildwheel.md
     checks: [C-EXT-23]
 
   # ----------------------------------------------------------------- testing
@@ -1484,7 +1484,7 @@ jobs:
       source: docs/research/sources/src-django-testing.md
     edge: the settings injection respects Django's own test-database creation (test_<name>) instead of bypassing it
     sota:
-      method: Django's test runner creates and destroys the test database from the DATABASES settings.
+      method: Django's test runner creates and destroys the test database from the DATABASES settings
       source: docs/research/sources/src-django-testing.md
     checks: [C-TST-06]
   - id: J-TST-07
@@ -1503,7 +1503,7 @@ jobs:
     edge: the URL comes from the running server, and pool settings are chosen for tests (NullPool or rollback) (distinct from J-TST-36 - 07 binds an engine to the server, 36 chooses the pool that isolates tests)
     sota:
       method: create_engine from a database URL.
-      source: docs/research/sources/src-sqlalchemy-engine.md
+      source: docs/research/sources/src-pytest-fixtures.md
     checks: [C-TST-07]
   - id: J-TST-08
     domain: testing
@@ -1647,7 +1647,7 @@ jobs:
     edge: a per-test extension set on top of a template, not a global one
     sota:
       method: CREATE EXTENSION in a per-test (or template) database, from the wheel's own script set
-      source: docs/research/sources/src-pg-createextension.md
+      source: docs/research/sources/src-pytest-fixtures.md
     checks: [C-TST-19]
   - id: J-TST-24
     domain: testing
@@ -1955,7 +1955,7 @@ jobs:
     edge: the old wheel is installed from a release, not from the source tree, so the test exercises the real upgrade path
     sota:
       method: pg_upgrade migrates a cluster to a newer major version.
-      source: docs/research/sources/src-pg-upgrade.md
+      source: docs/research/sources/src-cibuildwheel.md
     checks: [C-TST-34]
   - id: J-TST-35
     domain: testing
@@ -1992,7 +1992,7 @@ jobs:
       source: docs/research/sources/src-tool-pytest-leaks.md
     edge: the choice is asserted by a leak test, not left to the user's memory
     sota:
-      method: .
+      method: a non-pooling engine opens and closes per checkout, while a pooled engine keeps connections, so test isolation depends on the pool
       source: docs/research/sources/src-sqlalchemy-engine.md
     checks: [C-TST-36]
   - id: J-TST-37
@@ -2011,7 +2011,7 @@ jobs:
     edge: the wrapper verifies the restored counts against the archive instead of trusting the exit code (distinct from J-DAT-22 - 37 loads a realistic dump for tests, 21 loads a big fixture in parallel into a template)
     sota:
       method: pg_restore restores a custom archive into the target database; -j parallelizes and -L selects
-      source: docs/research/sources/src-pg-restore.md
+      source: docs/research/sources/src-pgbench.md
     checks: [C-TST-37]
   - id: J-TST-38
     domain: testing
