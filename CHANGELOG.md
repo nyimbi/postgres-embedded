@@ -31,6 +31,7 @@ All notable changes to this project. The format follows
 - Documentation site built with MkDocs and published on Read the Docs.
 
 ### Fixed
+- Windows wheel: `CREATE EXTENSION postgis` failed with a syntax error because PostGIS's extension scripts began with an ESC byte instead of `\echo`. The build now repairs them, and a test rejects control characters in any extension script. `doctor()` found this on the Windows CI lane.
 
 - As root, clusters written by root-run tools (pg_basebackup, pg_combinebackup, copies) are handed to the server user when opened.
 - `restore_to_point()` and `archive_to()` work when running as root.

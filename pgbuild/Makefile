@@ -719,6 +719,13 @@ $(INSTALL_PREFIX)/share/extension/postgis.control: $(POSTGIS_SRC)/config.status
 	# upgrade scripts stay, so ALTER EXTENSION postgis UPDATE still works.
 	rm -rf $(INSTALL_PREFIX)/share/contrib
 	rm -f $(INSTALL_PREFIX)/share/extension/postgis--unpackaged--*.sql
+	# Git Bash: PostGIS writes the first line of its extension scripts with an
+	# echo that reads "\e" as ESC, so the Windows wheel carried "^[cho Use ..."
+	# where every other platform has "\echo Use ..." and CREATE EXTENSION postgis
+	# died with a syntax error. Put the backslash back.
+	if [ -n "$(IS_MSYS)" ]; then \
+		find $(INSTALL_PREFIX)/share/extension -name '*.sql' -exec sed -i 's/\x1bcho/\\echo/' {} +; \
+	fi
 	$(call ship_geo_libs)
 	$(call macos_relink)
 

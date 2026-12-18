@@ -1942,3 +1942,14 @@ def test_psql_has_line_editing():
         assert 'libedit' in linked
     else:   # libedit is linked statically (and stripped): look for its rc file name
         assert b'editrc' in Path(psql).read_bytes()
+
+
+def test_extension_scripts_have_no_control_characters():
+    """The Windows wheel once shipped postgis scripts whose first line began
+    ESC + 'cho' instead of backslash + 'echo'; no extension script may contain
+    a control character other than tab, newline and carriage return."""
+    share = Path(postgres_embedded.pg_config('sharedir')) / 'extension'
+    allowed = {9, 10, 13}
+    bad = [script.name for script in sorted(share.glob('*.sql'))
+           if any(byte < 32 and byte not in allowed for byte in script.read_bytes())]
+    assert bad == []
