@@ -11,6 +11,13 @@
 - locator: "selected from the stored markdown"
 - locator: "method-supporting line selected from the stored markdown"
 - locator: "method-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "method-supporting line selected from the stored markdown"
+- locator: "line containing 'ag_catalog' selected from the stored markdown"
+- locator: "line containing 'cypher' selected from the stored markdown"
 
 ## Passage 1
 - locator: "selected from the stored markdown"
@@ -33,19 +40,24 @@
 > Apache AGE Viewer is a user interface for Apache AGE that provides visualization and exploration of data. This web visualization tool allows users to enter complex graph queries and explore the results in graph and table forms. Apache AGE Viewer is enhanced to proceed with extensive graph data and discover insights through various graph algorithms. Apache AGE Viewer will become a graph data administration and development platform for Apache AGE to support multiple relational databases: https://github.com/apache/age-viewer.
 
 ## Passage 5
-- locator: "method-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > ), every statement commits automatically, so this is never noticed. In a non-autocommit client, the first statement you run implicitly opens a transaction that stays open until you call `commit()`
 
 ## Passage 6
-- locator: "line containing 'ag_catalog' selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > To create a graph, use the create_graph function located in the ag_catalog namespace.
 
 ## Passage 7
-- locator: "line containing 'cypher' selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > `cypher('g', $$ CREATE (:L {...}) $$)` |
+
+## Passage 8
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> Refer to our latest Apache AGE documentation to learn about installation, features, built-in functions, and Cypher queries.
 
 ## Claim
 

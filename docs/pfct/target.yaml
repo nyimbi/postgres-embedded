@@ -443,7 +443,7 @@ jobs:
     done: the session rejects writes with the server's own error, while selects work
     benchmark:
       product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: set default_transaction_read_only by hand, or just be careful
+      does: edit postgresql.conf or run SET by hand, then remember to undo it
       source: docs/research/sources/src-pg-config-setting.md
     edge: the mode is enforced at start (default_transaction_read_only) and reported by the server, not a client-side convention (distinct from J-SRV-08 - 26 enforces read-only exploration, 08 audits authentication)
     sota:
@@ -934,7 +934,7 @@ jobs:
     done: nearest neighbours come back in order and an ANN index is used
     benchmark:
       product: pgvector alone
-      does: the extension, with SQL the user writes
+      does: pgvector provides the extension; the SQL is written by the user
       source: docs/research/sources/src-vec-pgvector.md
     edge: helpers that choose the index type, monitor the build and tune hybrid weights
     checks: [C-EXT-02]
@@ -1094,7 +1094,7 @@ jobs:
     benchmark:
       product: PostGIS
       does: PostGIS provides spatial indexes and functions over geometry
-      source: docs/research/sources/src-geo-postgis.md
+      source: docs/research/sources/src-geo-dbmanagement.md
     edge: checks index usage in the actual plan, not only its existence (distinct from J-EXT-13 - 11 picks the spatial index, 13 gets the units right)
     sota:
       method: PostGIS provides spatial types, indexes and functions; choosing the index and checking that the plan uses it is this run's design
@@ -1112,7 +1112,7 @@ jobs:
     benchmark:
       product: PostGIS
       does: ST_IsValid tests the geometry and ST_IsValidReason explains it
-      source: docs/research/sources/src-geo-postgis.md
+      source: docs/research/sources/src-geo-stisvalid.md
     edge: a full-table audit with per-row reasons and an explicit repair list, not an auto-fix (distinct from J-EXT-13 - 12 audits geometry validity, 13 measures distances)
     sota:
       method: ST_IsValid tests the geometry and ST_IsValidReason explains it; the repair step is this run's composition
@@ -1130,11 +1130,11 @@ jobs:
     benchmark:
       product: PostGIS
       does: PostGIS offers geography and geometry types with their distance functions
-      source: docs/research/sources/src-geo-postgis.md
+      source: docs/research/sources/src-geo-dbmanagement.md
     edge: a check that flags degree-based distance on a geographic CRS and suggests the right operator (distinct from J-EXT-12 - 13 measures in the right units, 12 repairs invalid shapes)
     sota:
       method: PostGIS offers geography and geometry types with their distance functions; choosing the metric-correct one is this run's design
-      source: docs/research/sources/src-geo-postgis.md
+      source: docs/research/sources/src-geo-dbmanagement.md
     checks: [C-EXT-13]
   - id: J-EXT-14
     domain: extensions
@@ -1666,11 +1666,11 @@ jobs:
     done: TAP assertions run in SQL and their results are read by the test runner
     benchmark:
       product: pgTAP
-      does: pgTAP provides assertion functions for testing inside PostgreSQL (emitting TAP is the library's contract)
+      does: pgTAP is a unit testing framework for PostgreSQL, implemented as SQL functions that emit TAP
       source: docs/research/sources/src-pgtap.md
     edge: the assertion runs in the same transaction as the behaviour, so it sees what the server sees
     sota:
-      method: pgTAP provides assertion functions for testing inside PostgreSQL (emitting TAP is the library's contract)
+      method: pgTAP is a unit testing framework for PostgreSQL, implemented as SQL functions that emit TAP
       source: docs/research/sources/src-pgtap.md
     checks: [C-TST-27]
   - id: J-DAT-28
@@ -1702,7 +1702,7 @@ jobs:
     done: the server's and the client's notion of now are frozen for the test, and the same assertions pass tomorrow
     benchmark:
       product: freezegun
-      does: freeze the client clock and set the session timezone/time for SQL, so both sides agree
+      does: freeze_time freezes the clock in Python, leaving the SQL session's clock to the user
       source: docs/research/sources/src-freezegun.md
     edge: both clocks (Python and the SQL session's) are pinned consistently
     sota:
@@ -1860,7 +1860,7 @@ jobs:
     done: fd counts, process counts and SysV segment counts before and after a soak stay flat
     benchmark:
       product: pytest-repeat
-      does: repeats tests to expose flakiness, but accounts for no resources
+      does: repeats tests to expose flakiness, accounting for no resources
       source: docs/research/sources/src-tool-pytest-repeat.md
     edge: the resources are counted across cycles, with the postmaster count asserted after each
     sota:
@@ -1883,7 +1883,7 @@ jobs:
       source: docs/research/sources/src-sqlalchemy-engine.md
     edge: the choice is asserted by a leak test, not left to the user's memory
     sota:
-      method: NullPool opens and closes per checkout, while a pooled engine keeps connections, so test isolation depends on the pool
+      method: a non-pooling engine opens and closes per checkout, while a pooled engine keeps connections, so test isolation depends on the pool (the pool class choice is this run's design)
       source: docs/research/sources/src-sqlalchemy-engine.md
     checks: [C-TST-36]
   - id: J-TST-37
@@ -1915,7 +1915,7 @@ jobs:
     done: WAL bytes before and after are compared, and a per-test budget fails the offender
     benchmark:
       product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: expose WAL position (pg_current_wal_lsn), which the user must query and compare by hand
+      does: the server exposes its WAL size and checkpoint settings, which the user must query and compare by hand
       source: docs/research/sources/src-pg-wal-config.md
     edge: a per-test WAL budget attributed to the test, not a global server counter
     sota:

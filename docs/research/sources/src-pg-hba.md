@@ -33,6 +33,11 @@
 
 > Allow the connection unconditionally. This method allows anyone that can connect to the PostgreSQL database server to login as any PostgreSQL user they wish, without the need for a password or any other authentication. See Section 20.4 for details.
 
+## Passage 6
+- locator: "line containing 'pg_hba.conf' selected from the stored markdown"
+
+> and is stored in the database cluster's data directory. (HBA stands for host-based authentication.) A default `pg_hba.conf`
+
 ## Claim
 
 Client authentication is controlled per connection by pg_hba.conf records (type, database, user, address, method).

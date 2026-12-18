@@ -215,6 +215,23 @@ sources:
   - freezegun freezes time for tests with a decorator or context manager.
   cited_by:
   - J-TST-28
+- id: src-geo-dbmanagement
+  title: 'PostGIS documentation: Managing spatial data'
+  publisher: PostGIS project
+  url: https://postgis.net/docs/using_postgis_dbmanagement.html
+  fetched: '2026-12-18'
+  tier: T2
+  kind: oss
+  publisher_sells: false
+  credibility: 0.6
+  stale: false
+  archive: docs/research/sources/src-geo-dbmanagement.md
+  raw: docs/research/sources/raw/src-geo-dbmanagement.html
+  markdown: docs/research/sources/md/src-geo-dbmanagement.md
+  sha256: 3f59f886f92fba8f995667bcd16faf9d006862187cb1f2641b85b2201fe73e7d
+  used_in: []
+  claims:
+  - PostGIS provides geometry and geography types with spatial indexes and operators for them.
 - id: src-geo-postgis
   title: PostGIS README
   publisher: PostGIS project

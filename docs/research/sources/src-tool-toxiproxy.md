@@ -17,6 +17,11 @@
 
 > Toxics manipulate the pipe between the client and upstream. They can be added and removed from proxies using the HTTP api. Each toxic has its own parameters to change how it affects the proxy links.
 
+## Passage 3
+- locator: "line containing 'latency' selected from the stored markdown"
+
+> For example, to add 1000ms of latency to the response of MySQL from the Ruby client:
+
 ## Claim
 
 Toxiproxy simulates network conditions and failures (latency, errors, timeouts) between an app and its dependencies.

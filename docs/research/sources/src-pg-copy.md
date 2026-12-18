@@ -12,6 +12,15 @@
 - locator: "method-supporting line selected from the stored markdown"
 - locator: "method-supporting line selected from the stored markdown"
 - locator: "method-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "method-supporting line selected from the stored markdown"
+- locator: "method-supporting line selected from the stored markdown"
+- locator: "line containing 'HEADER' selected from the stored markdown"
+- locator: "line containing 'NULL' selected from the stored markdown"
 
 ## Passage 1
 - locator: "selected from the stored markdown"
@@ -39,24 +48,39 @@
 > formats, but a binary-format file is less portable across machine architectures and PostgreSQL versions. Also, the binary format is very data type specific; for example it will not work to output binary data from a `smallint`
 
 ## Passage 6
-- locator: "method-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > 32-bit integer, length in bytes of remainder of header, not including self. Currently, this is zero, and the first tuple follows immediately. Future changes to the format might allow additional data to be present in the header. A reader should silently skip over any header extension data it does not know what to do with.
 
 ## Passage 7
-- locator: "method-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > file format consists of a file header, zero or more tuples containing the row data, and a file trailer. Headers and data are in network byte order.
 
 ## Passage 8
-- locator: "line containing 'HEADER' selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > ' ] [ CSV [ HEADER ] [ QUOTE [ AS ] '`null_string`
 
 ## Passage 9
-- locator: "line containing 'NULL' selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > Each tuple begins with a 16-bit integer count of the number of fields in the tuple. (Presently, all tuples in a table will have the same count, but that might not always be true.) Then, repeated for each field in the tuple, there is a 32-bit length word followed by that many bytes of field data. (The length word does not include itself, and can be zero.) As a special case, -1 indicates a NULL field value. No value bytes follow in the NULL case.
+
+## Passage 10
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> #Do not match the specified columns' values against the null string. In the default case where the null string is empty, this means that empty values will be read as zero-length strings rather than nulls, even when they are not quoted. If `*`
+
+## Passage 11
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> format. You might prefer an empty string even in text format for cases where you don't want to distinguish nulls from empty strings. This option is not allowed when using `binary`
+
+## Passage 12
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> can be used simultaneously on the same column. This results in converting quoted null strings to null values and unquoted null strings to empty strings.
 
 ## Claim
 

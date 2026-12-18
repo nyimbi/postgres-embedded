@@ -33,6 +33,11 @@
 
 > If page checksums are enabled pgBackRest will validate the checksums for every file that is copied during a backup. All page checksums are validated during a full backup and checksums in files that have changed are validated during differential and incremental backups.
 
+## Passage 6
+- locator: "line containing 'point-in-time' selected from the stored markdown"
+
+> When the repository is stored on versioned object storage, pgBackRest can read the repository as it was at a point-in-time. If backups are deleted or corrupted by accident, malware, or ransomware, a target time can be used to recover data from before the damage occurred.
+
 ## Claim
 
 pgBackRest performs full, differential and incremental PostgreSQL backups with retention, archive management and restore verification.

@@ -18,6 +18,7 @@ is worse.
 | src-faker | ef78b4a3cc341828 | 391946 | T2 | repo | 0.3 | raw/src-faker.html | src-faker.md | competitive-landscape |
 | src-fastapi-testing | 479c3a8e57c24407 | 154640 | T2 | oss | 0.6 | raw/src-fastapi-testing.html | src-fastapi-testing.md | competitive-landscape |
 | src-freezegun | c4164a2d1d26ddea | 382850 | T2 | repo | 0.3 | raw/src-freezegun.html | src-freezegun.md | competitive-landscape |
+| src-geo-dbmanagement | 3f59f886f92fba8f | 251496 | T2 | oss | 0.6 | raw/src-geo-dbmanagement.html | src-geo-dbmanagement.md | competitive-landscape |
 | src-geo-postgis | 24944c4918268039 | 335737 | T2 | oss | 0.6 | raw/src-geo-postgis.html | src-geo-postgis.md | competitive-landscape |
 | src-geo-stisvalid | 61ac9be7f0ab61a1 | 10127 | T2 | regulator | 0.9 | raw/src-geo-stisvalid.html | src-geo-stisvalid.md | competitive-landscape |
 | src-gha-services | e3b11ae09d82298a | 2128384 | T2 | oss | 0.6 | raw/src-gha-services.html | src-gha-services.md | competitive-landscape |

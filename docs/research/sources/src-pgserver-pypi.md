@@ -29,6 +29,11 @@
 
 > * _Convenient cleanup_: server process cleanup is done for you: when the process using pgserver ends, the server is shutdown, including when multiple independent processes call
 
+## Passage 5
+- locator: "line containing 'psql' selected from the stored markdown"
+
+> print(db.psql('create extension vector'))
+
 ## Claim
 
 pgserver targets pip-only Postgres apps and invests in process management across root-less, container and Colab environments.
