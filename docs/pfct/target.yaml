@@ -306,7 +306,7 @@ jobs:
     done: the next start detects the partial init (no PG_VERSION or a lock without server) and either completes or re-inits, saying which
     benchmark:
       product: pg_ctl
-      does: the server fails on a directory that "looks" populated, and the user deletes it by hand
+      does: status reports whether a server runs in the data directory; a half-initialised directory is cleaned up by hand (inference)
       source: docs/research/sources/src-pg-ctl.md
     edge: a completeness test for a cluster directory before trusting it, with an explicit, logged re-init instead of silent deletion (distinct from J-SRV-24 - 20 recovers a half-initialised directory, 24 reports crash recovery)
     sota:
@@ -1089,7 +1089,6 @@ jobs:
       source: docs/research/sources/src-pg-savepoint.md
     checks: [C-DAT-24]
 
-  # -------------------------------------------------------------- extensions
   - id: J-DAT-25
     domain: data
     kind: new
@@ -1610,7 +1609,6 @@ jobs:
     checks: [C-EXT-23]
 
   # ----------------------------------------------------------------- testing
-  # -------------------------------------------------------------------- testing
   - id: J-TST-01
     domain: testing
     kind: improve
