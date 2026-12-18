@@ -47,24 +47,24 @@ Open source, Apache-2.0, no pricing evidence archived. The plausible models (pai
 
 Importance (1-10) and satisfaction with today's alternatives (1-10) are **inferred** from the archived research and this repository's docs; no survey exists. An outcome is an opportunity when importance is high and satisfaction low.
 
-| Domain | Outcome | Imp | Sat | Opportunity |
-|---|---|---|---|---|
-| server | minimise time to a ready server | 9 | 4 | high |
-| server | minimise the chance of corrupting a data directory | 10 | 5 | high |
-| server | know why a start failed and what to do | 8 | 1 | highest |
-| server | keep running without a babysitter | 6 | 3 | medium |
-| server | know the disk budget before it fills | 8 | 2 | high |
-| data | get correct rows and types back | 10 | 8 | low |
-| data | prove a backup restores | 10 | 3 | highest |
-| data | recover to a point in time | 9 | 2 | highest |
-| data | move data in and out safely | 8 | 6 | medium |
-| data | find the blocking query | 7 | 1 | high |
-| extensions | turn on what I need and know it works | 9 | 5 | high |
-| extensions | use vectors, graphs and text | 7 | 4 | medium |
-| extensions | keep extensions working across upgrades | 8 | 1 | highest |
-| testing | use PostgreSQL in pytest with no setup | 9 | 5 | high |
-| testing | run tests in parallel safely | 7 | 1 | high |
-| testing | ship an app carrying its database | 8 | 4 | high |
+| Domain | Outcome | Imp | Sat | Opportunity | Measure |
+|---|---|---|---|---|---|
+| server | minimise time to a ready server | 9 | 4 | high | seconds from import to a connectable URI (p50/p95) |
+| server | minimise the chance of corrupting a data directory | 10 | 5 | high | failed starts that leave a corrupt data directory (must be 0) |
+| server | know why a start failed and what to do | 8 | 1 | highest | share of injected failures whose error names the cause class (target 100%) |
+| server | keep running without a babysitter | 6 | 3 | medium | restarts after a killed postmaster; uptime |
+| server | know the disk budget before it fills | 8 | 2 | high | warned margin in GB before exhaustion; false-warning rate |
+| data | get correct rows and types back | 10 | 8 | low | type-fidelity checks passing; named errors for unsupported types |
+| data | prove a backup restores | 10 | 3 | highest | restores executed per backup taken (target 100%) |
+| data | recover to a point in time | 9 | 2 | highest | PITR drills passing; recovery time in seconds |
+| data | move data in and out safely | 8 | 6 | medium | round-trip row counts equal; selective restores exact |
+| data | find the blocking query | 7 | 1 | high | seconds to name the root blocker |
+| extensions | turn on what I need and know it works | 9 | 5 | high | extensions created per requested; smoke calls passed |
+| extensions | use vectors, graphs and text | 7 | 4 | medium | recall@k against exact search; cypher round-trips |
+| extensions | keep extensions working across upgrades | 8 | 1 | highest | extensions still loading after an upgrade (target 100%) |
+| testing | use PostgreSQL in pytest with no setup | 9 | 5 | high | seconds to a first test database; setup failures |
+| testing | run tests in parallel safely | 7 | 1 | high | cross-worker collisions at -n 4 (target 0) |
+| testing | ship an app carrying its database | 8 | 4 | high | clean-machine install success |
 
 ## Non-goals
 
@@ -124,7 +124,7 @@ Orphan affordances: none found in the documented surface. The CLI's `--follow-lo
 
 **Status.** Works per README and code. **This run:** improve (measure startup, prove multi-process safety, prove crash recovery).
 
-**Serves.** Outcomes "minimise setup time", "minimise the chance of corrupting a data directory". Evidence: README lifecycle section; HANDOFF tradeoff 8.
+**Serves.** Outcomes "minimise time to a ready server", "minimise the chance of corrupting a data directory". Evidence: README lifecycle section; HANDOFF tradeoff 8.
 
 **Success.** p95 cold start under a stated budget at a stated machine; two processes sharing one data dir leave exactly one postmaster and a clean stop.
 
@@ -140,7 +140,7 @@ Orphan affordances: none found in the documented surface. The CLI's `--follow-lo
 
 **Status.** Works per README and code. **This run:** improve (error surfaces, JSON-cast limits, backup restore executed in a test).
 
-**Serves.** Outcomes "minimise time to a working query path", "minimise the chance a backup is unusable". Evidence: README Running SQL section; HANDOFF tradeoffs 9-11.
+**Serves.** Outcomes "get correct rows and types back", "prove a backup restores". Evidence: README Running SQL section; HANDOFF tradeoffs 9-11.
 
 **Success.** A backup is restored into a fresh server by a test; a type without a JSON cast fails with a named error, not a traceback.
 
@@ -158,7 +158,7 @@ Orphan affordances: none found in the documented surface. The CLI's `--follow-lo
 
 **This run:** improve (Windows story recorded where users read it; a bundled old version for the upgrade test if feasible).
 
-**Serves.** Outcomes "minimise the chance of losing committed data", "minimise downtime for a version move". Evidence: HANDOFF open items, README Running for a long time.
+**Serves.** Outcomes "recover to a point in time", "move data in and out safely". Evidence: HANDOFF open items, README Running for a long time.
 
 **Success.** PITR executed end to end in a check; upgrade executed against a second bundled version or recorded as an unexecuted entry naming the harness.
 
@@ -170,7 +170,7 @@ Orphan affordances: none found in the documented surface. The CLI's `--follow-lo
 
 **Status.** Works per README and code. **This run:** improve (per-extension upgrade paths after a wheel upgrade, vector query correctness at scale).
 
-**Serves.** Outcomes "minimise time to a Postgres feature", "maximise the fraction of the stack one process carries". Evidence: README Extensions, Vector search documents and graphs; HANDOFF open item on `ALTER EXTENSION ... UPDATE`.
+**Serves.** Outcomes "turn on what I need and know it works", "use vectors, graphs and text". Evidence: README Extensions, Vector search documents and graphs; HANDOFF open item on `ALTER EXTENSION ... UPDATE`.
 
 **Success.** Every enabled extension reports its version; upgrading the wheel keeps them usable.
 
@@ -184,7 +184,7 @@ Orphan affordances: none found in the documented surface. The CLI's `--follow-lo
 
 **This run:** improve (an xdist contract test under `-n 2`, or a recorded unexecuted entry).
 
-**Serves.** Outcomes "minimise test setup time", "minimise flaky tests from shared state". Evidence: HANDOFF open items.
+**Serves.** Outcomes "use PostgreSQL in pytest with no setup", "run tests in parallel safely". Evidence: HANDOFF open items.
 
 **Success.** `pytest -n 2` with two workers passes without collisions.
 
