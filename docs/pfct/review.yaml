@@ -2,120 +2,109 @@
 # Verdicts are judgements, so each carries its reasoning.
 
 foundation:
-  reviewer: fresh foundation reviewer (SubQ Savant 1.4 Free); did not write the target; judged the current tree independently from target.yaml, catalog.md, aim.md, docs/research, the repository and the owner's judgement file
+  reviewer: fresh foundation reviewer (SubQ Savant 1.4 Free); did not write the target; judged the current tree at revision 62 independently from target.yaml, catalog.md, aim.md, docs/research, the repository and the owner's judgement file
   date: 2026-12-18
   verdict: not yet
   why: |
-    I judged the current tree, not the twenty-seven revisions behind it. I read
-    target.yaml (2,171 lines), catalog.md (1,394), aim.md (145), the owner's
-    judgement file, and the competitive-landscape notes; parsed target.yaml and
-    sources.yaml for ids, required fields, duplicates, citations and
-    catalog/target agreement; and opened the archived extracts behind the claims
-    I doubted (src-pg-initdb, src-django-testing, src-pg-citext, src-tool-debezium,
-    src-pg-monitoring-stats, src-pg-runtime-config, src-pg-templatedbs,
-    src-pg-locks-view, src-pg-collation, src-pg-shutdown, src-paper-rrf,
-    src-paper-crashconsistency, src-tool-patroni, src-tool-postgres-exporter,
-    src-tool-pgvectorscale, src-pg-pgstattuple, src-tool-pgpartman,
-    src-tool-pgmustard, src-tool-pgbadger). I did not re-open all 104 extracts,
-    so this is a targeted audit, not an exhaustive one.
+    I judged the current tree, not the twenty-eight revisions behind it. I read
+    target.yaml (2,176 lines), catalog.md (1,394), aim.md (147), the owner's
+    judgement file, the competitive-landscape notes and findings.yaml; parsed
+    target.yaml and sources.yaml for ids, required fields, duplicate texts,
+    citation existence and catalog/target agreement; ran the measurement
+    commands aim.md now names; and opened the extracts behind every claim I
+    doubted (src-django-testing, src-pg-citext, src-pg-initdb,
+    src-pg-runtime-config, src-pg-monitoring-stats, src-pg-upgrade,
+    src-pg-collation, src-pg-basebackup, src-paper-rrf, src-pg-error-handling,
+    src-pg-locks-view, src-pgserver-pypi, src-embedded-postgres-pypi,
+    src-tool-chaostoolkit, src-tool-patroni and the short one-passage extracts
+    for every benchmark). That is a targeted audit, not all 104 extracts.
 
     What holds. The shape is complete: 116 jobs in four domains (server 33,
-    data 33, extensions 22, testing 28), each domain with at least 20 new jobs
-    (server 20, data 22, extensions 20, testing 20); no duplicate id, check,
-    job, trigger, done or edge text; every job carries the required fields and
-    every new job has a sota. Every source the target cites is registered
-    (104 sources, 85 cited) and has an archived extract, and the five stale
-    citation links the last review named are now repaired (J-SRV-10 on
-    src-pg-citext, J-DAT-25 on src-tool-debezium, J-TST-05 on src-django-testing,
-    J-DAT-18 on src-tool-pgpartman, J-SRV-31 removed from src-pg-ctl). The seven
-    previously unowned server jobs now have owners, J-SRV-37 has its
-    distinctness clause, J-DAT-14's action class agrees in both files, and
-    J-DAT-25's Debezium text now matches its extract. The architecture is
-    internally consistent on layers, split order, owners and budgets (22
-    owners, 15 numeric budgets, 5,299 lines total). The four-domain cut is
-    right for a library/CLI/pytest plugin, the aim and north star measure user
-    value with a negative input, A1-A4 carry tests, and the benchmark set is
-    broad rather than one product repeated.
+    data 33, extensions 22, testing 28), each domain at the floor with at least
+    20 new jobs (server 20, data 22, extensions 20, testing 20); ids and checks
+    unique, no duplicate job/trigger/done text, every job carrying its required
+    fields, every new job a sota, and every job's outcome present in the
+    opportunity table. Every cited source is registered and archived (104
+    sources, 85 cited) and every cited_by id resolves to a job. The four-domain
+    cut is right for a library/CLI/pytest plugin, and the pain is honest: it
+    quotes the pgserver issues in the users' words and labels its
+    generalisation as inference. The priorities track the opportunity ranking
+    (backup/restore, PITR, start-failure explanation and extension upgrades are
+    the P0s). The architecture is internally consistent (15 line budgets
+    totalling 5,299, server_runtime.py now in layers, split order, moves and
+    seven owners). The workflow sources I opened back their methods
+    (stead-state chaos principles, restart_after_crash, pg_blocking_pids,
+    pg_basebackup/combinebackup, RRF, deterministic/nondeterministic
+    collations). The pgserver issues are all covered by a job (#2, #5, #6, #7,
+    #8, #11), so I found no sourced user need the target omits.
 
     What must change before this is sound.
 
-    1. J-SRV-22 (target.yaml:377-380): its benchmark names PostgreSQL 18.6
-       (max_connections) and claims it "bounds connections globally, with
-       superuser and reserved connection slots configurable", but cites
-       src-pg-monitoring-stats.md, whose passages are pg_stat_activity,
-       pg_stat_io, WAL, backend_xmin and query text - it contains no
-       connection-limit text at all. Re-point the benchmark to
-       src-pg-runtime-config.md (which archives max_connections,
-       superuser_reserved_connections, reserved_connections and
-       pg_use_reserved_connections) and remove J-SRV-22 from
-       src-pg-monitoring-stats's cited_by in sources.yaml.
+    1. J-SRV-10 (target.yaml:187-204, benchmark at 196-199): the benchmark is
+       still citext, and the archived extract itself says "Use nondeterministic
+       collations instead of citext" (src-pg-citext.md Passage 2), which is the
+       target's own sota. Beating the superseded type proves nothing about the
+       best technique. Either produce evidence that citext is the incumbent
+       users actually deploy, or make the nondeterministic collation the
+       benchmark and sharpen the edge past "a managed version of the
+       recommended replacement" (what would a user get that
+       CREATE COLLATION ... deterministic=false does not give?).
 
-    2. J-TST-05 (target.yaml:1505-1522): the benchmark says Django "wraps each
-       test in a transaction and rolls it back", but the only supporting
-       passage in src-django-testing.md is the fragment "transaction to provide
-       isolation:" (Passage 5). Append the full Django TestCase/atomic passage,
-       or archive pytest-django's django_db transaction behaviour; the Claim
-       line is the researcher's summary, not a source passage.
+    2. J-TST-05 (target.yaml:1509-1526, benchmark at 1518-1521): the Django
+       benchmark claims "wraps each test in a transaction and rolls it back",
+       but src-django-testing.md still supports that only with the fragment
+       "transaction to provide isolation:" (Passage 5) and the researcher's
+       Claim. Revision 62 appended Passage 6 ("Any initial data loaded in
+       migrations will only be available in TestCase"), which says nothing
+       about rollback. The full TestCase/atomic text is in the stored markdown
+       (docs/research/sources/md/src-django-testing.md:16-27, 285-310): append
+       that passage, or archive pytest-django's django_db transaction
+       behaviour, before the benchmark may claim it.
 
-    3. aim.md:14-15: "25 first-party files and 5,593 code lines (cloc)" does not
-       reproduce. `find src/postgres_embedded -type f -not -path
-       '*/pginstall/*'` gives 16 files (14 .py, 1 .pyi, 1 .typed);
-       `find src -name '*.py' -not -path '*/pginstall/*' | xargs wc -l` gives
-       5,224; `cloc src --quiet --not-match-d=pginstall` gives 3,275 Python code
-       lines (5,377 counting egg-info). State the command and scope, or correct
-       the numbers. Revision 61's message claimed this was fixed, but aim.md was
-       last changed at revision 56.
+    3. aim.md:15-16: "14 modules at 5,224 physical lines ... and 3,620 code
+       lines (cloc 2.12)". The wc figure reproduces (`wc -l
+       src/postgres_embedded/*.py` -> 5,224); the cloc figure does not
+       (`cloc src/postgres_embedded --quiet --not-match-d=pginstall`, cloc
+       2.12 -> Python 15 files, 3,275 code lines). I tried the plausible scopes
+       and none gives 3,620. Correct the number or state the exact command and
+       scope that produces it.
 
-    4. J-SRV-12 (target.yaml:204-221): it is the only new job whose edge has no
-       distinctness clause. Add "(distinct from J-SRV-18 - ...)" naming its
-       nearest sibling. This is not cosmetic: server has exactly 20 new jobs,
-       so merging one would put the domain below the floor.
+    4. aim.md:101 still tells a reviewer that `pytest tests/ -q` is "the full
+       suite (HANDOFF.md records 190 passed, 2 skipped)", while aim.md:17 states
+       the current 325 passed, 3 skipped, 1 failed from RUN-LOG.md:73. One
+       document should not present two suite states as today's; label the
+       HANDOFF figure as older or drop it.
 
-    5. catalog.md:151: J-SRV-22's jobs-table row still says "planned (new
-       capability)" while target.yaml says kind: improve and the catalog's own
-       feature entry says "exists today (documented, not yet checked)".
-       Regenerate the row so the three agree.
+    5. catalog.md:488 (J-SRV-22 feature entry): the Technical line still names
+       src-pg-monitoring-stats.md for the benchmark, while target.yaml:382 and
+       sources.yaml both point at src-pg-runtime-config.md - and the monitoring
+       extract contains no connection-limit text. The jobs-table status was
+       corrected; this line was not. Regenerate it so the three agree.
 
-    6. J-SRV-10 (target.yaml:186-203): the benchmark is still citext, and the
-       archived extract itself says "Use nondeterministic collations instead of
-       citext" (src-pg-citext.md Passage 2) - the target's own sota. Either
-       justify citext as the incumbent users actually deploy, with evidence, or
-       make the nondeterministic collation the benchmark and sharpen the edge
-       beyond "manage the recommended replacement".
+    6. catalog.md:100: the innovation record still says the per-domain pool of
+       40 candidates "was not written down during the run". The breadth of the
+       search, which lens produced which kept job, and what the rejected pool
+       contained therefore cannot be checked (the brief asks exactly this).
+       Record the pool per domain, or at minimum which lens produced each kept
+       job and which stronger candidates were rejected.
 
-    7. J-SRV-31 (target.yaml:544-561): the initdb extract now archives the
-       parent-permission failure (src-pg-initdb.md Passage 3), which supports
-       the sota's permission clause, but `does` ("fails at the first problem it
-       meets") is still not shown. Reword to what the extract shows, or archive
-       initdb's root-refusal and locale passages.
+    7. J-SRV-31 (target.yaml:548-565): the benchmark `does` now matches
+       src-pg-initdb.md Passage 3 (parent-permission failure), but the edge
+       still says "instead of a fail-fast sequence" and the sota adds "so
+       preconditions are checked as it goes" - neither is in the extract. Keep
+       the edge to the aggregation (this run's design) and drop or source the
+       fail-fast claim.
 
-    8. Architecture: server_runtime.py has a budget (target.yaml:2140) and seven
-       owners (2166-2172), but it appears in neither `layers` (2080) nor
-       runtime_split_plan.order/moves (2095-2111). Add it to both, or record
-       that it is created outside the split.
+    Scope note: form, distinctness text, citation presence, catalog/target
+    agreement and the named measurements were checked for every job; extracts
+    were opened for the claims above and for every benchmark paired with a
+    one-passage extract. The remaining risk is a benchmark or method sentence
+    an archived passage does not contain, most likely in an extract I did not
+    open.
 
-    9. The provisional marker (target.yaml:5-6) names F-LAND-07 but no dependent
-       job quotes it. J-SRV-09, J-SRV-16, J-SRV-23 and J-SRV-37 all rest on
-       competitor absence or inference; name F-LAND-07 in those edges (owner
-       lesson 3).
-
-    10. catalog.md:100 admits the 40-per-domain candidate pool was never
-        recorded, so the breadth of the innovation search and whether every
-        lens contributed cannot be checked. Record the pool per domain, or which
-        lens produced which kept job, before the capability set can be called
-        verified.
-
-    Scope note: form, distinctness text, citation presence and catalog/target
-    agreement were checked for every job; extracts were opened only for the
-    claims above. The remaining risk is the same class the last review named:
-    a benchmark or method sentence the archived passage does not contain, most
-    likely in the shortest extracts.
-
-    I would not yet bet the next six months on the target as written. The
-    direction, domain cut, aim, capability set and architecture are strong and
-    most earlier attributions are now correct, but one benchmark still cites a
-    source that contains nothing about it (1), one benchmark passage is a
-    fragment (2), the aim's own file count does not reproduce (3), a new job
-    still lacks its distinctness clause (4), the catalog contradicts the target
-    on J-SRV-22 (5), and the innovation search remains unrecorded (10). With
-    those fixed I would expect to say sound.
+    I would not yet bet the next six months on the target as written, though it
+    is close. The direction, domain cut, aim, capability set and architecture
+    hold, but J-SRV-10 is benchmarked against the technique its own source says
+    to replace, J-TST-05's benchmark claim is still unshown, the aim carries a
+    measurement that does not reproduce, and the search breadth is unrecorded.
+    With 1, 2, 3, 5 and 6 fixed I would expect to say sound.

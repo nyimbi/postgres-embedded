@@ -687,8 +687,7 @@ sources:
   used_in: []
   claims:
   - citext is a case-insensitive text type, so equality and indexes ignore case without lower() wrappers.
-  cited_by:
-  - J-SRV-10
+  cited_by: []
 - id: src-pg-collation
   title: 'PostgreSQL documentation: Collation'
   publisher: PostgreSQL Global Development Group

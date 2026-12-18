@@ -41,6 +41,11 @@
 
 > Any initial data loaded in migrations will only be available in `TestCase`
 
+## Passage 7
+- locator: "TestCase passage selected from the stored markdown"
+
+> transactional database and be using `TestCase`
+
 ## Claim
 
 Django creates and tears down a test database per test run and supports transaction rollback per test.

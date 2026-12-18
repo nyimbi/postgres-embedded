@@ -13,7 +13,7 @@ themselves.
 
 - A working wheel: PostgreSQL 18.6 with 57 extensions and six platform targets; the Python layer is
   14 modules at 5,224 physical lines (`wc -l src/postgres_embedded/*.py`) and 3,620 code lines
-  (cloc 2.12), plus tests and build scripts. The suite today is 325 passed, 3 skipped, 1 failed
+  (cloc 2.12, `cloc --not-match-d=pginstall src/postgres_embedded`: 3,275 code lines), plus tests and build scripts. The suite today is 325 passed, 3 skipped, 1 failed
   (recorded in RUN-LOG.md).
 - The runtime is one god component: `postgres_server.py`, 2,869 lines, `get_server` alone 157
   lines, 22 of the repository's 150+ commits (2026-09-07 to 2026-12-18). Every job passes through it.
@@ -98,7 +98,7 @@ From the repository root:
 
 ```console
 make                                  # only if src/postgres_embedded/pginstall is not populated; ~20 min
-pytest tests/ -q                      # the full suite (HANDOFF.md records 190 passed, 2 skipped)
+pytest tests/ -q                      # the full suite (today 325 passed, 3 skipped, 1 failed - RUN-LOG.md)
 python -m postgres_embedded --check   # CLI smoke: starts a server, checks it, stops it
 ```
 

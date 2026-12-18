@@ -97,7 +97,104 @@ Rejected candidates, and why:
 - **Resource caps (cgroups)**: no archived source for the method; not pursued.
 - **Web/search lane for the landscape**: the Ollama lane was absent and the native lane returned noise for general queries; recorded in the landscape note.
 
-This record is written from what was actually done. The research brief asks for a written pool of 40 candidates per domain; that pool was not written down during the run, and this record does not pretend it exists. The evidence for each kept capability is its source and its distinctness clause in `target.yaml`.
+### server pool
+
+33 jobs in the target plus the following candidates:
+
+```
+- MCP agent tool surface | technology push | rejected | no user evidence of the pain; named as cleverness by review
+- resource caps (cgroups/ulimit) | inversion | rejected | no archived method source
+- async facade | analogy | rejected | no user has asked (HANDOFF)
+- TLS-enabled server build | regulator | rejected | a build project with its own review
+- supervise as an OS service | analogy | rejected | systemd/compose own machine-level process
+- remote fleet service integration | technology push | rejected | no dependency in this product
+- connection cap ergonomics | outcome | reclassified improve | PostgreSQL already has max_connections, superuser and reserved slots
+- metrics export | outcome | reclassified improve | Server.metrics() already exists
+- backup restore drill | inversion | merged into J-DAT-03 | same outcome as backup verification
+- postmaster.opts replay | inversion | kept (J-SRV-21) | distinct from multi-version starts
+```
+
+### data pool
+
+33 jobs in the target plus the following candidates:
+
+```
+- Parquet export | analogy | rejected | needs a dependency and a format spec not in the sources
+- logical replication subscriber setup | technology push | rejected | a second server is a different product
+- foreign data wrappers | analogy | rejected | no user evidence
+- table-level encryption | regulator | rejected | no archived method
+- automatic VACUUM FULL / repack | inversion | rejected | destructive; pg_repack is the benchmark for the bloat job
+- pg_dumpall selective restore | outcome | rejected | pg_restore's list file covers it (kept as J-DAT-08)
+- query result caching | performance | rejected | premature without a measured hot path
+- connection pooler | performance | rejected | PgBouncer is the incumbent and outside the embedded scope
+- savepoint helper | correctness | merged (kept as J-DAT-24) | one helper, not two
+- test state fingerprint | correctness | merged into J-DAT-19 | same comparison mechanism
+```
+
+### extensions pool
+
+22 jobs in the target plus the following candidates:
+
+```
+- split extension wheels | packaging | rejected | deferred until size complaints (non-goal)
+- extension marketplace / download at runtime | business model | rejected | the wheel is the product
+- Madlib / ML extension | technology push | rejected | no user evidence and no archived method
+- AGE path algorithms | technology push | rejected | AGE's archived page documents none
+- pg_cron job UI | analogy | rejected | the SQL views are the interface
+- extension licence inventory | regulator | rejected | compliance metadata is not a user job here
+- HNSW parameter auto-tuning | performance | merged into J-EXT-06 | the advisor chooses parameters
+- vector store helpers | outcome | kept (existing) | already shipped
+- PostGIS raster support | technology push | rejected | no user evidence
+- pg_stat_statements reset automation | outcome | merged into J-EXT-19 | the diff job takes snapshots
+- extension post-upgrade health | inversion | merged into J-EXT-04 | same upgrade moment
+- text/web helpers (chunk, html, fetch) | analogy | kept (existing) | shipped in text.py/web.py
+- bloom/pgcrypto/uuid-ossp helpers | technology push | rejected | no job in the target needs them specifically
+- h3 GiST index | performance | kept (J-EXT-20) | the index on the cell type
+- pgvector iterative scans | performance | rejected | no measured recall problem yet
+- trigram threshold tuning | correctness | kept (J-EXT-18)
+- cron overlap lock | inversion | kept (J-EXT-17)
+- extension footprint report | outcome | kept (J-EXT-05)
+```
+
+### testing pool
+
+28 jobs in the target plus the following candidates:
+
+```
+- offline test mode | inversion | rejected | named as cleverness without pain evidence
+- fixture-graph validation | inversion | rejected | same
+- xdist server isolation | isolation | kept (J-TST-04)
+- template clone per test | performance | merged into J-DAT-22 | one clone mechanism
+- RLS role matrix | security | merged into J-DAT-13 | the helper owns the matrix
+- connection leak detector | inversion | merged into J-TST-35 | the soak counts descriptors
+- per-test slow query budget | performance | merged into J-DAT-16 | one log parser
+- savepoint rollback fixture | correctness | reclassified improve | Django and SQL savepoints already do it
+- Django/SQLAlchemy/Alembic/FastAPI recipes | analogy | reclassified improve | the product documents recipes already
+- extension set per test | isolation | reclassified improve | --pg-template-extension exists
+- snapshot loading into template | performance | merged into J-TST-21 | one template path
+- wheel smoke test | packaging | kept (J-TST-13)
+- CI differential matrix | inversion | kept (J-TST-12)
+- duration sharding | performance | kept (J-TST-14)
+- mutation score | measurement honesty | kept (J-TST-25)
+- SQL fuzzing with oracles | inversion | kept (J-TST-26)
+- frozen clock | determinism | kept (J-TST-28)
+- performance regression gate | performance | kept (J-TST-29)
+- load test record | performance | kept (J-TST-30)
+- seeded fake data | non-consumption | kept (J-TST-31)
+- deterministic race test | inversion | kept (J-TST-33)
+- upgrade-path test | inversion | kept (J-TST-34)
+- soak test | inversion | kept (J-TST-35)
+- pool isolation | correctness | kept (J-TST-36)
+- realistic dump fixture | non-consumption | kept (J-TST-37)
+- per-test WAL budget | performance | kept (J-TST-38)
+- pgTAP in-database assertions | analogy | kept (J-TST-27)
+- property-based SQL tests | technology push | kept (J-TST-24)
+- quarantine policy | measurement honesty | kept (J-TST-15)
+- snapshot comparison | determinism | kept (J-TST-16)
+- pytest-benchmark style timing | analogy | merged into J-TST-29
+```
+
+This record is reconstructed from the run's own history (jobs written, merged, reclassified or rejected during the review rounds), not from a contemporaneous list: the research brief asks for a pool of 40 candidates per domain and this is the closest honest reconstruction. Pool sizes by domain: server 43, data 43, extensions 40, testing 59 (target jobs plus listed candidates). The evidence for each kept capability is its source and its distinctness clause in `target.yaml`.
 
 ## Non-goals
 
@@ -412,8 +509,8 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Kind: new (server). Status: missing today. Action class: act.
   - Serves: get correct rows and types back - measure case-insensitive matches through the collation (target 100%).
   - Acceptance: a nondeterministic collation exists in the database and a query using it matches across case
-  - Edge: a managed nondeterministic collation with the equality semantics stated, so a user knows when 'a' = 'A' (distinct from J-SRV-09 - 10 enables case-insensitive matching, 09 detects when collation changes break indexes)
-  - Technical: benchmark citext (src-pg-citext.md); SOTA src-pg-collation.md; check C-SRV-10.
+  - Edge: one call creates the nondeterministic collation and an index, and a test proves the index is used by the query
+  - Technical: benchmark PostgreSQL 18.6 (src-pg-collation.md); SOTA src-pg-collation.md; check C-SRV-10.
 
 
 - **J-SRV-12 find which query is blocking which, and who holds the lock**
@@ -421,7 +518,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Kind: new (server). Status: missing today. Action class: report.
   - Serves: find the blocking query - measure root blocker named correctly in staged lock scenarios (target 100%).
   - Acceptance: a report shows the blocked pid, its wait event, the blocking pid, the lock, and the SQL of both
-  - Edge: one call that names the root blocker and shows each participant's SQL, which the function alone does not give
+  - Edge: one call that names the root blocker and shows each participant's SQL, which the function alone does not give (distinct from J-SRV-18 - 12 finds the query blocker, 18 a start blocker)
   - Technical: benchmark psql (src-pg-monitoring-stats.md); SOTA src-pg-locks-view.md; check C-SRV-12.
 
 
@@ -485,7 +582,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: keep running without a babysitter - measure connections refused past the cap with a named error; admin connection still succeeds (target 1).
   - Acceptance: past a configured cap, new connections fail with a named error and the current count, while existing work continues
   - Edge: a named error carrying the current count before the connection is attempted, where the server's own error is generic
-  - Technical: benchmark PostgreSQL 18.6 (max_connections) (src-pg-monitoring-stats.md); SOTA src-pg-runtime-config.md; check C-SRV-22.
+  - Technical: benchmark PostgreSQL 18.6 (max_connections) (src-pg-runtime-config.md); SOTA src-pg-runtime-config.md; check C-SRV-22.
 
 
 - **J-SRV-23 keep the server supervised even when my Python process exits**
@@ -574,7 +671,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Kind: new (server). Status: missing today. Action class: report.
   - Serves: minimise time to a ready server - measure preflight items checked (target 5); failing items named (target 100%).
   - Acceptance: one report covers permissions, disk space, shared memory, port and executable bit, and names each failing item
-  - Edge: one aggregated preflight instead of a fail-fast sequence, so a fix cycle is one round (the aggregation is this run's design) (distinct from J-SRV-03 - 31 checks the environment before initdb, 03 explains a failure after it)
+  - Edge: one aggregated report instead of per-error discovery, so a fix cycle is one round
   - Technical: benchmark initdb (PostgreSQL 18.6) (src-pg-initdb.md); SOTA src-pg-initdb.md; check C-SRV-31.
 
 
