@@ -141,6 +141,23 @@ sources:
   - embedded-postgres forked pgserver to track current PostgreSQL
   - embedded-postgres ships contrib modules alongside pgvector
   - embedded-postgres is built without OpenSSL for localhost or socket use
+- id: src-faker
+  title: Faker README
+  publisher: Faker project
+  url: https://github.com/joke2k/faker
+  fetched: '2026-12-18'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-faker.md
+  raw: docs/research/sources/raw/src-faker.html
+  markdown: docs/research/sources/md/src-faker.md
+  sha256: ef78b4a3cc341828c99c08cdcd5d05d5cf7bd25b4e5b1a08a763bae66f3c36d4
+  used_in: []
+  claims:
+  - Faker generates fake data per locale for seeding and anonymised fixtures.
 - id: src-fastapi-testing
   title: 'FastAPI documentation: Testing'
   publisher: FastAPI project
@@ -158,6 +175,23 @@ sources:
   used_in: []
   claims:
   - FastAPI tests use TestClient against the app, with dependency overrides for test doubles.
+- id: src-freezegun
+  title: freezegun README
+  publisher: freezegun project
+  url: https://github.com/spulec/freezegun
+  fetched: '2026-12-18'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-freezegun.md
+  raw: docs/research/sources/raw/src-freezegun.html
+  markdown: docs/research/sources/md/src-freezegun.md
+  sha256: c4164a2d1d26ddeaed6434e644ef3038d439f28a3bb4d97ca02aed8d215782be
+  used_in: []
+  claims:
+  - freezegun freezes time for tests with a decorator or context manager.
 - id: src-geo-postgis
   title: PostGIS README
   publisher: PostGIS project
@@ -244,6 +278,24 @@ sources:
   used_in: []
   claims:
   - h3-pg exposes the H3 hexagonal spatial index as PostgreSQL functions and an indexable type.
+- id: src-hypothesis
+  title: Hypothesis README
+  publisher: Hypothesis project
+  url: https://github.com/HypothesisWorks/hypothesis
+  fetched: '2026-12-18'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-hypothesis.md
+  raw: docs/research/sources/raw/src-hypothesis.html
+  markdown: docs/research/sources/md/src-hypothesis.md
+  sha256: 7b64ec90d4ead02d8ede38bfb3a61bf7d578429f734fb9796f2eae410c99d236
+  used_in: []
+  claims:
+  - Hypothesis generates inputs from strategies and shrinks a failing example, which is property-based
+    testing.
 - id: src-mcp-spec
   title: Model Context Protocol specification 2025-06-18
   publisher: Model Context Protocol project
@@ -261,6 +313,23 @@ sources:
   used_in: []
   claims:
   - 'The Model Context Protocol defines server features for clients: resources, prompts and tools.'
+- id: src-mutmut
+  title: mutmut README
+  publisher: mutmut project
+  url: https://github.com/boxed/mutmut
+  fetched: '2026-12-18'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-mutmut.md
+  raw: docs/research/sources/raw/src-mutmut.html
+  markdown: docs/research/sources/md/src-mutmut.md
+  sha256: f4c891c351e68a159fb259c3fd695b798b260d286613a8254095e89350c99b01
+  used_in: []
+  claims:
+  - mutmut mutates source and reports which mutations the tests failed to kill, measuring test strength.
 - id: src-pg-advisory-lock
   title: 'PostgreSQL documentation: Explicit Locking'
   publisher: PostgreSQL Global Development Group
@@ -773,6 +842,23 @@ sources:
   claims:
   - 'PostgreSQL''s checkpointer bounds WAL size: a checkpoint runs every checkpoint_timeout or when max_wal_size
     is about to be exceeded.'
+- id: src-pgbench
+  title: 'PostgreSQL documentation: pgbench'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/pgbench.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pgbench.md
+  raw: docs/research/sources/raw/src-pgbench.html
+  markdown: docs/research/sources/md/src-pgbench.md
+  sha256: c0640e31b910a38ff93a194fd087a1278e30224dd51a08419307a5a8066ef667
+  used_in: []
+  claims:
+  - pgbench runs a scripted workload against PostgreSQL (TPC-B-like built-in) for benchmarking and stress.
 - id: src-pglite-about
   title: What is PGlite
   publisher: Electric SQL
@@ -845,6 +931,23 @@ sources:
   claims:
   - pgserver ships Postgres binaries in Python wheels
   - pgserver handles root-less, container and Colab process management
+- id: src-pgtap
+  title: pgTAP README
+  publisher: pgTAP project
+  url: https://github.com/theory/pgtap
+  fetched: '2026-12-18'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-pgtap.md
+  raw: docs/research/sources/raw/src-pgtap.html
+  markdown: docs/research/sources/md/src-pgtap.md
+  sha256: ed524f6e6765ceffe815e2fb2f84816f5fb65cd6e7c40394595473a1915fd102
+  used_in: []
+  claims:
+  - pgTAP provides TAP-emitting assertion functions for testing inside PostgreSQL.
 - id: src-prometheus-exposition
   title: 'Prometheus documentation: Exposition formats'
   publisher: Prometheus project
@@ -863,6 +966,24 @@ sources:
   claims:
   - Prometheus scrapes targets that expose metrics in a documented exposition format with its content
     type.
+- id: src-pytest-benchmark
+  title: pytest-benchmark README
+  publisher: pytest-benchmark project
+  url: https://github.com/ionelmc/pytest-benchmark
+  fetched: '2026-12-18'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-pytest-benchmark.md
+  raw: docs/research/sources/raw/src-pytest-benchmark.html
+  markdown: docs/research/sources/md/src-pytest-benchmark.md
+  sha256: a01a96529632508d05a4278b8203026211b5e0784d995d4d87dbfa43aaeed1b2
+  used_in: []
+  claims:
+  - pytest-benchmark times functions over repetitions and reports statistics, the basis of a performance
+    regression gate.
 - id: src-pytest-fixtures
   title: 'pytest documentation: How to use fixtures'
   publisher: pytest project
@@ -1020,6 +1141,24 @@ sources:
   claims:
   - SQLAlchemy engines are created from a URL with pooling options, and are the connection factory for
     the ORM.
+- id: src-sqlancer
+  title: SQLancer README
+  publisher: SQLancer project
+  url: https://github.com/sqlancer/sqlancer
+  fetched: '2026-12-18'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-sqlancer.md
+  raw: docs/research/sources/raw/src-sqlancer.html
+  markdown: docs/research/sources/md/src-sqlancer.md
+  sha256: df955e04fc14a374d1c0931773a948ef33d87d13b881c6dc9a56f98650000b92
+  used_in: []
+  claims:
+  - SQLancer generates SQL and uses test oracles (e.g. ternary logic, differential) to find bugs in database
+    systems.
 - id: src-testcontainers-docs
   title: Testcontainers PostgreSQL module
   publisher: Testcontainers / AtomicJar

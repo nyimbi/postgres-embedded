@@ -1104,22 +1104,6 @@ jobs:
       method: h3_latlng_to_cell for assignment; the index on the cell type is this run's addition (B-tree operators are listed in the same API reference)
       source: docs/research/sources/src-h3-api.md
     checks: [C-EXT-20]
-  - id: J-EXT-21
-    domain: extensions
-    kind: new
-    who: operator after a wheel upgrade
-    job: know every enabled extension still loads and still answers
-    trigger: a new wheel is installed
-    done: each enabled extension is loaded and a representative function called, with failures named per extension
-    benchmark:
-      product: the current workaround
-      does: find out when a query fails in production
-      source: docs/research/sources/src-pg-createextension.md
-    edge: a per-extension smoke call, not only the catalogue version string
-    sota:
-      method: pg_available_extensions vs pg_extension gives the inventory; a smoke call per extension proves its library loads
-      source: docs/research/sources/src-pg-createextension.md
-    checks: [C-EXT-21]
   - id: J-EXT-22
     domain: extensions
     kind: new
@@ -1137,6 +1121,23 @@ jobs:
       source: docs/research/sources/src-pg-createextension.md
     checks: [C-EXT-22]
 
+  - id: J-EXT-23
+    domain: extensions
+    kind: new
+    who: operator of the wheel
+    job: know which extension upgrade paths this wheel's prune mode removed
+    trigger: a PRUNE_MODE is chosen at build time
+    done: a report lists, per extension, the update scripts present and the target versions unreachable because of pruning
+    benchmark:
+      product: the current workaround
+      does: find out when ALTER EXTENSION ... UPDATE has no path
+      source: docs/research/sources/src-pg-createextension.md
+    edge: the report is generated from the shipped script files, so it describes this wheel exactly, not a generic upstream
+    sota:
+      method: an extension's update path is the set of name--old--new.sql scripts present; ALTER EXTENSION ... UPDATE TO needs a path through them
+      source: docs/research/sources/src-pg-createextension.md
+    checks: [C-EXT-23]
+
   # ----------------------------------------------------------------- testing
   - id: J-TST-01
     domain: testing
@@ -1151,19 +1152,6 @@ jobs:
       source: docs/research/sources/src-pytest-postgresql-pypi.md
     edge: the server comes from the wheel, so no system PostgreSQL and no Docker is needed
     checks: [C-TST-01]
-  - id: J-TST-02
-    domain: testing
-    kind: gap
-    who: developer running a large suite
-    job: run tests in parallel without workers fighting over one server
-    trigger: pytest -n is used
-    done: each worker has its own server or database, and a nested run under -n 2 passes
-    benchmark:
-      product: pytest-xdist users with pytest-postgresql or Testcontainers
-      does: one database per worker by convention, documented per plugin
-      source: docs/research/sources/src-pytest-xdist.md
-    edge: the isolation is provided by the plugin itself (per-worker data dir), not left to the user's conftest
-    checks: [C-TST-02]
   - id: J-TST-03
     domain: testing
     kind: improve
@@ -1195,7 +1183,7 @@ jobs:
     checks: [C-TST-04]
   - id: J-TST-05
     domain: testing
-    kind: new
+    kind: improve
     who: developer with fast, independent tests
     job: roll every test back so each starts from the same state
     trigger: each test opens a transaction
@@ -1211,7 +1199,7 @@ jobs:
     checks: [C-TST-05]
   - id: J-TST-06
     domain: testing
-    kind: new
+    kind: improve
     who: Django developer
     job: point Django's test database at the embedded server
     trigger: pytest-django or manage.py test runs
@@ -1227,7 +1215,7 @@ jobs:
     checks: [C-TST-06]
   - id: J-TST-07
     domain: testing
-    kind: new
+    kind: improve
     who: SQLAlchemy developer
     job: get an engine and session bound to the embedded server
     trigger: an ORM test needs a connection
@@ -1243,7 +1231,7 @@ jobs:
     checks: [C-TST-07]
   - id: J-TST-08
     domain: testing
-    kind: new
+    kind: improve
     who: developer with migrations
     job: run my migrations up before a test and down after it, against a real database
     trigger: a test asserts migrated behaviour
@@ -1259,7 +1247,7 @@ jobs:
     checks: [C-TST-08]
   - id: J-TST-09
     domain: testing
-    kind: new
+    kind: improve
     who: FastAPI developer
     job: override the database dependency so an API test uses the embedded server
     trigger: TestClient runs against the app
@@ -1419,7 +1407,7 @@ jobs:
     checks: [C-TST-18]
   - id: J-TST-19
     domain: testing
-    kind: new
+    kind: improve
     who: developer testing extension-dependent code
     job: request exactly the extensions a test needs and get a database with them
     trigger: a test names extensions
@@ -1449,55 +1437,6 @@ jobs:
       method: a logical dump of schema plus per-table checksums is a deterministic state fingerprint
       source: docs/research/sources/src-pg-dump.md
     checks: [C-TST-20]
-  - id: J-TST-21
-    domain: testing
-    kind: new
-    who: developer seeding a large fixture database
-    job: load and snapshot a big fixture database quickly
-    trigger: tests need a realistic dataset
-    done: a directory-format dump restores in parallel into a template, and tests clone it
-    benchmark:
-      product: the current workaround
-      does: load SQL row by row for every test
-      source: docs/research/sources/src-pg-dump.md
-    edge: the combination of parallel restore and template cloning, measured startup per test
-    sota:
-      method: pg_restore -j into a template database, then CREATE DATABASE ... TEMPLATE per test
-      source: docs/research/sources/src-pg-dump.md
-    checks: [C-TST-21]
-  - id: J-TST-22
-    domain: testing
-    kind: new
-    who: developer shipping migrations
-    job: prove every migration can be rolled back
-    trigger: a migration is added
-    done: the suite upgrades to head, downgrades one revision, and verifies the schema matches the previous version
-    benchmark:
-      product: the current workaround
-      does: never test downgrade until a rollback is needed
-      source: docs/research/sources/src-alembic.md
-    edge: a schema comparison between the downgraded state and the expected revision, not just "downgrade ran"
-    sota:
-      method: alembic downgrade to a revision, then compare the actual schema to the revision's expected one
-      source: docs/research/sources/src-alembic.md
-    checks: [C-TST-22]
-  - id: J-TST-23
-    domain: testing
-    kind: new
-    who: developer with many test databases
-    job: make every test start from a clean clone quickly
-    trigger: a test needs a fresh database
-    done: a template database is cloned per test and the clone time is bounded
-    benchmark:
-      product: the current workaround
-      does: create/drop the schema per test, which is slow
-      source: docs/research/sources/src-pytest-postgresql-pypi.md
-    edge: cloning from the embedded server's template with the time measured, plus a cap on concurrent clones
-    sota:
-      method: CREATE DATABASE ... TEMPLATE clones by copying files, much faster than recreating the schema
-      source: docs/research/sources/src-pytest-postgresql-pypi.md
-    checks: [C-TST-23]
-
   - id: J-DAT-25
     domain: data
     kind: new
@@ -1579,6 +1518,167 @@ jobs:
       source: docs/research/sources/src-pg-monitoring-stats.md
     checks: [C-DAT-29]
 
+
+  - id: J-TST-24
+    domain: testing
+    kind: new
+    who: developer testing SQL that must hold for all inputs
+    job: generate edge-case data instead of hand-writing three examples
+    trigger: a query or constraint must be correct for any input
+    done: a property test runs generated inputs, and a counterexample is shrunk to a minimal failing row
+    benchmark:
+      product: the current workaround
+      does: three hand-written rows and hope
+      source: docs/research/sources/src-hypothesis.md
+    edge: generated values respect the schema's types, and the shrunk counterexample is inserted into the report as SQL
+    sota:
+      method: property-based testing with strategies and shrinking
+      source: docs/research/sources/src-hypothesis.md
+    checks: [C-TST-24]
+  - id: J-TST-25
+    domain: testing
+    kind: new
+    who: developer trusting a test suite
+    job: know whether my tests would catch a bug, not just that they pass
+    trigger: a database helper is well tested by count
+    done: mutations of the helper are killed by the tests, and survivors are listed
+    benchmark:
+      product: the current workaround
+      does: count coverage and assume it means strength
+      source: docs/research/sources/src-mutmut.md
+    edge: mutation score per helper, with the surviving mutants shown as concrete missed bugs
+    sota:
+      method: mutation testing (mutate the source, run the tests, report unkilled mutants)
+      source: docs/research/sources/src-mutmut.md
+    checks: [C-TST-25]
+  - id: J-TST-26
+    domain: testing
+    kind: new
+    who: developer hardening SQL generation
+    job: find wrong results in my query layer by comparing against an oracle
+    trigger: a query builder or migration generates SQL
+    done: generated SQL runs against the server, and a disagreement between oracles is reported with the query
+    benchmark:
+      product: the current workaround
+      does: fixed example queries
+      source: docs/research/sources/src-sqlancer.md
+    edge: oracles suited to a real server (ternary logic, differential against a simpler model), not random text
+    sota:
+      method: SQLancer's oracle-based approach (generate SQL, compare oracles, minimize the failing case)
+      source: docs/research/sources/src-sqlancer.md
+    checks: [C-TST-26]
+  - id: J-TST-27
+    domain: testing
+    kind: new
+    who: developer testing triggers and policies
+    job: assert database behaviour from inside the database
+    trigger: a trigger, constraint or RLS policy must be proven
+    done: TAP assertions run in SQL and their results are read by the test runner
+    benchmark:
+      product: the current workaround
+      does: assert from Python after round-tripping rows
+      source: docs/research/sources/src-pgtap.md
+    edge: the assertion runs in the same transaction as the behaviour, so it sees what the server sees
+    sota:
+      method: pgTAP assertion functions emitting TAP
+      source: docs/research/sources/src-pgtap.md
+    checks: [C-TST-27]
+  - id: J-TST-28
+    domain: testing
+    kind: new
+    who: developer testing time-dependent data
+    job: pin the clock so now() and timestamps are reproducible
+    trigger: a test depends on the current time
+    done: the server's and the client's notion of now are frozen for the test, and the same assertions pass tomorrow
+    benchmark:
+      product: the current workaround
+      does: sleep or compare ranges
+      source: docs/research/sources/src-freezegun.md
+    edge: both clocks (Python and the SQL session's) are pinned consistently
+    sota:
+      method: freeze the client clock and set the session timezone/time for SQL, so both sides agree
+      source: docs/research/sources/src-freezegun.md
+    checks: [C-TST-28]
+  - id: J-TST-29
+    domain: testing
+    kind: new
+    who: developer guarding performance
+    job: fail the build when a query gets slower, not when it is slow
+    trigger: a change touches a hot path
+    done: a benchmark runs, statistics are compared with a stored baseline, and a regression beyond the noise fails
+    benchmark:
+      product: the current workaround
+      does: notice in production
+      source: docs/research/sources/src-pytest-benchmark.md
+    edge: the baseline is per machine class, so a laptop is not compared with CI
+    sota:
+      method: repeated timing with statistics and a stored baseline for comparison
+      source: docs/research/sources/src-pytest-benchmark.md
+    checks: [C-TST-29]
+  - id: J-TST-30
+    domain: testing
+    kind: new
+    who: operator preparing for load
+    job: stress the server at a realistic concurrent load and keep the result
+    trigger: before a release
+    done: pgbench runs a workload at stated clients/duration, and latency and TPS are recorded with the settings
+    benchmark:
+      product: the current workaround
+      does: a single-threaded timing of one query
+      source: docs/research/sources/src-pgbench.md
+    edge: the embedded server's settings are recorded with the numbers, so a result can be reproduced
+    sota:
+      method: pgbench with a stated scale, clients and duration, reporting TPS and latency
+      source: docs/research/sources/src-pgbench.md
+    checks: [C-TST-30]
+  - id: J-TST-31
+    domain: testing
+    kind: new
+    who: developer needing realistic data
+    job: seed a database with plausible, referentially valid data
+    trigger: a demo or a test needs volume
+    done: rows are generated per locale and inserted respecting foreign keys, with the seed recorded for reproducibility
+    benchmark:
+      product: the current workaround
+      does: copy a production dump (a privacy risk) or hand-write rows
+      source: docs/research/sources/src-faker.md
+    edge: referential integrity is enforced during generation, and the seed reproduces the dataset exactly
+    sota:
+      method: provider-based fake data generation per locale with a fixed seed
+      source: docs/research/sources/src-faker.md
+    checks: [C-TST-31]
+  - id: J-TST-32
+    domain: testing
+    kind: new
+    who: developer shipping multi-role access
+    job: prove each role sees exactly its rows, for every verb
+    trigger: an RLS policy changes
+    done: a matrix of role x verb x expected rows is executed, and every cell is asserted
+    benchmark:
+      product: the current workaround
+      does: one happy-path test as one role
+      source: docs/research/sources/src-pg-rls.md
+    edge: the full matrix, including roles that should see nothing
+    sota:
+      method: connect as each role and assert per-verb visibility under row security
+      source: docs/research/sources/src-pg-rls.md
+    checks: [C-TST-32]
+  - id: J-TST-33
+    domain: testing
+    kind: new
+    who: developer testing concurrency
+    job: reproduce a race between two connections deterministically
+    trigger: a counter or a booking must be safe under concurrency
+    done: two sessions interleave at a controlled point, and exactly one of the conflicting outcomes happens
+    benchmark:
+      product: the current workaround
+      does: threads and sleep, flaky and slow
+      source: docs/research/sources/src-pg-transaction-iso.md
+    edge: a barrier between the two sessions, not a sleep, and the interleaving is stated in the test
+    sota:
+      method: two connections with explicit transactions and a synchronization barrier, asserting the isolation outcome (serializable aborts, lock waits)
+      source: docs/research/sources/src-pg-transaction-iso.md
+    checks: [C-TST-33]
 
 architecture:
   layers: [facade (__init__), runtime (postgres_server), shared kernel (_commands, errors, utils), feature modules (extensions, vector, graph, text, web, doctor, build), interfaces (__main__, pytest_plugin)]
