@@ -1,0 +1,350 @@
+# docs/pfct/target.yaml: what "much better" means for this product.
+# Step 2 of the PFCT loop (prompts/product.md). Every job cites archived research.
+product: postgres-embedded
+min_new: 20
+
+domains:  # product domains from the catalog, mapped from the code dissection
+  - {id: server, name: server lifecycle and operations}
+  - {id: data, name: data access, integrity and recovery}
+  - {id: extensions, name: extensions and their feature surface}
+  - {id: testing, name: testing and shipping ergonomics}
+ui: false       # a library, CLI and pytest plugin: no screen
+landing: false  # distributed through PyPI/GitHub, not sold through a page
+
+pain:
+  who: developers and data engineers who need a real PostgreSQL inside their own process, and the teams whose CI runs depend on it
+  moment: a test suite or desktop app needs a real planner, real extensions and real auth, and the machine has no server, no root and no Docker
+  cost: unknown in money (no archived measurement); the documented cost is setup failure or a fallback to SQLite/mocks, which loses exactly the behaviour under test
+  in_their_words: unknown. No user quote is archived yet; the recorded gap is in docs/research/competitive-landscape/README.md section Limitations
+  evidence: docs/research/competitive-landscape/README.md
+
+jobs:
+  # ------------------------------------------------------------------ server
+  - id: J-SRV-01
+    domain: server
+    kind: improve
+    who: developer or CI runner
+    job: run a real PostgreSQL with no server install and no container runtime
+    trigger: the application needs a database
+    done: a server is running, ready, and its URI is returned; stopping it leaves no process behind
+    benchmark:
+      product: embedded-postgres (the target's ancestor)
+      does: ships PostgreSQL 18.6 in a wheel with a get_server() lifecycle layer
+      source: docs/research/sources/src-embedded-postgres-pypi.md
+    edge: the 57-extension set, backup/PITR/upgrade/supervision beyond the ancestor, and a measured readiness contract instead of a documented one
+    checks: [C-SRV-01]
+  - id: J-SRV-02
+    domain: server
+    kind: improve
+    who: developer embedding PostgreSQL in two libraries at once
+    job: share one server across a process and stop it safely across processes
+    trigger: two independent libraries call get_server on the same data directory
+    done: exactly one postmaster exists while any handle is alive, and the last handle stops it
+    benchmark:
+      product: pgserver
+      does: documents cleanup across independent processes that share a data dir, waiting for the last one
+      source: docs/research/sources/src-pgserver-pypi.md
+    edge: an executed two-process test, stale-handle reaping and shared-memory reaping after the count reaches zero
+    checks: [C-SRV-02]
+  - id: J-SRV-03
+    domain: server
+    kind: improve
+    who: developer on a broken install
+    job: know why the server did not start, from the error, without reading logs
+    trigger: get_server raises or times out
+    done: the error names the phase (initdb, start, readiness), the cause class (permissions, port, stale pid, missing binaries) and the next action
+    benchmark:
+      product: pg_ctl
+      does: reports a status and leaves the diagnosis to reading the log
+      source: docs/research/sources/src-pg-ctl.md
+    edge: a structured cause taxonomy over the log and process state, proven by injecting each failure
+    checks: [C-SRV-03]
+
+  - id: J-SRV-04
+    domain: server
+    kind: new
+    who: developer testing an application's failure handling
+    job: make the database fail on purpose at a chosen moment and prove the app survives it
+    trigger: the app must be tested against database crashes
+    done: the server dies at the chosen point (start, mid-query, checkpoint), the app sees the documented error, and recovery succeeds
+    benchmark:
+      product: the current workaround
+      does: an ad-hoc kill -9 in a shell script, with no steady-state definition and no reproducibility
+      source: docs/research/sources/src-chaos-principles.md
+    edge: named injection points tied to the lifecycle (not random kills), a steady-state assertion around each, and a recorded recovery verdict
+    sota:
+      method: chaos experiments defined as steady-state hypotheses, with real-world-style events prioritized by impact or frequency, run against measurable output rather than internal attributes
+      source: docs/research/sources/src-chaos-principles.md
+    checks: [C-SRV-04]
+  - id: J-SRV-05
+    domain: server
+    kind: new
+    who: operator running the server for a long time
+    job: watch the server's health with the monitoring stack I already have
+    trigger: a Prometheus-family collector exists
+    done: the server exposes counters and gauges (connections, WAL bytes, disk, uptime, checkpoint pressure) at a scrapeable endpoint
+    benchmark:
+      product: the current workaround
+      does: no metrics; a user polls Server.metrics() by hand or reads the log
+      source: docs/research/sources/src-pg-monitoring-stats.md
+    edge: an OpenMetrics-compatible exposition with the embedded-server fields as first-class metric names, not a generic exporter bolted on
+    sota:
+      method: the Prometheus exposition format, absolute content type per response, with metric families named by convention
+      source: docs/research/sources/src-prometheus-exposition.md
+    checks: [C-SRV-05]
+  - id: J-SRV-06
+    domain: server
+    kind: new
+    who: operator
+    job: know before the disk fills whether WAL growth will exhaust it
+    trigger: a long transaction or a busy load runs
+    done: an advisor reports the checkpoint-based WAL ceiling (max_wal_size), current WAL usage, and a warning with the margin left
+    benchmark:
+      product: the current workaround
+      does: df by hand after "No space left on device" appears
+      source: docs/research/sources/src-pg-wal-config.md
+    edge: predicts from the server's own settings (checkpoint_timeout, max_wal_size) and measured WAL rate rather than a static disk check
+    sota:
+      method: the checkpointer bounds WAL between checkpoints (checkpoint_timeout or max_wal_size, whichever comes first), so a budget is max_wal_size plus the in-flight rate times the timeout
+      source: docs/research/sources/src-pg-wal-config.md
+    checks: [C-SRV-06]
+  - id: J-SRV-07
+    domain: server
+    kind: new
+    who: operator stopping a production-ish local server
+    job: stop the server without cutting off work in flight
+    trigger: cleanup or stop is requested while sessions are open
+    done: new connections are refused, existing sessions finish (bounded by a timeout), then the server stops
+    benchmark:
+      product: the current workaround
+      does: stop immediately, or send SIGTERM and hope
+      source: docs/research/sources/src-pg-shutdown.md
+    edge: the smart-to-fast sequence as one call, with the wait observed and the escalated mode reported
+    sota:
+      method: PostgreSQL's shutdown ladder, smart (wait for sessions) then fast (terminate) then immediate, chosen by timeout
+      source: docs/research/sources/src-pg-shutdown.md
+    checks: [C-SRV-07]
+  - id: J-SRV-08
+    domain: server
+    kind: new
+    who: developer exposing the server beyond loopback
+    job: know my authentication setup is unsafe before someone else connects
+    trigger: the server listens on a non-loopback host
+    done: a report names trust-auth exposure, missing password encryption and weak hba rules, with the exact lines
+    benchmark:
+      product: the current workaround
+      does: read pg_hba.conf by hand, or find out from a warning line
+      source: docs/research/sources/src-pg-hba.md
+    edge: parses the actual hba file and listener state and cross-checks them (a trust rule only matters if the address is reachable)
+    sota:
+      method: per-connection records (type, database, user, address, auth method), with SCRAM-SHA-256 as the password method that avoids sniffable exchanges
+      source: docs/research/sources/src-pg-hba.md
+    checks: [C-SRV-08]
+  - id: J-SRV-09
+    domain: server
+    kind: new
+    who: operator upgrading a wheel
+    job: know whether a locale or collation change will silently invalidate my text indexes
+    trigger: a new version or a platform libc upgrade is installed
+    done: a check compares the cluster's provider/locale against the current default and names affected indexes before any upgrade
+    benchmark:
+      product: the current workaround
+      does: discover corruption later, since sort order changes are silent
+      source: docs/research/sources/src-pg-collation.md
+    edge: a before-upgrade comparison of the collation actually stored per database against the new default, with EXISTS queries over pg_index using text types
+    sota:
+      method: collations are deterministic or nondeterministic and depend on the provider; comparing the stored provider/locale per database is the only sound check
+      source: docs/research/sources/src-pg-collation.md
+    checks: [C-SRV-09]
+  - id: J-SRV-10
+    domain: server
+    kind: new
+    who: developer building search over user text
+    job: search case- and accent-insensitively without LOWER() indexes everywhere
+    trigger: a text column must match regardless of case
+    done: a nondeterministic collation exists in the database and a query using it matches across case
+    benchmark:
+      product: the current workaround
+      does: lower(col) indexes and function wrappers
+      source: docs/research/sources/src-pg-collation.md
+    edge: a managed nondeterministic collation with the equality semantics stated, so a user knows when 'a' = 'A'
+    sota:
+      method: a nondeterministic collation (ICU, deterministic = false) gives case/accent-insensitive comparison at the collation layer
+      source: docs/research/sources/src-pg-collation.md
+    checks: [C-SRV-10]
+  - id: J-SRV-11
+    domain: server
+    kind: new
+    who: developer using an AI agent against the database
+    job: let an agent discover and call what the database can do, safely
+    trigger: an agent is connected to this server
+    done: an MCP server exposes bounded tools (query read-only, describe schema, take a backup) with the authority rules visible to the agent
+    benchmark:
+      product: the current workaround
+      does: the agent shells out to psql with no discovery or guardrails
+      source: docs/research/sources/src-mcp-spec.md
+    edge: DB-specific tools with per-tool authority (read-only by default), not a generic shell tool
+    sota:
+      method: the Model Context Protocol server feature set (resources, prompts, tools) over a documented transport
+      source: docs/research/sources/src-mcp-spec.md
+    checks: [C-SRV-11]
+  - id: J-SRV-12
+    domain: server
+    kind: new
+    who: developer debugging a slow app
+    job: find which query is blocking which, and who holds the lock
+    trigger: a query hangs
+    done: a report shows the blocked pid, its wait event, the blocking pid, the lock, and the SQL of both
+    benchmark:
+      product: the current workaround
+      does: paste pg_stat_activity and pg_locks queries from a wiki
+      source: docs/research/sources/src-pg-monitoring-stats.md
+    edge: one call that walks the wait graph and names the root blocker, with the SQL of each participant
+    sota:
+      method: pg_stat_activity joined to pg_locks and pg_wait_events, following wait_event_type = Lock to the holder
+      source: docs/research/sources/src-pg-monitoring-stats.md
+    checks: [C-SRV-12]
+  - id: J-SRV-13
+    domain: server
+    kind: new
+    who: operator taking backups
+    job: prove my backup restores before I need it
+    trigger: a backup exists
+    done: a drill restores it into a scratch cluster, runs a consistency query, and reports a verdict with the target LSN
+    benchmark:
+      product: the current workaround
+      does: verify_backup checks the manifest, not a restore; the real proof happens in a disaster
+      source: docs/research/sources/src-pg-basebackup.md
+    edge: executes the restore and a recovery-target check instead of a manifest check alone
+    sota:
+      method: a base backup plus archived WAL replayed to a recovery target, with a new timeline proving the point
+      source: docs/research/sources/src-pg-pitr.md
+    checks: [C-SRV-13]
+  - id: J-SRV-14
+    domain: server
+    kind: new
+    who: operator
+    job: know my WAL archive is continuous and readable before I need to restore
+    trigger: archiving is enabled
+    done: a check walks the archived segments, reports gaps, unreadable segments and timeline switches
+    benchmark:
+      product: the current workaround
+      does: find out at restore time that a segment is missing
+      source: docs/research/sources/src-pg-basebackup.md
+    edge: a continuity check across timelines, which a plain file listing cannot do
+    sota:
+      method: timeline history files plus segment naming give the expected sequence; comparing it with the archive directory proves continuity
+      source: docs/research/sources/src-pg-pitr.md
+    checks: [C-SRV-14]
+  - id: J-SRV-15
+    domain: server
+    kind: new
+    who: operator with a large database
+    job: take an incremental backup and know the chain restores
+    trigger: a full base backup exists
+    done: an incremental backup is taken, the chain is combined, and a restore of the combined backup answers
+    benchmark:
+      product: the current workaround
+      does: full backups only, or a hand-written WAL archival scheme
+      source: docs/research/sources/src-pg-basebackup.md
+    edge: the chain is tracked and verified as a whole (summaries present, checksum state constant), not just each piece
+    sota:
+      method: pg_basebackup --incremental with WAL summarization enabled, pg_combinebackup to rebuild, pg_verifybackup to check
+      source: docs/research/sources/src-pg-basebackup.md
+    checks: [C-SRV-15]
+  - id: J-SRV-16
+    domain: server
+    kind: new
+    who: developer running several servers on one machine
+    job: keep each server's sockets apart and clean up the ones nobody owns
+    trigger: two servers start, or a process dies leaving a socket dir
+    done: each server has its own socket directory; orphaned directories from dead servers are identified and removable
+    benchmark:
+      product: the current workaround
+      does: hit the 108-character socket path limit or "address already in use", then delete directories by hand
+      source: docs/research/sources/src-pg-runtime-config.md
+    edge: a path-length-safe per-server directory plus ownership detection, which PostgreSQL itself does not do
+    sota:
+      method: unix_socket_directories is a server setting, so a wrapper can give each server its own short directory and record ownership
+      source: docs/research/sources/src-pg-runtime-config.md
+    checks: [C-SRV-16]
+  - id: J-SRV-17
+    domain: server
+    kind: new
+    who: developer needing two PostgreSQL majors at once
+    job: run clusters of different versions side by side and move data between them deliberately
+    trigger: a wheel upgrade or a second major is installed
+    done: both versions run from their own binaries, and a planned upgrade path is named with its binaries
+    benchmark:
+      product: the current workaround
+      does: one wheel per environment, discovered by ImportError or version mismatch
+      source: docs/research/sources/src-pg-upgrade.md
+    edge: per-cluster version detection and a refusal to start a cluster with the wrong binaries (PostgreSQL itself only complains late)
+    sota:
+      method: pg_upgrade with --old-bindir and --new-bindir, which requires both binary trees present
+      source: docs/research/sources/src-pg-upgrade.md
+    checks: [C-SRV-17]
+  - id: J-SRV-18
+    domain: server
+    kind: new
+    who: developer whose server will not start
+    job: find out which lock, pid or port is blocking me and what to do
+    trigger: start fails
+    done: the report names the blocking resource (stale postmaster.pid, live postmaster, port in use, socket in use) and the exact safe action
+    benchmark:
+      product: pg_ctl
+      does: prints "another server might be running" and leaves it there
+      source: docs/research/sources/src-pg-ctl.md
+    edge: distinguishes a stale pid from a live one by probing the process, and a port from a socket, with a decision per case
+    sota:
+      method: pg_ctl status and the postmaster.pid contents (pid, data dir, port, socket dir, start time) are the authoritative state
+      source: docs/research/sources/src-pg-ctl.md
+    checks: [C-SRV-18]
+  - id: J-SRV-19
+    domain: server
+    kind: new
+    who: operator changing settings
+    job: change a setting, prove it took effect, and undo it if it did not
+    trigger: reconfigure is called
+    done: the pre-change config is snapshotted, the setting is applied, the effective value is read back, and a failure restores the snapshot
+    benchmark:
+      product: the current workaround
+      does: edit postgresql.conf by hand and restart, with no record of the old value
+      source: docs/research/sources/src-pg-config-setting.md
+    edge: read-back verification of the effective value and automatic rollback, neither of which ALTER SYSTEM gives
+    sota:
+      method: ALTER SYSTEM writes postgresql.auto.conf and pg_reload_conf or restart applies it; SHOW reads the effective value
+      source: docs/research/sources/src-pg-config-setting.md
+    checks: [C-SRV-19]
+  - id: J-SRV-20
+    domain: server
+    kind: new
+    who: developer after a crash during first start
+    job: recover from a half-initialised data directory instead of a confusing failure
+    trigger: a process dies during initdb
+    done: the next start detects the partial init (no PG_VERSION or a lock without server) and either completes or re-inits, saying which
+    benchmark:
+      product: pg_ctl
+      does: the server fails on a directory that "looks" populated, and the user deletes it by hand
+      source: docs/research/sources/src-pg-ctl.md
+    edge: a completeness test for a cluster directory before trusting it, with an explicit, logged re-init instead of silent deletion
+    sota:
+      method: a cluster is identified by PG_VERSION and a valid catalog; presence of the directory alone is not evidence
+      source: docs/research/sources/src-pg-ctl.md
+    checks: [C-SRV-20]
+
+architecture:
+  layers: [facade (__init__), runtime (postgres_server), shared kernel (_commands, errors, utils), feature modules (extensions, vector, graph, text, web, doctor, build), interfaces (__main__, pytest_plugin)]
+  owners:
+    lifecycle and server process: src/postgres_embedded/postgres_server.py
+    bundled binary resolution: src/postgres_embedded/_commands.py
+    extension catalogue: src/postgres_embedded/extensions.py
+    public API: src/postgres_embedded/__init__.py
+    test contract: src/postgres_embedded/pytest_plugin.py
+  rules:
+    - the facade re-exports; it holds no logic
+    - feature modules may import the runtime and the kernel, never the facade
+    - the pytest plugin and the CLI are thin interfaces over the runtime
+    - every new server-domain capability lands as a small module or a named section of postgres_server, never as another 157-line function
+    - no dependency cycles between modules
+    - the full test suite must run with the bundled binaries and no Docker
