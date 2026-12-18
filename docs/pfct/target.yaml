@@ -70,8 +70,8 @@ jobs:
     trigger: the app must be tested against database crashes
     done: the server dies at the chosen point (start, mid-query, checkpoint), the app sees the documented error, and recovery succeeds
     benchmark:
-      product: a shell script around pg_ctl and psql
-      does: an ad-hoc kill -9 in a shell script, with no steady-state definition and no reproducibility
+      product: ad-hoc kill -9 scripts
+      does: chaos experiments defined as steady-state hypotheses, with real-world-style events prioritized by impact or frequency, run against measurable output rather than internal attributes
       source: docs/research/sources/src-chaos-principles.md
     edge: named injection points tied to the lifecycle (not random kills), a steady-state assertion around each, and a recorded recovery verdict
     sota:
@@ -86,8 +86,8 @@ jobs:
     trigger: a Prometheus-family collector exists
     done: the server exposes counters and gauges (connections, WAL bytes, disk, uptime, checkpoint pressure) at a scrapeable endpoint
     benchmark:
-      product: a shell script around pg_ctl and psql
-      does: no metrics; a user polls Server.metrics() by hand or reads the log
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: the Prometheus exposition format, absolute content type per response, with metric families named by convention
       source: docs/research/sources/src-pg-monitoring-stats.md
     edge: an OpenMetrics-compatible exposition with the embedded-server fields as first-class metric names, not a generic exporter bolted on
     sota:
@@ -102,8 +102,8 @@ jobs:
     trigger: a long transaction or a busy load runs
     done: an advisor reports the checkpoint-based WAL ceiling (max_wal_size), current WAL usage, and a warning with the margin left
     benchmark:
-      product: a shell script around pg_ctl and psql
-      does: df by hand after "No space left on device" appears
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: the checkpointer bounds WAL between checkpoints (checkpoint_timeout or max_wal_size, whichever comes first), so a budget is max_wal_size plus the in-flight rate times the timeout
       source: docs/research/sources/src-pg-wal-config.md
     edge: predicts from the server's own settings (checkpoint_timeout, max_wal_size) and measured WAL rate rather than a static disk check
     sota:
@@ -118,8 +118,8 @@ jobs:
     trigger: cleanup or stop is requested while sessions are open
     done: new connections are refused, existing sessions finish (bounded by a timeout), then the server stops
     benchmark:
-      product: a shell script around pg_ctl and psql
-      does: stop immediately, or send SIGTERM and hope
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: PostgreSQL's shutdown ladder, smart (wait for sessions) then fast (terminate) then immediate, chosen by timeout
       source: docs/research/sources/src-pg-shutdown.md
     edge: the smart-to-fast sequence as one call, with the wait observed and the escalated mode reported
     sota:
@@ -134,8 +134,8 @@ jobs:
     trigger: the server listens on a non-loopback host
     done: a report names trust-auth exposure, missing password encryption and weak hba rules, with the exact lines
     benchmark:
-      product: a shell script around pg_ctl and psql
-      does: read pg_hba.conf by hand, or find out from a warning line
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: per-connection records (type, database, user, address, auth method), with SCRAM-SHA-256 as the password method that avoids sniffable exchanges
       source: docs/research/sources/src-pg-hba.md
     edge: parses the actual hba file and listener state and cross-checks them (a trust rule only matters if the address is reachable)
     sota:
@@ -150,8 +150,8 @@ jobs:
     trigger: a new version or a platform libc upgrade is installed
     done: a check compares the cluster's provider/locale against the current default and names affected indexes before any upgrade
     benchmark:
-      product: a shell script around pg_ctl and psql
-      does: discover corruption later, since sort order changes are silent
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: collations are deterministic or nondeterministic and depend on the provider; comparing the stored provider/locale per database is the only sound check
       source: docs/research/sources/src-pg-collation.md
     edge: a before-upgrade comparison of the collation actually stored per database against the new default, with EXISTS queries over pg_index using text types
     sota:
@@ -166,8 +166,8 @@ jobs:
     trigger: a text column must match regardless of case
     done: a nondeterministic collation exists in the database and a query using it matches across case
     benchmark:
-      product: a shell script around pg_ctl and psql
-      does: lower(col) indexes and function wrappers
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: a nondeterministic collation (ICU, deterministic = false) gives case/accent-insensitive comparison at the collation layer
       source: docs/research/sources/src-pg-collation.md
     edge: a managed nondeterministic collation with the equality semantics stated, so a user knows when 'a' = 'A'
     sota:
@@ -182,8 +182,8 @@ jobs:
     trigger: an agent is connected to this server
     done: an MCP server exposes bounded tools (query read-only, describe schema, take a backup) with the authority rules visible to the agent
     benchmark:
-      product: a shell script around pg_ctl and psql
-      does: the agent shells out to psql with no discovery or guardrails
+      product: an agent shelling out to psql
+      does: the agent runs psql commands directly, with no discovery of what exists and no per-tool guardrails
       source: docs/research/sources/src-mcp-spec.md
     edge: DB-specific tools with per-tool authority (read-only by default), not a generic shell tool
     sota:
@@ -198,8 +198,8 @@ jobs:
     trigger: a query hangs
     done: a report shows the blocked pid, its wait event, the blocking pid, the lock, and the SQL of both
     benchmark:
-      product: a shell script around pg_ctl and psql
-      does: paste pg_stat_activity and pg_locks queries from a wiki
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: pg_locks shows held and awaited locks with pid and granted state; pg_stat_activity names the waiting backend, so joining them follows the wait graph to the holder
       source: docs/research/sources/src-pg-monitoring-stats.md
     edge: one call that walks the wait graph and names the root blocker, with the SQL of each participant
     sota:
@@ -214,8 +214,8 @@ jobs:
     trigger: archiving is enabled
     done: a check walks the archived segments, reports gaps, unreadable segments and timeline switches
     benchmark:
-      product: a shell script around pg_ctl and psql
-      does: find out at restore time that a segment is missing
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: timeline history files plus segment naming give the expected sequence; comparing it with the archive directory proves continuity
       source: docs/research/sources/src-pg-basebackup.md
     edge: a continuity check across timelines, which a plain file listing cannot do
     sota:
@@ -230,8 +230,8 @@ jobs:
     trigger: a full base backup exists
     done: an incremental backup is taken, the chain is combined, and a restore of the combined backup answers
     benchmark:
-      product: a shell script around pg_ctl and psql
-      does: full backups only, or a hand-written WAL archival scheme
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: pg_basebackup --incremental with WAL summarization enabled, pg_combinebackup to rebuild, pg_verifybackup to check
       source: docs/research/sources/src-pg-basebackup.md
     edge: the chain is tracked and verified as a whole (summaries present, checksum state constant), not just each piece
     sota:
@@ -246,8 +246,8 @@ jobs:
     trigger: two servers start, or a process dies leaving a socket dir
     done: each server has its own socket directory; orphaned directories from dead servers are identified and removable
     benchmark:
-      product: a shell script around pg_ctl and psql
-      does: hit the 108-character socket path limit or "address already in use", then delete directories by hand
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: unix_socket_directories is a server setting, so a wrapper can give each server its own short directory and record ownership
       source: docs/research/sources/src-pg-runtime-config.md
     edge: a path-length-safe per-server directory plus ownership detection, which PostgreSQL itself does not do
     sota:
@@ -262,8 +262,8 @@ jobs:
     trigger: a wheel upgrade or a second major is installed
     done: both versions run from their own binaries, and a planned upgrade path is named with its binaries
     benchmark:
-      product: a shell script around pg_ctl and psql
-      does: one wheel per environment, discovered by ImportError or version mismatch
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: pg_upgrade with --old-bindir and --new-bindir, which requires both binary trees present
       source: docs/research/sources/src-pg-upgrade.md
     edge: per-cluster version detection and a refusal to start a cluster with the wrong binaries (PostgreSQL itself only complains late)
     sota:
@@ -294,8 +294,8 @@ jobs:
     trigger: reconfigure is called
     done: the pre-change config is snapshotted, the setting is applied, the effective value is read back, and a failure restores the snapshot
     benchmark:
-      product: a shell script around pg_ctl and psql
-      does: edit postgresql.conf by hand and restart, with no record of the old value
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: ALTER SYSTEM writes postgresql.auto.conf and pg_reload_conf or restart applies it; SHOW reads the effective value
       source: docs/research/sources/src-pg-config-setting.md
     edge: read-back verification of the effective value and automatic rollback, neither of which ALTER SYSTEM gives
     sota:
@@ -326,8 +326,8 @@ jobs:
     trigger: the process was restarted or the machine rebooted
     done: the start command, options and data dir are read back from the cluster and replayed, or a refusal explains why they are stale
     benchmark:
-      product: a shell script around pg_ctl and psql
-      does: remember the flags by hand; postmaster.opts is written but never read
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: postmaster.opts records the exact command line of the last start, so replaying it reproduces the configuration
       source: docs/research/sources/src-pg-ctl.md
     edge: reads postmaster.opts and validates it against the live cluster before replaying, instead of trusting it blindly
     sota:
@@ -342,8 +342,8 @@ jobs:
     trigger: a load generator opens more connections than the machine can serve
     done: past a configured cap, new connections fail with a named error and the current count, while existing work continues
     benchmark:
-      product: a shell script around pg_ctl and psql
-      does: the server hits max_connections and everything fails at once, including admin access
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: pg_stat_activity reports the live backends
       source: docs/research/sources/src-pg-monitoring-stats.md
     edge: reserves a slot for the wrapper's own administration connection, which a plain max_connections cannot
     sota:
@@ -358,8 +358,8 @@ jobs:
     trigger: the embedding process dies
     done: a detached supervisor keeps restarting the postmaster, and a stop command ends it cleanly
     benchmark:
-      product: a shell script around pg_ctl and psql
-      does: supervise() is a loop inside the caller's process, so it dies with it
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: pg_ctl starts and stops the server as a background process
       source: docs/research/sources/src-pg-ctl.md
     edge: a detached mode with a stop command and a status file, not an in-process loop
     sota:
@@ -375,8 +375,8 @@ jobs:
     trigger: the process was killed or the machine crashed
     done: the server starts, recovery is reported (whether it ran, the last checkpoint, the outcome), and a query answers
     benchmark:
-      product: a shell script around pg_ctl and psql
-      does: start it and hope; the recovery messages scroll past in the log
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: on start after an unclean stop, the server performs crash recovery from the last checkpoint; pg_ctl start and its log are the documented interface
       source: docs/research/sources/src-pg-ctl.md
     edge: a recovery verdict read from the log and the server state, not a raw log dump
     sota:
@@ -391,8 +391,8 @@ jobs:
     trigger: something went wrong earlier and the log is long
     done: a chronological report groups log lines into events with times, and names the first error
     benchmark:
-      product: a shell script around pg_ctl and psql
-      does: tail the log and scroll
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: the server writes structured lines per log_line_prefix; grouping by timestamp and severity reconstructs the timeline
       source: docs/research/sources/src-pg-logging.md
     edge: parses the server's own log_line_prefix format instead of guessing, and separates lifecycle events from query noise
     sota:
@@ -407,14 +407,27 @@ jobs:
     trigger: a dump from somewhere else must be inspected
     done: the session rejects writes with the server's own error, while selects work
     benchmark:
-      product: a shell script around pg_ctl and psql
-      does: be careful, or set default_transaction_read_only by hand
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: set default_transaction_read_only by hand, or just be careful
       source: docs/research/sources/src-pg-config-setting.md
     edge: the mode is enforced at start (default_transaction_read_only) and reported by the server, not a client-side convention
     sota:
       method: read-only enforcement uses the server's own settings interface, a SET at session or server scope plus SHOW to read the effective value (the specific setting is this run's choice)
       source: docs/research/sources/src-pg-config-setting.md
     checks: [C-SRV-26]
+  - id: J-SRV-27
+    domain: server
+    kind: improve
+    who: administrator
+    job: create a role, set its password and let it connect
+    trigger: access must be restricted to a role
+    done: the role exists, a password is set, an hba line matches its address, and a real connection as that role succeeds
+    benchmark:
+      product: PostgreSQL's own tools (createuser, psql ALTER ROLE, hand-edited pg_hba.conf)
+      does: manage roles and authentication by hand, with the hba line verified only by trying
+      source: docs/research/sources/src-pg-hba.md
+    edge: the wrapper writes the hba line and proves it by connecting as the role
+    checks: [C-SRV-27]
 
   # -------------------------------------------------------------------- data
   - id: J-DAT-01
@@ -478,8 +491,8 @@ jobs:
     trigger: a query returns agtype or a custom type
     done: the value comes back typed (text or binary decoded), or a named UnsupportedTypeError says which type and what to use instead
     benchmark:
-      product: psql and the PostgreSQL tools run by hand
-      does: rows() fails on agtype, documented; the user falls back to psql text output
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: read column type OIDs from the cursor description and fetch those columns through COPY (text or binary), which carries every type the server can output
       source: docs/research/sources/src-pg-copy.md
     edge: a typed fallback path chosen from the cursor description, not a global switch
     sota:
@@ -494,8 +507,8 @@ jobs:
     trigger: the result is larger than RAM
     done: rows arrive in bounded chunks and memory stays flat
     benchmark:
-      product: psql and the PostgreSQL tools run by hand
-      does: fetchall() and hope, or hand-written psycopg named cursors
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: a server-side cursor declared with DECLARE and fetched in bounded batches
       source: docs/research/sources/src-pg-declare.md
     edge: a chunked iterator on the Server API with the cursor closed on error
     sota:
@@ -510,8 +523,8 @@ jobs:
     trigger: a dump takes minutes
     done: the dump runs with N jobs in directory format and restores with N jobs
     benchmark:
-      product: psql and the PostgreSQL tools run by hand
-      does: single-threaded dump_sql / load_sql
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: pg_dump -Fd -j N with pg_restore -j N
       source: docs/research/sources/src-pg-dump.md
     edge: format and job flags chosen together (parallel dump requires directory format), refusing impossible combinations
     sota:
@@ -526,8 +539,8 @@ jobs:
     trigger: a partial recovery is needed
     done: a list file selects objects, and the restore creates exactly them
     benchmark:
-      product: psql and the PostgreSQL tools run by hand
-      does: restore everything into a scratch DB and copy by hand
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: pg_restore -L list-file for selective restore
       source: docs/research/sources/src-pg-restore.md
     edge: a generated list file from table names, with the exact-object assertion
     sota:
@@ -542,8 +555,8 @@ jobs:
     trigger: a crash or a hardware suspicion
     done: a checksum verification over the stopped cluster reports ok or the bad blocks
     benchmark:
-      product: psql and the PostgreSQL tools run by hand
-      does: discover corruption at query time
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: pg_checksums --check on an offline cluster
       source: docs/research/sources/src-pg-checksums.md
     edge: the check is exposed as a lifecycle step (stop, verify, restart) with the result recorded
     sota:
@@ -558,8 +571,8 @@ jobs:
     trigger: a query returns wrong rows or a crash happened
     done: amcheck reports ok or names the failing relation and block
     benchmark:
-      product: psql and the PostgreSQL tools run by hand
-      does: REINDEX everything and hope
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: bt_index_check / bt_index_parent_check plus verify_heapam
       source: docs/research/sources/src-pg-amcheck.md
     edge: a structured verdict per relation, not a boolean, and no rebuild before the verdict
     sota:
@@ -574,8 +587,8 @@ jobs:
     trigger: the server aborts a transaction with a serialization failure
     done: the transaction is retried with backoff up to a bound, and the final outcome is reported
     benchmark:
-      product: psql and the PostgreSQL tools run by hand
-      does: catch Exception broadly, or not at all
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: SSI aborts on a serialization failure, and the client must retry the whole transaction; retrying is the documented protocol
       source: docs/research/sources/src-pg-transaction-iso.md
     edge: retries only the documented serialization SQLSTATE, never general errors, with a bounded attempt count
     sota:
@@ -590,8 +603,8 @@ jobs:
     trigger: two workers must not run a job twice
     done: a named advisory lock is held for the transaction or session and released on exit
     benchmark:
-      product: psql and the PostgreSQL tools run by hand
-      does: a lock row in a table, leaked on crash
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: pg_advisory_xact_lock for transaction scope, pg_advisory_lock for session scope
       source: docs/research/sources/src-pg-advisory-lock.md
     edge: context-manager scoping with the key namespace documented, and the lock level (shared/exclusive, session/transaction) chosen explicitly
     sota:
@@ -606,8 +619,8 @@ jobs:
     trigger: more than one principal reads a table
     done: RLS is enabled with policies for select/insert/update/delete and a test per role proves the filter
     benchmark:
-      product: psql and the PostgreSQL tools run by hand
-      does: WHERE owner = ... in every query, forgotten once and leaked
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: ALTER TABLE ... ENABLE ROW LEVEL SECURITY with per-command policies using USING and WITH CHECK; the owner bypasses unless FORCE is set
       source: docs/research/sources/src-pg-rls.md
     edge: a helper that enables RLS and creates a policy per verb, with a matrix test showing each role sees exactly its rows
     sota:
@@ -622,8 +635,8 @@ jobs:
     trigger: disk usage grows without data growth
     done: a report lists dead tuples, last autovacuum, wraparound risk and the recommended action per table
     benchmark:
-      product: psql and the PostgreSQL tools run by hand
-      does: pg_stat_user_tables by hand, or nothing until a wraparound warning
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: dead-tuple and last_autovacuum statistics from pg_stat_user_tables, with age(datfrozenxid) as the wraparound bound
       source: docs/research/sources/src-pg-vacuum.md
     edge: ranks by cost-recovery, names the action (vacuum, analyze, reindex) and explains it
     sota:
@@ -638,8 +651,8 @@ jobs:
     trigger: a new version or a new index
     done: plans for a saved query set are captured before and after, and a changed plan is reported with both plans
     benchmark:
-      product: psql and the PostgreSQL tools run by hand
-      does: notice latency later
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: EXPLAIN (ANALYZE, BUFFERS) with estimated versus actual rows; the plan structure, not just time, is the regression signal
       source: docs/research/sources/src-pg-explain.md
     edge: a stored plan fingerprint per query, diffed across versions, with the row-estimate error named
     sota:
@@ -654,8 +667,8 @@ jobs:
     trigger: log_min_duration_statement has collected entries
     done: a report ranks statements by total time, groups them by normalized form, and names the worst
     benchmark:
-      product: psql and the PostgreSQL tools run by hand
-      does: grep the log and guess
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: log_min_duration_statement emits duration and statement; aggregating by normalized statement gives total time
       source: docs/research/sources/src-pg-logging.md
     edge: parses the actual log format the server emits, normalizes parameters, and separates count from duration
     sota:
@@ -670,8 +683,8 @@ jobs:
     trigger: a logical consumer exists
     done: a report lists slots with retained WAL, lag and active state, and can drop an abandoned slot after confirming it
     benchmark:
-      product: psql and the PostgreSQL tools run by hand
-      does: the disk fills because a slot retains WAL
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: replication slots retain WAL until a consumer advances
       source: docs/research/sources/src-pg-logical-decoding.md
     edge: names the slot responsible for retained WAL before the disk fills, with the safe-drop confirmation (distinct from J-DAT-25 - this job manages slot retention; J-DAT-25 consumes the change stream) (distinct from J-DAT-25 - this job manages slot retention; J-DAT-25 consumes the change stream)
     sota:
@@ -686,8 +699,8 @@ jobs:
     trigger: data older than a retention window exists
     done: old partitions are dropped in one statement and the space is really freed
     benchmark:
-      product: psql and the PostgreSQL tools run by hand
-      does: DELETE ... where ts < ... and VACUUM, which leaves bloat
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: declarative partitioning with DROP TABLE of the expired partition, which frees space immediately instead of leaving dead tuples
       source: docs/research/sources/src-pg-partitioning.md
     edge: a retention helper that requires a partitioned table and refuses a plain DELETE path, with space measured after
     sota:
@@ -702,8 +715,8 @@ jobs:
     trigger: a dump loaded into a new database
     done: per-table row counts and checksums match the source, and a mismatch names the table
     benchmark:
-      product: psql and the PostgreSQL tools run by hand
-      does: SELECT count(*) by hand for a few tables
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: compare row counts between source and target after a dump/restore
       source: docs/research/sources/src-pg-dump.md
     edge: a full comparison (count plus per-table checksum) that names every differing table, not a spot check
     sota:
@@ -718,8 +731,8 @@ jobs:
     trigger: a CSV must become a table
     done: a CREATE TABLE with inferred types and a COPY that loads it, with a preview before the load
     benchmark:
-      product: psql and the PostgreSQL tools run by hand
-      does: write CREATE TABLE by hand, guess types, fix errors after the load
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: COPY ... CSV with a header loads the file
       source: docs/research/sources/src-pg-copy.md
     edge: inference limited to a closed type set with a preview and a refusal to coerce ambiguous columns silently
     sota:
@@ -734,8 +747,8 @@ jobs:
     trigger: the archive grows
     done: old backups beyond a policy are removed only when no retained incremental depends on them
     benchmark:
-      product: psql and the PostgreSQL tools run by hand
-      does: delete by date and discover the broken chain later
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: a base backup plus WAL is the restore unit, and an incremental depends on its earlier backups, so retention is a graph operation
       source: docs/research/sources/src-pg-basebackup.md
     edge: dependency-aware retention over the chain, refusing to delete an anchor that a kept incremental needs
     sota:
@@ -750,8 +763,8 @@ jobs:
     trigger: two states must coexist
     done: an independent copy exists and changes to it do not touch the original
     benchmark:
-      product: psql and the PostgreSQL tools run by hand
-      does: dump and restore, minutes for a big database
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: CREATE DATABASE ... TEMPLATE clones at file-copy speed, while pg_restore from a custom archive works from a live source
       source: docs/research/sources/src-pg-restore.md
     edge: the copy path is chosen by size (template clone when idle, dump/restore otherwise) and the isolation is tested
     sota:
@@ -766,8 +779,8 @@ jobs:
     trigger: analysis moves to another tool
     done: a CSV file with a header, correct quoting, and NULLs distinguishable from empty strings
     benchmark:
-      product: psql and the PostgreSQL tools run by hand
-      does: psql \copy by hand
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: COPY ... TO with CSV format
       source: docs/research/sources/src-pg-copy.md
     edge: NULL versus empty-string kept distinct in the output, which a naive CSV export loses
     sota:
@@ -782,8 +795,8 @@ jobs:
     trigger: part of a transaction may fail without aborting all of it
     done: a savepoint rolls back the inner part and the outer transaction commits
     benchmark:
-      product: psql and the PostgreSQL tools run by hand
-      does: a failed inner statement aborts the whole transaction, and the developer re-runs everything
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: SAVEPOINT, ROLLBACK TO SAVEPOINT and RELEASE inside a transaction
       source: docs/research/sources/src-pg-transaction-iso.md
     edge: a context manager that emits SAVEPOINT / ROLLBACK TO / RELEASE and keeps the outer transaction alive
     sota:
@@ -826,8 +839,8 @@ jobs:
     trigger: CREATE EXTENSION fails on a dependency
     done: the missing prerequisites are named and CASCADE resolves them, with the resulting set reported
     benchmark:
-      product: psql plus each extension's documentation
-      does: read the error, guess the dependency, retry
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: CREATE EXTENSION ... CASCADE resolves dependencies from the control file's requires field
       source: docs/research/sources/src-pg-createextension.md
     edge: a pre-flight dependency report before the attempt, and the final set listed after
     sota:
@@ -842,8 +855,8 @@ jobs:
     trigger: the wheel changed
     done: each enabled extension is at its target version or named as un-upgradable with the reason
     benchmark:
-      product: psql plus each extension's documentation
-      does: ALTER EXTENSION ... UPDATE one by one, or never
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: ALTER EXTENSION ... UPDATE changes an installed extension to another version, and the target must have an update path from the current one
       source: docs/research/sources/src-pg-createextension.md
     edge: a matrix of enabled vs available versions across every database, not just the default one
     sota:
@@ -858,8 +871,8 @@ jobs:
     trigger: the install is large
     done: a report lists the bytes per extension (library and share files)
     benchmark:
-      product: psql plus each extension's documentation
-      does: du on the whole pginstall
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: an extension's control file and SQL scripts name its objects; mapping installed files to extensions gives the footprint
       source: docs/research/sources/src-pg-createextension.md
     edge: attribution per extension from its control file's files, not a directory guess
     sota:
@@ -874,8 +887,8 @@ jobs:
     trigger: the table grows past exact-search speed
     done: a recommendation (HNSW vs IVFFlat, parameters) with the reasoning and a measured recall/latency comparison
     benchmark:
-      product: psql plus each extension's documentation
-      does: copy a tutorial's HNSW setting
+      product: pgvector
+      does: HNSW for incremental, query-heavy use; IVFFlat for bulk-built, memory-cheap sets, tuned by recall at fixed k measured against exact search
       source: docs/research/sources/src-vec-pgvector.md
     edge: measures recall against exact search on the user's own data before recommending
     sota:
@@ -890,8 +903,8 @@ jobs:
     trigger: CREATE INDEX ... USING hnsw runs long
     done: progress (phase, rows done) is reported or a reason it cannot be is given
     benchmark:
-      product: psql plus each extension's documentation
-      does: wait, then notice it is still running
+      product: pgvector
+      does: pg_stat_progress_create_index exposes the build phase and tuples done; pg_stat_activity shows lock waits
       source: docs/research/sources/src-vec-pgvector.md
     edge: separates "building" from "waiting on a lock" from "idle" using server state
     sota:
@@ -906,8 +919,8 @@ jobs:
     trigger: the new model outputs a different size
     done: the column is altered with a plan that states the downtime, or a new column is filled beside the old one
     benchmark:
-      product: psql plus each extension's documentation
-      does: ALTER COLUMN TYPE and wait, or rebuild the table
+      product: pgvector
+      does: additive migration (add a vector(n) column, backfill, build the index concurrently, then swap names)
       source: docs/research/sources/src-vec-pgvector.md
     edge: a staged plan (new column, backfill, index, swap) with the index rebuild cost measured
     sota:
@@ -922,8 +935,8 @@ jobs:
     trigger: the vector table dominates disk
     done: a quantization choice (halfvec, bit) is offered with its measured recall loss
     benchmark:
-      product: psql plus each extension's documentation
-      does: store float4 and run out of disk
+      product: pgvector
+      does: halfvec and bit vector types trade precision for size, with recall measured against the float4 baseline
       source: docs/research/sources/src-vec-pgvector.md
     edge: the recall loss is measured on the user's data before the storage win is taken
     sota:
@@ -938,8 +951,8 @@ jobs:
     trigger: hybrid results feel wrong
     done: a report shows each side's rank contribution and a blended ranking with a stated fusion rule
     benchmark:
-      product: psql plus each extension's documentation
-      does: fixed 50/50 weights, never revisited
+      product: pgvector
+      does: the two ranked lists are fused
       source: docs/research/sources/src-vec-pgvector.md
     edge: the fusion rule is explicit (RRF vs weighted) and the weights are derived from measured contribution
     sota:
@@ -954,8 +967,8 @@ jobs:
     trigger: geometry queries get slow
     done: a GiST index exists and EXPLAIN shows it used for the query
     benchmark:
-      product: psql plus each extension's documentation
-      does: add an index and never check
+      product: PostGIS
+      does: PostGIS provides spatial indexes and functions over geometry
       source: docs/research/sources/src-geo-postgis.md
     edge: checks index usage in the actual plan, not only its existence
     sota:
@@ -970,8 +983,8 @@ jobs:
     trigger: data arrives from a file
     done: invalid rows are listed with the validity reason and can be repaired explicitly
     benchmark:
-      product: psql plus each extension's documentation
-      does: the query errors on the first bad geometry
+      product: PostGIS
+      does: ST_IsValid tests the geometry and ST_IsValidReason explains it
       source: docs/research/sources/src-geo-postgis.md
     edge: a full-table audit with per-row reasons and an explicit repair list, not an auto-fix
     sota:
@@ -986,8 +999,8 @@ jobs:
     trigger: a distance query returns a strange small number
     done: the query uses geography or a projected CRS and the units are stated
     benchmark:
-      product: psql plus each extension's documentation
-      does: ST_Distance on SRID 4326 and mistakes degrees for metres
+      product: PostGIS
+      does: PostGIS offers geography and geometry types with their distance functions
       source: docs/research/sources/src-geo-postgis.md
     edge: a check that flags degree-based distance on a geographic CRS and suggests the right operator
     sota:
@@ -1002,8 +1015,8 @@ jobs:
     trigger: an AGE graph exists
     done: labels, edge labels and property keys are listed with counts
     benchmark:
-      product: psql plus each extension's documentation
-      does: read ag_catalog tables by hand
+      product: Apache AGE
+      does: AGE stores each label as a table in the graph schema; ag_catalog lists them, so discovery is a catalogue query
       source: docs/research/sources/src-age-docs.md
     edge: a discovery call over the graph's own catalogue rather than a written-down schema
     sota:
@@ -1018,8 +1031,8 @@ jobs:
     trigger: a user supplies a value
     done: the value is a bound parameter, and a test with a quote and a comment proves it is data
     benchmark:
-      product: psql plus each extension's documentation
-      does: f-string interpolation into cypher
+      product: Apache AGE
+      does: cypher supports parameters ($name) bound by the prepared statement, so user values never become code
       source: docs/research/sources/src-age-docs.md
     edge: a parameterized cypher helper with an injection regression test, which the AGE examples do not show
     sota:
@@ -1034,8 +1047,8 @@ jobs:
     trigger: a job is late or wrong
     done: a report lists each job with its last runs, outcomes and duration, and flags overlaps
     benchmark:
-      product: psql plus each extension's documentation
-      does: SELECT from cron.job_run_details by hand, noticing overlaps only when data doubles
+      product: pg_cron
+      does: cron.job and cron.job_run_details hold the schedule and per-run status and times; overlapping intervals are detectable from them
       source: docs/research/sources/src-cron-pgcron.md
     edge: overlap detection by comparing run intervals per job, which the history view alone does not name
     sota:
@@ -1050,8 +1063,8 @@ jobs:
     trigger: a job outlives its interval
     done: the second run skips with a recorded reason, or the job uses a lock the first holds
     benchmark:
-      product: psql plus each extension's documentation
-      does: two copies run and corrupt the result
+      product: pg_cron
+      does: pg_try_advisory_lock at the start of the job body makes a second invocation skip
       source: docs/research/sources/src-cron-pgcron.md
     edge: a lock helper around the scheduled SQL, with the skip recorded where the operator sees it
     sota:
@@ -1066,8 +1079,8 @@ jobs:
     trigger: a user mistypes a name
     done: fuzzy matches are returned ranked by similarity, with a threshold named
     benchmark:
-      product: psql plus each extension's documentation
-      does: LIKE '%...%' which misses typos and cannot use an index
+      product: pg_trgm
+      does: pg_trgm similarity with a GIN trigram index, threshold chosen from the score distribution
       source: docs/research/sources/src-pg-trgm.md
     edge: a ranked similarity with a GIN index able to serve the operator, not a full scan
     sota:
@@ -1082,8 +1095,8 @@ jobs:
     trigger: an optimisation is attempted
     done: a snapshot of pg_stat_statements is taken, the change applied, another snapshot taken, and the top movers reported
     benchmark:
-      product: psql plus each extension's documentation
-      does: read the view by hand and forget the old numbers
+      product: pg_stat_statements
+      does: pg_stat_statements accumulates per normalized statement; two snapshots differ to show the change's effect
       source: docs/research/sources/src-pg-stat-statements.md
     edge: a normalized diff (calls, total time, rows) that survives server restarts and parameter changes
     sota:
@@ -1098,8 +1111,8 @@ jobs:
     trigger: a map has too many points
     done: points are assigned an h3 cell at a chosen resolution and aggregated per cell
     benchmark:
-      product: psql plus each extension's documentation
-      does: round lat/long to two decimals, which distorts cell shape and size
+      product: h3-pg
+      does: h3_latlng_to_cell for assignment
       source: docs/research/sources/src-h3-pg.md
     edge: a resolution advisor from the expected points-per-cell, and an index on the h3 column
     sota:
@@ -1114,8 +1127,8 @@ jobs:
     trigger: a colleague or CI must match my database
     done: a manifest of enabled extensions and versions is exported, and applying it elsewhere reproduces the set or names the impossible ones
     benchmark:
-      product: psql plus each extension's documentation
-      does: a README list of extension names, versions drifting silently
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: CREATE EXTENSION ... VERSION creates a named version; the installed set is read back from the server and replayed
       source: docs/research/sources/src-pg-createextension.md
     edge: versions are pinned per database and the apply step reports mismatches instead of failing midway
     sota:
@@ -1131,8 +1144,8 @@ jobs:
     trigger: a PRUNE_MODE is chosen at build time
     done: a report lists, per extension, the update scripts present and the target versions unreachable because of pruning
     benchmark:
-      product: psql plus each extension's documentation
-      does: find out when ALTER EXTENSION ... UPDATE has no path
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: an extension's update scripts are the version-to-version SQL files
       source: docs/research/sources/src-pg-createextension.md
     edge: the report is generated from the shipped script files, so it describes this wheel exactly, not a generic upstream
     sota:
@@ -1175,8 +1188,8 @@ jobs:
     trigger: pytest -n auto
     done: N workers run concurrently, each with its own data dir and sockets, and no cross-worker interference
     benchmark:
-      product: a hand-written conftest.py
-      does: workers share one server and flake on template collisions
+      product: pytest-xdist
+      does: xdist runs tests in separate worker processes
       source: docs/research/sources/src-pytest-xdist.md
     edge: isolation derived from the worker id, with orphan cleanup after a worker dies
     sota:
@@ -1191,8 +1204,8 @@ jobs:
     trigger: each test opens a transaction
     done: the test's writes disappear afterwards while the schema and seeded data remain
     benchmark:
-      product: a hand-written conftest.py
-      does: truncate tables between tests, slow and order-dependent
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: a per-test transaction with SAVEPOINT/ROLLBACK TO keeps the seeded state while discarding writes
       source: docs/research/sources/src-pg-transaction-iso.md
     edge: savepoint-based nesting, so a test that commits inside still rolls back to the outer savepoint (distinct from J-TST-20 - this job prevents a test's writes from persisting; J-TST-20 detects that nothing changed) (distinct from J-TST-20 - this job prevents a test's writes from persisting; J-TST-20 detects that nothing changed)
     sota:
@@ -1207,8 +1220,8 @@ jobs:
     trigger: pytest-django or manage.py test runs
     done: DATABASES carries the embedded URI and the suite runs with no external PostgreSQL
     benchmark:
-      product: a hand-written conftest.py
-      does: run a system PostgreSQL for the test database
+      product: Django
+      does: Django's test runner creates and destroys the test database from the DATABASES settings
       source: docs/research/sources/src-django-testing.md
     edge: the settings injection respects Django's own test-database creation (test_<name>) instead of bypassing it
     sota:
@@ -1223,8 +1236,8 @@ jobs:
     trigger: an ORM test needs a connection
     done: create_engine(pg_uri) yields a working engine, a session fixture commits and rolls back
     benchmark:
-      product: a hand-written conftest.py
-      does: hard-code a localhost URL and hope a server runs there
+      product: SQLAlchemy
+      does: create_engine with the embedded URI, disposing at teardown
       source: docs/research/sources/src-sqlalchemy-engine.md
     edge: the URL comes from the running server, and pool settings are chosen for tests (NullPool or rollback)
     sota:
@@ -1239,8 +1252,8 @@ jobs:
     trigger: a test asserts migrated behaviour
     done: alembic upgrade head runs, the test runs, downgrade returns to base
     benchmark:
-      product: a hand-written conftest.py
-      does: test against create_all(), which can differ from the migration
+      product: Alembic
+      does: alembic upgrade/downgrade against a real database, with the revision chain as the order
       source: docs/research/sources/src-alembic.md
     edge: each migration's downgrade is exercised, which create_all() never does
     sota:
@@ -1255,8 +1268,8 @@ jobs:
     trigger: TestClient runs against the app
     done: app.dependency_overrides uses the embedded session, and the override is cleared afterwards
     benchmark:
-      product: a hand-written conftest.py
-      does: hit a real dev database, or mock the session away
+      product: FastAPI
+      does: app.dependency_overrides with TestClient is FastAPI's documented testing hook
       source: docs/research/sources/src-fastapi-testing.md
     edge: a real database behind the override (not a mock), cleaned per test
     sota:
@@ -1271,8 +1284,8 @@ jobs:
     trigger: the suite slows as connections pile up
     done: after each test, the connection delta is recorded and the leaking test is named
     benchmark:
-      product: a hand-written conftest.py
-      does: notice "too many clients already" at the end
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: pg_stat_activity counts backends per database; a before/after delta per test attributes the leak
       source: docs/research/sources/src-pg-monitoring-stats.md
     edge: per-test attribution rather than a global count
     sota:
@@ -1287,8 +1300,8 @@ jobs:
     trigger: a test exceeds its time budget
     done: the budget is per test, and the slowest statement is named from the server log
     benchmark:
-      product: a hand-written conftest.py
-      does: a global timeout with no explanation
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: log_min_duration_statement logs slow statements
       source: docs/research/sources/src-pg-logging.md
     edge: the statement that consumed the time, not only the test name
     sota:
@@ -1303,8 +1316,8 @@ jobs:
     trigger: CI has a service-container option
     done: the workflow declares a matrix and each leg states whether it used the embedded server or the service container
     benchmark:
-      product: a hand-written conftest.py
-      does: one CI path, so the embedded path is never compared with a real server
+      product: GitHub Actions
+      does: GitHub Actions job services with health checks are the documented way to attach a database; a matrix runs both paths
       source: docs/research/sources/src-gha-services.md
     edge: the matrix proves the embedded server is equivalent to a stock server on the same suite, a differential test
     sota:
@@ -1319,8 +1332,8 @@ jobs:
     trigger: cibuildwheel builds a wheel
     done: the wheel installs into a clean environment and a smoke test starts a server
     benchmark:
-      product: a hand-written conftest.py
-      does: test the source tree only, and discover packaging breaks at release
+      product: cibuildwheel
+      does: cibuildwheel's test command installs the built wheel and runs the suite against it, per platform
       source: docs/research/sources/src-cibuildwheel.md
     edge: the smoke test runs inside the built wheel's environment (CIBW_TEST), catching pginstall path bugs
     sota:
@@ -1335,8 +1348,8 @@ jobs:
     trigger: parallel runs finish unevenly
     done: a shard map from recorded durations balances the workers within a stated tolerance
     benchmark:
-      product: a hand-written conftest.py
-      does: -n auto and one worker takes all the slow tests
+      product: pytest-xdist
+      does: xdist distributes tests across worker processes
       source: docs/research/sources/src-pytest-xdist.md
     edge: durations recorded from this suite, re-balanced on request, with the makespan reported before and after
     sota:
@@ -1351,9 +1364,9 @@ jobs:
     trigger: a test fails and passes on re-run
     done: the test is marked, its history recorded, and its database state reset between attempts
     benchmark:
-      product: a hand-written conftest.py
-      does: rerun blindly with pytest-rerunfailures and forget
-      source: docs/research/sources/src-pytest-fixtures.md
+      product: pytest-rerunfailures
+      does: pytest-rerunfailures reruns failing tests
+      source: docs/research/sources/src-pytest-rerunfailures.md
     edge: the quarantine list carries evidence (attempts, failure texts) and expires
     sota:
       method: pytest-rerunfailures reruns failing tests; a fixture-scoped reset between attempts is this run's composition
@@ -1367,8 +1380,8 @@ jobs:
     trigger: a query or schema changes
     done: the result is snapshotted and a diff shows exactly what changed, to be accepted or rejected
     benchmark:
-      product: a hand-written conftest.py
-      does: assert a few columns and miss the rest
+      product: pytest
+      does: pytest-snapshot compares and accepts snapshots
       source: docs/research/sources/src-pytest-fixtures.md
     edge: deterministic normalization (ordered rows, stable types) so the snapshot diff is meaningful
     sota:
@@ -1383,8 +1396,8 @@ jobs:
     trigger: conftest changes
     done: a graph of fixture dependencies is validated (no cycles, no unused fixtures, no missing ones)
     benchmark:
-      product: a hand-written conftest.py
-      does: discover a broken fixture in the middle of the suite
+      product: pytest
+      does: pytest resolves fixtures by name at collection
       source: docs/research/sources/src-pytest-fixtures.md
     edge: a static check at collection time, naming the unused fixture (dead code) as well as the broken one
     sota:
@@ -1399,8 +1412,8 @@ jobs:
     trigger: a test runs offline or must not call out
     done: any socket to a non-local address raises with the test name and destination
     benchmark:
-      product: a hand-written conftest.py
-      does: tests pass on a developer laptop and fail in an air-gapped CI
+      product: pytest
+      does: a socket-disabling fixture (pytest-socket) configured to allow loopback, so the database socket still works
       source: docs/research/sources/src-pytest-fixtures.md
     edge: an opt-in fixture that blocks egress but allows loopback (the database socket), so the database still works
     sota:
@@ -1415,8 +1428,8 @@ jobs:
     trigger: a test names extensions
     done: a fixture creates them in the test database (or a template) and the test sees them installed
     benchmark:
-      product: a hand-written conftest.py
-      does: create extensions by hand in one shared database and depend on ordering
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: CREATE EXTENSION in a per-test (or template) database, from the wheel's own script set
       source: docs/research/sources/src-pg-createextension.md
     edge: a per-test extension set on top of a template, not a global one
     sota:
@@ -1431,8 +1444,8 @@ jobs:
     trigger: a test claims only to read
     done: a schema and data fingerprint before and after is compared, and any difference is named
     benchmark:
-      product: a hand-written conftest.py
-      does: trust the test
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: a logical dump of schema plus per-table checksums is a deterministic state fingerprint
       source: docs/research/sources/src-pg-dump.md
     edge: a cheap fingerprint (schema dump plus table checksums) that names the table that changed
     sota:
@@ -1447,8 +1460,8 @@ jobs:
     trigger: a query or constraint must be correct for any input
     done: a property test runs generated inputs, and a counterexample is shrunk to a minimal failing row
     benchmark:
-      product: a hand-written conftest.py
-      does: three hand-written rows and hope
+      product: Hypothesis
+      does: property-based testing with strategies and shrinking
       source: docs/research/sources/src-hypothesis.md
     edge: generated values respect the schema's types, and the shrunk counterexample is inserted into the report as SQL
     sota:
@@ -1463,8 +1476,8 @@ jobs:
     trigger: another service must react to rows changing
     done: a logical slot streams inserts/updates/deletes, the consumer acknowledges them, and the slot's retained WAL stays bounded
     benchmark:
-      product: psql and the PostgreSQL tools run by hand
-      does: poll a timestamp column and miss deletes
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: logical decoding through a replication slot, consumed over the streaming protocol or SQL functions, with the consumer advancing confirmed_flush_lsn
       source: docs/research/sources/src-pg-logical-decoding.md
     edge: acknowledgement and retained-WAL accounting are visible, so an abandoned consumer cannot fill the disk silently
     sota:
@@ -1479,8 +1492,8 @@ jobs:
     trigger: a database helper is well tested by count
     done: mutations of the helper are killed by the tests, and survivors are listed
     benchmark:
-      product: a hand-written conftest.py
-      does: count coverage and assume it means strength
+      product: mutmut
+      does: mutation testing (mutate the source, run the tests, report unkilled mutants)
       source: docs/research/sources/src-mutmut.md
     edge: mutation score per helper, with the surviving mutants shown as concrete missed bugs
     sota:
@@ -1495,8 +1508,8 @@ jobs:
     trigger: readers should not compete with writers
     done: a standby from a base backup streams WAL, stays current, and serves read-only queries
     benchmark:
-      product: psql and the PostgreSQL tools run by hand
-      does: dump and restore a copy now and then
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: feed archived WAL to a machine loaded with the same base backup; it becomes a warm standby that can be brought up with a nearly-current copy
       source: docs/research/sources/src-pg-pitr.md
     edge: the standby is managed through the same lifecycle (start, stop, catch-up reported)
     sota:
@@ -1511,8 +1524,8 @@ jobs:
     trigger: a query builder or migration generates SQL
     done: generated SQL runs against the server, and a disagreement between oracles is reported with the query
     benchmark:
-      product: a hand-written conftest.py
-      does: fixed example queries
+      product: SQLancer
+      does: SQLancer's oracle-based approach (generate SQL, compare oracles, minimize the failing case)
       source: docs/research/sources/src-sqlancer.md
     edge: oracles suited to a real server (ternary logic, differential against a simpler model), not random text
     sota:
@@ -1527,8 +1540,8 @@ jobs:
     trigger: archive_to is configured
     done: the command is checked for overwrite refusal and for a nonzero exit on failure, and a test simulates both
     benchmark:
-      product: psql and the PostgreSQL tools run by hand
-      does: discover an overwriting or always-zero command at restore time
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: archive commands must refuse to overwrite an existing archive file and must return zero if and only if they succeed, or the server recycles WAL that was not archived
       source: docs/research/sources/src-pg-pitr.md
     edge: a behavioural test (it runs the command against an existing file and a failing copy) rather than a string check
     sota:
@@ -1543,8 +1556,8 @@ jobs:
     trigger: a trigger, constraint or RLS policy must be proven
     done: TAP assertions run in SQL and their results are read by the test runner
     benchmark:
-      product: a hand-written conftest.py
-      does: assert from Python after round-tripping rows
+      product: pgTAP
+      does: pgTAP provides assertion functions for testing inside PostgreSQL (emitting TAP is the library's contract)
       source: docs/research/sources/src-pgtap.md
     edge: the assertion runs in the same transaction as the behaviour, so it sees what the server sees
     sota:
@@ -1559,8 +1572,8 @@ jobs:
     trigger: someone dropped a table an hour ago
     done: candidate targets are shown from WAL/archive contents with what happened around them, and one can be chosen for restore
     benchmark:
-      product: psql and the PostgreSQL tools run by hand
-      does: guess a timestamp and restore, then retry
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: recovery_target_time / _lsn / _xid stop replay at the chosen point; the WAL records around it identify the bad transaction
       source: docs/research/sources/src-pg-pitr.md
     edge: the target is derived from what the WAL actually contains, not from the operator's memory
     sota:
@@ -1575,8 +1588,8 @@ jobs:
     trigger: a test depends on the current time
     done: the server's and the client's notion of now are frozen for the test, and the same assertions pass tomorrow
     benchmark:
-      product: a hand-written conftest.py
-      does: sleep or compare ranges
+      product: freezegun
+      does: freeze the client clock and set the session timezone/time for SQL, so both sides agree
       source: docs/research/sources/src-freezegun.md
     edge: both clocks (Python and the SQL session's) are pinned consistently
     sota:
@@ -1591,8 +1604,8 @@ jobs:
     trigger: dead tuples do not go away
     done: the oldest xmin holder is named with its SQL, age and duration, and the consequence is stated
     benchmark:
-      product: psql and the PostgreSQL tools run by hand
-      does: run VACUUM, see it not reclaim, and blame autovacuum
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: the xmin horizon is held by the oldest active transaction; pg_stat_activity's xact_start and backend_xmin identify it
       source: docs/research/sources/src-pg-monitoring-stats.md
     edge: names the specific backend holding the xmin horizon instead of only reporting bloat
     sota:
@@ -1609,8 +1622,8 @@ jobs:
     trigger: a change touches a hot path
     done: a benchmark runs, statistics are compared with a stored baseline, and a regression beyond the noise fails
     benchmark:
-      product: a hand-written conftest.py
-      does: notice in production
+      product: pytest-benchmark
+      does: repeated timing with statistics and a stored baseline for comparison
       source: docs/research/sources/src-pytest-benchmark.md
     edge: the baseline is per machine class, so a laptop is not compared with CI
     sota:
@@ -1625,8 +1638,8 @@ jobs:
     trigger: before a release
     done: pgbench runs a workload at stated clients/duration, and latency and TPS are recorded with the settings
     benchmark:
-      product: a hand-written conftest.py
-      does: a single-threaded timing of one query
+      product: pgbench
+      does: pgbench with a stated scale, clients and duration, reporting TPS and latency
       source: docs/research/sources/src-pgbench.md
     edge: the embedded server's settings are recorded with the numbers, so a result can be reproduced
     sota:
@@ -1641,8 +1654,8 @@ jobs:
     trigger: a demo or a test needs volume
     done: rows are generated per locale and inserted respecting foreign keys, with the seed recorded for reproducibility
     benchmark:
-      product: a hand-written conftest.py
-      does: copy a production dump (a privacy risk) or hand-write rows
+      product: Faker
+      does: provider-based fake data generation per locale with a fixed seed
       source: docs/research/sources/src-faker.md
     edge: referential integrity is enforced during generation, and the seed reproduces the dataset exactly
     sota:
@@ -1657,8 +1670,8 @@ jobs:
     trigger: an RLS policy changes
     done: a matrix of role x verb x expected rows is executed, and every cell is asserted
     benchmark:
-      product: a hand-written conftest.py
-      does: one happy-path test as one role
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: row security restricts rows per role
       source: docs/research/sources/src-pg-rls.md
     edge: the full matrix, including roles that should see nothing
     sota:
@@ -1673,14 +1686,40 @@ jobs:
     trigger: a counter or a booking must be safe under concurrency
     done: two sessions interleave at a controlled point, and exactly one of the conflicting outcomes happens
     benchmark:
-      product: a hand-written conftest.py
-      does: threads and sleep, flaky and slow
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: two connections with explicit transactions and a synchronization barrier, asserting the isolation outcome (serializable aborts, lock waits)
       source: docs/research/sources/src-pg-transaction-iso.md
     edge: a barrier between the two sessions, not a sleep, and the interleaving is stated in the test
     sota:
       method: two connections with explicit transactions and a synchronization barrier, asserting the isolation outcome (serializable aborts, lock waits)
       source: docs/research/sources/src-pg-transaction-iso.md
     checks: [C-TST-33]
+  - id: J-DAT-30
+    domain: data
+    kind: improve
+    who: operator
+    job: upgrade a major version with my data
+    trigger: a new wheel ships a new major
+    done: the upgraded cluster serves the same data (or the run records the unexecuted entry naming PG_OLD_BINDIR)
+    benchmark:
+      product: pg_upgrade
+      does: upgrades with --old-bindir and --new-bindir, requiring both binary trees
+      source: docs/research/sources/src-pg-upgrade.md
+    edge: the wrapper locates both trees, checks the preconditions (checksums, sockets) and verifies the data after
+    checks: [C-DAT-30]
+  - id: J-DAT-31
+    domain: data
+    kind: improve
+    who: operator
+    job: move the data directory to a new path or disk
+    trigger: the install or disk changes
+    done: the cluster runs from the new path with identical content, or a refusal names the stored path it cannot rewrite
+    benchmark:
+      product: PostgreSQL's own tools (no tool exists for this)
+      does: nothing; the operator moves files and fixes postgresql.auto.conf and tablespace links by hand
+      source: docs/research/sources/src-pg-ctl.md
+    edge: a pre-move inventory of stored absolute paths and a checked move with a content comparison
+    checks: [C-DAT-31]
 
 architecture:
   layers: [facade (__init__), runtime (postgres_server), shared kernel (_commands, errors, utils), feature modules (extensions, vector, graph, text, web, doctor, build), interfaces (__main__, pytest_plugin)]
