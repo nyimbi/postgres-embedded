@@ -12,6 +12,7 @@ All notable changes to this project. The format follows
 - The durable profile no longer forces `locale='C'`.
 
 ### Added
+- Every extension recipe now has its own directory with a `README.md` (what the extension is, when to use it, a step-by-step account of the recipe, gotchas) and a `recipe.py` with step-by-step comments. Recipes can set `CONFIG` for server settings; `pg_logicalinspect` now runs against a logical server.
 - `pip install git+https://...` now works: the build downloads the release wheel for the platform, verifies it against its RECORD and unpacks the binaries. `POSTGRES_EMBEDDED_BINARIES_URL` and `POSTGRES_EMBEDDED_NO_FETCH=1` control it.
 
 - Incremental base backups: `basebackup(incremental=...)`, `combine_backups()`, `verify_basebackup()`, `BackupVerificationError`.

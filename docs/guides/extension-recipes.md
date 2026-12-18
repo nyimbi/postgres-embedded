@@ -1,18 +1,22 @@
 # Extension recipes
 
 Every extension bundled in the wheel has a short, tested recipe: a real task
-done with the extension, with assertions on the result. Each recipe is a file in
+done with the extension, with assertions on the result. Each recipe is a directory in
 [`examples/recipes/extensions/`](https://github.com/nyimbi/postgres-embedded/tree/main/examples/recipes/extensions)
-with a `run(pg, database)` function. `tests/test_extension_recipes.py` runs all of them
+holding a `README.md` that explains it and a `recipe.py` holding a `README.md` that explains it and a `recipe.py` with a `run(pg, database)` function. `tests/test_extension_recipes.py` runs all of them
 and fails if a bundled extension has no recipe. The code below is included from those
 files, so it is the code that the tests run.
 
 Extensions that must be in `shared_preload_libraries` carry a `PRELOAD` list; pass it as
-`get_server(preload=[...])`. To run one recipe:
+`get_server(preload=[...])`. A recipe that needs a server setting, such as `wal_level`, carries a `CONFIG` dict; pass it as
+`get_server(config={...})`. A recipe that needs a server setting, such as `wal_level`, carries a `CONFIG` dict; pass it as
+`get_server(config={...})`. To run one recipe:
 
 ```bash
 pytest tests/test_extension_recipes.py -k pg_trgm
 ```
+
+
 
 ## Contents
 
@@ -76,715 +80,570 @@ pytest tests/test_extension_recipes.py -k pg_trgm
 
 ## age
 
-Apache AGE graph database queries (openCypher inside PostgreSQL).
+--8<-- "examples/recipes/extensions/age/README.md:body"
 
-Use it when the data is a graph of people, accounts or devices and the
-questions are about paths between nodes, such as "who knows whom two hops
-away". Graphs live beside relational tables and are queried with cypher().
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/age/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/age.py"
+--8<-- "examples/recipes/extensions/age/recipe.py"
 ```
 
 ## amcheck
 
-Verify that B-tree indexes are structurally sound.
+--8<-- "examples/recipes/extensions/amcheck/README.md:body"
 
-Use it after a crash, a storage fault, or when an index returns wrong rows,
-and from a scheduled job on indexes that matter. bt_index_check reads the
-index pages and raises an error on the first inconsistency it finds.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/amcheck/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/amcheck.py"
+--8<-- "examples/recipes/extensions/amcheck/recipe.py"
 ```
 
 ## autoinc
 
-Fill an integer column from a sequence on insert.
+--8<-- "examples/recipes/extensions/autoinc/README.md:body"
 
-Use it on tables that need a sequence-backed key but must keep the column a
-plain integer, for example when an older schema or import tool expects that
-layout. For new tables, a serial or identity column is the simpler choice.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/autoinc/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/autoinc.py"
+--8<-- "examples/recipes/extensions/autoinc/recipe.py"
 ```
 
 ## bloom
 
-Signature index for equality filters across many columns.
+--8<-- "examples/recipes/extensions/bloom/README.md:body"
 
-Use it on wide tables that are filtered by any combination of equality
-tests on several columns, where one B-tree per column would cost too much
-space. A bloom index is lossy: it returns candidate rows and PostgreSQL
-rechecks them against the heap, so results stay exact.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/bloom/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/bloom.py"
+--8<-- "examples/recipes/extensions/bloom/recipe.py"
 ```
 
 ## btree_gin
 
-B-tree operator classes for GIN indexes.
+--8<-- "examples/recipes/extensions/btree_gin/README.md:body"
 
-Use it when one GIN index has to cover a scalar column next to an array or
-jsonb column, for example a category and a tag list filtered together. GIN
-cannot index plain scalars on its own, so btree_gin supplies them.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/btree_gin/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/btree_gin.py"
+--8<-- "examples/recipes/extensions/btree_gin/recipe.py"
 ```
 
 ## btree_gist
 
-B-tree operator classes for GiST indexes.
+--8<-- "examples/recipes/extensions/btree_gist/README.md:body"
 
-Use it to put an exclusion constraint on a scheduling column next to an
-equality column, such as no two bookings for the same room at the same
-time. The constraint lives in the database, so no application code can
-race past it.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/btree_gist/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/btree_gist.py"
+--8<-- "examples/recipes/extensions/btree_gist/recipe.py"
 ```
 
 ## citext
 
-Case-insensitive text type.
+--8<-- "examples/recipes/extensions/citext/README.md:body"
 
-Use it for email addresses and usernames that must be unique regardless of
-case, so equality, primary keys and unique constraints ignore case without
-lower() calls in every query.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/citext/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/citext.py"
+--8<-- "examples/recipes/extensions/citext/recipe.py"
 ```
 
 ## cube
 
-Multidimensional points and boxes.
+--8<-- "examples/recipes/extensions/cube/README.md:body"
 
-Use it for vector-like data with a few dimensions, such as colours or feature
-scores, when you need Euclidean distance (<->) with a GiST index for
-nearest-neighbour ordering.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/cube/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/cube.py"
+--8<-- "examples/recipes/extensions/cube/recipe.py"
 ```
 
 ## dblink
 
-Run SQL on another PostgreSQL database from inside a query.
+--8<-- "examples/recipes/extensions/dblink/README.md:body"
 
-Use it for one-off cross-database reads and writes in a migration or a reporting
-job, where a foreign data wrapper is more setup than the task needs. Each call
-opens its own connection, so keep calls out of hot paths.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/dblink/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/dblink.py"
+--8<-- "examples/recipes/extensions/dblink/recipe.py"
 ```
 
 ## dict_int
 
-Text search dictionary for integers.
+--8<-- "examples/recipes/extensions/dict_int/README.md:body"
 
-Use it to cap how much of a very long digit string (an account or serial
-number) is indexed, or to drop the sign so that -42 and 42 are one token.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/dict_int/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/dict_int.py"
+--8<-- "examples/recipes/extensions/dict_int/recipe.py"
 ```
 
 ## dict_xsyn
 
-Text search dictionary for synonyms.
+--8<-- "examples/recipes/extensions/dict_xsyn/README.md:body"
 
-Use it so that a search for one word also finds documents that use its
-abbreviations or alternative names, driven by a plain rules file that you can
-edit without touching the schema.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/dict_xsyn/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/dict_xsyn.py"
+--8<-- "examples/recipes/extensions/dict_xsyn/recipe.py"
 ```
 
 ## earthdistance
 
-Great-circle distance between points on Earth.
+--8<-- "examples/recipes/extensions/earthdistance/README.md:body"
 
-Use it for "stores within 10 km" or "nearest branch" queries on latitude and
-longitude. It returns metres and can use a GiST index through earth_box().
-Depends on cube, so it is installed with cascade.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/earthdistance/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/earthdistance.py"
+--8<-- "examples/recipes/extensions/earthdistance/recipe.py"
 ```
 
 ## file_fdw
 
-Query a CSV file on the database server as a table.
+--8<-- "examples/recipes/extensions/file_fdw/README.md:body"
 
-Use it for a periodic export, such as a bank statement or a vendor feed, when
-a COPY step is not wanted: the file stays where it is and every query reads it
-fresh. The path must be absolute and readable by the server process. Creating
-the foreign table needs superuser or the pg_read_server_files role.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/file_fdw/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/file_fdw.py"
+--8<-- "examples/recipes/extensions/file_fdw/recipe.py"
 ```
 
 ## fuzzystrmatch
 
-Edit distance and phonetic codes for strings.
+--8<-- "examples/recipes/extensions/fuzzystrmatch/README.md:body"
 
-Use it to match names that are spelled differently or sound alike, such as
-deduplicating customer records or offering "did you mean" suggestions ranked
-by levenshtein() distance.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/fuzzystrmatch/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/fuzzystrmatch.py"
+--8<-- "examples/recipes/extensions/fuzzystrmatch/recipe.py"
 ```
 
 ## h3
 
-Uber's hexagonal hierarchical spatial index.
+--8<-- "examples/recipes/extensions/h3/README.md:body"
 
-Use it to bucket points into hexagonal cells at a chosen resolution, for
-grouping, heatmaps or "everything within k rings of here" queries. Cells are
-plain integers, so they index and join like any other key.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/h3/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/h3.py"
+--8<-- "examples/recipes/extensions/h3/recipe.py"
 ```
 
 ## hstore
 
-Key/value pairs stored in a single column.
+--8<-- "examples/recipes/extensions/hstore/README.md:body"
 
-Use it for sparse attributes that vary per row (product options, import
-metadata) when a full table per attribute set is overkill. A GIN index serves
-key-existence and containment queries.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/hstore/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/hstore.py"
+--8<-- "examples/recipes/extensions/hstore/recipe.py"
 ```
 
 ## hypopg
 
-Hypothetical indexes that only the planner sees.
+--8<-- "examples/recipes/extensions/hypopg/README.md:body"
 
-Use it to answer "would this index help?" before paying for a build on a big
-table. EXPLAIN (without ANALYZE) considers hypothetical indexes, and nothing is
-written to disk.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/hypopg/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/hypopg.py"
+--8<-- "examples/recipes/extensions/hypopg/recipe.py"
 ```
 
 ## insert_username
 
-Record the inserting database user in a column.
+--8<-- "examples/recipes/extensions/insert_username/README.md:body"
 
-Use it for audit columns such as ``created_by`` on tables that several
-application roles write to. The row records who inserted it, and the
-application does not have to pass the user along.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/insert_username/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/insert_username.py"
+--8<-- "examples/recipes/extensions/insert_username/recipe.py"
 ```
 
 ## intagg
 
-Integer aggregates and array enumeration (legacy helpers).
+--8<-- "examples/recipes/extensions/intagg/README.md:body"
 
-Use it only to keep older schemas and queries working: int_array_aggregate
-collects an int4 column into an array per group, and int_array_enum turns
-an array back into a set of rows. New code should call array_agg and unnest,
-which are built in and cover the same ground.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/intagg/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/intagg.py"
+--8<-- "examples/recipes/extensions/intagg/recipe.py"
 ```
 
 ## intarray
 
-Operators and GiST/GIN indexes for int4 arrays.
+--8<-- "examples/recipes/extensions/intarray/README.md:body"
 
-Use it for tag or category id lists stored as integer arrays, where you need
-set queries such as "has tag 1 and 2 but not 3" (query_int syntax) and fast
-containment without a join table. Null elements are rejected, so the array
-stays a clean set of ids.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/intarray/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/intarray.py"
+--8<-- "examples/recipes/extensions/intarray/recipe.py"
 ```
 
 ## ip4r
 
-IPv4 addresses and ranges with GiST indexing.
+--8<-- "examples/recipes/extensions/ip4r/README.md:body"
 
-Use it for IP allow-lists, geo-IP blocks and network ownership tables, where a
-row holds a CIDR block and you ask which blocks contain a given address.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/ip4r/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/ip4r.py"
+--8<-- "examples/recipes/extensions/ip4r/recipe.py"
 ```
 
 ## isn
 
-Validated product numbers (ISBN, ISMN, ISSN, EAN13, UPC).
+--8<-- "examples/recipes/extensions/isn/README.md:body"
 
-Use it to store book, journal and retail codes with check-digit validation
-enforced by the column type, and to compare ISBN-10 and ISBN-13 forms of the
-same book.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/isn/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/isn.py"
+--8<-- "examples/recipes/extensions/isn/recipe.py"
 ```
 
 ## lo
 
-Keep large objects in step with the rows that reference them.
+--8<-- "examples/recipes/extensions/lo/README.md:body"
 
-Use it with a column of type lo (a domain over oid) and the lo_manage
-trigger. When the row is updated or deleted, the trigger unlinks the large
-object it no longer references. Without it, a deleted row leaves an orphaned
-object behind in pg_largeobject_metadata.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/lo/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/lo.py"
+--8<-- "examples/recipes/extensions/lo/recipe.py"
 ```
 
 ## ltree
 
-Hierarchical label paths.
+--8<-- "examples/recipes/extensions/ltree/README.md:body"
 
-Use it for category trees, organisation charts or folder paths when you need
-subtree queries (descendants, ancestors) with a GiST index instead of recursive
-common table expressions.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/ltree/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/ltree.py"
+--8<-- "examples/recipes/extensions/ltree/recipe.py"
 ```
 
 ## moddatetime
 
-Stamp a column with the time of each update.
+--8<-- "examples/recipes/extensions/moddatetime/README.md:body"
 
-Use it for ``updated_at`` columns. The trigger writes the current timestamp
-into the named column on every UPDATE, so the application never has to
-remember to set it.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/moddatetime/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/moddatetime.py"
+--8<-- "examples/recipes/extensions/moddatetime/recipe.py"
 ```
 
 ## pageinspect
 
-Look inside table and index pages.
+--8<-- "examples/recipes/extensions/pageinspect/README.md:body"
 
-Use it to see how PostgreSQL lays data out on disk: page headers, line
-pointers, tuple headers and free space. It is a debugging tool for storage
-questions, not for application queries. It reads raw pages, so it needs a
-superuser or an explicit grant.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/pageinspect/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/pageinspect.py"
+--8<-- "examples/recipes/extensions/pageinspect/recipe.py"
 ```
 
 ## pg_buffercache
 
-See what is in PostgreSQL's shared buffer cache.
+--8<-- "examples/recipes/extensions/pg_buffercache/README.md:body"
 
-Use it to check whether a hot table is resident in shared_buffers, how much
-of it is dirty, or how the cache compares with the working set. The view
-scans the whole buffer pool, so query it on demand rather than from a hot
-path.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/pg_buffercache/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/pg_buffercache.py"
+--8<-- "examples/recipes/extensions/pg_buffercache/recipe.py"
 ```
 
 ## pg_cron
 
-Run SQL on a timetable, inside the server.
+--8<-- "examples/recipes/extensions/pg_cron/README.md:body"
 
-Use it for housekeeping that must happen on schedule without an external
-cron host: nightly vacuum, partition maintenance, a materialized view refresh.
-Its scheduler lives in one database (cron.database_name, 'postgres' by default),
-so the extension is created there and jobs for other databases are created with
-cron.schedule_in_database.
-
-The job below is scheduled for 1 January only, and is removed again before the
-recipe returns. The shared server keeps no schedule from this recipe.
-
-Needs `preload=['pg_cron']`.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/pg_cron/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/pg_cron.py"
+--8<-- "examples/recipes/extensions/pg_cron/recipe.py"
 ```
 
 ## pg_freespacemap
 
-Read the free space map for a table.
+--8<-- "examples/recipes/extensions/pg_freespacemap/README.md:body"
 
-Use it to see how much room each heap page has left for new rows, which is
-what the insert path uses to pick a target page. The map is maintained by
-VACUUM, so it reflects the table as of the last vacuum.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/pg_freespacemap/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/pg_freespacemap.py"
+--8<-- "examples/recipes/extensions/pg_freespacemap/recipe.py"
 ```
 
 ## pg_logicalinspect
 
-Inspect the snapshot files behind logical decoding.
+--8<-- "examples/recipes/extensions/pg_logicalinspect/README.md:body"
 
-Use it when a logical replication slot stalls and you need the snapshot state
-the decoder rebuilt from disk. The snapshot files exist only when wal_level is
-logical, which is not the default (replica). This recipe asserts the functions
-are installed. It reads a real snapshot file only when the server was started
-with get_server(config={'wal_level': 'logical'}); the shared test server keeps
-the default, so the recipe returns after the function check there.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/pg_logicalinspect/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/pg_logicalinspect.py"
+--8<-- "examples/recipes/extensions/pg_logicalinspect/recipe.py"
 ```
 
 ## pg_partman
 
-Create and maintain time or id based partitions.
+--8<-- "examples/recipes/extensions/pg_partman/README.md:body"
 
-Use it to turn a large append-only table into child tables that are created
-ahead of time, so inserts never hit a missing partition. Retention and premaking
-run from partman.run_maintenance(), usually scheduled with pg_cron.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/pg_partman/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/pg_partman.py"
+--8<-- "examples/recipes/extensions/pg_partman/recipe.py"
 ```
 
 ## pg_prewarm
 
-Load a relation's pages into the buffer cache.
+--8<-- "examples/recipes/extensions/pg_prewarm/README.md:body"
 
-Use it after a restart to warm a hot table and its indexes before traffic
-arrives, so the first requests do not pay for cold reads from disk.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/pg_prewarm/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/pg_prewarm.py"
+--8<-- "examples/recipes/extensions/pg_prewarm/recipe.py"
 ```
 
 ## pg_qualstats
 
-Collect the WHERE-clause predicates that queries actually use.
+--8<-- "examples/recipes/extensions/pg_qualstats/README.md:body"
 
-Use it to decide which columns deserve an index: each row names a relation and
-column a predicate filtered on, the operator, and how often it ran. Point it at
-a staging copy of real traffic, then build the indexes the counts justify.
-
-Needs `preload=['pg_qualstats']`.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/pg_qualstats/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/pg_qualstats.py"
+--8<-- "examples/recipes/extensions/pg_qualstats/recipe.py"
 ```
 
 ## pg_stat_kcache
 
-Operating system resource use per statement.
+--8<-- "examples/recipes/extensions/pg_stat_kcache/README.md:body"
 
-It sits on top of pg_stat_statements and adds the CPU time and the physical
-reads and writes the kernel saw for each statement. Use it to tell CPU-bound
-queries from I/O-bound ones: high user time points at the plan or the amount of
-data scanned, high reads point at cache misses.
-
-Needs `preload=['pg_stat_statements', 'pg_stat_kcache']`.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/pg_stat_kcache/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/pg_stat_kcache.py"
+--8<-- "examples/recipes/extensions/pg_stat_kcache/recipe.py"
 ```
 
 ## pg_stat_statements
 
-Count calls and time spent per normalized query.
+--8<-- "examples/recipes/extensions/pg_stat_statements/README.md:body"
 
-Use it to find which statements dominate a workload: sort by total time to
-find the expensive ones, or by calls to find chatty code paths. Constants are
-replaced by parameters, so one query shape is one row.
-
-Needs `preload=['pg_stat_statements']`.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/pg_stat_statements/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/pg_stat_statements.py"
+--8<-- "examples/recipes/extensions/pg_stat_statements/recipe.py"
 ```
 
 ## pg_surgery
 
-Freeze or remove individual tuples in a damaged table.
+--8<-- "examples/recipes/extensions/pg_surgery/README.md:body"
 
-Use it as a last resort when VACUUM stops on a corrupt heap page and no backup
-holds the rows. heap_force_kill discards a tuple without checking its contents,
-so run it against a copy of the table, never against the only copy.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/pg_surgery/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/pg_surgery.py"
+--8<-- "examples/recipes/extensions/pg_surgery/recipe.py"
 ```
 
 ## pg_trgm
 
-Fuzzy text search by trigram similarity.
+--8<-- "examples/recipes/extensions/pg_trgm/README.md:body"
 
-Use it for "did you mean" lookups, typo-tolerant search boxes and fast
-``ILIKE '%term%'`` queries: a GIN trigram index serves both the similarity
-operator ``%`` and unanchored ``LIKE``/``ILIKE`` patterns.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/pg_trgm/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/pg_trgm.py"
+--8<-- "examples/recipes/extensions/pg_trgm/recipe.py"
 ```
 
 ## pg_uuidv7
 
-Time-ordered UUID version 7 generation.
+--8<-- "examples/recipes/extensions/pg_uuidv7/README.md:body"
 
-Use it for primary keys that stay roughly in creation order, so B-tree
-inserts append at the right edge instead of scattering across the index, and
-the creation time can be read back from the key without a timestamp column.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/pg_uuidv7/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/pg_uuidv7.py"
+--8<-- "examples/recipes/extensions/pg_uuidv7/recipe.py"
 ```
 
 ## pg_visibility
 
-Inspect the visibility map of a table.
+--8<-- "examples/recipes/extensions/pg_visibility/README.md:body"
 
-Use it to confirm that VACUUM has marked pages all-visible and all-frozen,
-which is what lets index-only scans skip heap fetches. It is a diagnostic:
-a page that is not all-visible is not a fault, it just needs a vacuum.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/pg_visibility/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/pg_visibility.py"
+--8<-- "examples/recipes/extensions/pg_visibility/recipe.py"
 ```
 
 ## pg_walinspect
 
-Read write-ahead log records with SQL.
+--8<-- "examples/recipes/extensions/pg_walinspect/README.md:body"
 
-Use it to see which WAL records a statement produced, to size the WAL a batch
-job writes, or to debug replication without shell access to pg_waldump.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/pg_walinspect/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/pg_walinspect.py"
+--8<-- "examples/recipes/extensions/pg_walinspect/recipe.py"
 ```
 
 ## pgrouting
 
-Shortest paths and routing on a graph stored in tables.
+--8<-- "examples/recipes/extensions/pgrouting/README.md:body"
 
-Use it for routing, delivery sequencing or any "cheapest way from A to B"
-question over a network kept in PostgreSQL. The edge table is ordinary data,
-so road closures or updated travel times are plain UPDATE statements.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/pgrouting/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/pgrouting.py"
+--8<-- "examples/recipes/extensions/pgrouting/recipe.py"
 ```
 
 ## pgrowlocks
 
-See which rows are locked and by which backends.
+--8<-- "examples/recipes/extensions/pgrowlocks/README.md:body"
 
-Use it when a query is stuck behind a row lock and you need to know which
-rows are locked, in what mode, and by which process. It scans the heap, so
-it is a diagnostic to run on demand, not something to poll on a large table.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/pgrowlocks/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/pgrowlocks.py"
+--8<-- "examples/recipes/extensions/pgrowlocks/recipe.py"
 ```
 
 ## pgstattuple
 
-Measure live, dead and free space in a table.
+--8<-- "examples/recipes/extensions/pgstattuple/README.md:body"
 
-Use it to decide whether a table needs a VACUUM or a rewrite. Dead tuples
-and free space show bloat that planner statistics only estimate. The
-function reads the whole relation, so run it on demand, not on a schedule
-for large tables.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/pgstattuple/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/pgstattuple.py"
+--8<-- "examples/recipes/extensions/pgstattuple/recipe.py"
 ```
 
 ## pgtap
 
-Unit tests for SQL, written in SQL and reported as TAP.
+--8<-- "examples/recipes/extensions/pgtap/README.md:body"
 
-Use it to test functions, triggers and constraints in the database itself, so
-the same checks run in CI and against a migration in staging. The output is TAP,
-which any test harness can read.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/pgtap/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/pgtap.py"
+--8<-- "examples/recipes/extensions/pgtap/recipe.py"
 ```
 
 ## plpgsql
 
-Procedural SQL with loops and exception handlers.
+--8<-- "examples/recipes/extensions/plpgsql/README.md:body"
 
-plpgsql is installed in every new database, so this recipe only shows the
-language at work. Use it for logic that is awkward as one SQL statement:
-row-by-row checks, batching, or a step that may fail and should be counted
-rather than abort the whole call.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/plpgsql/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/plpgsql.py"
+--8<-- "examples/recipes/extensions/plpgsql/recipe.py"
 ```
 
 ## postgis
 
-Spatial types, distances and indexes.
+--8<-- "examples/recipes/extensions/postgis/README.md:body"
 
-Use it when the application stores coordinates and must answer questions
-such as "how far apart" or "what is within 5 km". The geography type works
-in metres on the spheroid, so distances are right without choosing a local
-projection.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/postgis/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/postgis.py"
+--8<-- "examples/recipes/extensions/postgis/recipe.py"
 ```
 
 ## postgres_fdw
 
-Query tables on another PostgreSQL server as if they were local.
+--8<-- "examples/recipes/extensions/postgres_fdw/README.md:body"
 
-Use it when a reporting schema needs live access to tables in another
-database, such as an operational database or a sibling service. WHERE clauses
-and aggregates are pushed to the remote server, so only the result crosses the
-network.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/postgres_fdw/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/postgres_fdw.py"
+--8<-- "examples/recipes/extensions/postgres_fdw/recipe.py"
 ```
 
 ## refint
 
-Referential integrity as trigger functions.
+--8<-- "examples/recipes/extensions/refint/README.md:body"
 
-check_primary_key and check_foreign_key are the trigger-based form of a
-foreign key. Use them only where a schema already depends on them, such as a
-migration from an old trigger-based design. New schemas should use foreign
-key constraints, which are faster and visible to the planner.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/refint/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/refint.py"
+--8<-- "examples/recipes/extensions/refint/recipe.py"
 ```
 
 ## rum
 
-Full-text search index that returns ranked results from the index.
+--8<-- "examples/recipes/extensions/rum/README.md:body"
 
-Use it when full-text search must order matches by position or proximity
-(``<=>`` distance) without a sort step, for example phrase-like ranking of
-short documents. It needs the rum extension, which is not part of contrib.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/rum/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/rum.py"
+--8<-- "examples/recipes/extensions/rum/recipe.py"
 ```
 
 ## seg
 
-Line segments and ranges of floating-point numbers.
+--8<-- "examples/recipes/extensions/seg/README.md:body"
 
-Use it for measurement ranges such as temperature bands or price ranges, where
-you need containment and overlap tests with the usual range operators and a
-GiST index.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/seg/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/seg.py"
+--8<-- "examples/recipes/extensions/seg/recipe.py"
 ```
 
 ## semver
 
-Semantic version numbers with correct ordering.
+--8<-- "examples/recipes/extensions/semver/README.md:body"
 
-Use it for package, release and migration versions, so that ORDER BY and
-comparisons follow the semver precedence rules (1.10.0 is newer than 1.9.0)
-instead of text order.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/semver/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/semver.py"
+--8<-- "examples/recipes/extensions/semver/recipe.py"
 ```
 
 ## tablefunc
 
-Crosstab and other table-returning helper functions.
+--8<-- "examples/recipes/extensions/tablefunc/README.md:body"
 
-Use it to pivot long-format rows into a wide report, such as one row per
-region with a column per quarter, without writing a CASE expression for each
-column. The output column list has to be declared by the caller, so keep it
-in step with the source data.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/tablefunc/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/tablefunc.py"
+--8<-- "examples/recipes/extensions/tablefunc/recipe.py"
 ```
 
 ## tcn
 
-Send a NOTIFY whenever a row changes.
+--8<-- "examples/recipes/extensions/tcn/README.md:body"
 
-Use it to push row-level change events to listeners, such as a cache
-invalidator or a websocket bridge, instead of polling the table. The payload
-is JSON naming the table and the operation, so a listener can react to the
-rows it cares about.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/tcn/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/tcn.py"
+--8<-- "examples/recipes/extensions/tcn/recipe.py"
 ```
 
 ## tsm_system_rows
 
-TABLESAMPLE SYSTEM_ROWS for an exact-size random sample.
+--8<-- "examples/recipes/extensions/tsm_system_rows/README.md:body"
 
-Use it to pull a fixed number of rows from a large table for previews,
-profiling or test data, where plain TABLESAMPLE SYSTEM(percent) would give
-an unpredictable count. It samples whole pages, so the rows are clustered by
-page, which is fine for previews but not for unbiased statistics.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/tsm_system_rows/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/tsm_system_rows.py"
+--8<-- "examples/recipes/extensions/tsm_system_rows/recipe.py"
 ```
 
 ## tsm_system_time
 
-TABLESAMPLE SYSTEM_TIME for a time-boxed sample.
+--8<-- "examples/recipes/extensions/tsm_system_time/README.md:body"
 
-Use it when a query must return within a time budget and any partial answer
-is acceptable, such as a dashboard estimate over a big table. The number of
-rows depends on how many pages were read before the clock ran out, so treat
-the result as an estimate.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/tsm_system_time/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/tsm_system_time.py"
+--8<-- "examples/recipes/extensions/tsm_system_time/recipe.py"
 ```
 
 ## unaccent
 
-Remove diacritics from text.
+--8<-- "examples/recipes/extensions/unaccent/README.md:body"
 
-Use it so that searches for "hotel" also match "Hôtel", either by normalising
-stored values or by putting the unaccent dictionary in a text search
-configuration.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/unaccent/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/unaccent.py"
+--8<-- "examples/recipes/extensions/unaccent/recipe.py"
 ```
 
 ## vector
 
-Vector similarity search with HNSW indexes (pgvector).
+--8<-- "examples/recipes/extensions/vector/README.md:body"
 
-Use it for embeddings in the same database as the rest of the data, such as
-nearest-neighbour lookup for semantic search or recommendations. Filtering
-and joins stay in plain SQL, and the HNSW index makes the ORDER BY distance
-LIMIT k query approximate but fast.
+The code, from [`recipe.py`](https://github.com/nyimbi/postgres-embedded/blob/main/examples/recipes/extensions/vector/recipe.py):
 
 ```python
---8<-- "examples/recipes/extensions/vector.py"
+--8<-- "examples/recipes/extensions/vector/recipe.py"
 ```

@@ -10,4 +10,4 @@ Each recipe runs against a real PostgreSQL server started by `get_server()`. The
 
 **FastAPI** (`fastapi_app.py`) starts `get_server()` in its lifespan, stores a SQLAlchemy engine on `app.state`, and serves `GET /notes/count` as `{"count": N}`. The test wraps the app in `TestClient` as a context manager so the lifespan runs. Run it with `-k fastapi`.
 
-**Extensions** (`extensions/`) holds one recipe per bundled PostgreSQL extension, each a module with a docstring and a `run(pg, database)` function that does a small real task and asserts on the result. `tests/test_extension_recipes.py` runs them all and fails if a bundled extension has no recipe. Run one with `pytest tests/test_extension_recipes.py -k pg_trgm`.
+**Extensions** (`extensions/`) holds one recipe per bundled PostgreSQL extension, each a directory with a `README.md` that explains the extension and the recipe, and a commented `recipe.py` whose `run(pg, database)` does a small real task and asserts on the result. `tests/test_extension_recipes.py` runs them all and fails if a bundled extension has no recipe. Run one with `pytest tests/test_extension_recipes.py -k pg_trgm`.
