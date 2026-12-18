@@ -9,171 +9,124 @@ foundation:
     I judged the current tree afresh, not the revision notes. I read all 115 jobs in
     target.yaml, catalog.md, aim.md, the owner's judgement file and the review schema;
     I parsed target.yaml and sources.yaml to count jobs, kinds per domain, sota blocks,
-    repeated texts, missing fields and cross-references; I compared catalog.md's
-    entries and domain grouping against target.yaml; I grepped the archived extracts
-    for the terms each named benchmark, sota and edge is cited for, and read the ones
-    where support was in question; and I checked the repository (postgres_server.py at
-    2,869 lines, 154 commits, the extension tree, HANDOFF.md). I did not read every
-    extract end to end, and say so rather than imply more.
+    measures and cross-references; I compared catalog.md's 115 feature entries and
+    domain grouping against target.yaml; I opened the extracts behind the claims I
+    doubted (src-issues-pgserver, src-issues-pytest-postgresql, src-pg-templatedbs,
+    src-pg-ctl, src-pgserver-pypi, src-pg-config-setting, src-pg-runtime-config,
+    src-cron-pgcron, src-vec-pgvector, src-pg-wal-config, src-tool-patroni) and
+    grepped the rest; and I checked the repository (HANDOFF.md, aim.md, the research
+    registry, the backups-locale-move provenance). I did not read every extract end to
+    end, and say so rather than imply more.
 
-    What holds. The form is complete: 115 jobs across four domains (server 32, data
-    33, extensions 22, testing 28), each with a domain, kind, actor, job, trigger,
+    What holds. The form is complete: 115 jobs in four domains (server 32, data 33,
+    extensions 22, testing 28), each with a domain, kind, actor, job, trigger,
     done-state, benchmark, edge, outcome, action and one unique check. Each domain has
-    at least 20 kind-new jobs (server 20, data 22, extensions 20, testing 20). No
-    benchmark, sota, edge, done, trigger or job text repeats verbatim; ids and checks
-    are unique; every benchmark and sota source path exists; every kind-new job has a
-    sota block, and all but J-SRV-23 carry a distinctness clause. Many prior defects
-    are genuinely gone: the 13 sota re-pointings landed (J-SRV-19 now cites
-    src-pg-config-setting, J-DAT-09 src-pg-checksums, J-EXT-14 src-age-docs, J-TST-07
-    src-sqlalchemy-engine, J-TST-19 src-pg-createextension, J-TST-34 src-pg-upgrade,
-    J-TST-37 src-pg-restore, J-EXT-19 src-pg-stat-statements), J-EXT-06 now benchmarks
-    pgvectorscale from its own extract, Windows and UTF-8 have jobs (J-SRV-35,
-    J-SRV-36), the backup surface is split into five modules with line budgets, and
-    aim.md names its lesson-1 and lesson-2 departures instead of claiming compliance.
+    at least 20 kind-new jobs (server 20, data 22, extensions 20, testing 20), and every
+    kind-new job has a sota block and a distinctness clause. Benchmarks and sota source
+    paths resolve, and all 74 cited extracts are registered in sources.yaml. Real
+    repairs landed since the last review: the template-database page is archived and
+    J-DAT-22's sota now points at it; J-SRV-04's sota now cites src-chaos-principles;
+    J-SRV-24's benchmark now cites src-pg-ctl; the J-SRV-15/21 and J-TST-37 sibling
+    clauses are correct; J-SRV-23 has a clause; aim.md's duplicated heading, its
+    "exactly 20" claim and its commit count are corrected; catalog.md now has an entry
+    for J-SRV-33 through J-SRV-36 and groups J-SRV-14/15, J-DAT-25 and J-SRV-31/32
+    under their target domains; and the pytest-postgresql tracker is registered.
 
     What must change before this is sound.
 
-    1. Benchmark claims that the cited extract does not contain. These are the
-       "open the extract before naming a benchmark" failures (owner lesson 4):
-       - J-SRV-35: "Windows builds were reported broken (issue #11)" is sourced to
-         src-issues-pgserver.md, which contains no Windows passage at all. The raw
-         JSON (docs/research/sources/raw/src-issues-api-pgserver.json) has issue #11,
-         so append the passage with a locator or reword.
-       - J-SRV-36: "a contributor asked for utf8 as the default encoding (issue #2)"
-         is also absent from src-issues-pgserver.md (it shows --encoding=utf8 in an
-         initdb command, not a request). Issue #2 is in the raw JSON; archive it.
-       - J-SRV-33 (#7, Python 3.13) and J-SRV-34 (#6, macOS 14.4 Intel): the same
-         extract has a macOS failure passage but not these issue texts or the 14.4
-         version. The source's Claim line mentions 3.13, so J-SRV-33 is half
-         supported; J-SRV-34's "macOS 14 Intel" is not in the extract.
-       - J-SRV-24: the benchmark is pg_ctl but its source is
-         src-paper-crashconsistency.md, which never names pg_ctl. Point it at
-         src-pg-ctl.md.
-       - J-SRV-19: benchmark pg_ctl sourced to src-pg-config-setting.md, which never
-         names pg_ctl. Either cite src-pg-ctl.md or benchmark the ALTER SYSTEM path.
-       - J-SRV-16: benchmark pg_ctl sourced to src-pg-runtime-config.md, which never
-         names pg_ctl.
-       - J-SRV-18: the quoted "another server might be running" is not in
-         src-pg-ctl.md.
-       - J-SRV-02: "waiting for the last one" is not in src-pgserver-pypi.md; the
-         passage stops at "when multiple independent processes call".
+    1. Measures are still the outcome template pasted onto the job (owner lesson 2),
+       which is the defect the last review named and it is largely unchanged. Only 19
+       of 115 jobs have a measure no other job shares; 96 share one, and 24 are
+       literally "Serves: X - measure X." The exact entries named before are still
+       templated: J-EXT-16 and J-EXT-17 ("extensions created per requested; smoke
+       calls passed"), J-DAT-25 ("round-trip row counts equal; selective restores
+       exact"), J-TST-27 ("seconds to a first test database; setup failures"),
+       J-TST-30 ("p95 per guarded query against a stored baseline"), J-SRV-32
+       ("hba/role matrix passes"). Others are equally wrong for their job: J-TST-25
+       (mutation testing) is measured by "seconds to a first test database"; J-TST-31
+       (Faker seeding), J-TST-28 (freezegun), J-TST-15 (flaky quarantine) and J-TST-34
+       (previous-wheel upgrade) carry the same pytest-setup measure; J-EXT-11, J-EXT-12,
+       J-EXT-13, J-EXT-18 and J-EXT-20 are all measured by "recall@k against exact
+       search; cypher round-trips" whatever they do; J-DAT-17 (replication slots) and
+       J-DAT-18 (partition drop) are both measured by "warned margin in GB". Author a
+       measure from each job's own done-state.
+
+    2. Benchmark and sota claims the cited extract does not contain (owner lessons
+       4-5):
+       - J-SRV-33 (#7, Python 3.13), J-SRV-34 (#6, macOS 14.4 Intel) and J-SRV-30
+         (#8, port choice): src-issues-pgserver.md has no passage for these issues;
+         only its Claim line names them. Its passages cover #5, the #2 and #11
+         headers, and an unlabelled initdb failure. J-SRV-35 (#11) and J-SRV-36 (#2)
+         now rest on an issue header alone, which is better than absence but is not
+         doing/not-doing evidence. Archive the issue bodies or stop citing them.
+       - J-SRV-18: "another server might be running" is not in src-pg-ctl.md, and its
+         sota claims postmaster.pid carries pid, data dir, port, socket dir and start
+         time, which the extract does not enumerate.
+       - J-SRV-02: src-pgserver-pypi.md says cleanup happens "when multiple
+         independent processes call", not that it waits for the last one.
        - J-DAT-31: "rsync plus edits by hand" is not in src-pg-ctl.md, and a hand
-         workaround is not a benchmark product.
-       - J-DAT-04: "PostgreSQL on Windows" is a platform, not a product.
-       - J-DAT-22: the incumbent is understated. PostgreSQL's CREATE DATABASE ...
-         TEMPLATE and pytest-postgresql's per-test template clone
-         (src-pytest-postgresql-pypi.md) already clone quickly; the current
-         benchmark says only that a dump is restored. Name the stronger benchmark
-         and re-derive the edge ("template clone when idle") against it.
-       - J-SRV-23: Patroni is HA orchestration, and its one-line `does` ("a template
-         for a highly available PostgreSQL setup") undersells it; the ordinary
-         incumbent for detached supervision is pg_ctl under systemd/a supervisor.
-         Restate the benchmark and what it does.
+         procedure is not a benchmark product.
+       - J-SRV-19 and J-SRV-16: the benchmark is pg_ctl but the cited extracts
+         (src-pg-config-setting.md, src-pg-runtime-config.md) never name pg_ctl
+         (grep count 0). Cite src-pg-ctl.md or benchmark the mechanism actually
+         described.
+       - J-DAT-04: "PostgreSQL's Windows tooling (cmd.exe archive_command)" is a
+         command and a platform, not a product; the products that do PITR on Windows
+         are pgBackRest, pg_basebackup and pg_receivewal. Name one.
+       - J-DAT-22: the benchmark still says only that a dump is restored. The
+         archived template-database page and pytest-postgresql's per-test template
+         clone already copy quickly; re-derive the edge against
+         CREATE DATABASE ... TEMPLATE instead of against pg_dump.
+       - J-EXT-10: the sota "ranked results from the keyword and the vector search
+         are merged" cites src-vec-pgvector.md, which contains no fusion, hybrid,
+         reciprocal-rank or merge text. Cite an RRF source or label the fusion as this
+         run's design.
+       - J-EXT-17: src-cron-pgcron.md says pg_cron runs only one instance of a job
+         and queues the second, so "stop a cron job from running twice at once" is
+         parity, and the benchmark's pg_try_advisory_lock practice is not in the
+         extract. Restate the job as skip-with-recorded-reason versus queue, with a
+         source, or drop it and backfill.
+       - J-SRV-23: its sota is pg_ctl background mode, which neither supervises nor
+         restarts, and its benchmark is Patroni, HA orchestration rather than the
+         ordinary incumbent for detached supervision (systemd/supervisord). Restate
+         both against the supervision job.
 
-    2. Sota sources that do not contain the method (owner lesson 5):
-       - J-SRV-04: src-jepsen.md is an index page; it says Jepsen tests under faults,
-         not that a recorded history is checked against a model. src-chaos-principles.md
-         (steady-state method) is archived and cited by no job.
-       - J-EXT-10: "ranked results from the keyword and the vector search are
-         merged" is cited to src-vec-pgvector.md, which has no fusion, hybrid,
-         reciprocal-rank or merge content. Find a source that contains the fusion
-         method (RRF is the standard) or label it as this run's design.
-       - J-SRV-32: the argv/credential-redaction half is in no archived extract;
-         src-pg-hba.md covers only the hba half.
-       Across the file, 53 of the 82 kind-new sota blocks still cite the same
-       document as their benchmark. That is defensible where the incumbent is the
-       state of the art (J-DAT-13 RLS, J-EXT-14 AGE), but for J-SRV-16
-       (unix_socket_directories), J-SRV-21 (postmaster.opts), J-SRV-22
-       (max_connections), J-SRV-23 (pg_ctl background mode), J-SRV-25
-       (logging_collector), J-SRV-26 (SET/SHOW) and J-SRV-31 (pg_ctl status) the
-       sota restates a documented mechanism, not a frontier method. Cite the field's
-       best method or label the work as design.
+    3. A nearest-sibling cross-reference is still wrong: J-SRV-04's edge names
+       J-SRV-25 (log rotation) while describing reconstruction after a failure,
+       which is J-SRV-24. catalog.md repeats it.
 
-    3. Distinctness clauses that do not name the actual nearest sibling:
-       - J-SRV-04 names J-SRV-25 (log rotation) but describes reconstructing a
-         failure after the fact, which is J-SRV-24.
-       - J-SRV-15 (incremental backup chain) names J-SRV-21 and describes itself as
-         "runs two server versions at once", which is J-SRV-17.
-       - J-SRV-21 names J-SRV-15 and describes it as "starts another version
-         deliberately", which is J-SRV-17.
-       - J-TST-37 names J-DAT-22 but its explanation refers to "21 loads a big
-         fixture in parallel into a template"; no job matches that (J-DAT-21 is
-         backup retention, J-TST-21 does not exist).
-       - J-SRV-23 has no distinctness clause in target.yaml, although catalog.md
-         supplies one. Add it to the target.
+    4. Architecture ownership is still incomplete. postgres_server.py is said to end
+       at lifecycle only, but owners and new_capability_owners name no module or
+       named section for J-DAT-09/10 (checksums, amcheck), J-DAT-11 (retry),
+       J-DAT-12 (advisory locks), J-DAT-13 (RLS), J-DAT-14 (bloat ranking), J-DAT-16
+       (log ranking), J-DAT-18 (partition retention) or J-DAT-19 (migration
+       verification).
 
-    4. Architecture ownership contradicts itself. architecture.owners assigns
-       "major upgrade and its checks" and "logical decoding consumer and warm
-       standby" to server_backup.py, while new_capability_owners and
-       runtime_split_plan.moves assign them to server_upgrade.py, server_cdc.py and
-       server_recovery.py. Fix owners. Separately, these data jobs still have no
-       owner even though postgres_server.py is said to end at lifecycle only:
-       J-DAT-14 bloat ranking, J-DAT-16 log ranking, J-DAT-18 partition retention,
-       J-DAT-19 migration verification, J-DAT-09/10 checksums and amcheck,
-       J-DAT-13 RLS, J-DAT-12 advisory locks and J-DAT-11 retry. Name a module or a
-       named lifecycle section for each.
+    5. The source registry is stale, so the research pool on paper is wider than it
+       is in use: src-issues-pgserver records cited_by only J-SRV-29 and J-SRV-30,
+       though J-SRV-33/34/35/36 cite it; src-paper-hnsw records J-EXT-06, which cites
+       src-vec-pgvector; src-paper-annbench and src-mcp-spec are cited by no job; and
+       the newly registered src-issues-pytest-postgresql has no cited_by and no target
+       job cites it. The second user-voice corpus is archived but does not yet inform
+       the target.
 
-    5. catalog.md has drifted from target.yaml while claiming it "cannot drift":
-       - There are 111 per-job feature entries for 115 jobs: J-SRV-33, J-SRV-34,
-         J-SRV-35 and J-SRV-36 have no entry.
-       - Domain grouping contradicts target.yaml: J-SRV-14 and J-SRV-15 sit under
-         "server" (target: data), J-DAT-25 under "testing" (target: data), and
-         J-SRV-31/J-SRV-32 under "testing" (target: server).
-       - The Edge lines are stale for about 20 jobs because they predate the last
-         distinctness clauses (e.g. J-TST-28 ends at "pinned consistently" without
-         its J-TST-33 clause; J-TST-36 likewise), and J-SRV-23's catalog edge differs
-         from target.yaml's. Regenerate from target.yaml.
-       - Measures are still the outcome's template pasted onto the job: J-EXT-16/17
-         (cron) are measured by "extensions created per requested", J-DAT-25
-         (logical decoding) by "round-trip row counts", J-TST-27 (pgTAP) by "seconds
-         to a first test database", J-TST-30 (pgbench) by "p95 per guarded query",
-         J-SRV-32 (password leakage) by "hba/role matrix". Author a measure from each
-         done-state (owner lesson 2).
-       - Per-job entries repeat the job title as "What it does" and carry no
-         per-job non-goal or technical requirement; only the five older block-level
-         features do.
+    6. Prior research is cited as evidence while its own provenance says it is not
+       verified: J-SRV-09 and J-SRV-15 carry prior_research:
+       docs/research/backups-locale-move, but its PROVENANCE.md states its source
+       archive is absent and its claims are reported, not re-checked.
 
-    6. aim.md still contradicts the artifacts:
-       - Line 75 repeats the heading ("...judgement file## How this aim follows...").
-       - "the target keeps exactly 20 new jobs in each domain" is false: data has 22.
-       - "22 of the repository's 152 commits" is stale: HEAD has 154.
-       - It cites docs/research/backups-locale-move as prior research for J-SRV-09
-         and J-SRV-15, but that folder's PROVENANCE.md says its source archive is not
-         in this checkout and its claims are reported, not re-verified. Archive the
-         sources or stop citing it as evidence.
+    7. target.yaml's `provisional` still lists A3, an assumption id rather than a
+       driving finding id, with an `affects` text no job marker reflects (owner
+       lesson 3). Remove it or give it a finding id, a test and its dependent jobs.
 
-    7. User evidence is still one thread deep. The only user-voice extract behind
-       the pain is src-issues-pgserver.md, and the pain quote itself flags that the
-       generalization beyond RHEL 9 is this run's inference. A 1.5 MB pytest-postgresql
-       issue corpus has been fetched to raw/src-issues-api-pytest-postgresql.json but
-       is neither extracted nor registered in sources.yaml, so it cannot inform the
-       target; archive it through the extract protocol or remove it. The registry is
-       also stale: src-paper-hnsw records cited_by J-EXT-06 while J-EXT-06 cites
-       src-vec-pgvector, and src-paper-annbench and src-mcp-spec are cited by no job,
-       so the widened research pool is not actually used.
-
-    8. J-EXT-17 duplicates what pg_cron already does. src-cron-pgcron.md passage 1:
-       "pg_cron can run multiple jobs in parallel, but only one instance of each
-       specific job at a time ... it's queued". The job "stop a cron job from running
-       twice at once" is therefore parity, and the benchmark's pg_try_advisory_lock
-       practice is not in the extract. Restate the edge as skip-with-recorded-reason
-       versus queue, with a source, or drop the job and backfill.
-
-    9. `provisional` still carries A3, an assumption id rather than a driving finding
-       id, with an `affects` text ("extensions and server operations jobs") that no
-       job marker reflects. Owner lesson 3 asks for finding ids propagated to every
-       dependent job; either remove A3 from provisional or restate it as an
-       assumption with its test and its dependents.
-
-    On intelligence work the target mostly goes autopilot rightly: J-DAT-28 derives a
-    recovery target from WAL, J-EXT-06 measures recall before recommending, and
-    J-SRV-06 predicts from the server's own settings. The copilot-shaped gaps are
-    J-SRV-18 (diagnoses a stale pid or port but does not reap or re-choose) and
-    J-SRV-31 (preflight reports, never repairs).
+    On intelligence work the target mostly goes autopilot rightly (J-DAT-28 derives a
+    recovery target from WAL, J-EXT-06 measures recall before recommending, J-SRV-06
+    predicts from the server's settings). The copilot-shaped gaps are J-SRV-18
+    (diagnoses a stale pid or port but does not reap or re-choose) and J-SRV-31
+    (preflight reports, never repairs).
 
     I would not bet the next six months on this target yet. The structure and much of
-    the writing are strong, and the recent repairs are real, but the evidence layer
-    still attributes claims to extracts that do not contain them, the nearest-sibling
-    cross-references are not actually checked, and catalog.md, aim.md and the
-    architecture section contradict target.yaml. Items 1-3 are the decisive ones;
-    with 1-6 made, this target would be sound to build toward.
+    the writing are strong and several named repairs are real, but the measure layer
+    is still templated, and benchmark and sota claims still point at extracts that do
+    not contain them. Items 1 and 2 are decisive; with those, plus 3-7, made, the
+    target would be sound to build toward.

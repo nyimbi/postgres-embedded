@@ -106,24 +106,24 @@ Importance (1-10) and satisfaction with today's alternatives (1-10) are **inferr
 | A-TST-01 | testing | developer | use PostgreSQL in pytest with no setup | a test needs a database | fixtures provide a connection, URI and database | works (documented) | `pg`, `pg_uri`, `pg_database`, `pg_conn`; CLI options | C-TST-01 | P0 | J-TST-01 | use PostgreSQL in pytest with no setup | seconds to a first test database; setup failures |
 | A-TST-02 | testing | developer | run tests in parallel without collisions | the suite must be fast | each worker gets its own server or database | missing (xdist contract is an open item in HANDOFF.md) | none | C-TST-02 | P1 | J-TST-04 | run tests in parallel safely | cross-worker collisions at -n 4 (target 0) |
 | A-TST-03 | testing | developer | ship a Postgres-backed app | the app is distributed | the wheel installs and the app starts on a clean machine | works (documented) | `pip install postgres-embedded`, `python -m postgres_embedded` | C-TST-03 | P0 | J-TST-03 | ship an app carrying its database | clean-machine install success |
-| J-SRV-04 | server | developer testing an application's failure handling | make the database fail on purpose at a chosen moment and prove the app survives it | the app must be tested against database crashes | the server dies at the chosen point (start, mid-query, checkpoint), the app sees the documented error, and recovery succeeds | planned (new capability) | none yet (planned) | C-SRV-04 | P1 | J-SRV-04 | test my app against database failures | app error handling exercised at named injection points |
-| J-SRV-06 | server | operator | know before the disk fills whether WAL growth will exhaust it | a long transaction or a busy load runs | an advisor reports the checkpoint-based WAL ceiling (max_wal_size), current WAL usage, and a warning with the margin left | planned (new capability) | none yet (planned) | C-SRV-06 | P1 | J-SRV-06 | know the disk budget before it fills | warned margin in GB before exhaustion; false-warning rate |
-| J-SRV-07 | server | operator stopping a production-ish local server | stop the server without cutting off work in flight | cleanup or stop is requested while sessions are open | new connections are refused, existing sessions finish (bounded by a timeout), then the server stops | planned (new capability) | none yet (planned) | C-SRV-07 | P2 | J-SRV-07 | keep running without a babysitter | restarts after a killed postmaster; uptime |
-| J-SRV-09 | server | operator upgrading a wheel | know whether a locale or collation change will silently invalidate my text indexes | a new version or a platform libc upgrade is installed | a check compares the cluster's provider/locale against the current default and names affected indexes before any upgrade | planned (new capability) | none yet (planned) | C-SRV-09 | P1 | J-SRV-09 | minimise the chance of corrupting a data directory | failed starts that leave a corrupt data directory (must be 0) |
-| J-SRV-10 | server | developer building search over user text | search case- and accent-insensitively without LOWER() indexes everywhere | a text column must match regardless of case | a nondeterministic collation exists in the database and a query using it matches across case | planned (new capability) | none yet (planned) | C-SRV-10 | P3 | J-SRV-10 | get correct rows and types back | type-fidelity checks passing; named errors for unsupported types |
-| J-SRV-12 | server | developer debugging a slow app | find which query is blocking which, and who holds the lock | a query hangs | a report shows the blocked pid, its wait event, the blocking pid, the lock, and the SQL of both | planned (new capability) | none yet (planned) | C-SRV-12 | P1 | J-SRV-12 | find the blocking query | seconds to name the root blocker |
+| J-SRV-04 | server | developer testing an application's failure handling | make the database fail on purpose at a chosen moment and prove the app survives it | the app must be tested against database crashes | the server dies at the chosen point (start, mid-query, checkpoint), the app sees the documented error, and recovery succeeds | planned (new capability) | none yet (planned) | C-SRV-04 | P1 | J-SRV-04 | test my app against database failures | injection points that produce the documented error and recover (target 3 of 3) |
+| J-SRV-06 | server | operator | know before the disk fills whether WAL growth will exhaust it | a long transaction or a busy load runs | an advisor reports the checkpoint-based WAL ceiling (max_wal_size), current WAL usage, and a warning with the margin left | planned (new capability) | none yet (planned) | C-SRV-06 | P1 | J-SRV-06 | know the disk budget before it fills | predicted WAL ceiling vs actual peak error (target <= 10%); warning margin in MB |
+| J-SRV-07 | server | operator stopping a production-ish local server | stop the server without cutting off work in flight | cleanup or stop is requested while sessions are open | new connections are refused, existing sessions finish (bounded by a timeout), then the server stops | planned (new capability) | none yet (planned) | C-SRV-07 | P2 | J-SRV-07 | keep running without a babysitter | seconds from stop request to server gone; sessions cut before the timeout (target 0) |
+| J-SRV-09 | server | operator upgrading a wheel | know whether a locale or collation change will silently invalidate my text indexes | a new version or a platform libc upgrade is installed | a check compares the cluster's provider/locale against the current default and names affected indexes before any upgrade | planned (new capability) | none yet (planned) | C-SRV-09 | P1 | J-SRV-09 | minimise the chance of corrupting a data directory | affected indexes named / affected indexes present (target 100%) |
+| J-SRV-10 | server | developer building search over user text | search case- and accent-insensitively without LOWER() indexes everywhere | a text column must match regardless of case | a nondeterministic collation exists in the database and a query using it matches across case | planned (new capability) | none yet (planned) | C-SRV-10 | P3 | J-SRV-10 | get correct rows and types back | case-insensitive matches through the collation (target 100%) |
+| J-SRV-12 | server | developer debugging a slow app | find which query is blocking which, and who holds the lock | a query hangs | a report shows the blocked pid, its wait event, the blocking pid, the lock, and the SQL of both | planned (new capability) | none yet (planned) | C-SRV-12 | P1 | J-SRV-12 | find the blocking query | root blocker named correctly in staged lock scenarios (target 100%) |
 | J-SRV-14 | data | operator | know my WAL archive is continuous and readable before I need to restore | archiving is enabled | a check walks the archived segments, reports gaps, unreadable segments and timeline switches | planned (new capability) | none yet (planned) | C-SRV-14 | P0 | J-SRV-14 | prove a backup restores | restores executed per backup taken (target 100%) |
 | J-SRV-15 | data | operator with a large database | take an incremental backup and know the chain restores | a full base backup exists | an incremental backup is taken, the chain is combined, and a restore of the combined backup answers | planned (new capability) | none yet (planned) | C-SRV-15 | P0 | J-SRV-15 | prove a backup restores | restores executed per backup taken (target 100%) |
-| J-SRV-16 | server | developer running several servers on one machine | keep each server's sockets apart and clean up the ones nobody owns | two servers start, or a process dies leaving a socket dir | each server has its own socket directory; orphaned directories from dead servers are identified and removable | planned (new capability) | none yet (planned) | C-SRV-16 | P2 | J-SRV-16 | keep running without a babysitter | restarts after a killed postmaster; uptime |
-| J-SRV-17 | server | developer needing two PostgreSQL majors at once | run clusters of different versions side by side and move data between them deliberately | a wheel upgrade or a second major is installed | both versions run from their own binaries, and a planned upgrade path is named with its binaries | planned (new capability) | none yet (planned) | C-SRV-17 | P1 | J-SRV-17 | move between PostgreSQL versions safely | upgrade drill passes; post-upgrade suite green |
-| J-SRV-18 | server | developer whose server will not start | find out which lock, pid or port is blocking me and what to do | start fails | the report names the blocking resource (stale postmaster.pid, live postmaster, port in use, socket in use) and the exact safe action | planned (new capability) | none yet (planned) | C-SRV-18 | P0 | J-SRV-18 | know why a start failed and what to do | share of injected failures whose error names the cause class (target 100%) |
-| J-SRV-20 | server | developer after a crash during first start | recover from a half-initialised data directory instead of a confusing failure | a process dies during initdb | the next start detects the partial init (no PG_VERSION or a lock without server) and either completes or re-inits, saying which | planned (new capability) | none yet (planned) | C-SRV-20 | P1 | J-SRV-20 | minimise the chance of corrupting a data directory | failed starts that leave a corrupt data directory (must be 0) |
-| J-SRV-21 | server | developer returning to a server started earlier | restart a server exactly as it was last started | the process was restarted or the machine rebooted | the start command, options and data dir are read back from the cluster and replayed, or a refusal explains why they are stale | planned (new capability) | none yet (planned) | C-SRV-21 | P1 | J-SRV-21 | minimise time to a ready server | seconds from import to a connectable URI (p50/p95) |
-| J-SRV-22 | server | operator of a small single-node service | cap how many connections the server accepts and get a clear error past the cap | a load generator opens more connections than the machine can serve | past a configured cap, new connections fail with a named error and the current count, while existing work continues | planned (new capability) | none yet (planned) | C-SRV-22 | P2 | J-SRV-22 | keep running without a babysitter | restarts after a killed postmaster; uptime |
-| J-SRV-24 | server | operator after an unclean stop or power loss | know the server recovered safely before I trust it again | the process was killed or the machine crashed | the server starts, recovery is reported (whether it ran, the last checkpoint, the outcome), and a query answers | planned (new capability) | none yet (planned) | C-SRV-24 | P1 | J-SRV-24 | minimise the chance of corrupting a data directory | failed starts that leave a corrupt data directory (must be 0) |
-| J-SRV-25 | server | operator of a long-running local server | keep the server log from filling the disk, without losing the window I need for diagnosis | the log grows without bound | rotation and retention are configured, old segments are pruned, and the last N days are readable | planned (new capability) | none yet (planned) | C-SRV-25 | P1 | J-SRV-25 | know the disk budget before it fills | days of log retained; disk used by log segments |
-| J-SRV-26 | server | developer exploring an untrusted database copy | open a database read-only so nothing I type can change it | a dump from somewhere else must be inspected | the session rejects writes with the server's own error, while selects work | planned (new capability) | none yet (planned) | C-SRV-26 | P1 | J-SRV-26 | configure access safely | hba/role matrix passes; no trust rule reachable off-loopback |
-| J-SRV-28 | server | developer wiring a driver or ORM | get a connection string that is correct for my driver, not just for psql | the app connects with psycopg, SQLAlchemy or libpq | the DSN/URI for each supported driver form is produced and actually used by that driver in a test | planned (new capability) | none yet (planned) | C-SRV-28 | P1 | J-SRV-28 | minimise time to a ready server | seconds from import to a connectable URI (p50/p95) |
+| J-SRV-16 | server | developer running several servers on one machine | keep each server's sockets apart and clean up the ones nobody owns | two servers start, or a process dies leaving a socket dir | each server has its own socket directory; orphaned directories from dead servers are identified and removable | planned (new capability) | none yet (planned) | C-SRV-16 | P2 | J-SRV-16 | keep running without a babysitter | orphan socket dirs found after a kill (target 1 of 1); socket collisions (target 0) |
+| J-SRV-17 | server | developer needing two PostgreSQL majors at once | run clusters of different versions side by side and move data between them deliberately | a wheel upgrade or a second major is installed | both versions run from their own binaries, and a planned upgrade path is named with its binaries | planned (new capability) | none yet (planned) | C-SRV-17 | P1 | J-SRV-17 | move between PostgreSQL versions safely | versions serving simultaneously (target 2); wrong-binary starts refused (target 100%) |
+| J-SRV-18 | server | developer whose server will not start | find out which lock, pid or port is blocking me and what to do | start fails | the report names the blocking resource (stale postmaster.pid, live postmaster, port in use, socket in use) and the exact safe action | planned (new capability) | none yet (planned) | C-SRV-18 | P0 | J-SRV-18 | know why a start failed and what to do | blocked-resource classes named correctly across 4 injected cases (target 100%) |
+| J-SRV-20 | server | developer after a crash during first start | recover from a half-initialised data directory instead of a confusing failure | a process dies during initdb | the next start detects the partial init (no PG_VERSION or a lock without server) and either completes or re-inits, saying which | planned (new capability) | none yet (planned) | C-SRV-20 | P1 | J-SRV-20 | minimise the chance of corrupting a data directory | partial-init cases recovered with the action named (target 100%) |
+| J-SRV-21 | server | developer returning to a server started earlier | restart a server exactly as it was last started | the process was restarted or the machine rebooted | the start command, options and data dir are read back from the cluster and replayed, or a refusal explains why they are stale | planned (new capability) | none yet (planned) | C-SRV-21 | P1 | J-SRV-21 | minimise time to a ready server | replayed start equal to the previous command line (target 100%) |
+| J-SRV-22 | server | operator of a small single-node service | cap how many connections the server accepts and get a clear error past the cap | a load generator opens more connections than the machine can serve | past a configured cap, new connections fail with a named error and the current count, while existing work continues | planned (new capability) | none yet (planned) | C-SRV-22 | P2 | J-SRV-22 | keep running without a babysitter | connections refused past the cap with a named error; admin connection still succeeds (target 1) |
+| J-SRV-24 | server | operator after an unclean stop or power loss | know the server recovered safely before I trust it again | the process was killed or the machine crashed | the server starts, recovery is reported (whether it ran, the last checkpoint, the outcome), and a query answers | planned (new capability) | none yet (planned) | C-SRV-24 | P1 | J-SRV-24 | minimise the chance of corrupting a data directory | crash cases with recovery reported and the checkpoint named (target 3 of 3) |
+| J-SRV-25 | server | operator of a long-running local server | keep the server log from filling the disk, without losing the window I need for diagnosis | the log grows without bound | rotation and retention are configured, old segments are pruned, and the last N days are readable | planned (new capability) | none yet (planned) | C-SRV-25 | P1 | J-SRV-25 | know the disk budget before it fills | days of log retained; segments pruned (measured) |
+| J-SRV-26 | server | developer exploring an untrusted database copy | open a database read-only so nothing I type can change it | a dump from somewhere else must be inspected | the session rejects writes with the server's own error, while selects work | planned (new capability) | none yet (planned) | C-SRV-26 | P1 | J-SRV-26 | configure access safely | writes rejected (target 100%); selects succeeding (target 100%) |
+| J-SRV-28 | server | developer wiring a driver or ORM | get a connection string that is correct for my driver, not just for psql | the app connects with psycopg, SQLAlchemy or libpq | the DSN/URI for each supported driver form is produced and actually used by that driver in a test | planned (new capability) | none yet (planned) | C-SRV-28 | P1 | J-SRV-28 | minimise time to a ready server | driver forms exercised by the real driver (target 5 of 5) |
 | J-DAT-05 | data | developer querying AGE or another typed extension | read results whose column types have no JSON cast | a query returns agtype or a custom type | the value comes back typed (text or binary decoded), or a named UnsupportedTypeError says which type and what to use instead | planned (new capability) | none yet (planned) | C-DAT-05 | P3 | J-DAT-05 | get correct rows and types back | type-fidelity checks passing; named errors for unsupported types |
 | J-DAT-06 | data | developer exporting a large table | stream a huge result without holding it in memory | the result is larger than RAM | rows arrive in bounded chunks and memory stays flat | planned (new capability) | none yet (planned) | C-DAT-06 | P3 | J-DAT-06 | get correct rows and types back | type-fidelity checks passing; named errors for unsupported types |
 | J-DAT-07 | data | developer taking a dump of a big database | dump and restore in parallel | a dump takes minutes | the dump runs with N jobs in directory format and restores with N jobs | planned (improve - documented as existing, not yet checked) | none yet (planned) | C-DAT-07 | P2 | J-DAT-07 | move data in and out safely | round-trip row counts equal; selective restores exact |
@@ -189,14 +189,14 @@ Importance (1-10) and satisfaction with today's alternatives (1-10) are **inferr
 | J-TST-36 | testing | developer with ORM tests | choose pooling that cannot leak state between tests | an engine is shared or created per test | the pool class is right for the test (NullPool or a rolled-back connection), and a test proves no connection survives | planned (new capability) | none yet (planned) | C-TST-36 | P1 | J-TST-36 | run tests in parallel safely | cross-worker collisions at -n 4 (target 0) |
 | J-TST-37 | testing | developer needing realistic data | load a real dump into the test database before the suite | fixtures must match production shapes | a custom-format archive restores into the test database and the row counts match the archive's | planned (new capability) | none yet (planned) | C-TST-37 | P1 | J-TST-37 | use PostgreSQL in pytest with no setup | seconds to a first test database; setup failures |
 | J-TST-38 | testing | developer tuning a busy test | notice a test that generates far more WAL than it should | a test does a bulk write | WAL bytes before and after are compared, and a per-test budget fails the offender | planned (new capability) | none yet (planned) | C-TST-38 | P1 | J-TST-38 | know the disk budget before it fills | warned margin in GB before exhaustion; false-warning rate |
-| J-SRV-29 | server | developer without root on a shared machine | start the server when the default runtime directory is not writable | an unprivileged user on a locked-down host | a private runtime dir is chosen (or XDG_RUNTIME_DIR honoured), the server starts, and the reason for the directory choice is reported | planned (improve - documented as existing, not yet checked) | none yet (planned) | C-SRV-29 | P1 | J-SRV-29 | minimise time to a ready server | seconds from import to a connectable URI (p50/p95) |
-| J-SRV-30 | server | developer running several servers | choose the port, or let one be chosen, without collisions | two servers need TCP at once | a free port is chosen (or the requested one used), reported in the URI, and a collision is explained | planned (improve - documented as existing, not yet checked) | none yet (planned) | C-SRV-30 | P1 | J-SRV-30 | minimise time to a ready server | seconds from import to a connectable URI (p50/p95) |
-| J-SRV-31 | server | developer on a fresh machine | know before initdb whether this machine can run the server | the first get_server on a new host | one report covers permissions, disk space, shared memory, port and executable bit, and names each failing item | planned (new capability) | none yet (planned) | C-SRV-31 | P1 | J-SRV-31 | minimise time to a ready server | seconds from import to a connectable URI (p50/p95) |
-| J-SRV-32 | server | operator sharing logs and error reports | be sure no password appears in an error message or log line | a connection fails with a password set | a scan of the error and the server log finds no credential-shaped value, including the DSN | planned (new capability) | none yet (planned) | C-SRV-32 | P1 | J-SRV-32 | configure access safely | hba/role matrix passes; no trust rule reachable off-loopback |
-| J-SRV-33 | server | developer on a newer Python | run on the Python versions my app supports | a new Python (3.13) is the app's interpreter | the suite passes on the newest supported Python, and requires-python states the range honestly | planned (improve - documented as existing, not yet checked) | none yet (planned) | C-SRV-33 | P1 | J-SRV-33 | minimise time to a ready server | seconds from import to a connectable URI (p50/p95) |
-| J-SRV-34 | server | developer on macOS 14 Intel | start the server on my platform, or get a clear unsupported-platform error | initdb fails on start | either the server starts, or the error names the platform triple and the supported ones | planned (improve - documented as existing, not yet checked) | none yet (planned) | C-SRV-34 | P1 | J-SRV-34 | know why a start failed and what to do | share of injected failures whose error names the cause class (target 100%) |
-| J-SRV-35 | server | developer on Windows | get a working server on Windows, or a clear statement that it is unsupported | pip install on Windows | the wheel starts a server and runs a query, or the error names the platform and what is supported | planned (improve - documented as existing, not yet checked) | none yet (planned) | C-SRV-35 | P1 | J-SRV-35 | know why a start failed and what to do | share of injected failures whose error names the cause class (target 100%) |
-| J-SRV-36 | server | developer creating a database | get UTF-8 for a new database by default instead of the platform encoding | a database is created on Windows | a new database is UTF-8 unless the caller asks otherwise, and the choice is reported | planned (improve - documented as existing, not yet checked) | none yet (planned) | C-SRV-36 | P1 | J-SRV-36 | get correct rows and types back | type-fidelity checks passing; named errors for unsupported types |
+| J-SRV-29 | server | developer without root on a shared machine | start the server when the default runtime directory is not writable | an unprivileged user on a locked-down host | a private runtime dir is chosen (or XDG_RUNTIME_DIR honoured), the server starts, and the reason for the directory choice is reported | planned (improve - documented as existing, not yet checked) | none yet (planned) | C-SRV-29 | P1 | J-SRV-29 | minimise time to a ready server | unprivileged starts when the default runtime dir is unwritable (target 1); directory reason reported (target 1) |
+| J-SRV-30 | server | developer running several servers | choose the port, or let one be chosen, without collisions | two servers need TCP at once | a free port is chosen (or the requested one used), reported in the URI, and a collision is explained | planned (improve - documented as existing, not yet checked) | none yet (planned) | C-SRV-30 | P1 | J-SRV-30 | minimise time to a ready server | port collisions (target 0); URI port equals the chosen port |
+| J-SRV-31 | server | developer on a fresh machine | know before initdb whether this machine can run the server | the first get_server on a new host | one report covers permissions, disk space, shared memory, port and executable bit, and names each failing item | planned (new capability) | none yet (planned) | C-SRV-31 | P1 | J-SRV-31 | minimise time to a ready server | preflight items checked (target 5); failing items named (target 100%) |
+| J-SRV-32 | server | operator sharing logs and error reports | be sure no password appears in an error message or log line | a connection fails with a password set | a scan of the error and the server log finds no credential-shaped value, including the DSN | planned (new capability) | none yet (planned) | C-SRV-32 | P1 | J-SRV-32 | configure access safely | credential-shaped strings in error and log for a hostile password (target 0) |
+| J-SRV-33 | server | developer on a newer Python | run on the Python versions my app supports | a new Python (3.13) is the app's interpreter | the suite passes on the newest supported Python, and requires-python states the range honestly | planned (improve - documented as existing, not yet checked) | none yet (planned) | C-SRV-33 | P1 | J-SRV-33 | minimise time to a ready server | suite pass rate on the newest supported Python (target 100%) |
+| J-SRV-34 | server | developer on macOS 14 Intel | start the server on my platform, or get a clear unsupported-platform error | initdb fails on start | either the server starts, or the error names the platform triple and the supported ones | planned (improve - documented as existing, not yet checked) | none yet (planned) | C-SRV-34 | P1 | J-SRV-34 | know why a start failed and what to do | platforms classified start or unsupported with the triple named (target 100%) |
+| J-SRV-35 | server | developer on Windows | get a working server on Windows, or a clear statement that it is unsupported | pip install on Windows | the wheel starts a server and runs a query, or the error names the platform and what is supported | planned (improve - documented as existing, not yet checked) | none yet (planned) | C-SRV-35 | P1 | J-SRV-35 | know why a start failed and what to do | Windows smoke: server starts and a query answers, or an explicit unsupported statement |
+| J-SRV-36 | server | developer creating a database | get UTF-8 for a new database by default instead of the platform encoding | a database is created on Windows | a new database is UTF-8 unless the caller asks otherwise, and the choice is reported | planned (improve - documented as existing, not yet checked) | none yet (planned) | C-SRV-36 | P1 | J-SRV-36 | get correct rows and types back | new databases created UTF-8 by default (target 100%); non-ASCII round-trip passes |
 
 Target-only rows (no A- row above) are the jobs this run commits to that the product does not do yet. Priority there is provisional at domain level (data P0 because restore and loss live there; server, extensions and testing P1); the plan sets per-job priority.
 
@@ -288,7 +288,7 @@ Orphan affordances: none found in the documented surface. The CLI's `--follow-lo
 
 ## Feature entries by domain
 
-One entry per target job, grouped by domain. Generated from `target.yaml` so it cannot drift from the jobs table above; the non-goal is the domain's.
+One entry per target job, grouped by domain. Generated from `target.yaml` and the jobs table above; the non-goal is the domain's.
 
 
 ### server
@@ -326,7 +326,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` so it 
 - **J-SRV-04 make the database fail on purpose at a chosen moment and prove the app survives it**
   - What it does: make the database fail on purpose at a chosen moment and prove the app survives it
   - Kind: new (server). Status: missing today. Action class: act.
-  - Serves: test my app against database failures - measure app error handling exercised at named injection points.
+  - Serves: test my app against database failures - measure injection points that produce the documented error and recover (target 3 of 3).
   - Acceptance: the server dies at the chosen point (start, mid-query, checkpoint), the app sees the documented error, and recovery succeeds
   - Edge: named injection points tied to the lifecycle (not random kills), a steady-state assertion around each, and a recorded recovery verdict (distinct from J-SRV-25 - 04 injects a failure on purpose, 25 reconstructs one after the fact)
   - Technical: benchmark Chaos Toolkit (src-tool-chaostoolkit.md); SOTA src-chaos-principles.md; check C-SRV-04.
@@ -344,7 +344,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` so it 
 - **J-SRV-06 know before the disk fills whether WAL growth will exhaust it**
   - What it does: know before the disk fills whether WAL growth will exhaust it
   - Kind: new (server). Status: missing today. Action class: report.
-  - Serves: know the disk budget before it fills - measure warned margin in GB before exhaustion; false-warning rate.
+  - Serves: know the disk budget before it fills - measure predicted WAL ceiling vs actual peak error (target <= 10%); warning margin in MB.
   - Acceptance: an advisor reports the checkpoint-based WAL ceiling (max_wal_size), current WAL usage, and a warning with the margin left
   - Edge: predicts from the server's own settings (checkpoint_timeout, max_wal_size) and measured WAL rate rather than a static disk check (distinct from J-SRV-14 - 06 predicts WAL growth from settings, 14 proves the archive is continuous)
   - Technical: benchmark postgres_exporter + a dashboard (src-tool-postgres-exporter.md); SOTA src-pg-wal-config.md; check C-SRV-06.
@@ -353,7 +353,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` so it 
 - **J-SRV-07 stop the server without cutting off work in flight**
   - What it does: stop the server without cutting off work in flight
   - Kind: new (server). Status: missing today. Action class: recommend.
-  - Serves: keep running without a babysitter - measure restarts after a killed postmaster; uptime.
+  - Serves: keep running without a babysitter - measure seconds from stop request to server gone; sessions cut before the timeout (target 0).
   - Acceptance: new connections are refused, existing sessions finish (bounded by a timeout), then the server stops
   - Edge: the smart-to-fast sequence as one call, with the wait observed and the escalated mode reported (distinct from J-SRV-23 - 07 drains connections before a stop, 23 keeps the server running)
   - Technical: benchmark pg_ctl (src-pg-ctl.md); SOTA src-pg-shutdown.md; check C-SRV-07.
@@ -371,7 +371,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` so it 
 - **J-SRV-09 know whether a locale or collation change will silently invalidate my text indexes**
   - What it does: know whether a locale or collation change will silently invalidate my text indexes
   - Kind: new (server). Status: missing today. Action class: report.
-  - Serves: minimise the chance of corrupting a data directory - measure failed starts that leave a corrupt data directory (must be 0).
+  - Serves: minimise the chance of corrupting a data directory - measure affected indexes named / affected indexes present (target 100%).
   - Acceptance: a check compares the cluster's provider/locale against the current default and names affected indexes before any upgrade
   - Edge: a before-upgrade comparison of the collation actually stored per database against the new default, with EXISTS queries over pg_index using text types (distinct from J-SRV-10 - 09 detects a silent collation hazard, 10 enables a collation feature)
   - Technical: benchmark pg_upgrade (src-pg-upgrade.md); SOTA src-pg-collation.md; check C-SRV-09.
@@ -380,7 +380,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` so it 
 - **J-SRV-10 search case- and accent-insensitively without LOWER() indexes everywhere**
   - What it does: search case- and accent-insensitively without LOWER() indexes everywhere
   - Kind: new (server). Status: missing today. Action class: act.
-  - Serves: get correct rows and types back - measure type-fidelity checks passing; named errors for unsupported types.
+  - Serves: get correct rows and types back - measure case-insensitive matches through the collation (target 100%).
   - Acceptance: a nondeterministic collation exists in the database and a query using it matches across case
   - Edge: a managed nondeterministic collation with the equality semantics stated, so a user knows when 'a' = 'A' (distinct from J-SRV-09 - 10 enables case-insensitive matching, 09 detects when collation changes break indexes)
   - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-collation.md); SOTA src-pg-collation.md; check C-SRV-10.
@@ -389,7 +389,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` so it 
 - **J-SRV-12 find which query is blocking which, and who holds the lock**
   - What it does: find which query is blocking which, and who holds the lock
   - Kind: new (server). Status: missing today. Action class: report.
-  - Serves: find the blocking query - measure seconds to name the root blocker.
+  - Serves: find the blocking query - measure root blocker named correctly in staged lock scenarios (target 100%).
   - Acceptance: a report shows the blocked pid, its wait event, the blocking pid, the lock, and the SQL of both
   - Edge: one call that walks the wait graph and names the root blocker, with the SQL of each participant (distinct from J-SRV-18 - 12 finds the query blocking a query, 18 finds what blocks a start)
   - Technical: benchmark psql (src-pg-monitoring-stats.md); SOTA src-pg-locks-view.md; check C-SRV-12.
@@ -398,7 +398,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` so it 
 - **J-SRV-16 keep each server's sockets apart and clean up the ones nobody owns**
   - What it does: keep each server's sockets apart and clean up the ones nobody owns
   - Kind: new (server). Status: missing today. Action class: act.
-  - Serves: keep running without a babysitter - measure restarts after a killed postmaster; uptime.
+  - Serves: keep running without a babysitter - measure orphan socket dirs found after a kill (target 1 of 1); socket collisions (target 0).
   - Acceptance: each server has its own socket directory; orphaned directories from dead servers are identified and removable
   - Edge: a path-length-safe per-server directory plus ownership detection, which PostgreSQL itself does not do (distinct from J-SRV-18 - 16 allocates an isolated socket dir, 18 diagnoses a collision)
   - Technical: benchmark pg_ctl (src-pg-runtime-config.md); SOTA src-pg-runtime-config.md; check C-SRV-16.
@@ -407,7 +407,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` so it 
 - **J-SRV-17 run clusters of different versions side by side and move data between them deliberately**
   - What it does: run clusters of different versions side by side and move data between them deliberately
   - Kind: new (server). Status: missing today. Action class: recommend.
-  - Serves: move between PostgreSQL versions safely - measure upgrade drill passes; post-upgrade suite green.
+  - Serves: move between PostgreSQL versions safely - measure versions serving simultaneously (target 2); wrong-binary starts refused (target 100%).
   - Acceptance: both versions run from their own binaries, and a planned upgrade path is named with its binaries
   - Edge: per-cluster version detection and a refusal to start a cluster with the wrong binaries (PostgreSQL itself only complains late) (distinct from J-SRV-22 - 17 makes a version move deliberate, 22 bounds connections)
   - Technical: benchmark pg_upgrade (src-pg-upgrade.md); SOTA src-pg-upgrade.md; check C-SRV-17.
@@ -416,7 +416,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` so it 
 - **J-SRV-18 find out which lock, pid or port is blocking me and what to do**
   - What it does: find out which lock, pid or port is blocking me and what to do
   - Kind: new (server). Status: missing today. Action class: report.
-  - Serves: know why a start failed and what to do - measure share of injected failures whose error names the cause class (target 100%).
+  - Serves: know why a start failed and what to do - measure blocked-resource classes named correctly across 4 injected cases (target 100%).
   - Acceptance: the report names the blocking resource (stale postmaster.pid, live postmaster, port in use, socket in use) and the exact safe action
   - Edge: distinguishes a stale pid from a live one by probing the process, and a port from a socket, with a decision per case (distinct from J-SRV-12 - 18 explains why a start failed, 12 why a query waits)
   - Technical: benchmark pg_ctl (src-pg-ctl.md); SOTA src-pg-ctl.md; check C-SRV-18.
@@ -434,7 +434,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` so it 
 - **J-SRV-20 recover from a half-initialised data directory instead of a confusing failure**
   - What it does: recover from a half-initialised data directory instead of a confusing failure
   - Kind: new (server). Status: missing today. Action class: act.
-  - Serves: minimise the chance of corrupting a data directory - measure failed starts that leave a corrupt data directory (must be 0).
+  - Serves: minimise the chance of corrupting a data directory - measure partial-init cases recovered with the action named (target 100%).
   - Acceptance: the next start detects the partial init (no PG_VERSION or a lock without server) and either completes or re-inits, saying which
   - Edge: a completeness test for a cluster directory before trusting it, with an explicit, logged re-init instead of silent deletion (distinct from J-SRV-24 - 20 recovers a half-initialised directory, 24 reports crash recovery)
   - Technical: benchmark pg_ctl (src-pg-ctl.md); SOTA src-paper-crashconsistency.md; check C-SRV-20.
@@ -443,7 +443,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` so it 
 - **J-SRV-21 restart a server exactly as it was last started**
   - What it does: restart a server exactly as it was last started
   - Kind: new (server). Status: missing today. Action class: act.
-  - Serves: minimise time to a ready server - measure seconds from import to a connectable URI (p50/p95).
+  - Serves: minimise time to a ready server - measure replayed start equal to the previous command line (target 100%).
   - Acceptance: the start command, options and data dir are read back from the cluster and replayed, or a refusal explains why they are stale
   - Edge: reads postmaster.opts and validates it against the live cluster before replaying, instead of trusting it blindly (distinct from J-SRV-15 - 21 replays the last start, 15 verifies a backup chain)
   - Technical: benchmark pg_ctl (src-pg-ctl.md); SOTA src-pg-ctl.md; check C-SRV-21.
@@ -452,7 +452,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` so it 
 - **J-SRV-22 cap how many connections the server accepts and get a clear error past the cap**
   - What it does: cap how many connections the server accepts and get a clear error past the cap
   - Kind: new (server). Status: missing today. Action class: act.
-  - Serves: keep running without a babysitter - measure restarts after a killed postmaster; uptime.
+  - Serves: keep running without a babysitter - measure connections refused past the cap with a named error; admin connection still succeeds (target 1).
   - Acceptance: past a configured cap, new connections fail with a named error and the current count, while existing work continues
   - Edge: reserves a slot for the wrapper's own administration connection, which a plain server connection limit cannot (distinct from J-SRV-17 - 22 caps connections, 17 moves between versions)
   - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-monitoring-stats.md); SOTA src-pg-runtime-config.md; check C-SRV-22.
@@ -470,7 +470,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` so it 
 - **J-SRV-24 know the server recovered safely before I trust it again**
   - What it does: know the server recovered safely before I trust it again
   - Kind: new (server). Status: missing today. Action class: report.
-  - Serves: minimise the chance of corrupting a data directory - measure failed starts that leave a corrupt data directory (must be 0).
+  - Serves: minimise the chance of corrupting a data directory - measure crash cases with recovery reported and the checkpoint named (target 3 of 3).
   - Acceptance: the server starts, recovery is reported (whether it ran, the last checkpoint, the outcome), and a query answers
   - Edge: a recovery verdict read from the log and the server state, not a raw log dump (distinct from J-SRV-20 - 24 reports recovery after a crash, 20 repairs a partial init)
   - Technical: benchmark pg_ctl (src-pg-ctl.md); SOTA src-pg-ctl.md; check C-SRV-24.
@@ -479,7 +479,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` so it 
 - **J-SRV-25 keep the server log from filling the disk, without losing the window I need for diagnosis**
   - What it does: keep the server log from filling the disk, without losing the window I need for diagnosis
   - Kind: new (server). Status: missing today. Action class: recommend.
-  - Serves: know the disk budget before it fills - measure days of log retained; disk used by log segments.
+  - Serves: know the disk budget before it fills - measure days of log retained; segments pruned (measured).
   - Acceptance: rotation and retention are configured, old segments are pruned, and the last N days are readable
   - Edge: a retention policy enforced by the wrapper, with the readable window stated (distinct from J-DAT-16 - 25 bounds the log's disk use, 16 ranks what the log says)
   - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-logging.md); SOTA src-pg-logging.md; check C-SRV-25.
@@ -488,7 +488,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` so it 
 - **J-SRV-26 open a database read-only so nothing I type can change it**
   - What it does: open a database read-only so nothing I type can change it
   - Kind: new (server). Status: missing today. Action class: act.
-  - Serves: configure access safely - measure hba/role matrix passes; no trust rule reachable off-loopback.
+  - Serves: configure access safely - measure writes rejected (target 100%); selects succeeding (target 100%).
   - Acceptance: the session rejects writes with the server's own error, while selects work
   - Edge: the mode is enforced at start (default_transaction_read_only) and reported by the server, not a client-side convention (distinct from J-SRV-08 - 26 enforces read-only exploration, 08 audits authentication)
   - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-config-setting.md); SOTA src-pg-config-setting.md; check C-SRV-26.
@@ -506,7 +506,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` so it 
 - **J-SRV-28 get a connection string that is correct for my driver, not just for psql**
   - What it does: get a connection string that is correct for my driver, not just for psql
   - Kind: new (server). Status: missing today. Action class: report.
-  - Serves: minimise time to a ready server - measure seconds from import to a connectable URI (p50/p95).
+  - Serves: minimise time to a ready server - measure driver forms exercised by the real driver (target 5 of 5).
   - Acceptance: the DSN/URI for each supported driver form is produced and actually used by that driver in a test
   - Edge: every generated form is exercised by the real driver, not only by a string comparison (distinct from J-SRV-16 - 28 builds driver-correct connection strings, 16 isolates the socket those strings reach)
   - Technical: benchmark SQLAlchemy (src-sqlalchemy-engine.md); SOTA src-sqlalchemy-engine.md; check C-SRV-28.
@@ -515,7 +515,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` so it 
 - **J-SRV-29 start the server when the default runtime directory is not writable**
   - What it does: start the server when the default runtime directory is not writable
   - Kind: improve (server). Status: exists today (documented, not yet checked). Action class: act.
-  - Serves: minimise time to a ready server - measure seconds from import to a connectable URI (p50/p95).
+  - Serves: minimise time to a ready server - measure unprivileged starts when the default runtime dir is unwritable (target 1); directory reason reported (target 1).
   - Acceptance: a private runtime dir is chosen (or XDG_RUNTIME_DIR honoured), the server starts, and the reason for the directory choice is reported
   - Edge: the directory choice is reported, and a read-only default degrades to a temp dir instead of failing (distinct from J-SRV-03 - 03 explains a failure after it happens, 29 prevents the runtime-dir failure)
   - Technical: benchmark pgserver (src-issues-pgserver.md); SOTA src-issues-pgserver.md; check C-SRV-29.
@@ -524,7 +524,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` so it 
 - **J-SRV-30 choose the port, or let one be chosen, without collisions**
   - What it does: choose the port, or let one be chosen, without collisions
   - Kind: improve (server). Status: exists today (documented, not yet checked). Action class: act.
-  - Serves: minimise time to a ready server - measure seconds from import to a connectable URI (p50/p95).
+  - Serves: minimise time to a ready server - measure port collisions (target 0); URI port equals the chosen port.
   - Acceptance: a free port is chosen (or the requested one used), reported in the URI, and a collision is explained
   - Edge: the collision explanation names the process holding the port, not just "address in use"
   - Technical: benchmark pgserver (src-issues-pgserver.md); SOTA n/a; check C-SRV-30.
@@ -533,7 +533,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` so it 
 - **J-SRV-31 know before initdb whether this machine can run the server**
   - What it does: know before initdb whether this machine can run the server
   - Kind: new (server). Status: missing today. Action class: report.
-  - Serves: minimise time to a ready server - measure seconds from import to a connectable URI (p50/p95).
+  - Serves: minimise time to a ready server - measure preflight items checked (target 5); failing items named (target 100%).
   - Acceptance: one report covers permissions, disk space, shared memory, port and executable bit, and names each failing item
   - Edge: one aggregated preflight instead of a fail-fast sequence, so a fix cycle is one round (distinct from J-SRV-03 - 31 checks the environment before initdb, 03 explains a failure after it)
   - Technical: benchmark pg_ctl (src-pg-ctl.md); SOTA src-pg-ctl.md; check C-SRV-31.
@@ -542,7 +542,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` so it 
 - **J-SRV-32 be sure no password appears in an error message or log line**
   - What it does: be sure no password appears in an error message or log line
   - Kind: new (server). Status: missing today. Action class: report.
-  - Serves: configure access safely - measure hba/role matrix passes; no trust rule reachable off-loopback.
+  - Serves: configure access safely - measure credential-shaped strings in error and log for a hostile password (target 0).
   - Acceptance: a scan of the error and the server log finds no credential-shaped value, including the DSN
   - Edge: a test with a hostile password that asserts its absence everywhere it could surface (distinct from J-SRV-08 - 32 keeps secrets out of output, 08 audits who may connect)
   - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-ctl.md); SOTA src-pg-auth-password.md; check C-SRV-32.
@@ -551,7 +551,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` so it 
 - **J-SRV-33 run on the Python versions my app supports**
   - What it does: run on the Python versions my app supports
   - Kind: improve (server). Status: exists today (documented, not yet checked). Action class: report.
-  - Serves: minimise time to a ready server - measure seconds from import to a connectable URI (p50/p95).
+  - Serves: minimise time to a ready server - measure suite pass rate on the newest supported Python (target 100%).
   - Acceptance: the suite passes on the newest supported Python, and requires-python states the range honestly
   - Edge: the CI matrix covers the newest Python, and pyproject's range matches what is tested
   - Technical: benchmark pgserver (src-issues-pgserver.md); SOTA n/a; check C-SRV-33.
@@ -560,7 +560,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` so it 
 - **J-SRV-34 start the server on my platform, or get a clear unsupported-platform error**
   - What it does: start the server on my platform, or get a clear unsupported-platform error
   - Kind: improve (server). Status: exists today (documented, not yet checked). Action class: report.
-  - Serves: know why a start failed and what to do - measure share of injected failures whose error names the cause class (target 100%).
+  - Serves: know why a start failed and what to do - measure platforms classified start or unsupported with the triple named (target 100%).
   - Acceptance: either the server starts, or the error names the platform triple and the supported ones
   - Edge: the platform is checked before initdb, so the error is a platform statement, not a raw command dump
   - Technical: benchmark pgserver (src-issues-pgserver.md); SOTA n/a; check C-SRV-34.
@@ -569,7 +569,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` so it 
 - **J-SRV-35 get a working server on Windows, or a clear statement that it is unsupported**
   - What it does: get a working server on Windows, or a clear statement that it is unsupported
   - Kind: improve (server). Status: exists today (documented, not yet checked). Action class: report.
-  - Serves: know why a start failed and what to do - measure share of injected failures whose error names the cause class (target 100%).
+  - Serves: know why a start failed and what to do - measure Windows smoke: server starts and a query answers, or an explicit unsupported statement.
   - Acceptance: the wheel starts a server and runs a query, or the error names the platform and what is supported
   - Edge: the platform support is asserted by a smoke test on the wheel, not by a classifier entry
   - Technical: benchmark pgserver (src-issues-pgserver.md); SOTA n/a; check C-SRV-35.
@@ -578,7 +578,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` so it 
 - **J-SRV-36 get UTF-8 for a new database by default instead of the platform encoding**
   - What it does: get UTF-8 for a new database by default instead of the platform encoding
   - Kind: improve (server). Status: exists today (documented, not yet checked). Action class: act.
-  - Serves: get correct rows and types back - measure type-fidelity checks passing; named errors for unsupported types.
+  - Serves: get correct rows and types back - measure new databases created UTF-8 by default (target 100%); non-ASCII round-trip passes.
   - Acceptance: a new database is UTF-8 unless the caller asks otherwise, and the choice is reported
   - Edge: the encoding is explicit in the create call and tested with non-ASCII data
   - Technical: benchmark pgserver (src-issues-pgserver.md); SOTA n/a; check C-SRV-36.
