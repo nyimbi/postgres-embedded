@@ -1744,6 +1744,11 @@ architecture:
       - {from: postgres_server.py, to: server_versions.py, content: per-cluster version detection, multi-version starts}
       - {from: postgres_server.py, to: server_faults.py, content: fault injection}
     acceptance: each move is behaviour-preserving; the gate output and the full test suite are identical before and after; one module per commit; postgres_server.py ends at lifecycle only and below 800 lines
+  action_policy:
+    act: "reversible and local: start or stop the server, run SQL, create or drop a scratch database the wrapper made, enable an extension in a scratch database"
+    recommend_then_confirm: "irreversible or touching user data: restore, major upgrade, drop a replication slot, prune backups, delete a data directory, move pgdata. These require an explicit confirmation argument (default false) and are refused without it"
+    report_only: "diagnosis that changes nothing: forensics, audits, plans, health, budgets"
+    audit: "every mutation returns and logs a record (command, actor process and OS user, outcome, before/after summary); destructive actions are logged before and after; nothing is deleted that the wrapper did not create without confirmation"
   rules:
     - the facade re-exports; it holds no logic
     - feature modules may import the runtime and the kernel, never the facade
