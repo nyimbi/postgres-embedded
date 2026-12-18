@@ -156,8 +156,7 @@ sources:
   - embedded-postgres forked pgserver to track current PostgreSQL
   - embedded-postgres ships contrib modules alongside pgvector
   - embedded-postgres is built without OpenSSL for localhost or socket use
-  cited_by:
-  - J-SRV-01
+  cited_by: []
 - id: src-faker
   title: Faker README
   publisher: Faker project
@@ -369,7 +368,8 @@ sources:
   - pgserver users report start failures on macOS 14 and unprivileged RHEL 9, missing Python 3.13 support,
     port choice, and a vector extension that does not create
   - a pgserver user values not needing sudo
-  cited_by: []
+  cited_by:
+  - J-SRV-29
 - id: src-mcp-spec
   title: Model Context Protocol specification 2025-06-18
   publisher: Model Context Protocol project
@@ -1005,7 +1005,6 @@ sources:
     failure that clients must retry.
   cited_by:
   - J-DAT-11
-  - J-DAT-24
   - J-TST-05
   - J-TST-33
 - id: src-pg-trgm
@@ -1187,6 +1186,7 @@ sources:
   - pgserver handles root-less, container and Colab process management
   cited_by:
   - J-EXT-01
+  - J-SRV-01
   - J-SRV-02
   - J-TST-03
 - id: src-pgtap
@@ -1499,6 +1499,7 @@ sources:
   - Chaos Toolkit runs chaos experiments described as declarative JSON/YAML with probes and steady-state
     checks.
   cited_by:
+  - J-SRV-04
   - J-SRV-24
 - id: src-tool-patroni
   title: Patroni README
@@ -1679,6 +1680,12 @@ sources:
     cursors.
   cited_by:
   - J-DAT-01
+  - J-DAT-05
+  - J-DAT-06
+  - J-DAT-11
+  - J-DAT-12
+  - J-DAT-24
+  - J-TST-33
 - id: src-tool-pytest-leaks
   title: pytest-leaks README
   publisher: the project's maintainers
@@ -1735,8 +1742,7 @@ sources:
   claims:
   - Toxiproxy simulates network conditions and failures (latency, errors, timeouts) between an app and
     its dependencies.
-  cited_by:
-  - J-SRV-04
+  cited_by: []
 - id: src-vec-pgvector
   title: pgvector README
   publisher: pgvector project

@@ -72,6 +72,17 @@ See `catalog.md` A1-A4: no-Docker value, extension breadth as differentiator, op
 tester as the same buyer, and pip-only distribution. Each has a test in the table and a
 consequence if wrong. None is settled by this run's evidence alone.
 
+## How this aim follows the owner's judgement file
+
+The judgement file's lessons were read before aiming. Four bear on this target, and none was departed from:
+
+- **Lesson 1 (quota padding surfaces).** Three domains carry exactly 20 new jobs, so every one is checked for distinctness (a `distinct from` clause naming its nearest sibling) and the reviewers named duplicates that were merged, not split further.
+- **Lesson 2 (template fields are defects).** Every job's done-state, edge, benchmark and method is written per job; no family template fills them.
+- **Lesson 4 (benchmarks must show doing/not-doing in the extract).** Each benchmark names a product or the concrete incumbent, and its claim is checked against the archived extract.
+- **Lesson 5 (the SOTA source must contain the method).** Methods were re-pointed to the pages that document them, or reworded to the source's own vocabulary with the composed part labelled as this run's design.
+
+Where the evidence later contradicts one of these, the departure will be recorded here with its reason.
+
 ## What this run will not do
 
 Documented in `catalog.md` Non-goals: TLS build, musllinux, split wheels, a web UI or hosted

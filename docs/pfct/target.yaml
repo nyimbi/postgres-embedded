@@ -35,9 +35,9 @@ jobs:
     trigger: the application needs a database
     done: a server is running, ready, and its URI is returned; stopping it leaves no process behind
     benchmark:
-      product: embedded-postgres (the target's ancestor)
-      does: ships PostgreSQL 18.6 in a wheel with a get_server() lifecycle layer
-      source: docs/research/sources/src-embedded-postgres-pypi.md
+      product: pgserver
+      does: ships Postgres in a wheel with a get_server lifecycle
+      source: docs/research/sources/src-pgserver-pypi.md
     edge: the 57-extension set, backup/PITR/upgrade/supervision beyond the ancestor, and a measured readiness contract instead of a documented one
     checks: [C-SRV-01]
   - id: J-SRV-02
@@ -81,9 +81,9 @@ jobs:
     trigger: the app must be tested against database crashes
     done: the server dies at the chosen point (start, mid-query, checkpoint), the app sees the documented error, and recovery succeeds
     benchmark:
-      product: Toxiproxy
-      does: injects network latency, errors and timeouts between an app and its dependencies
-      source: docs/research/sources/src-tool-toxiproxy.md
+      product: Chaos Toolkit
+      does: runs declarative chaos experiments with steady-state probes
+      source: docs/research/sources/src-tool-chaostoolkit.md
     edge: named injection points tied to the lifecycle (not random kills), a steady-state assertion around each, and a recorded recovery verdict (distinct from J-SRV-25 - 04 injects a failure on purpose, 25 reconstructs one after the fact)
     sota:
       method: chaos experiments defined as steady-state hypotheses, with real-world-style events prioritized by impact or frequency, run against measurable output rather than internal attributes
@@ -194,9 +194,9 @@ jobs:
     trigger: a text column must match regardless of case
     done: a nondeterministic collation exists in the database and a query using it matches across case
     benchmark:
-      product: psycopg 3
-      does: provides cursors and a connection API for PostgreSQL, without the wrapper's helpers
-      source: docs/research/sources/src-tool-psycopg.md
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: exposes nondeterministic collations only through SQL the user writes
+      source: docs/research/sources/src-pg-collation.md
     edge: a managed nondeterministic collation with the equality semantics stated, so a user knows when 'a' = 'A' (distinct from J-SRV-09 - 10 enables case-insensitive matching, 09 detects when collation changes break indexes)
     sota:
       method: a nondeterministic collation (ICU, deterministic = false) gives case/accent-insensitive comparison at the collation layer
@@ -318,7 +318,7 @@ jobs:
   - id: J-SRV-19
     domain: server
     kind: improve
-    outcome: minimise time to a ready server
+    outcome: keep running without a babysitter
     action: recommend
     provisional: [A3]
     who: operator changing settings
@@ -499,6 +499,19 @@ jobs:
       method: SQLAlchemy engines are created from a database URL, and the URL grammar differs by driver; generating and testing each form is this run's design
       source: docs/research/sources/src-sqlalchemy-engine.md
     checks: [C-SRV-28]
+  - id: J-SRV-29
+    domain: server
+    kind: improve
+    who: developer without root on a shared machine
+    job: start the server when the default runtime directory is not writable
+    trigger: an unprivileged user on a locked-down host
+    done: a private runtime dir is chosen (or XDG_RUNTIME_DIR honoured), the server starts, and the reason for the directory choice is reported
+    benchmark:
+      product: pgserver
+      does: failed with PermissionError on a root-owned runtime dir for unprivileged users (issue #5)
+      source: docs/research/sources/src-issues-pgserver.md
+    edge: the directory choice is reported, and a read-only default degrades to a temp dir instead of failing
+    checks: [C-SRV-29]
   # -------------------------------------------------------------------- data
   - id: J-DAT-01
     domain: data
@@ -694,7 +707,7 @@ jobs:
   - id: J-DAT-12
     domain: data
     kind: new
-    outcome: get correct rows and types back
+    outcome: run tests in parallel safely
     action: act
     who: developer coordinating two processes
     job: take a named lock that my database releases for me
@@ -914,7 +927,7 @@ jobs:
   - id: J-DAT-24
     domain: data
     kind: new
-    outcome: get correct rows and types back
+    outcome: test my app against database failures
     action: act
     who: developer using a savepoint-heavy workflow
     job: nest transactions safely
@@ -1489,7 +1502,7 @@ jobs:
     domain: testing
     kind: new
     outcome: ship an app carrying its database
-    action: report
+    action: act
     who: maintainer of the wheel
     job: prove the built wheel works after install, not just the source checkout
     trigger: cibuildwheel builds a wheel
@@ -1801,7 +1814,7 @@ jobs:
     domain: testing
     kind: new
     outcome: use PostgreSQL in pytest with no setup
-    action: report
+    action: act
     who: developer needing realistic data
     job: seed a database with plausible, referentially valid data
     trigger: a demo or a test needs volume
@@ -1818,7 +1831,7 @@ jobs:
   - id: J-TST-33
     domain: testing
     kind: new
-    outcome: get correct rows and types back
+    outcome: test my app against database failures
     action: act
     who: developer testing concurrency
     job: reproduce a race between two connections deterministically
@@ -1860,8 +1873,8 @@ jobs:
     trigger: the install or disk changes
     done: the cluster runs from the new path with identical content, or a refusal names the stored path it cannot rewrite
     benchmark:
-      product: PostgreSQL's own tools (no tool exists for this)
-      does: nothing; the operator moves files and fixes postgresql.auto.conf and tablespace links by hand
+      product: rsync and a text editor
+      does: copy the directory and fix paths by hand
       source: docs/research/sources/src-pg-ctl.md
     edge: a pre-move inventory of stored absolute paths and a checked move with a content comparison
     checks: [C-DAT-31]
@@ -1869,7 +1882,7 @@ jobs:
     domain: testing
     kind: new
     outcome: use PostgreSQL in pytest with no setup
-    action: report
+    action: recommend
     who: maintainer of the wheel
     job: prove an upgrade from the previous wheel keeps a user's data and tests green
     trigger: a new wheel is released
@@ -1934,7 +1947,7 @@ jobs:
       product: pg_restore
       does: restores an archive with -j and selection flags
       source: docs/research/sources/src-pg-restore.md
-    edge: the wrapper verifies the restored counts against the archive instead of trusting the exit code
+    edge: the wrapper verifies the restored counts against the archive instead of trusting the exit code (distinct from J-TST-21 - 37 loads a realistic dump for tests, 21 loads a big fixture in parallel into a template)
     sota:
       method: pg_restore restores a custom archive into the target database; -j parallelizes and -L selects
       source: docs/research/sources/src-pg-restore.md
@@ -1942,7 +1955,7 @@ jobs:
   - id: J-TST-38
     domain: testing
     kind: new
-    outcome: keep performance from regressing
+    outcome: know the disk budget before it fills
     action: act
     who: developer tuning a busy test
     job: notice a test that generates far more WAL than it should
@@ -1952,7 +1965,7 @@ jobs:
       product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
       does: the server exposes its WAL size and checkpoint settings, which the user must query and compare by hand
       source: docs/research/sources/src-pg-wal-config.md
-    edge: a per-test WAL budget attributed to the test, not a global server counter
+    edge: a per-test WAL budget attributed to the test, not a global server counter (distinct from J-SRV-06 - 38 budgets WAL per test, 6 predicts WAL growth for the server's disk)
     sota:
       method: pg_current_wal_lsn before and after gives the bytes written; max_wal_size bounds what can accumulate between checkpoints
       source: docs/research/sources/src-pg-wal-config.md
@@ -1993,6 +2006,18 @@ architecture:
     recommend_then_confirm: "irreversible or touching user data: restore, major upgrade, drop a replication slot, prune backups, delete a data directory, move pgdata. These require an explicit confirmation argument (default false) and are refused without it"
     report_only: "diagnosis that changes nothing: forensics, audits, plans, health, budgets"
     audit: "every mutation returns and logs a record (command, actor process and OS user, outcome, before/after summary); destructive actions are logged before and after; nothing is deleted that the wrapper did not create without confirmation"
+  line_budget:
+    postgres_server.py: 800
+    server_backup.py: 600
+    server_diagnostics.py: 500
+    server_config.py: 300
+    server_auth.py: 300
+    server_disk.py: 200
+    server_locale.py: 200
+    server_metrics.py: 250
+    server_versions.py: 250
+    server_faults.py: 200
+    rule: "a module over its budget is split before the next capability lands in it"
   rules:
     - the facade re-exports; it holds no logic
     - feature modules may import the runtime and the kernel, never the facade
