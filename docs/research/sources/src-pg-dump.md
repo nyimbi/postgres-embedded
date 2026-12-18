@@ -12,6 +12,13 @@
 - locator: "method-supporting line selected from the stored markdown"
 - locator: "method-supporting line selected from the stored markdown"
 - locator: "method-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "method-supporting line selected from the stored markdown"
+- locator: "method-supporting line selected from the stored markdown"
 
 ## Passage 1
 - locator: "selected from the stored markdown"
@@ -39,14 +46,34 @@
 > is used, pg_dump emits commands to disable triggers on user tables before inserting the data, and then commands to re-enable them after the data has been inserted. If the restore is stopped in the middle, the system catalogs might be left in the wrong state.
 
 ## Passage 6
-- locator: "method-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > option, so that restoring the subscription does not make remote connections for creating a replication slot or for initial table copy. That way, the dump can be restored without requiring network access to the remote servers. It is then up to the user to reactivate the subscriptions in a suitable way. If the involved hosts have changed, the connection information might have to be changed. It might also be appropriate to truncate the target tables before initiating a new full table copy. If users intend to copy initial data during refresh they must create the slot with `two_phase = false`
 
 ## Passage 7
-- locator: "method-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > Output a directory-format archive suitable for input into pg_restore. This will create a directory with one file for each table and large object being dumped, plus a so-called Table of Contents file describing the dumped objects in a machine-readable format that pg_restore can read. A directory format archive can be manipulated with standard Unix tools; for example, files in an uncompressed archive can be compressed with the gzip, lz4, or zstd tools. This format is compressed by default using `gzip`
+
+## Passage 8
+- locator: "method-supporting line selected from the stored markdown"
+
+> are specified, pg_dump makes no attempt to dump any other database objects that the selected object(s) might depend upon. Therefore, there is no guarantee that the results of a dump so generated can be successfully restored by themselves into a clean database. For example, if a table whose definition includes a foreign key is specified to be restored, the table referenced by the foreign key is not automatically restored.
+
+## Passage 9
+- locator: "method-supporting line selected from the stored markdown"
+
+> -format archive suitable for input into pg_restore. The tar format is compatible with the directory format: extracting a tar-format archive produces a valid directory-format archive. However, the tar format does not support compression. Also, when using tar format the relative order of table data items cannot be changed during restore.
+
+## Passage 10
+- locator: "method-supporting line selected from the stored markdown"
+
+> Restoring a dump causes the destination to execute arbitrary code of the source superusers' choice. Partial dumps and partial restores do not limit that. If the source superusers are not trusted, the dumped SQL statements must be inspected before restoring. Non-plain-text dumps can be inspected by using pg_restore's `--file`
+
+## Passage 11
+- locator: "method-supporting line selected from the stored markdown"
+
+> The alternative archive file formats must be used with pg_restore to rebuild the database. They allow pg_restore to be selective about what is restored, or even to reorder the items prior to being restored. The archive file formats are designed to be portable across architectures.
 
 ## Claim
 

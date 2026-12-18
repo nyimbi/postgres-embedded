@@ -7,6 +7,9 @@
 - conversion: trafilatura 2.0 (markdown)
 - locator: "keyword 'test database' selected from the stored markdown (passage 1)"
 - locator: "keyword 'test database' selected from the stored markdown (passage 2)"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "method-supporting line selected from the stored markdown"
 
 ## Passage 1
 - locator: "selected from the stored markdown"
@@ -19,9 +22,14 @@
 > Note that the return code for the test-runner script is 1 for any number of failed tests (whether the failure was caused by an error, a failed assertion, or an unexpected success). If all the tests pass, the return code is 0. This feature is useful if you’re using the test-runner script in a shell script and need to test for success or failure at that level.
 
 ## Passage 3
-- locator: "method-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > Tests that require a database (namely, model tests) will not use your “real” (production) database. Separate, blank databases are created for the tests.
+
+## Passage 4
+- locator: "method-supporting line selected from the stored markdown"
+
+> Regardless of whether the tests pass or fail, the test databases are destroyed when all the tests have been executed.
 
 ## Claim
 

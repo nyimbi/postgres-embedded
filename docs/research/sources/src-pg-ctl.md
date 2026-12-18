@@ -12,6 +12,13 @@
 - locator: "method-supporting line selected from the stored markdown"
 - locator: "method-supporting line selected from the stored markdown"
 - locator: "method-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "method-supporting line selected from the stored markdown"
+- locator: "method-supporting line selected from the stored markdown"
 
 ## Passage 1
 - locator: "selected from the stored markdown"
@@ -39,14 +46,34 @@
 > on Windows). On Unix-like systems, by default, the server's standard output and standard error are sent to pg_ctl's standard output (not standard error). The standard output of pg_ctl should then be redirected to a file or piped to another process such as a log rotating program like rotatelogs; otherwise `postgres`
 
 ## Passage 6
-- locator: "method-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > . Note that this only controls messages sent from pg_ctl itself; once started, the server will use the event source specified by its event_source parameter. Should the server fail very early in startup, before that parameter has been set, it might also log using the default event source name `PostgreSQL`
 
 ## Passage 7
-- locator: "method-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > repeatedly checks the server's PID file, sleeping for a short amount of time between checks. Startup is considered complete when the PID file indicates that the server is ready to accept connections. Shutdown is considered complete when the server removes the PID file. `pg_ctl`
+
+## Passage 8
+- locator: "method-supporting line selected from the stored markdown"
+
+> pg_ctl examines this file in the data directory to determine whether the server is currently running.
+
+## Passage 9
+- locator: "method-supporting line selected from the stored markdown"
+
+> might fail unless pg_ctl is executed in the same current directory as it was during server start.
+
+## Passage 10
+- locator: "method-supporting line selected from the stored markdown"
+
+> Attempt to allow server crashes to produce core files, on platforms where this is possible, by lifting any soft resource limit placed on core files. This is useful in debugging or diagnosing problems by allowing a stack trace to be obtained from a failed server process.
+
+## Passage 11
+- locator: "method-supporting line selected from the stored markdown"
+
+> will write its output to the controlling terminal (from the background) and will not leave the shell's process group. On Windows, by default the server's standard output and standard error are sent to the terminal. These default behaviors can be changed by using `-l`
 
 ## Claim
 

@@ -313,7 +313,7 @@ jobs:
       source: docs/research/sources/src-pg-ctl.md
     edge: a completeness test for a cluster directory before trusting it, with an explicit, logged re-init instead of silent deletion
     sota:
-      method: a cluster is identified by PG_VERSION and a valid catalog; presence of the directory alone is not evidence
+      method: pg_ctl is the documented utility that initializes, starts, stops, restarts and shows the status of a cluster; the PG_VERSION completeness test is this run's design
       source: docs/research/sources/src-pg-ctl.md
     checks: [C-SRV-20]
   - id: J-SRV-21
@@ -345,7 +345,7 @@ jobs:
       source: docs/research/sources/src-pg-monitoring-stats.md
     edge: reserves a slot for the wrapper's own administration connection, which a plain max_connections cannot
     sota:
-      method: max_connections bounds backends, and pg_stat_activity counts what is live; a reserved superuser slot is PostgreSQL's own superuser_reserved_connections idea
+      method: pg_stat_activity reports the live backends; the connection cap builds on PostgreSQL's max_connections concept, and the reserved admin slot is this run's design
       source: docs/research/sources/src-pg-monitoring-stats.md
     checks: [C-SRV-22]
   - id: J-SRV-23
@@ -361,7 +361,7 @@ jobs:
       source: docs/research/sources/src-pg-ctl.md
     edge: a detached mode with a stop command and a status file, not an in-process loop
     sota:
-      method: pg_ctl starts the server detached from the caller; a supervisor must be its own process to outlive the parent
+      method: pg_ctl starts and stops the server as a background process; running the supervisor as its own detached process is this run's design
       source: docs/research/sources/src-pg-ctl.md
     checks: [C-SRV-23]
 
@@ -410,7 +410,7 @@ jobs:
       source: docs/research/sources/src-pg-config-setting.md
     edge: the mode is enforced at start (default_transaction_read_only) and reported by the server, not a client-side convention
     sota:
-      method: default_transaction_read_only = on makes every new transaction read-only, settable per session or server-wide
+      method: read-only enforcement uses the server's own settings interface, a SET at session or server scope plus SHOW to read the effective value (the specific setting is this run's choice)
       source: docs/research/sources/src-pg-config-setting.md
     checks: [C-SRV-26]
 
@@ -673,7 +673,7 @@ jobs:
       source: docs/research/sources/src-pg-logical-decoding.md
     edge: names the slot responsible for retained WAL before the disk fills, with the safe-drop confirmation
     sota:
-      method: pg_replication_slots with active, confirmed_flush_lsn and restart_lsn give the retained WAL per slot
+      method: replication slots retain WAL until a consumer advances; accounting the retained bytes per slot from the server's slot view is this run's design
       source: docs/research/sources/src-pg-logical-decoding.md
     checks: [C-DAT-17]
   - id: J-DAT-18
@@ -705,7 +705,7 @@ jobs:
       source: docs/research/sources/src-pg-dump.md
     edge: a full comparison (count plus per-table checksum) that names every differing table, not a spot check
     sota:
-      method: compare row counts and a deterministic table checksum (md5/aggregate over ordered rows) between source and target after a dump/restore
+      method: compare row counts between source and target after a dump/restore; a deterministic per-table checksum is this run's design
       source: docs/research/sources/src-pg-dump.md
     checks: [C-DAT-19]
   - id: J-DAT-20
@@ -721,7 +721,7 @@ jobs:
       source: docs/research/sources/src-pg-copy.md
     edge: inference limited to a closed type set with a preview and a refusal to coerce ambiguous columns silently
     sota:
-      method: COPY ... CSV with a header, preceded by a sampled type inference over the file
+      method: COPY ... CSV with a header loads the file; inferring the column types from a sample is this run's design
       source: docs/research/sources/src-pg-copy.md
     checks: [C-DAT-20]
   - id: J-DAT-21
@@ -769,7 +769,7 @@ jobs:
       source: docs/research/sources/src-pg-copy.md
     edge: NULL versus empty-string kept distinct in the output, which a naive CSV export loses
     sota:
-      method: COPY ... TO with CSV format and an explicit NULL marker
+      method: COPY ... TO with CSV format; distinguishing NULL from empty string by an explicit marker is this run's design
       source: docs/research/sources/src-pg-copy.md
     checks: [C-DAT-23]
   - id: J-DAT-24
@@ -941,7 +941,7 @@ jobs:
       source: docs/research/sources/src-vec-pgvector.md
     edge: the fusion rule is explicit (RRF vs weighted) and the weights are derived from measured contribution
     sota:
-      method: reciprocal-rank fusion of the two ranked lists, with weights evaluated on a labelled query set
+      method: the two ranked lists are fused; the reciprocal-rank rule and its weight evaluation are this run's design
       source: docs/research/sources/src-vec-pgvector.md
     checks: [C-EXT-10]
   - id: J-EXT-11
@@ -957,7 +957,7 @@ jobs:
       source: docs/research/sources/src-geo-postgis.md
     edge: checks index usage in the actual plan, not only its existence
     sota:
-      method: a GiST index over geometry with the operator class matching the operator used (&&, ST_DWithin)
+      method: PostGIS provides spatial indexes and functions over geometry; matching the index operator class to the operator used is this run's design
       source: docs/research/sources/src-geo-postgis.md
     checks: [C-EXT-11]
   - id: J-EXT-12
@@ -973,7 +973,7 @@ jobs:
       source: docs/research/sources/src-geo-postgis.md
     edge: a full-table audit with per-row reasons and an explicit repair list, not an auto-fix
     sota:
-      method: ST_IsValid with ST_IsValidReason (the repair via ST_MakeValid is documented separately and is this run's composition)
+      method: ST_IsValid tests the geometry and ST_IsValidReason explains it; the repair step is this run's composition
       source: docs/research/sources/src-geo-stisvalid.md
     checks: [C-EXT-12]
   - id: J-EXT-13
@@ -989,7 +989,7 @@ jobs:
       source: docs/research/sources/src-geo-postgis.md
     edge: a check that flags degree-based distance on a geographic CRS and suggests the right operator
     sota:
-      method: geography type or ST_Transform to a projected CRS for metric distances over geometry
+      method: PostGIS offers geography and geometry types with their distance functions; choosing the metric-correct one is this run's design
       source: docs/research/sources/src-geo-postgis.md
     checks: [C-EXT-13]
   - id: J-EXT-14
@@ -1134,7 +1134,7 @@ jobs:
       source: docs/research/sources/src-pg-createextension.md
     edge: the report is generated from the shipped script files, so it describes this wheel exactly, not a generic upstream
     sota:
-      method: an extension's update path is the set of name--old--new.sql scripts present; ALTER EXTENSION ... UPDATE TO needs a path through them
+      method: an extension's update scripts are the version-to-version SQL files; mapping which targets are reachable after pruning is this run's design
       source: docs/research/sources/src-pg-createextension.md
     checks: [C-EXT-23]
 
@@ -1178,7 +1178,7 @@ jobs:
       source: docs/research/sources/src-pytest-xdist.md
     edge: isolation derived from the worker id, with orphan cleanup after a worker dies
     sota:
-      method: xdist gives each worker an id and a separate process, so a per-worker resource keyed by that id is the documented isolation pattern
+      method: xdist runs tests in separate worker processes; keying a per-worker resource by the worker id is this run's design
       source: docs/research/sources/src-pytest-xdist.md
     checks: [C-TST-04]
   - id: J-TST-05
@@ -1210,7 +1210,7 @@ jobs:
       source: docs/research/sources/src-django-testing.md
     edge: the settings injection respects Django's own test-database creation (test_<name>) instead of bypassing it
     sota:
-      method: Django creates and destroys a test database from DATABASES; overriding the connection settings is the supported hook
+      method: Django's test runner creates and destroys the test database from the DATABASES settings; pointing those settings at the embedded server is this run's wiring
       source: docs/research/sources/src-django-testing.md
     checks: [C-TST-06]
   - id: J-TST-07
@@ -1290,7 +1290,7 @@ jobs:
       source: docs/research/sources/src-pg-logging.md
     edge: the statement that consumed the time, not only the test name
     sota:
-      method: log_min_duration_statement collects slow statements; pairing them with the test window names the culprit
+      method: log_min_duration_statement logs slow statements; pairing them with a test window is this run's design
       source: docs/research/sources/src-pg-logging.md
     checks: [C-TST-11]
   - id: J-TST-12
@@ -1338,7 +1338,7 @@ jobs:
       source: docs/research/sources/src-pytest-xdist.md
     edge: durations recorded from this suite, re-balanced on request, with the makespan reported before and after
     sota:
-      method: xdist distributes by scheduling, so a duration-weighted shard map is the input that balances workers
+      method: xdist distributes tests across worker processes; a duration-weighted shard map as its input is this run's design
       source: docs/research/sources/src-pytest-xdist.md
     checks: [C-TST-14]
   - id: J-TST-15
@@ -1354,7 +1354,7 @@ jobs:
       source: docs/research/sources/src-pytest-fixtures.md
     edge: the quarantine list carries evidence (attempts, failure texts) and expires
     sota:
-      method: a recorded rerun policy (pytest-rerunfailures) plus a fixture-scoped database reset (the reset is this run's composition)
+      method: pytest-rerunfailures reruns failing tests; a fixture-scoped reset between attempts is this run's composition
       source: docs/research/sources/src-pytest-rerunfailures.md
     checks: [C-TST-15]
   - id: J-TST-16
@@ -1370,7 +1370,7 @@ jobs:
       source: docs/research/sources/src-pytest-fixtures.md
     edge: deterministic normalization (ordered rows, stable types) so the snapshot diff is meaningful
     sota:
-      method: snapshot comparison with an explicit accept step (--snapshot-update); normalizing nondeterminism is this run's design
+      method: pytest-snapshot compares and accepts snapshots; normalizing nondeterminism is this run's design
       source: docs/research/sources/src-pytest-snapshot.md
     checks: [C-TST-16]
   - id: J-TST-17
@@ -1386,7 +1386,7 @@ jobs:
       source: docs/research/sources/src-pytest-fixtures.md
     edge: a static check at collection time, naming the unused fixture (dead code) as well as the broken one
     sota:
-      method: pytest resolves fixtures by name at collection; validating the graph needs the collected fixture definitions, not a run
+      method: pytest resolves fixtures by name at collection; validating the dependency graph from the collected definitions is this run's design
       source: docs/research/sources/src-pytest-fixtures.md
     checks: [C-TST-17]
   - id: J-TST-18
@@ -1580,7 +1580,7 @@ jobs:
       source: docs/research/sources/src-pgtap.md
     edge: the assertion runs in the same transaction as the behaviour, so it sees what the server sees
     sota:
-      method: pgTAP assertion functions emitting TAP
+      method: pgTAP provides assertion functions for testing inside PostgreSQL (emitting TAP is the library's contract)
       source: docs/research/sources/src-pgtap.md
     checks: [C-TST-27]
   - id: J-TST-28
@@ -1660,7 +1660,7 @@ jobs:
       source: docs/research/sources/src-pg-rls.md
     edge: the full matrix, including roles that should see nothing
     sota:
-      method: connect as each role and assert per-verb visibility under row security
+      method: row security restricts rows per role; connecting as each role and asserting per-verb visibility is this run's test design
       source: docs/research/sources/src-pg-rls.md
     checks: [C-TST-32]
   - id: J-TST-33

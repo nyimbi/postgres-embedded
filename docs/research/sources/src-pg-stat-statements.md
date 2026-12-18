@@ -7,6 +7,10 @@
 - conversion: trafilatura 2.0 (markdown)
 - locator: "keyword 'pg_stat_statements' selected from the stored markdown (passage 1)"
 - locator: "keyword 'pg_stat_statements' selected from the stored markdown (passage 2)"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "method-supporting line selected from the stored markdown"
+- locator: "method-supporting line selected from the stored markdown"
 
 ## Passage 1
 - locator: "selected from the stored markdown"
@@ -19,14 +23,34 @@
 > =# SELECT pg_stat_statements_reset(); =# SELECT * FROM test WHERE a IN (1, 2, 3, 4, 5, 6, 7); =# SELECT * FROM test WHERE a IN (1, 2, 3, 4, 5, 6, 7, 8); =# SELECT query, calls FROM pg_stat_statements WHERE query LIKE 'SELECT%'; -[ RECORD 1 ]------------------------------ query | SELECT * FROM test WHERE a IN ($1 /*, ... */) calls | 2
 
 ## Passage 3
-- locator: "method-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > .The representative query texts are kept in an external disk file, and do not consume shared memory. Therefore, even very lengthy query texts can be stored successfully. However, if many long query texts are accumulated, the external file might grow unmanageably large. As a recovery method if that happens, `pg_stat_statements`
 
 ## Passage 4
-- locator: "method-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > controls whether planning operations and duration are tracked by the module. Enabling this parameter may incur a noticeable performance penalty, especially when statements with identical query structure are executed by many concurrent connections which compete to update a small number of `pg_stat_statements`
+
+## Passage 5
+- locator: "method-supporting line selected from the stored markdown"
+
+> In some cases, queries with visibly different texts might get merged into a single `pg_stat_statements`
+
+## Passage 6
+- locator: "method-supporting line selected from the stored markdown"
+
+> column will return nulls). This feature is intended to support external tools that might wish to avoid the overhead of repeatedly retrieving query texts of indeterminate length. Such tools can instead cache the first query text observed for each entry themselves, since that is all `pg_stat_statements`
+
+## Passage 7
+- locator: "method-supporting line selected from the stored markdown"
+
+> hash value. Since the identifier is derived from the post-parse-analysis tree, its value is a function of, among other things, the internal object identifiers appearing in this representation. This has some counterintuitive implications. For example, `pg_stat_statements`
+
+## Passage 8
+- locator: "method-supporting line selected from the stored markdown"
+
+> view). If more distinct statements than that are observed, information about the least-executed statements is discarded. The number of times such information was discarded can be seen in the `pg_stat_statements_info`
 
 ## Claim
 

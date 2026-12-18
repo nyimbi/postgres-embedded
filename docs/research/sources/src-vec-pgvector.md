@@ -7,6 +7,13 @@
 - conversion: trafilatura 2.0 (markdown)
 - locator: "keyword 'HNSW' selected from the stored markdown (passage 1)"
 - locator: "keyword 'HNSW' selected from the stored markdown (passage 2)"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "method-supporting line selected from the stored markdown"
+- locator: "method-supporting line selected from the stored markdown"
+- locator: "method-supporting line selected from the stored markdown"
+- locator: "index-type section selected from the stored markdown"
+- locator: "index-type section selected from the stored markdown"
 
 ## Passage 1
 - locator: "selected from the stored markdown"
@@ -19,29 +26,39 @@
 > An IVFFlat index divides vectors into lists, and then searches a subset of those lists that are closest to the query vector. It has faster build times and uses less memory than HNSW, but has lower query performance (in terms of speed-recall tradeoff).
 
 ## Passage 3
-- locator: "method-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > A good place to start is creating an index on the filter column. This can provide fast, exact nearest neighbor search in many cases. Postgres has a number of index types for this: B-tree (default), hash, GiST, SP-GiST, GIN, and BRIN.
 
 ## Passage 4
-- locator: "method-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > A higher value provides better recall at the cost of speed, and it can be set to the number of lists for exact nearest neighbor search (at which point the planner won’t use the index)
 
 ## Passage 5
-- locator: "method-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > You can add an index to use approximate nearest neighbor search, which trades some recall for speed. Unlike typical indexes, you will see different results for queries after adding an approximate index.
 
 ## Passage 6
-- locator: "index-type section selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > The phases for HNSW are:
 
 ## Passage 7
-- locator: "index-type section selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > The phases for IVFFlat are:
+
+## Passage 8
+- locator: "method-supporting line selected from the stored markdown"
+
+> `SELECT phase, round(100.0 * tuples_done / nullif(tuples_total, 0), 1) AS "%" FROM pg_stat_progress_create_index;`
+
+## Passage 9
+- locator: "method-supporting line selected from the stored markdown"
+
+> `SELECT phase, round(100.0 * blocks_done / nullif(blocks_total, 0), 1) AS "%" FROM pg_stat_progress_create_index;`
 
 ## Claim
 

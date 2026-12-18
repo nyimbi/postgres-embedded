@@ -17,6 +17,11 @@
 
 > This example shows a session that performs verification of the 10 largest catalog indexes in the database “test”. Verification of the presence of heap tuples as index tuples is requested for the subset that are unique indexes. Since no error is raised, all indexes tested appear to be logically consistent. Naturally, this query could easily be changed to call `bt_index_check`
 
+## Passage 3
+- locator: "line containing 'bt_index_check' selected from the stored markdown"
+
+> will check that no more than one among duplicate entries in unique index is visible. When a routine, lightweight test for corruption is required in a live production environment, using `bt_index_check`
+
 ## Claim
 
 amcheck verifies the logical and structural integrity of btree indexes and heap-relation consistency.

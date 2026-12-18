@@ -17,6 +17,11 @@
 
 > _freeze_time(time_to_freeze_str: Optional[_Freezable], tz_offset: Union[int, datetime.timedelta], ignore: List[str], tick: bool, as_arg: bool, as_kwarg: str, auto_tick_seconds: float, real_asyncio: Optional[bool])
 
+## Passage 3
+- locator: "line containing 'freeze_time' selected from the stored markdown"
+
+> _freeze_time.tick(delta: Union[datetime.timedelta, float]=datetime.timedelta(seconds=1)) -> datetime.datetime
+
 ## Claim
 
 freezegun freezes time for tests with a decorator or context manager.

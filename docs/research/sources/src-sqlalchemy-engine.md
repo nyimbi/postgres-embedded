@@ -17,6 +17,11 @@
 
 > **configuration**¶ – A dictionary (typically produced from a config file, but this is not a requirement). Items whose keys start with the value of ‘prefix’ will have that prefix stripped, and will then be passed to`create_engine()`
 
+## Passage 3
+- locator: "line containing 'create_engine' selected from the stored markdown"
+
+> , etc. The ‘prefix’ argument indicates the prefix to be searched for. Each matching key (after the prefix is stripped) is treated as though it were the corresponding keyword argument to a`create_engine()`
+
 ## Claim
 
 SQLAlchemy engines are created from a URL with pooling options, and are the connection factory for the ORM.

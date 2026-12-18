@@ -17,6 +17,11 @@
 
 > - To run the benchmarks you simply use pytest to run your "tests". The plugin will automatically do the benchmarking and generate a result table. Run
 
+## Passage 3
+- locator: "line containing 'benchmark' selected from the stored markdown"
+
+> - This plugin benchmarks functions and only that. If you want to measure block of code or whole programs you will need to write a wrapper function.
+
 ## Claim
 
 pytest-benchmark times functions over repetitions and reports statistics, the basis of a performance regression gate.
