@@ -34,6 +34,11 @@
 
 > [`exit_on_error`{.varname} (`boolean`{.type}) []{#id-1.6.6.17.2.1.1.3 .indexterm}]{.term} [\#](#GUC-EXIT-ON-ERROR){.id_link}
 
+## Passage 6
+- locator: "restart_after_crash description"
+
+> : When set to on, which is the default, [PostgreSQL]{.productname} will automatically reinitialize after a backend crash. Leaving this value set to on is normally the best way to maximize the availability of the database. However, in some circumstances, such as when [PostgreSQL]{.productname} is being invoked by clusterware, it may be useful to disable the restart so that the clusterware can gain control and take any actions it deems appropriate.
+
 ## Claim
 
 restart_after_crash makes the postmaster restart itself after a backend crash, and exit_on_error controls whether a session error terminates the session.

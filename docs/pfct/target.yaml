@@ -41,7 +41,7 @@ jobs:
     benchmark:
       product: embedded-postgres
       does: ships Postgres in a wheel with a get_server lifecycle
-      source: docs/research/sources/src-pgserver-pypi.md
+      source: docs/research/sources/src-embedded-postgres-pypi.md
     edge: the 57-extension set, backup/PITR/upgrade/supervision beyond the ancestor, and a measured readiness contract instead of a documented one
     checks: [C-SRV-01]
   - id: J-SRV-02
@@ -56,7 +56,7 @@ jobs:
     benchmark:
       product: embedded-postgres
       does: documents cleanup when several independent processes share a data dir
-      source: docs/research/sources/src-pgserver-pypi.md
+      source: docs/research/sources/src-embedded-postgres-pypi.md
     edge: an executed two-process test, stale-handle reaping and shared-memory reaping after the count reaches zero
     checks: [C-SRV-02]
   - id: J-SRV-03
@@ -69,7 +69,7 @@ jobs:
     trigger: get_server raises or times out
     done: the error names the phase (initdb, start, readiness), the cause class (permissions, port, stale pid, missing binaries) and the next action
     benchmark:
-      product: embedded-postgres
+      product: pg_ctl
       does: reports a status and leaves the diagnosis to reading the log
       source: docs/research/sources/src-pg-ctl.md
     edge: a structured cause taxonomy over the log and process state, proven by injecting each failure (distinct from J-SRV-18 - this job diagnoses a broken install (permissions, missing binaries); J-SRV-18 identifies a blocking resource (lock, pid, port))
@@ -126,7 +126,7 @@ jobs:
       source: docs/research/sources/src-tool-postgres-exporter.md
     edge: predicts from the server's own settings (checkpoint_timeout, max_wal_size) and measured WAL rate rather than a static disk check (distinct from J-SRV-14 - 06 predicts WAL growth from settings, 14 proves the archive is continuous)
     sota:
-      method: the checkpointer bounds WAL between checkpoints (checkpoint_timeout or max_wal_size, whichever comes first), so a budget is max_wal_size plus the in-flight rate times the timeout
+      method: the checkpointer bounds WAL between checkpoints (checkpoint_timeout or max_wal_size, whichever comes first), so the derived budget (max_wal_size plus the in-flight rate times the timeout) is this run's design
       source: docs/research/sources/src-pg-wal-config.md
     checks: [C-SRV-06]
   - id: J-SRV-07
@@ -176,7 +176,7 @@ jobs:
     done: a check compares the cluster's provider/locale against the current default and names affected indexes before any upgrade
     benchmark:
       product: pg_upgrade
-      does: checks the old and new clusters before an upgrade, but a libc upgrade outside pg_upgrade is silent
+      does: checks the old and new clusters before an upgrade, while a libc upgrade outside pg_upgrade is not checked by any tool (this run's inference)
       source: docs/research/sources/src-pg-upgrade.md
     edge: a before-upgrade comparison of the collation actually stored per database against the new default, with EXISTS queries over pg_index using text types (distinct from J-SRV-10 - 09 detects a silent collation hazard, 10 enables a collation feature)
     sota:
@@ -214,7 +214,7 @@ jobs:
       product: psql
       does: the operator pastes pg_stat_activity and pg_locks queries from a wiki
       source: docs/research/sources/src-pg-monitoring-stats.md
-    edge: one call that walks the wait graph and names the root blocker, with the SQL of each participant (distinct from J-SRV-18 - 12 finds the query blocking a query, 18 finds what blocks a start)
+    edge: one call that names the root blocker with pg_blocking_pids and shows the SQL of each participant (distinct from J-SRV-18 - 12 finds the query blocking a query, 18 finds what blocks a start)
     sota:
       method: pg_blocking_pids(pid) returns the pids blocking a backend, which the documentation recommends over joining pg_locks and pg_stat_activity
       source: docs/research/sources/src-pg-locks-view.md
@@ -253,7 +253,7 @@ jobs:
     edge: the chain is tracked and verified as a whole (summaries present, checksum state constant), not just each piece (distinct from J-SRV-21 - 15 verifies a backup chain, 21 replays a start command)
     sota:
       method: pg_basebackup --incremental with WAL summarization enabled, pg_combinebackup to rebuild, pg_verifybackup to check
-      source: docs/research/sources/src-pg-basebackup.md
+      source: docs/research/sources/src-pg-pitr.md
     checks: [C-SRV-15]
   - id: J-SRV-16
     domain: server
@@ -367,7 +367,7 @@ jobs:
     checks: [C-SRV-21]
   - id: J-SRV-22
     domain: server
-    kind: new
+    kind: improve
     outcome: keep running without a babysitter
     action: act
     who: operator of a small single-node service
@@ -523,6 +523,24 @@ jobs:
     outcome: minimise time to a ready server
     action: act
     checks: [C-SRV-30]
+  - id: J-SRV-37
+    domain: server
+    kind: new
+    who: developer starting many servers
+    job: start a server in milliseconds by cloning a pre-initialised cluster
+    trigger: repeated starts in a test suite
+    done: a cached cluster template is initialised once, cloned per start, and the clone is independent (a write does not leak)
+    benchmark:
+      product: PostgreSQL 18.6
+      does: initdb initialises a cluster from scratch on every start, taking seconds
+      source: docs/research/sources/src-pg-templatedbs.md
+    edge: the template is checksum-verified before reuse and invalidated when the binaries change
+    outcome: minimise time to a ready server
+    action: act
+    sota:
+      method: CREATE DATABASE ... TEMPLATE copies an existing database instead of building it again; the same copy idea applied to a whole cluster is this run's design, built on initdb's one-time cost
+      source: docs/research/sources/src-pg-templatedbs.md
+    checks: [C-SRV-37]
   - id: J-SRV-31
     domain: server
     kind: new
@@ -532,7 +550,7 @@ jobs:
     done: one report covers permissions, disk space, shared memory, port and executable bit, and names each failing item
     benchmark:
       product: pg_ctl
-      does: fails at the first problem it meets, leaving the rest undiscovered
+      does: reports the status of a server from its data directory
       source: docs/research/sources/src-pg-ctl.md
     edge: one aggregated preflight instead of a fail-fast sequence, so a fix cycle is one round (the aggregation is this run's design) (distinct from J-SRV-03 - 31 checks the environment before initdb, 03 explains a failure after it)
     outcome: minimise time to a ready server
@@ -696,7 +714,7 @@ jobs:
       source: docs/research/sources/src-tool-psycopg.md
     edge: a typed fallback path chosen from the cursor description, not a global switch (distinct from J-DAT-23 - 05 reads result types, 23 writes an export format)
     sota:
-      method: read column type OIDs from the cursor description and fetch those columns through COPY (text or binary), which carries every type the server can output
+      method: COPY in text or binary format carries every type the server can output, so a typed result can be read through it (reading the type OIDs is this run's design)
       source: docs/research/sources/src-pg-copy.md
     checks: [C-DAT-05]
   - id: J-DAT-06
@@ -1055,7 +1073,7 @@ jobs:
     benchmark:
       product: embedded-postgres
       does: ship pgvector (and contrib for embedded-postgres) with no catalogue API
-      source: docs/research/sources/src-pgserver-pypi.md
+      source: docs/research/sources/src-embedded-postgres-pypi.md
     edge: a full inventory of 57 extensions with versions and a create/verify pair, not one bundled extension
     checks: [C-EXT-01]
   - id: J-EXT-02
@@ -1463,7 +1481,7 @@ jobs:
     benchmark:
       product: embedded-postgres
       does: pip-installable Postgres for the app
-      source: docs/research/sources/src-pgserver-pypi.md
+      source: docs/research/sources/src-embedded-postgres-pypi.md
     edge: a larger extension set and operational features in the same wheel
     checks: [C-TST-03]
   - id: J-TST-04

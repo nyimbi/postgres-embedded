@@ -156,7 +156,11 @@ sources:
   - embedded-postgres forked pgserver to track current PostgreSQL
   - embedded-postgres ships contrib modules alongside pgvector
   - embedded-postgres is built without OpenSSL for localhost or socket use
-  cited_by: []
+  cited_by:
+  - J-EXT-01
+  - J-SRV-01
+  - J-SRV-02
+  - J-TST-03
 - id: src-faker
   title: Faker README
   publisher: Faker project
@@ -212,6 +216,8 @@ sources:
   used_in: []
   claims:
   - FastAPI provides app.dependency_overrides to replace dependencies in tests.
+  cited_by:
+  - J-TST-09
 - id: src-freezegun
   title: freezegun README
   publisher: freezegun project
@@ -644,7 +650,6 @@ sources:
   - pg_basebackup takes full and incremental base backups, in plain or tar format, with a manifest.
   cited_by:
   - J-DAT-21
-  - J-SRV-15
 - id: src-pg-checksums
   title: 'PostgreSQL documentation: pg_checksums'
   publisher: PostgreSQL Global Development Group
@@ -978,7 +983,6 @@ sources:
     statistics views.
   cited_by:
   - J-DAT-29
-  - J-EXT-07
   - J-SRV-12
   - J-SRV-22
 - id: src-pg-partitioning
@@ -1045,6 +1049,7 @@ sources:
   - J-DAT-27
   - J-DAT-28
   - J-SRV-14
+  - J-SRV-15
 - id: src-pg-progress-reporting
   title: 'PostgreSQL documentation: Progress Reporting'
   publisher: PostgreSQL Global Development Group
@@ -1062,6 +1067,8 @@ sources:
   used_in: []
   claims:
   - pg_stat_progress_create_index reports a build's phase and tuples done, per backend.
+  cited_by:
+  - J-EXT-07
 - id: src-pg-replication-slots-view
   title: 'PostgreSQL documentation: pg_replication_slots'
   publisher: PostgreSQL Global Development Group
@@ -1223,6 +1230,7 @@ sources:
     a template.
   cited_by:
   - J-DAT-22
+  - J-SRV-37
 - id: src-pg-transaction-iso
   title: 'PostgreSQL documentation: Transaction Isolation'
   publisher: PostgreSQL Global Development Group
@@ -1423,11 +1431,7 @@ sources:
   claims:
   - pgserver ships Postgres binaries in Python wheels
   - pgserver handles root-less, container and Colab process management
-  cited_by:
-  - J-EXT-01
-  - J-SRV-01
-  - J-SRV-02
-  - J-TST-03
+  cited_by: []
 - id: src-pgtap
   title: pgTAP README
   publisher: pgTAP project

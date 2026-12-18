@@ -2,127 +2,108 @@
 # Verdicts are judgements, so each carries its reasoning.
 
 foundation:
-  reviewer: fresh foundation reviewer (SubQ Savant 1.4 Free), given target.yaml, catalog.md, aim.md, docs/research, the repository and the owner's judgement file; none of the target was written by this reviewer
+  reviewer: fresh foundation reviewer (SubQ Savant 1.4 Free), given only target.yaml, catalog.md, aim.md, docs/research, the repository and the owner's judgement file; none of the target was written by this reviewer
   date: 2026-12-18
   verdict: not yet
   why: |
     I judged the current tree on its own, not the revision notes. I read
-    target.yaml end to end (2,152 lines), catalog.md end to end, aim.md and the
-    owner's judgement file; parsed target.yaml and sources.yaml to check the
-    counts, ids and citations; and opened the extracts behind every claim I
-    doubted (src-pg-ctl, src-pg-error-handling, src-pg-collation, src-pg-upgrade,
-    src-pg-locks-view, src-pg-runtime-config, src-pg-monitoring-stats,
-    src-pg-wal-config, src-pg-basebackup, src-pg-copy, src-chaos-principles,
-    src-pg-pitr, src-issues-pgserver, src-embedded-postgres-pypi,
-    src-fastapi-testing-deps, src-pg-progress-reporting), plus the stored
-    markdown and raw HTML when an extract was silent.
+    target.yaml end to end (2,146 lines), catalog.md end to end, aim.md and
+    the owner's judgement file; parsed target.yaml and sources.yaml to check
+    the counts, ids and citations; and opened the extracts and stored
+    markdown behind every claim I doubted (src-pg-error-handling,
+    src-pg-locks-view, src-pg-runtime-config, src-pg-upgrade,
+    src-pg-collation, src-pg-monitoring-stats, src-pg-basebackup,
+    src-pg-pitr, src-pgserver-pypi, src-embedded-postgres-pypi, and the
+    developer pages cited for the host-lock and extension jobs).
 
-    What holds. The form is complete: 115 jobs in four domains (server 32, data
-    33, extensions 22, testing 28), at least 20 new per domain, unique ids and
-    checks, all 115 jobs present in catalog.md, 100 registered sources each with
-    an extract and stored markdown, and every source cited by target.yaml
-    registered. The domain cut is right (each is an area a user experiences and
-    clears 20 step-distinct capabilities), and I found no capability I would
-    call padding or a rename after reading the sibling clauses. The pain quotes
-    the users verbatim and labels the generalisation beyond pgserver as this
-    run's inference; every archived user issue (#2, #5, #6, #7, #8, #11) maps
-    to a job, so the issue corpus shows no missing user job. F-LAND-07 is
-    carried as provisional where it drives edge claims, and aim.md explains the
-    departures from judgement lessons 1-4. Items from the last review that are
-    genuinely fixed: J-TST-09's sota now cites the FastAPI overrides page
-    (src-fastapi-testing-deps contains app.dependency_overrides); J-EXT-07's
-    cites the progress-reporting page; J-SRV-21's benchmark now states that
-    pg_ctl restart is parity (src-pg-ctl passages 21, 23); five jobs benchmark
-    embedded-postgres; the owners are deduplicated by module; and the catalog
-    headings are no longer truncated.
+    What holds. The form is complete: 115 jobs in four domains (server 32,
+    data 33, extensions 22, testing 28), at least 20 new per domain (server
+    20, data 22, extensions 20, testing 20), 115 unique job ids and 115
+    unique checks, all 115 jobs present in catalog.md with no catalog-only
+    id, and 100 registered sources each with an extract and a stored
+    markdown file; every source target.yaml cites is registered. The domain
+    cut is right (each is an area a user experiences and clears 20
+    step-distinct capabilities), I found no capability I would call padding
+    or a rename after reading the sibling clauses, no duplicate job text and
+    no duplicate edge, and every edge's distinct_from names a real sibling.
+    The direction, the capability set, the aim and the architecture plan
+    (layers, owners, the runtime-split plan with per-module line budgets)
+    are strong, and the repository (README, src/) does the thing the target
+    describes. aim.md now states the judgement-file departures without the
+    stale data-job count, and J-SRV-19's edge now credits SHOW read-back to
+    PostgreSQL, so its remaining delta (snapshot plus rollback) is honest.
 
     What must change before this is sound.
 
-    1. J-SRV-23's sota is still not carried by its source. target.yaml:400-402
-       says restart_after_crash "makes the postmaster restart after a backend
-       crash ... a supervisor is needed when the postmaster itself exits",
-       citing src-pg-error-handling. The extract's Passage 3 is the bare token
-       `restart_after_crash`; the method sentence exists only in the stored
-       markdown ("PostgreSQL will automatically reinitialize after a backend
-       crash") and was never appended, even though the previous review named
-       exactly this. The supervisor half is this run's inference, not
-       PostgreSQL's method (Patroni is archived at src-tool-patroni). Quote the
-       sentence verbatim, label the supervisor half as design or cite a real
-       supervision method, and correct the extract's Claim line, which says
-       exit_on_error "terminates the server" when the page says it terminates
-       the current session.
+    1. J-SRV-22 (target.yaml:368-385) still claims a delta PostgreSQL
+       already provides. The edge (381) says "a per-role cap (PostgreSQL has
+       only a global one)". PostgreSQL has per-role connection limits:
+       ALTER ROLE ... CONNECTION LIMIT (rolconnlimit, read back from
+       pg_roles). The archived research never mentions it - rg over
+       docs/research/ finds no rolconnlimit or CONNECTION LIMIT - so the
+       premise is an unverified inference presented as fact. The sota
+       (382-384) also omits reserved_connections, which the page it cites
+       (src-pg-runtime-config, stored markdown lines 35-67) documents as the
+       non-superuser reserve, and the benchmark (377-380) names PostgreSQL
+       18.6 doing "pg_stat_activity reports the live backends", which does
+       not benchmark a connection cap at all (it is the monitoring page).
+       Benchmark the connection-limit mechanism, state how the wrapper's
+       reserve differs from reserved_connections plus rolconnlimit, or drop
+       the edge.
 
-    2. J-SRV-22's benchmark still does not benchmark the job. target.yaml:377-380
-       names "PostgreSQL's own tools (psql, pg_ctl, pg_dump)" and says
-       "pg_stat_activity reports the live backends", while the job (374) caps
-       connections and the sota (382-384) is max_connections plus
-       superuser_reserved_connections. The sota also omits reserved_connections
-       and the pg_use_reserved_connections role, which the same archived page
-       documents (src-pg-runtime-config passages 5-8). The edge (381), "reserves
-       a slot ... on top of PostgreSQL's superuser reservation", has no
-       established delta: a superuser admin connection is already covered by
-       superuser_reserved_connections, and reserved_connections is the
-       documented mechanism for a non-superuser reserve. Benchmark the actual
-       connection-limit mechanism, state why the wrapper's reserve is not a
-       rename of reserved_connections, or drop the edge.
+    2. Five benchmarks name embedded-postgres but cite a source that is not
+       embedded-postgres. J-SRV-01 (41-44), J-SRV-02 (56-59), J-EXT-01
+       (1055-1058) and J-TST-03 (1463-1466) cite src-pgserver-pypi, whose
+       title is "pgserver 0.1.4 on PyPI" (Oscar Moll), and J-SRV-03 (71-74)
+       cites src-pg-ctl, PostgreSQL's own pg_ctl documentation, for an
+       embedded-postgres claim. src-embedded-postgres-pypi exists and
+       documents get_server (Passage 4); re-point the benchmark to it or
+       name pgserver as the benchmark. As written the benchmark does not
+       show doing/not-doing for the named product in the archived extract
+       (judgement lesson 4).
 
-    3. J-SRV-12's sota is below the documented state of the art. target.yaml:
-       218-220 gives the method as joining pg_locks with pg_stat_activity "to
-       follow the wait graph". The archived pg_locks page (src-pg-locks-view,
-       stored markdown line 137 and raw) says that join is "very difficult to
-       get right in detail" and recommends pg_blocking_pids() instead; the
-       extract's Passage 1 quotes the difficulty but was cut before the
-       recommendation. Re-point the method to pg_blocking_pids(pid), and restate
-       the edge: the wait-graph walk is a documented core function, so the
-       wrapper's delta is the root-cause SQL and the naming of each participant,
-       not the walk itself.
+    3. J-SRV-15's sota (254-256) names "WAL summarization enabled", which is
+       documented in src-pg-pitr (stored markdown 167-193), not in the
+       src-pg-basebackup it cites; the incremental/combinebackup/verifybackup
+       parts are supported there (Passages 14, 19, 29). Split the citation
+       or drop the summarization clause.
 
-    4. J-SRV-09's sota outruns its source, and its benchmark is not in the
-       archived extract. target.yaml:183-184: "comparing the stored
-       provider/locale per database is the only sound check", citing
-       src-pg-collation. That page documents deterministic vs nondeterministic
-       collations and provider dependence; its own Stop line says it covers
-       nothing about libc upgrade effects on indexes, and "the only sound check"
-       is this run's judgement. target.yaml:178-180 says pg_upgrade "checks the
-       old and new clusters before an upgrade, but a libc upgrade outside
-       pg_upgrade is silent", while the archived src-pg-upgrade extract shows
-       only the requirement for old and new binaries. Reword the sota to the
-       documented facts and label the index comparison as design, and either
-       archive a pg_upgrade passage on pre-upgrade checks or reword the
-       benchmark.
-
-    5. J-SRV-19's edge contradicts its own sota and benchmark. target.yaml:327
-       says "read-back verification of the effective value ... neither of which
-       ALTER SYSTEM gives", but the sota (329-330) says SHOW reads the effective
-       value and the benchmark (325) says SET and SHOW change and read a
-       setting. Read-back is therefore parity, not an edge; only the snapshot
-       and automatic rollback are. Reword the edge to the rollback delta (and
-       say why a manual ALTER SYSTEM RESET is not equivalent).
-
-    Minor, same class, each a citation or consistency defect rather than a
-    wrong direction:
-
-    6. J-SRV-06 (target.yaml:128-130): the second half of the sota, "a budget is
-       max_wal_size plus the in-flight rate times the timeout", is derived, not
-       in src-pg-wal-config (whose Stop line says it covers nothing about
-       disk-capacity planning). J-TST-38 labels the identical derivation as
-       this run's design (2057); J-SRV-06 does not.
-    7. J-SRV-15 (254-256): the sota names WAL summarization and pg_verifybackup,
-       which src-pg-basebackup does not document (its Stop line says so; the
-       summary-file passage is in src-pg-pitr).
-    8. J-DAT-05 (698-700): the sota combines cursor-description type OIDs (a
+    4. J-DAT-05's sota (698-700) combines cursor-description type OIDs (a
        psycopg fact, src-tool-psycopg) with COPY (src-pg-copy) but cites only
-       the latter.
-    9. J-SRV-31 (540-542): "failing on the first error it meets" is not in the
-       archived src-pg-ctl extract, which documents modes and wait behaviour
-       only.
-    10. aim.md:79 says data has 22 jobs to argue compliance with judgement
-       lesson 1, but target.yaml now has 33 data jobs; the count should be
-       corrected or the argument restated without it.
+       src-pg-copy. Cite both, as the method actually depends on both.
 
-    I would not bet the next six months on the target as written, because five
-    jobs still carry a method or benchmark their named source does not support
-    (J-SRV-23, J-SRV-22, J-SRV-12, J-SRV-09, J-SRV-19), and two of those name a
-    weaker method than the archived documentation itself recommends. The
-    direction, the domain cut, the capability set, the aim and the architecture
-    plan are strong; with 1-5 fixed I would expect to say sound.
+    5. J-SRV-06's sota (128-130) derives "max_wal_size plus the in-flight
+       rate times the timeout" without labelling it as this run's design;
+       src-pg-wal-config's own Stop line excludes disk-capacity planning.
+       J-TST-38 (2056-2058) labels the identical derivation "this run's
+       design" - make J-SRV-06 consistent.
+
+    6. J-SRV-31's sota (540-542) says pg_ctl fails "on the first error it
+       meets"; the archived src-pg-ctl extract documents modes and wait
+       behaviour only, so the fail-fast claim is unsourced.
+
+    7. J-SRV-12's edge (217) still claims the wait-graph walk as the delta,
+       but pg_blocking_pids() - now the sota - is the documented core
+       function that does the walk (src-pg-locks-view stored markdown line
+       137). Restate the edge as the root-cause SQL and per-participant
+       naming, not the walk.
+
+    8. J-SRV-23's sota (400-402) is now correctly labelled (the supervisor
+       half is this run's inference) and the Claim line's exit_on_error
+       error is corrected, but the extract passages for src-pg-error-handling
+       are still bare GUC tokens while the method sentence lives only in the
+       stored markdown (line 98: "PostgreSQL will automatically reinitialize
+       after a backend crash"). Quote it verbatim in the extract.
+
+    9. J-SRV-09's benchmark (178-180) says "a libc upgrade outside
+       pg_upgrade is silent". pg_upgrade --check is in the stored markdown
+       (lines 59-61, 423-437), so the first half holds, but the libc-outside
+       silence is an inference with no source; label it as such or archive a
+       passage that says it.
+
+    I would not bet the next six months on the target as written, because
+    J-SRV-22's differentiator rests on a premise PostgreSQL contradicts and
+    five benchmarks cite a product that is not the one they name. The
+    direction, the domain cut, the capability set, the aim and the
+    architecture plan are strong; with 1-9 fixed I would expect to say
+    sound.

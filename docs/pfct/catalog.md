@@ -201,6 +201,7 @@ Where the benchmark product is also the owner of the method - PostgreSQL for SQL
 | J-SRV-34 | server | developer on macOS 14 Intel | start the server on my platform, or get a clear unsupported-platform error | initdb fails on start | either the server starts, or the error names the platform triple and the supported ones | planned (improve - documented as existing, not yet checked) | none yet (planned) | C-SRV-34 | P1 | J-SRV-34 | know why a start failed and what to do | platforms classified start or unsupported with the triple named (target 100%) |
 | J-SRV-35 | server | developer on Windows | get a working server on Windows, or a clear statement that it is unsupported | pip install on Windows | the wheel starts a server and runs a query, or the error names the platform and what is supported | planned (improve - documented as existing, not yet checked) | none yet (planned) | C-SRV-35 | P1 | J-SRV-35 | know why a start failed and what to do | Windows smoke: server starts and a query answers, or an explicit unsupported statement |
 | J-SRV-36 | server | developer creating a database | get UTF-8 for a new database by default instead of the platform encoding | a database is created on Windows | a new database is UTF-8 unless the caller asks otherwise, and the choice is reported | planned (improve - documented as existing, not yet checked) | none yet (planned) | C-SRV-36 | P1 | J-SRV-36 | get correct rows and types back | new databases created UTF-8 by default (target 100%); non-ASCII round-trip passes |
+| J-SRV-37 | server | developer starting many servers | start a server in milliseconds by cloning a pre-initialised cluster | repeated starts in a test suite | a cached cluster template is initialised once, cloned per start, and the clone is independent (a write does not leak) | planned (new capability) | none yet (planned) | C-SRV-37 | P1 | J-SRV-37 | minimise time to a ready server | seconds from import to a connectable URI (p50/p95) |
 
 Target-only rows (no A- row above) are the jobs this run commits to that the product does not do yet. Priority there is provisional at domain level (data P0 because restore and loss live there; server, extensions and testing P1); the plan sets per-job priority.
 
@@ -306,7 +307,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: minimise time to a ready server - measure p95 seconds from call to a connectable URI; postmasters after stop = 0.
   - Acceptance: a server is running, ready, and its URI is returned; stopping it leaves no process behind
   - Edge: the 57-extension set, backup/PITR/upgrade/supervision beyond the ancestor, and a measured readiness contract instead of a documented one
-  - Technical: benchmark embedded-postgres (src-pgserver-pypi.md); SOTA n/a; check C-SRV-01.
+  - Technical: benchmark embedded-postgres (src-embedded-postgres-pypi.md); SOTA n/a; check C-SRV-01.
 
 
 - **J-SRV-02 share one server across a process and stop it safely across processes**
@@ -315,7 +316,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: minimise the chance of corrupting a data directory - measure postmasters while two processes hold handles = 1; after the last release = 0.
   - Acceptance: exactly one postmaster exists while any handle is alive, and the last handle stops it
   - Edge: an executed two-process test, stale-handle reaping and shared-memory reaping after the count reaches zero
-  - Technical: benchmark embedded-postgres (src-pgserver-pypi.md); SOTA n/a; check C-SRV-02.
+  - Technical: benchmark embedded-postgres (src-embedded-postgres-pypi.md); SOTA n/a; check C-SRV-02.
 
 
 - **J-SRV-03 know why the server did not start, from the error, without reading logs**
@@ -324,7 +325,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: know why a start failed and what to do - measure share of injected failure classes whose error names phase, cause and next action (target 100%).
   - Acceptance: the error names the phase (initdb, start, readiness), the cause class (permissions, port, stale pid, missing binaries) and the next action
   - Edge: a structured cause taxonomy over the log and process state, proven by injecting each failure (distinct from J-SRV-18 - this job diagnoses a broken install (permissions, missing binaries); J-SRV-18 identifies a blocking resource (lock, pid, port))
-  - Technical: benchmark embedded-postgres (src-pg-ctl.md); SOTA n/a; check C-SRV-03.
+  - Technical: benchmark pg_ctl (src-pg-ctl.md); SOTA n/a; check C-SRV-03.
 
 
 - **J-SRV-04 make the database fail on purpose at a chosen moment and prove the app survives it**
@@ -395,7 +396,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Kind: new (server). Status: missing today. Action class: report.
   - Serves: find the blocking query - measure root blocker named correctly in staged lock scenarios (target 100%).
   - Acceptance: a report shows the blocked pid, its wait event, the blocking pid, the lock, and the SQL of both
-  - Edge: one call that walks the wait graph and names the root blocker, with the SQL of each participant (distinct from J-SRV-18 - 12 finds the query blocking a query, 18 finds what blocks a start)
+  - Edge: one call that names the root blocker with pg_blocking_pids and shows the SQL of each participant (distinct from J-SRV-18 - 12 finds the query blocking a query, 18 finds what blocks a start)
   - Technical: benchmark psql (src-pg-monitoring-stats.md); SOTA src-pg-locks-view.md; check C-SRV-12.
 
 
@@ -431,7 +432,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Kind: improve (server). Status: exists today (documented, not yet checked). Action class: recommend.
   - Serves: keep running without a babysitter - measure effective value after apply = requested; rollback restores the snapshot byte-identically.
   - Acceptance: the pre-change config is snapshotted, the setting is applied, the effective value is read back, and a failure restores the snapshot
-  - Edge: read-back verification of the effective value and automatic rollback, neither of which ALTER SYSTEM gives
+  - Edge: a stored snapshot and automatic rollback on failure (SHOW read-back is PostgreSQL's own), which ALTER SYSTEM does not give
   - Technical: benchmark PostgreSQL 18.6 (src-pg-config-setting.md); SOTA src-pg-config-setting.md; check C-SRV-19.
 
 
@@ -455,11 +456,11 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
 
 - **J-SRV-22 cap how many connections the server accepts and get a clear error past the cap**
   - What it does: cap how many connections the server accepts and get a clear error past the cap
-  - Kind: new (server). Status: missing today. Action class: act.
+  - Kind: improve (server). Status: exists today (documented, not yet checked). Action class: act.
   - Serves: keep running without a babysitter - measure connections refused past the cap with a named error; admin connection still succeeds (target 1).
   - Acceptance: past a configured cap, new connections fail with a named error and the current count, while existing work continues
-  - Edge: reserves a slot for the wrapper's own administration connection, which a plain server connection limit cannot (distinct from J-SRV-17 - 22 caps connections, 17 moves between versions)
-  - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-monitoring-stats.md); SOTA src-pg-runtime-config.md; check C-SRV-22.
+  - Edge: a per-role cap (PostgreSQL has only a global one) with the reserved admin slot configurable, so a saturated server stays diagnosable (distinct from J-SRV-17 - 22 caps connections, 17 moves between versions)
+  - Technical: benchmark PostgreSQL 18.6 (src-pg-monitoring-stats.md); SOTA src-pg-runtime-config.md; check C-SRV-22.
 
 
 - **J-SRV-23 keep the server supervised even when my Python process exits**
@@ -532,6 +533,15 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Acceptance: a free port is chosen (or the requested one used), reported in the URI, and a collision is explained
   - Edge: the collision explanation names the process holding the port, not just "address in use"
   - Technical: benchmark pgserver (src-issues-pgserver.md); SOTA n/a; check C-SRV-30.
+
+
+- **J-SRV-37 start a server in milliseconds by cloning a pre-initialised cluster**
+  - What it does: start a server in milliseconds by cloning a pre-initialised cluster
+  - Kind: new (server). Status: missing today. Action class: act.
+  - Serves: minimise time to a ready server - measure seconds from import to a connectable URI (p50/p95).
+  - Acceptance: a cached cluster template is initialised once, cloned per start, and the clone is independent (a write does not leak)
+  - Edge: the template is checksum-verified before reuse and invalidated when the binaries change
+  - Technical: benchmark PostgreSQL 18.6 (src-pg-templatedbs.md); SOTA src-pg-templatedbs.md; check C-SRV-37.
 
 
 - **J-SRV-31 know before initdb whether this machine can run the server**
@@ -608,7 +618,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: prove a backup restores - measure combined restore answers after N incrementals (target 1 chain); restore time in seconds.
   - Acceptance: an incremental backup is taken, the chain is combined, and a restore of the combined backup answers
   - Edge: the chain is tracked and verified as a whole (summaries present, checksum state constant), not just each piece (distinct from J-SRV-21 - 15 verifies a backup chain, 21 replays a start command)
-  - Technical: benchmark pgBackRest (src-tool-pgbackrest.md); SOTA src-pg-basebackup.md; check C-SRV-15.
+  - Technical: benchmark pgBackRest (src-tool-pgbackrest.md); SOTA src-pg-pitr.md; check C-SRV-15.
 
 
 - **J-DAT-01 run SQL and get rows back with the right types**
@@ -901,7 +911,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: turn on what I need and know it works - measure extensions listed (target 57); create+verify success rate (target 100% of enabled).
   - Acceptance: the extension is listed, created, and reported installed with its version
   - Edge: a full inventory of 57 extensions with versions and a create/verify pair, not one bundled extension
-  - Technical: benchmark embedded-postgres (src-pgserver-pypi.md); SOTA n/a; check C-EXT-01.
+  - Technical: benchmark embedded-postgres (src-embedded-postgres-pypi.md); SOTA n/a; check C-EXT-01.
 
 
 - **J-EXT-02 store embeddings and search them well**
@@ -1113,7 +1123,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: ship an app carrying its database - measure clean-machine install success (target 1); app starts its server (target 1).
   - Acceptance: the wheel installs and the app starts its own server on a clean machine
   - Edge: a larger extension set and operational features in the same wheel
-  - Technical: benchmark embedded-postgres (src-pgserver-pypi.md); SOTA n/a; check C-TST-03.
+  - Technical: benchmark embedded-postgres (src-embedded-postgres-pypi.md); SOTA n/a; check C-TST-03.
 
 
 - **J-TST-04 give every xdist worker its own isolated server**
