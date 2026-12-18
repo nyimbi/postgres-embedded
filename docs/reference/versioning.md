@@ -2,7 +2,7 @@
 
 The version mirrors the bundled PostgreSQL: `MAJOR.MINOR` are PostgreSQL's, the
 third number counts this package's own releases of that PostgreSQL version.
-18.6.4 is the fourth packaging of PostgreSQL 18.6. A new PostgreSQL minor
+18.6.5 is the fifth packaging of PostgreSQL 18.6. A new PostgreSQL minor
 resets it; a new major means a data upgrade (see above).
 
 Each `v*` tag builds the six wheels and attaches them to a
