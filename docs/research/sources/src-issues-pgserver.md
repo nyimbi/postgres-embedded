@@ -40,6 +40,16 @@
 
 > Command '['/Users/michaelhonaker/.pyenv/versions/wdu-2.0/lib/python3.11/site-packages/pgserver/pginstall/bin/initdb', '-D', '/private/var/folders/bl/7bs4d4z53blc6y7pn118vs780000gn/T/tmpvomlgq3v', '--auth=trust', '--auth-local=trust', '--encoding=utf8', '-U', 'postgres']' returned non-zero exit status 1.
 
+## Passage 7
+- locator: "issue header selected from the rendered markdown"
+
+> ### #2 Set utf8 as default encoding for new databases
+
+## Passage 8
+- locator: "issue header selected from the rendered markdown"
+
+> ### #11 Windows builds are broken
+
 ## Claim
 
 pgserver users report start failures on macOS 14 and unprivileged RHEL 9, missing Python 3.13 support, port choice, and a vector extension that does not create; one user thanks the project for circumventing sudo.

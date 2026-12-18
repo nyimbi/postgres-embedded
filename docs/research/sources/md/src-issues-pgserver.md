@@ -1,3 +1,8 @@
+### #2 Set utf8 as default encoding for new databases
+state: closed  opened: 2024-04-08T01:04:38Z  by: aaron-siegel
+
+This is necessary to prevent Windows systems from defaulting to Windows-specific character encodings. (It should be a no-op on Mac/Linux, which default to utf8 anyway.)
+
 ### #3 How to keep PostgresServer running
 state: closed  opened: 2024-05-02T09:49:06Z  by: giselle197
 
@@ -64,3 +69,11 @@ initdb: removing contents of data directory "/private/var/folders/bl/7bs4d4z53bl
 ```
 
 CC: @orm011
+
+### #11 Windows builds are broken
+state: closed  opened: 2025-08-24T22:19:57Z  by: adsharma
+
+Not clear if they were working before my changes.
+
+Current breakage:
+https://github.com/adsharma/pgserver/actions/runs/17194383449/job/48774327673

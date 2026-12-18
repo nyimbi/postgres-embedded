@@ -14,7 +14,7 @@ themselves.
 - A working wheel: PostgreSQL 18.6 with 57 extensions, six platform targets, a Python layer of
   25 first-party files and 5,593 code lines (cloc), 190 tests passing locally (HANDOFF.md).
 - The runtime is one god component: `postgres_server.py`, 2,869 lines, `get_server` alone 157
-  lines, 22 of the repository's 152 commits. Every job passes through it.
+  lines, 22 of the repository's 150+ commits (2026-09-07 to 2026-12-18). Every job passes through it.
 - The operational surface (backup, PITR, upgrade, supervision, health) is documented and
   code-read, but only partly proven by executed checks; PITR is POSIX-tested only, the upgrade
   test skips without an old bindir, and the xdist contract is an open item.
@@ -72,11 +72,11 @@ See `catalog.md` A1-A4: no-Docker value, extension breadth as differentiator, op
 tester as the same buyer, and pip-only distribution. Each has a test in the table and a
 consequence if wrong. None is settled by this run's evidence alone.
 
-## How this aim follows the owner's judgement file## How this aim follows the owner's judgement file
+## How this aim follows the owner's judgement file
 
 The judgement file's lessons were read before aiming.
 
-- **Lesson 1 (quota padding surfaces).** Departed from in shape: the target keeps exactly 20 new jobs in each domain because the brief sets that floor, not because 20 is the right number. Mitigation: every new job has a distinctness clause naming its nearest sibling, duplicates the reviewers found were merged, and the reviewers judge whether any remains padding. This is a departure, not a compliance.
+- **Lesson 1 (quota padding surfaces).** Departed from in shape: the target keeps at least 20 new jobs in each domain because the brief sets that floor, not because 20 is the right number (data currently has 22). Mitigation: every new job has a distinctness clause naming its nearest sibling, duplicates the reviewers found were merged, and the reviewers judge whether any remains padding. This is a departure, not a compliance.
 - **Lesson 2 (template fields are defects).** Partly departed from: the catalog's target rows are generated from target.yaml (outcome and measure columns), which is templating by construction. The hand-authored fields are the job, trigger, done, edge and benchmark texts. The generated columns are declared as such rather than passed off as judgement.
 - **Lesson 4 (benchmarks must show doing/not-doing in the extract).** Followed: each benchmark names one product or the concrete incumbent, and its claim is checked against the archived extract.
 - **Lesson 5 (the SOTA source must contain the method).** Followed where possible: methods were re-pointed to the pages that document them or reworded to the source's vocabulary, with composed parts labelled as this run's design. Some sources still support the concept but not every word; those are the remaining review items.

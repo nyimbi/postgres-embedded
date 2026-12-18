@@ -1085,6 +1085,24 @@ sources:
   - pg_stat_statements tracks execution statistics per normalized SQL statement, across the whole server.
   cited_by:
   - J-EXT-19
+- id: src-pg-templatedbs
+  title: 'PostgreSQL documentation: Template Databases'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/manage-ag-templatedbs.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-templatedbs.md
+  raw: docs/research/sources/raw/src-pg-templatedbs.html
+  markdown: docs/research/sources/md/src-pg-templatedbs.md
+  sha256: 89430ac143ac8d5864c3db0f60c31f2cd422c2d72be3a4f1d8ae41371f51a837
+  used_in: []
+  claims:
+  - CREATE DATABASE ... TEMPLATE copies an existing database quickly, which is why test harnesses clone
+    a template.
 - id: src-pg-transaction-iso
   title: 'PostgreSQL documentation: Transaction Isolation'
   publisher: PostgreSQL Global Development Group

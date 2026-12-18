@@ -91,8 +91,8 @@ jobs:
       source: docs/research/sources/src-tool-chaostoolkit.md
     edge: named injection points tied to the lifecycle (not random kills), a steady-state assertion around each, and a recorded recovery verdict (distinct from J-SRV-25 - 04 injects a failure on purpose, 25 reconstructs one after the fact)
     sota:
-      method: a recorded operation history is checked against a model under injected faults
-      source: docs/research/sources/src-jepsen.md
+      method: chaos experiments are defined as steady-state hypotheses, with real-world-style events prioritized by impact or frequency
+      source: docs/research/sources/src-chaos-principles.md
     checks: [C-SRV-04]
   - id: J-SRV-05
     domain: server
@@ -252,7 +252,7 @@ jobs:
       product: pgBackRest
       does: takes full, differential and incremental backups with retention
       source: docs/research/sources/src-tool-pgbackrest.md
-    edge: the chain is tracked and verified as a whole (summaries present, checksum state constant), not just each piece (distinct from J-SRV-21 - 15 runs two server versions at once, 21 replays one start command)
+    edge: the chain is tracked and verified as a whole (summaries present, checksum state constant), not just each piece (distinct from J-SRV-21 - 15 verifies a backup chain, 21 replays a start command)
     sota:
       method: pg_basebackup --incremental with WAL summarization enabled, pg_combinebackup to rebuild, pg_verifybackup to check
       source: docs/research/sources/src-pg-basebackup.md
@@ -363,7 +363,7 @@ jobs:
       product: pg_ctl
       does: starts with whatever flags the operator remembers
       source: docs/research/sources/src-pg-ctl.md
-    edge: reads postmaster.opts and validates it against the live cluster before replaying, instead of trusting it blindly (distinct from J-SRV-15 - 21 replays the last start, 15 starts another version deliberately)
+    edge: reads postmaster.opts and validates it against the live cluster before replaying, instead of trusting it blindly (distinct from J-SRV-15 - 21 replays the last start, 15 verifies a backup chain)
     sota:
       method: postmaster.opts records the exact command line of the last start, so replaying it reproduces the configuration
       source: docs/research/sources/src-pg-ctl.md
@@ -399,7 +399,7 @@ jobs:
       product: Patroni
       does: is a template for a highly available PostgreSQL setup
       source: docs/research/sources/src-tool-patroni.md
-    edge: zero-configuration single node (Patroni needs a distributed configuration store), with a stop command and a status file
+    edge: zero-configuration single node (Patroni needs a distributed configuration store), with a stop command and a status file (distinct from J-SRV-07 - 23 keeps the server running detached, 07 drains before a stop)
     sota:
       method: pg_ctl starts and stops the server as a background process.
       source: docs/research/sources/src-pg-ctl.md
@@ -559,8 +559,8 @@ jobs:
     outcome: configure access safely
     action: report
     sota:
-      method: credentials are never placed in argv because tools echo options in errors; pg_hba rules decide who may connect
-      source: docs/research/sources/src-pg-hba.md
+      method: SCRAM-SHA-256 authentication avoids sending the password in clear, and stored passwords are hashed
+      source: docs/research/sources/src-pg-auth-password.md
     checks: [C-SRV-32]
   - id: J-SRV-33
     domain: server
@@ -678,7 +678,7 @@ jobs:
     trigger: a bad change happened on a Windows install
     done: archive_to and restore_to_point work on Windows, or the limitation is stated where the user reads it
     benchmark:
-      product: PostgreSQL on Windows
+      product: PostgreSQL's Windows tooling (cmd.exe archive_command)
       does: documents Windows archive_command syntax and restore_command
       source: docs/research/sources/src-pg-pitr.md
     edge: the wrapper's POSIX-only commands are replaced by cross-platform equivalents
@@ -1005,8 +1005,8 @@ jobs:
       source: docs/research/sources/src-pg-restore.md
     edge: the copy path is chosen by size (template clone when idle, dump/restore otherwise) and the isolation is tested (distinct from J-DAT-26 - 22 is a disposable clone, 26 is a continuously updated standby)
     sota:
-      method: pg_restore can restore archive contents directly into a database, or emit a script
-      source: docs/research/sources/src-pg-restore.md
+      method: CREATE DATABASE ... TEMPLATE copies an existing database, which is why test harnesses clone a template
+      source: docs/research/sources/src-pg-templatedbs.md
     checks: [C-DAT-22]
   - id: J-DAT-23
     domain: data
@@ -2037,7 +2037,7 @@ jobs:
       product: pg_restore
       does: restores an archive with -j and selection flags
       source: docs/research/sources/src-pg-restore.md
-    edge: the wrapper verifies the restored counts against the archive instead of trusting the exit code (distinct from J-DAT-22 - 37 loads a realistic dump for tests, 21 loads a big fixture in parallel into a template)
+    edge: the wrapper verifies the restored counts against the archive instead of trusting the exit code (distinct from J-DAT-22 - 37 loads a realistic dump for tests, 22 clones a database for an experiment)
     sota:
       method: pg_restore restores a custom archive into a database, with -j to parallelize
       source: docs/research/sources/src-pg-restore.md
@@ -2065,14 +2065,16 @@ architecture:
   layers: [facade (__init__), runtime (postgres_server), shared kernel (_commands, errors, utils), feature modules (extensions, vector, graph, text, web, doctor, build), planned runtime modules (server_config, server_diagnostics, server_auth, server_backup, server_disk, server_locale, server_metrics, server_versions, server_faults), interfaces (__main__, pytest_plugin)]
   owners:
     lifecycle and server process: src/postgres_embedded/postgres_server.py
-    major upgrade and its checks: src/postgres_embedded/server_backup.py
-    logical decoding consumer and warm standby: src/postgres_embedded/server_backup.py
     bundled binary resolution: src/postgres_embedded/_commands.py
     extension catalogue: src/postgres_embedded/extensions.py
     public API: src/postgres_embedded/__init__.py
     test contract: src/postgres_embedded/pytest_plugin.py
     pytest fixtures and options: src/postgres_embedded/pytest_plugin.py
     test helpers and seeding: tests/conftest.py
+    data helpers (typed results, streaming, CSV): src/postgres_embedded/server_data.py
+    PITR drill, recovery target, warm standby: src/postgres_embedded/server_recovery.py
+    major upgrade: src/postgres_embedded/server_upgrade.py
+    logical decoding consumer: src/postgres_embedded/server_cdc.py
   runtime_split_plan:
     order: [server_config.py, server_diagnostics.py, server_auth.py, server_data.py, server_backup.py, server_recovery.py, server_upgrade.py, server_cdc.py, server_disk.py, server_locale.py, server_metrics.py, server_versions.py, server_faults.py]
     moves:

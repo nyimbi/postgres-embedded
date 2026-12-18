@@ -61,6 +61,7 @@ is worse.
 | src-pg-savepoint | 414b6c0c0e8c034e | 17654 | T1 | regulator | 0.9 | raw/src-pg-savepoint.html | src-pg-savepoint.md | competitive-landscape |
 | src-pg-shutdown | 1eb314ce76a99f58 | 17794 | T1 | regulator | 0.9 | raw/src-pg-shutdown.html | src-pg-shutdown.md | competitive-landscape |
 | src-pg-stat-statements | 3d63d8f479a2ad61 | 63444 | T1 | regulator | 0.9 | raw/src-pg-stat-statements.html | src-pg-stat-statements.md | competitive-landscape |
+| src-pg-templatedbs | 89430ac143ac8d58 | 20396 | T1 | regulator | 0.9 | raw/src-pg-templatedbs.html | src-pg-templatedbs.md | competitive-landscape |
 | src-pg-transaction-iso | fd699ddaab7fcd0b | 48283 | T1 | regulator | 0.9 | raw/src-pg-transaction-iso.html | src-pg-transaction-iso.md | competitive-landscape |
 | src-pg-trgm | 1bb60599406778cd | 42141 | T1 | regulator | 0.9 | raw/src-pg-trgm.html | src-pg-trgm.md | competitive-landscape |
 | src-pg-upgrade | e6a7be4cc0439d38 | 59232 | T1 | regulator | 0.9 | raw/src-pg-upgrade.html | src-pg-upgrade.md | competitive-landscape |
