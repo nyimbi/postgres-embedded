@@ -1,0 +1,114 @@
+# Feature catalog
+
+Every job the product supports, through which affordances (this product is a library, CLI and pytest plugin: no screens), and every feature behind them. Kept current through the run.
+
+Status today is read from the product's own documentation and code, not yet from executed checks: the check column names the check this run will write in step 3. A `works` here means "documented and code-read", not "proven".
+
+## Jobs
+
+| ID | Domain | Actor | Job | Trigger | Done | Status | Affordances | Check | Priority |
+|---|---|---|---|---|---|---|---|---|---|
+| J-SRV-01 | server | developer, CI runner | run a real PostgreSQL with no server install | the app needs a database | a server is running and a URI is returned | works (documented) | `get_server()`, `Server.get_uri()` | C-SRV-01 | P0 |
+| J-SRV-02 | server | developer | use one server across a process and clean up safely across processes | two libraries embed PostgreSQL | the last handle stops the server; the data dir is deleted or kept per `cleanup_mode` | works (documented) | `get_server()`, `isolated=`, `cleanup()`, handle counting | C-SRV-02 | P0 |
+| J-SRV-03 | server | developer | start a server that is ready before I use it, or fail with a clear error | `get_server()` returns | connections succeed; a broken install raises a named error | works (documented) | readiness poll, `startup_timeout`, exception hierarchy | C-SRV-03 | P0 |
+| J-SRV-04 | server | operator | change settings and have them take effect | a setting must change | the server restarts with the new setting and the old value is recoverable | works (documented) | `reconfigure()`, `profile=`, `config=` | C-SRV-04 | P1 |
+| J-SRV-05 | server | operator | keep a server alive across failures | the postmaster dies | it is restarted with a logged reason | partial (a loop inside the process; documented) | `supervise()` | C-SRV-05 | P2 |
+| J-SRV-06 | server | operator | see whether the server is healthy and how full the disk is | before a long job or a backup | a dict with running, ready, pid, port, version, uptime, connections, disk | works (documented) | `health()`, `info()`, `metrics()`, `check_disk()` | C-SRV-06 | P1 |
+| J-SRV-07 | server | administrator | create users, set passwords, edit pg_hba | access must be restricted | a role exists and an hba line matches a real connection | works (documented) | `create_user()`, `set_password()`, `add_hba_entry()`, `hba_lines()` | C-SRV-07 | P1 |
+| J-DAT-01 | data | developer | run SQL and get rows | a query is needed | rows as dicts, or an executed statement | works (documented) | `psql()`, `rows()`, `execute()`, `transaction()`, `connect()` | C-DAT-01 | P0 |
+| J-DAT-02 | data | developer | move data in and out | seed, export or restore | the data is in the target database | works (documented) | `dump()`, `restore()`, `dump_sql()`, `load_sql()`, `dumpall()` | C-DAT-02 | P1 |
+| J-DAT-03 | data | operator | take a backup I can prove restores | before a risky change | the backup verifies and the restored server answers | works (documented) | `backup()`, `verify_backup()`, `amcheck()` | C-DAT-03 | P0 |
+| J-DAT-04 | data | operator | restore to a point in time | a bad change already happened | the server is at the chosen target with a new timeline | partial (POSIX only; Windows untested) | `archive_to()`, `basebackup()`, `restore_to_point()` | C-DAT-04 | P1 |
+| J-DAT-05 | data | operator | upgrade a major version with my data | a new wheel ships a new major | the upgraded cluster serves the same data | partial (needs `PG_OLD_BINDIR`) | `upgrade()`, `upgrade_check()` | C-DAT-05 | P2 |
+| J-DAT-06 | data | developer | branch a database for parallel experiments | two tests need different states | an independent copy exists | works (documented) | database CRUD, `new_database()` | C-DAT-06 | P2 |
+| J-DAT-07 | data | operator | move the data directory | the install or disk changes | the cluster runs from the new path with identical content | missing (no PostgreSQL tool exists; procedure documented only) | none | C-DAT-07 | P2 |
+| J-EXT-01 | extensions | developer | know and enable what this build carries | the app needs an extension | `CREATE EXTENSION` succeeds for a listed one | works (documented) | `list_extensions()`, `has_extension()`, `create_extension(s)`, `installed_extensions()` | C-EXT-01 | P0 |
+| J-EXT-02 | extensions | developer | store and search vectors | embeddings must persist | nearest neighbours come back in order | works (documented) | `vector.py` helpers, `hybrid_search()` | C-EXT-02 | P1 |
+| J-EXT-03 | extensions | developer | model and query a graph | relationships matter | a cypher query returns rows | works (documented) | `create_graph()`, `graph_labels()`, `cypher()` | C-EXT-03 | P2 |
+| J-EXT-04 | extensions | developer | schedule SQL inside the database | a recurring task exists | a cron job runs and its history is visible | works (documented) | `schedule()`, `unschedule()`, `scheduled_jobs()` (pg_cron) | C-EXT-04 | P2 |
+| J-EXT-05 | extensions | developer | turn documents and pages into text for search | a corpus must be indexed | chunks and text are stored | works (documented) | `chunk_text()`, `html_to_text()`, `fetch_page()`, `fetch_sitemap()` | C-EXT-05 | P2 |
+| J-TST-01 | testing | developer | use PostgreSQL in pytest with no setup | a test needs a database | fixtures provide a connection, URI and database | works (documented) | `pg`, `pg_uri`, `pg_database`, `pg_conn`; CLI options | C-TST-01 | P0 |
+| J-TST-02 | testing | developer | run tests in parallel without collisions | the suite must be fast | each worker gets its own server or database | missing (xdist contract is an open item in HANDOFF.md) | none | C-TST-02 | P1 |
+| J-TST-03 | testing | developer | ship a Postgres-backed app | the app is distributed | the wheel installs and the app starts on a clean machine | works (documented) | `pip install postgres-embedded`, `python -m postgres_embedded` | C-TST-03 | P0 |
+
+Orphan affordances: none found in the documented surface. The CLI's `--follow-log` and `--env` are documented and serve J-SRV-06/J-SRV-01; no control was found that serves no job.
+
+## Features
+
+| Status today | Meaning |
+|---|---|
+| works | a user can do it end to end, and a check shows it |
+| partial | some steps work, or it works for some users only |
+| broken | it exists but fails |
+| planned | specified in docs or tests, not built |
+| implied | nobody wrote it down, but the domain cannot work without it |
+| missing | users need it and the product does not have it |
+
+### Run a real PostgreSQL with no server install (J-SRV-01, J-SRV-02, J-SRV-03)
+
+**What it does.** `get_server()` initialises a cluster in a temp dir (or a given `pgdata`), starts it, and returns a handle with a URI. One shared server per process by default; handles are refcounted across processes; `cleanup_mode` decides whether the data dir survives.
+
+**Status.** Works per README and code. **This run:** improve (measure startup, prove multi-process safety, prove crash recovery).
+
+**Serves.** Outcomes "minimise setup time", "minimise the chance of corrupting a data directory". Evidence: README lifecycle section; HANDOFF tradeoff 8.
+
+**Success.** p95 cold start under a stated budget at a stated machine; two processes sharing one data dir leave exactly one postmaster and a clean stop.
+
+**Acceptance.** A test starts a server, connects, stops it, starts it again on the same dir; a second test runs two processes and counts postmasters; a third kills the postmaster mid-transaction and reconnects after restart.
+
+**Technical.** The lifecycle lives in `postgres_server.py` (2869 lines, `get_server` alone 157 lines). Risk: the readiness timeout and the stale-pid path.
+
+### Query, dump and restore (J-DAT-01, J-DAT-02, J-DAT-03, J-DAT-06)
+
+**What it does.** `rows()` runs `psql` with JSON aggregation; `execute()`/`transaction()` use one cached DBAPI connection; dump/restore helpers wrap the PostgreSQL tools; `backup()` plus `verify_backup()` prove a backup; databases can be created and branched.
+
+**Status.** Works per README and code. **This run:** improve (error surfaces, JSON-cast limits, backup restore executed in a test).
+
+**Serves.** Outcomes "minimise time to a working query path", "minimise the chance a backup is unusable". Evidence: README Running SQL section; HANDOFF tradeoffs 9-11.
+
+**Success.** A backup is restored into a fresh server by a test; a type without a JSON cast fails with a named error, not a traceback.
+
+**Acceptance.** Executed checks for each helper, including the failure states (empty result, bad SQL, restore to a fresh dir).
+
+**Technical.** `rows()` goes through `json_agg` (AGE's `agtype` has no JSON cast: documented). Backup/PITR live in `postgres_server.py`.
+
+### Point-in-time recovery and upgrades (J-DAT-04, J-DAT-05)
+
+**What it does.** `archive_to()` enables WAL archiving (ALTER SYSTEM + restart), `basebackup()` takes a base backup, `restore_to_point()` replays to a target; `upgrade()` runs `pg_upgrade` against an old bindir.
+
+**Status.** Partial: PITR is POSIX-tested only; the upgrade test skips without `PG_OLD_BINDIR` (HANDOFF).
+
+**This run:** improve (Windows story recorded where users read it; a bundled old version for the upgrade test if feasible).
+
+**Serves.** Outcomes "minimise the chance of losing committed data", "minimise downtime for a version move". Evidence: HANDOFF open items, README Running for a long time.
+
+**Success.** PITR executed end to end in a check; upgrade executed against a second bundled version or recorded as an unexecuted entry naming the harness.
+
+### Extensions and their features (J-EXT-01..05)
+
+**What it does.** Lists and enables the 57-extension set; vector store and hybrid search over pgvector; AGE graph helpers; pg_cron scheduling; chunking and web fetch for text.
+
+**Status.** Works per README and code. **This run:** improve (per-extension upgrade paths after a wheel upgrade, vector query correctness at scale).
+
+**Serves.** Outcomes "minimise time to a Postgres feature", "maximise the fraction of the stack one process carries". Evidence: README Extensions, Vector search documents and graphs; HANDOFF open item on `ALTER EXTENSION ... UPDATE`.
+
+**Success.** Every enabled extension reports its version; upgrading the wheel keeps them usable.
+
+### pytest fixtures (J-TST-01, J-TST-02)
+
+**What it does.** Registers `pg`, `pg_uri`, `pg_database`, `pg_conn` fixtures and CLI options through the `pytest11` entry point.
+
+**Status.** Works per README and code; parallel runs (xdist) are an open item.
+
+**This run:** improve (an xdist contract test under `-n 2`, or a recorded unexecuted entry).
+
+**Serves.** Outcomes "minimise test setup time", "minimise flaky tests from shared state". Evidence: HANDOFF open items.
+
+**Success.** `pytest -n 2` with two workers passes without collisions.
+
+## Out of scope for this run
+
+- **PyPI publication.** An owner action (needs a trusted publisher registered on pypi.org). Recorded in the run report, not done here.
+- **musllinux wheels.** A second toolchain for GEOS/PROJ/AGE, a packaging project rather than a capability.
+- **A TLS-enabled build.** The current build is `--without-openssl`; enabling it changes the shipped binaries, a build project with its own review.
+- **Splitting extension wheels.** Deferred until size complaints exist; no evidence yet.
