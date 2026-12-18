@@ -1,6 +1,186 @@
 schema_version: 1
 freshness_sweep: '2026-12-18'
 sources:
+- id: src-chaos-principles
+  title: Principles of Chaos Engineering
+  publisher: Principles of Chaos Engineering
+  url: https://principlesofchaos.org/
+  fetched: '2026-12-18'
+  tier: T2
+  kind: oss
+  publisher_sells: false
+  credibility: 0.6
+  stale: false
+  archive: docs/research/sources/src-chaos-principles.md
+  raw: docs/research/sources/raw/src-chaos-principles.html
+  markdown: docs/research/sources/md/src-chaos-principles.md
+  sha256: 06bb2df5d5da7442473850d74d911458dba77e0a289b4ebac73c55c4ded1229b
+  used_in: []
+  claims:
+  - Chaos engineering focuses on measurable steady-state output, with variables reflecting real-world
+    events.
+- id: src-embedded-postgres-github
+  title: kainpl/embedded-postgres README
+  publisher: Valeriy V. Pushkar
+  url: https://github.com/kainpl/embedded-postgres
+  fetched: '2026-12-18'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-embedded-postgres-github.md
+  raw: docs/research/sources/raw/src-embedded-postgres-github.html
+  markdown: docs/research/sources/md/src-embedded-postgres-github.md
+  sha256: cd990aac009bcc5d398bd25623ea9073d90a81688ae015b6cd0793943000fdc6
+  used_in: []
+  claims:
+  - embedded-postgres is an early pgserver fork
+  - the project code is Apache-2.0 with PostgreSQL-licensed bundled binaries
+- id: src-embedded-postgres-pypi
+  title: embedded-postgres 18.6.3 on PyPI
+  publisher: Valeriy V. Pushkar
+  url: https://pypi.org/project/embedded-postgres/
+  fetched: '2026-12-18'
+  tier: T2
+  kind: oss
+  publisher_sells: false
+  credibility: 0.6
+  stale: false
+  archive: docs/research/sources/src-embedded-postgres-pypi.md
+  raw: docs/research/sources/raw/src-embedded-postgres-pypi.json
+  markdown: docs/research/sources/md/src-embedded-postgres-pypi.md
+  sha256: 0c79621de0fb70a91a10f73029093a57b56b2db3bbbbee6e6852026c102a7225
+  used_in: []
+  claims:
+  - embedded-postgres forked pgserver to track current PostgreSQL
+  - embedded-postgres ships contrib modules alongside pgvector
+  - embedded-postgres is built without OpenSSL for localhost or socket use
+- id: src-mcp-spec
+  title: Model Context Protocol specification 2025-06-18
+  publisher: Model Context Protocol project
+  url: https://modelcontextprotocol.io/specification/2025-06-18
+  fetched: '2026-12-18'
+  tier: T2
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-mcp-spec.md
+  raw: docs/research/sources/raw/src-mcp-spec.html
+  markdown: docs/research/sources/md/src-mcp-spec.md
+  sha256: 8a4def88fe7344853f42b98e6b4326f46cfd47e9b70511b1de7c4e588d0120a7
+  used_in: []
+  claims:
+  - 'The Model Context Protocol defines server features for clients: resources, prompts and tools.'
+- id: src-pg-auth-password
+  title: 'PostgreSQL documentation: Password Authentication'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/auth-password.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-auth-password.md
+  raw: docs/research/sources/raw/src-pg-auth-password.html
+  markdown: docs/research/sources/md/src-pg-auth-password.md
+  sha256: d119aaaf1f857df10ba1a58a88521fa7b840a6af1476f47ba9bbf6192ab9e841
+  used_in: []
+  claims:
+  - PostgreSQL supports SCRAM-SHA-256 password authentication, a challenge-response scheme that resists
+    password sniffing and stores hashed passwords.
+- id: src-pg-collation
+  title: 'PostgreSQL documentation: Collation'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/collation.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-collation.md
+  raw: docs/research/sources/raw/src-pg-collation.html
+  markdown: docs/research/sources/md/src-pg-collation.md
+  sha256: fb7584385b98251f30ab701441004749c8e9e3063feab05ffaed8dcbde81dd72
+  used_in: []
+  claims:
+  - PostgreSQL collations may be deterministic or nondeterministic, affecting equality and sort order
+    of text.
+- id: src-pg-monitoring-stats
+  title: 'PostgreSQL documentation: Monitoring Database Activity'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/monitoring-stats.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-monitoring-stats.md
+  raw: docs/research/sources/raw/src-pg-monitoring-stats.html
+  markdown: docs/research/sources/md/src-pg-monitoring-stats.md
+  sha256: 41d38c4b0c9e9346c3c9aebbfcd695740b1923dba05c4a5b36366aeaff9f4b11
+  used_in: []
+  claims:
+  - PostgreSQL exposes live server activity (sessions, waits, I/O) through pg_stat_activity and related
+    statistics views.
+- id: src-pg-pitr
+  title: 'PostgreSQL documentation: Continuous Archiving and Point-In-Time Recovery'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/continuous-archiving.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-pitr.md
+  raw: docs/research/sources/raw/src-pg-pitr.html
+  markdown: docs/research/sources/md/src-pg-pitr.md
+  sha256: ba981703004d582303cc393679e844cb65957ad9950ee30c7a2e2512933334d8
+  used_in: []
+  claims:
+  - continuous archiving plus WAL replay enables point-in-time recovery
+  - physical base backups and logical dumps are different classes
+- id: src-pg-shutdown
+  title: 'PostgreSQL documentation: Shutting Down the Server'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/server-shutdown.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-shutdown.md
+  raw: docs/research/sources/raw/src-pg-shutdown.html
+  markdown: docs/research/sources/md/src-pg-shutdown.md
+  sha256: 1eb314ce76a99f584edd0b6798f40e9e458d23bae2f6e27474be8d3cd8fdb73e
+  used_in: []
+  claims:
+  - A smart shutdown refuses new connections and waits for existing sessions; fast and immediate modes
+    trade that patience for speed.
+- id: src-pg-wal-config
+  title: 'PostgreSQL documentation: WAL Configuration'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/wal-configuration.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-wal-config.md
+  raw: docs/research/sources/raw/src-pg-wal-config.html
+  markdown: docs/research/sources/md/src-pg-wal-config.md
+  sha256: ca67a22f10e37f6527898dd3b526cfb146c4089e64b5fe6a2b19408646460e75
+  used_in: []
+  claims:
+  - 'PostgreSQL''s checkpointer bounds WAL size: a checkpoint runs every checkpoint_timeout or when max_wal_size
+    is about to be exceeded.'
 - id: src-pglite-about
   title: What is PGlite
   publisher: Electric SQL
@@ -37,24 +217,6 @@ sources:
   claims:
   - PGlite is a single-user, single-connection engine
   - PGlite ships pgvector and PostGIS
-- id: src-pgserver-pypi
-  title: pgserver 0.1.4 on PyPI
-  publisher: Oscar Moll
-  url: https://pypi.org/project/pgserver/
-  fetched: '2026-12-18'
-  tier: T2
-  kind: oss
-  publisher_sells: false
-  credibility: 0.6
-  stale: false
-  archive: docs/research/sources/src-pgserver-pypi.md
-  raw: docs/research/sources/raw/src-pgserver-pypi.json
-  markdown: docs/research/sources/md/src-pgserver-pypi.md
-  sha256: 77cddd2f11f3f3b822318040850867923576f0f4724c2f67ee2efea09095a61c
-  used_in: []
-  claims:
-  - pgserver ships Postgres binaries in Python wheels
-  - pgserver handles root-less, container and Colab process management
 - id: src-pgserver-github
   title: orm011/pgserver README
   publisher: Oscar Moll
@@ -73,61 +235,42 @@ sources:
   claims:
   - pgserver's management layer aims at robustness in hostile local environments
   - pgserver bundles pgvector
-- id: src-embedded-postgres-pypi
-  title: embedded-postgres 18.6.3 on PyPI
-  publisher: Valeriy V. Pushkar
-  url: https://pypi.org/project/embedded-postgres/
+- id: src-pgserver-pypi
+  title: pgserver 0.1.4 on PyPI
+  publisher: Oscar Moll
+  url: https://pypi.org/project/pgserver/
   fetched: '2026-12-18'
   tier: T2
   kind: oss
   publisher_sells: false
   credibility: 0.6
   stale: false
-  archive: docs/research/sources/src-embedded-postgres-pypi.md
-  raw: docs/research/sources/raw/src-embedded-postgres-pypi.json
-  markdown: docs/research/sources/md/src-embedded-postgres-pypi.md
-  sha256: 0c79621de0fb70a91a10f73029093a57b56b2db3bbbbee6e6852026c102a7225
+  archive: docs/research/sources/src-pgserver-pypi.md
+  raw: docs/research/sources/raw/src-pgserver-pypi.json
+  markdown: docs/research/sources/md/src-pgserver-pypi.md
+  sha256: 77cddd2f11f3f3b822318040850867923576f0f4724c2f67ee2efea09095a61c
   used_in: []
   claims:
-  - embedded-postgres forked pgserver to track current PostgreSQL
-  - embedded-postgres ships contrib modules alongside pgvector
-  - embedded-postgres is built without OpenSSL for localhost or socket use
-- id: src-embedded-postgres-github
-  title: kainpl/embedded-postgres README
-  publisher: Valeriy V. Pushkar
-  url: https://github.com/kainpl/embedded-postgres
+  - pgserver ships Postgres binaries in Python wheels
+  - pgserver handles root-less, container and Colab process management
+- id: src-prometheus-exposition
+  title: 'Prometheus documentation: Exposition formats'
+  publisher: Prometheus project
+  url: https://prometheus.io/docs/instrumenting/exposition_formats/
   fetched: '2026-12-18'
   tier: T2
-  kind: repo
+  kind: vendor_blog
   publisher_sells: false
-  credibility: 0.3
+  credibility: 0.35
   stale: false
-  archive: docs/research/sources/src-embedded-postgres-github.md
-  raw: docs/research/sources/raw/src-embedded-postgres-github.html
-  markdown: docs/research/sources/md/src-embedded-postgres-github.md
-  sha256: cd990aac009bcc5d398bd25623ea9073d90a81688ae015b6cd0793943000fdc6
+  archive: docs/research/sources/src-prometheus-exposition.md
+  raw: docs/research/sources/raw/src-prometheus-exposition.html
+  markdown: docs/research/sources/md/src-prometheus-exposition.md
+  sha256: b03bce87b634df2661b1df5bb19761932914f5f47306df6d7766cecdd8040a97
   used_in: []
   claims:
-  - embedded-postgres is an early pgserver fork
-  - the project code is Apache-2.0 with PostgreSQL-licensed bundled binaries
-- id: src-pytest-postgresql-pypi
-  title: pytest-postgresql 11.0.0 on PyPI
-  publisher: dbfixtures
-  url: https://pypi.org/project/pytest-postgresql/
-  fetched: '2026-12-18'
-  tier: T2
-  kind: oss
-  publisher_sells: false
-  credibility: 0.6
-  stale: false
-  archive: docs/research/sources/src-pytest-postgresql-pypi.md
-  raw: docs/research/sources/raw/src-pytest-postgresql-pypi.json
-  markdown: docs/research/sources/md/src-pytest-postgresql-pypi.md
-  sha256: f5a4358df68cc782e3dbb4b67ebee74c8188defab609ad70607b94083d363ac7
-  used_in: []
-  claims:
-  - pytest-postgresql requires an existing PostgreSQL >= 14
-  - its client fixtures clone a template database per test
+  - Prometheus scrapes targets that expose metrics in a documented exposition format with its content
+    type.
 - id: src-pytest-postgresql-github
   title: dbfixtures/pytest-postgresql README
   publisher: dbfixtures
@@ -146,6 +289,41 @@ sources:
   claims:
   - pytest-postgresql provides process and connection fixtures
   - noproc attaches to an already running server such as a Docker one
+- id: src-pytest-postgresql-pypi
+  title: pytest-postgresql 11.0.0 on PyPI
+  publisher: dbfixtures
+  url: https://pypi.org/project/pytest-postgresql/
+  fetched: '2026-12-18'
+  tier: T2
+  kind: oss
+  publisher_sells: false
+  credibility: 0.6
+  stale: false
+  archive: docs/research/sources/src-pytest-postgresql-pypi.md
+  raw: docs/research/sources/raw/src-pytest-postgresql-pypi.json
+  markdown: docs/research/sources/md/src-pytest-postgresql-pypi.md
+  sha256: f5a4358df68cc782e3dbb4b67ebee74c8188defab609ad70607b94083d363ac7
+  used_in: []
+  claims:
+  - pytest-postgresql requires an existing PostgreSQL >= 14
+  - its client fixtures clone a template database per test
+- id: src-simon-pglite
+  title: PGlite (Simon Willison's Weblog)
+  publisher: Simon Willison
+  url: https://simonwillison.net/2024/Feb/23/pglite/
+  fetched: '2026-12-18'
+  tier: T2
+  kind: press
+  publisher_sells: false
+  credibility: 0.6
+  stale: false
+  archive: docs/research/sources/src-simon-pglite.md
+  raw: docs/research/sources/raw/src-simon-pglite.html
+  markdown: docs/research/sources/md/src-simon-pglite.md
+  sha256: a31dce5b44dcbbc10230266476466e98e136b8bb8e1bba0027a24f4bf60b335e
+  used_in: []
+  claims:
+  - PGlite bundles compiled PostgreSQL in WASM at ~3.7MB gzipped
 - id: src-testcontainers-docs
   title: Testcontainers PostgreSQL module
   publisher: Testcontainers / AtomicJar
@@ -182,38 +360,3 @@ sources:
   claims:
   - testcontainers-python provides throwaway Docker instances for tests
   - its Postgres container returns a SQLAlchemy-compatible URL
-- id: src-simon-pglite
-  title: PGlite (Simon Willison's Weblog)
-  publisher: Simon Willison
-  url: https://simonwillison.net/2024/Feb/23/pglite/
-  fetched: '2026-12-18'
-  tier: T2
-  kind: press
-  publisher_sells: false
-  credibility: 0.6
-  stale: false
-  archive: docs/research/sources/src-simon-pglite.md
-  raw: docs/research/sources/raw/src-simon-pglite.html
-  markdown: docs/research/sources/md/src-simon-pglite.md
-  sha256: a31dce5b44dcbbc10230266476466e98e136b8bb8e1bba0027a24f4bf60b335e
-  used_in: []
-  claims:
-  - PGlite bundles compiled PostgreSQL in WASM at ~3.7MB gzipped
-- id: src-pg-pitr
-  title: 'PostgreSQL documentation: Continuous Archiving and Point-In-Time Recovery'
-  publisher: PostgreSQL Global Development Group
-  url: https://www.postgresql.org/docs/current/continuous-archiving.html
-  fetched: '2026-12-18'
-  tier: T1
-  kind: regulator
-  publisher_sells: false
-  credibility: 0.9
-  stale: false
-  archive: docs/research/sources/src-pg-pitr.md
-  raw: docs/research/sources/raw/src-pg-pitr.html
-  markdown: docs/research/sources/md/src-pg-pitr.md
-  sha256: ba981703004d582303cc393679e844cb65957ad9950ee30c7a2e2512933334d8
-  used_in: []
-  claims:
-  - continuous archiving plus WAL replay enables point-in-time recovery
-  - physical base backups and logical dumps are different classes
