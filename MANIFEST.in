@@ -1,2 +1,3 @@
 include wheel_tag.py
+include fetch_binaries.py
 graft src/postgres_embedded/pginstall

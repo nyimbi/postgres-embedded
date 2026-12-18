@@ -11,6 +11,7 @@ import importlib.util
 from pathlib import Path
 
 from setuptools import Distribution, setup
+from setuptools.command.build_py import build_py as _build_py
 
 
 def _load_platform_tag():
@@ -29,6 +30,17 @@ def _load_platform_tag():
 
 platform_tag = _load_platform_tag()
 
+
+def _load_fetch_binaries():
+    spec = importlib.util.spec_from_file_location(
+        'fetch_binaries', Path(__file__).resolve().with_name('fetch_binaries.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+fetch_binaries = _load_fetch_binaries()
+
 try:
     from setuptools.command.bdist_wheel import bdist_wheel as _bdist_wheel
 except ImportError:  # setuptools < 70.1
@@ -38,6 +50,19 @@ except ImportError:  # setuptools < 70.1
 class BinaryDistribution(Distribution):
     def has_ext_modules(self) -> bool:  # noqa: D401 — setuptools hook
         return True
+
+
+class build_py(_build_py):
+    """A tree without pginstall (a git checkout) gets the release binaries."""
+
+    def run(self) -> None:
+        try:
+            fetch_binaries.ensure(
+                Path(__file__).resolve().parent, Path(self.build_lib),
+                self.distribution.get_version(), editable=bool(self.editable_mode))
+        except fetch_binaries.FetchError as error:
+            raise SystemExit(f'postgres-embedded: {error}')
+        super().run()
 
 
 class bdist_wheel(_bdist_wheel):
@@ -52,5 +77,5 @@ class bdist_wheel(_bdist_wheel):
 
 setup(
     distclass=BinaryDistribution,
-    cmdclass={"bdist_wheel": bdist_wheel},
+    cmdclass={"bdist_wheel": bdist_wheel, "build_py": build_py},
 )
