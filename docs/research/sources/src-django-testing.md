@@ -36,6 +36,11 @@
 
 > transaction to provide isolation:
 
+## Passage 6
+- locator: "line containing 'TestCase' selected from the stored markdown"
+
+> Any initial data loaded in migrations will only be available in `TestCase`
+
 ## Claim
 
 Django creates and tears down a test database per test run and supports transaction rollback per test.

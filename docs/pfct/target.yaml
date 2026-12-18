@@ -170,6 +170,7 @@ jobs:
     kind: new
     outcome: minimise the chance of corrupting a data directory
     action: report
+    provisional: [F-LAND-07]
     who: operator upgrading a wheel
     job: know whether a locale or collation change will silently invalidate my text indexes
     trigger: a new version or a platform libc upgrade is installed
@@ -214,7 +215,7 @@ jobs:
       product: psql
       does: the operator queries pg_stat_activity and pg_locks by hand
       source: docs/research/sources/src-pg-monitoring-stats.md
-    edge: one call that names the root blocker and shows each participant's SQL, which the function alone does not give
+    edge: one call that names the root blocker and shows each participant's SQL, which the function alone does not give (distinct from J-SRV-18 - 12 finds the query blocker, 18 a start blocker)
     sota:
       method: pg_blocking_pids(pid) returns the pids blocking a backend, which the documentation recommends over joining pg_locks and pg_stat_activity
       source: docs/research/sources/src-pg-locks-view.md
@@ -260,6 +261,7 @@ jobs:
     kind: new
     outcome: keep running without a babysitter
     action: act
+    provisional: [F-LAND-07]
 
     who: developer running several servers on one machine
     job: keep each server's sockets apart and clean up the ones nobody owns
@@ -377,7 +379,7 @@ jobs:
     benchmark:
       product: PostgreSQL 18.6 (max_connections)
       does: bounds connections globally, with superuser and reserved connection slots configurable
-      source: docs/research/sources/src-pg-monitoring-stats.md
+      source: docs/research/sources/src-pg-runtime-config.md
     edge: a named error carrying the current count before the connection is attempted, where the server's own error is generic
     sota:
       method: max_connections bounds backends, superuser_reserved_connections keeps slots for superusers, and pg_use_reserved_connections lets a connection use them.
@@ -388,6 +390,7 @@ jobs:
     kind: new
     outcome: keep running without a babysitter
     action: recommend
+    provisional: [F-LAND-07]
     who: operator of a long-running single-node service
     job: keep the server supervised even when my Python process exits
     trigger: the embedding process dies
@@ -537,6 +540,7 @@ jobs:
     edge: the template is checksum-verified before reuse and invalidated when the binaries change (distinct from J-SRV-01 - 37 clones a pre-initialised cluster, 01 starts from scratch)
     outcome: minimise time to a ready server
     action: act
+    provisional: [F-LAND-07]
     sota:
       method: CREATE DATABASE ... TEMPLATE copies an existing database instead of building it again; the same copy idea applied to a whole cluster is this run's design, built on initdb's one-time cost
       source: docs/research/sources/src-pg-templatedbs.md
@@ -550,7 +554,7 @@ jobs:
     done: one report covers permissions, disk space, shared memory, port and executable bit, and names each failing item
     benchmark:
       product: initdb (PostgreSQL 18.6)
-      does: fails at the first problem it meets when creating a cluster
+      does: creates the data directory and fails when its parent permissions forbid it
       source: docs/research/sources/src-pg-initdb.md
     edge: one aggregated preflight instead of a fail-fast sequence, so a fix cycle is one round (the aggregation is this run's design) (distinct from J-SRV-03 - 31 checks the environment before initdb, 03 explains a failure after it)
     outcome: minimise time to a ready server
@@ -2077,7 +2081,7 @@ jobs:
     checks: [C-TST-38]
 
 architecture:
-  layers: [facade (__init__), runtime (postgres_server), shared kernel (_commands, errors, utils), feature modules (extensions, vector, graph, text, web, doctor, build), planned runtime modules (server_config, server_diagnostics, server_auth, server_data, server_backup, server_recovery, server_upgrade, server_cdc, server_disk, server_locale, server_metrics, server_versions, server_faults), interfaces (__main__, pytest_plugin)]
+  layers: [facade (__init__), runtime (postgres_server), shared kernel (_commands, errors, utils), feature modules (extensions, vector, graph, text, web, doctor, build), planned runtime modules (server_config, server_diagnostics, server_auth, server_data, server_backup, server_recovery, server_upgrade, server_cdc, server_disk, server_locale, server_metrics, server_versions, server_faults, server_runtime), interfaces (__main__, pytest_plugin)]
   owners:
     lifecycle and server process: src/postgres_embedded/postgres_server.py
     bundled binary resolution: src/postgres_embedded/_commands.py
@@ -2092,7 +2096,7 @@ architecture:
     row security: src/postgres_embedded/server_auth.py
     major upgrade: src/postgres_embedded/server_upgrade.py
   runtime_split_plan:
-    order: [server_config.py, server_diagnostics.py, server_auth.py, server_data.py, server_backup.py, server_recovery.py, server_upgrade.py, server_cdc.py, server_disk.py, server_locale.py, server_metrics.py, server_versions.py, server_faults.py]
+    order: [server_config.py, server_diagnostics.py, server_auth.py, server_data.py, server_runtime.py, server_backup.py, server_recovery.py, server_upgrade.py, server_cdc.py, server_disk.py, server_locale.py, server_metrics.py, server_versions.py, server_faults.py]
     moves:
       - {from: postgres_server.py, to: server_config.py, content: reconfigure, effective-value read-back, snapshot/rollback, read-only mode}
       - {from: postgres_server.py, to: server_diagnostics.py, content: health, info, metrics, log parsing, lock and connection forensics, start-failure forensics, crash-recovery verdict}
@@ -2109,6 +2113,7 @@ architecture:
       - {from: postgres_server.py, to: server_metrics.py, content: metrics exposition}
       - {from: postgres_server.py, to: server_versions.py, content: per-cluster version detection, multi-version starts}
       - {from: postgres_server.py, to: server_faults.py, content: fault injection}
+      - {from: postgres_server.py, to: server_runtime.py, content: socket directory ownership, postmaster.opts replay, partial-init detection, detached supervision, startup preflight, cluster template}
     acceptance: a pure move is behaviour-preserving (gate output and full suite identical before and after); a new capability changes the gate output only by its own new checks, with the existing suite green; one module per commit; postgres_server.py ends at lifecycle only and within its 799-line budget
   api_surface:
     entry_points: [postgres_embedded.get_server, the Server methods, python -m postgres_embedded, the pytest fixtures pg/pg_uri/pg_database/pg_conn]

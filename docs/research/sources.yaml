@@ -1023,7 +1023,6 @@ sources:
   cited_by:
   - J-DAT-29
   - J-SRV-12
-  - J-SRV-22
 - id: src-pg-partitioning
   title: 'PostgreSQL documentation: Table Partitioning'
   publisher: PostgreSQL Global Development Group
