@@ -39,7 +39,7 @@ jobs:
     trigger: the application needs a database
     done: a server is running, ready, and its URI is returned; stopping it leaves no process behind
     benchmark:
-      product: pgserver
+      product: embedded-postgres
       does: ships Postgres in a wheel with a get_server lifecycle
       source: docs/research/sources/src-pgserver-pypi.md
     edge: the 57-extension set, backup/PITR/upgrade/supervision beyond the ancestor, and a measured readiness contract instead of a documented one
@@ -54,7 +54,7 @@ jobs:
     trigger: two independent libraries call get_server on the same data directory
     done: exactly one postmaster exists while any handle is alive, and the last handle stops it
     benchmark:
-      product: pgserver
+      product: embedded-postgres
       does: documents cleanup when several independent processes share a data dir
       source: docs/research/sources/src-pgserver-pypi.md
     edge: an executed two-process test, stale-handle reaping and shared-memory reaping after the count reaches zero
@@ -69,7 +69,7 @@ jobs:
     trigger: get_server raises or times out
     done: the error names the phase (initdb, start, readiness), the cause class (permissions, port, stale pid, missing binaries) and the next action
     benchmark:
-      product: pg_ctl
+      product: embedded-postgres
       does: reports a status and leaves the diagnosis to reading the log
       source: docs/research/sources/src-pg-ctl.md
     edge: a structured cause taxonomy over the log and process state, proven by injecting each failure (distinct from J-SRV-18 - this job diagnoses a broken install (permissions, missing binaries); J-SRV-18 identifies a blocking resource (lock, pid, port))
@@ -358,7 +358,7 @@ jobs:
     done: the start command, options and data dir are read back from the cluster and replayed, or a refusal explains why they are stale
     benchmark:
       product: pg_ctl
-      does: starts with whatever flags the operator remembers
+      does: restart already replays postmaster.opts, so replay is parity; validating it against the live cluster is the delta
       source: docs/research/sources/src-pg-ctl.md
     edge: reads postmaster.opts and validates it against the live cluster before replaying, instead of trusting it blindly (distinct from J-SRV-15 - 21 replays the last start, 15 verifies a backup chain)
     sota:
@@ -1053,7 +1053,7 @@ jobs:
     trigger: the app needs an extension
     done: the extension is listed, created, and reported installed with its version
     benchmark:
-      product: pgserver
+      product: embedded-postgres
       does: ship pgvector (and contrib for embedded-postgres) with no catalogue API
       source: docs/research/sources/src-pgserver-pypi.md
     edge: a full inventory of 57 extensions with versions and a create/verify pair, not one bundled extension
@@ -1160,8 +1160,8 @@ jobs:
       source: docs/research/sources/src-vec-pgvector.md
     edge: separates "building" from "waiting on a lock" from "idle" using server state (distinct from J-EXT-06 - 07 monitors the build, 06 chooses the index)
     sota:
-      method: pg_stat_progress_create_index exposes the build phase and tuples done; pg_stat_activity shows lock waits
-      source: docs/research/sources/src-pg-monitoring-stats.md
+      method: pg_stat_progress_create_index reports a build's phase and tuples done, per backend
+      source: docs/research/sources/src-pg-progress-reporting.md
     checks: [C-EXT-07]
   - id: J-EXT-08
     domain: extensions
@@ -1178,7 +1178,7 @@ jobs:
       source: docs/research/sources/src-vec-pgvector.md
     edge: a staged plan (new column, backfill, index, swap) with the index rebuild cost measured (distinct from J-EXT-09 - 08 changes vector dimension, 09 changes vector precision)
     sota:
-      method: additive migration (add a vector(n) column, backfill, build the index concurrently, then swap names)
+      method: additive migration (add a vector(n) column, backfill, build the index concurrently, then swap names; the staged order is this run's design)
       source: docs/research/sources/src-vec-pgvector.md
     checks: [C-EXT-08]
   - id: J-EXT-09
@@ -1461,7 +1461,7 @@ jobs:
     trigger: pip install runs
     done: the wheel installs and the app starts its own server on a clean machine
     benchmark:
-      product: pgserver
+      product: embedded-postgres
       does: pip-installable Postgres for the app
       source: docs/research/sources/src-pgserver-pypi.md
     edge: a larger extension set and operational features in the same wheel
@@ -1571,8 +1571,8 @@ jobs:
       source: docs/research/sources/src-fastapi-testing.md
     edge: a real database behind the override (not a mock), cleaned per test
     sota:
-      method: TestClient sends requests to the app, so a test asserts the HTTP response
-      source: docs/research/sources/src-fastapi-testing.md
+      method: app.dependency_overrides replaces a dependency in tests
+      source: docs/research/sources/src-fastapi-testing-deps.md
     checks: [C-TST-09]
   - id: J-TST-12
     domain: testing
@@ -2070,15 +2070,9 @@ architecture:
     data helpers (typed results, streaming, CSV, retention): src/postgres_embedded/server_data.py
     change-data-capture consumer: src/postgres_embedded/server_cdc.py
     warm standby, recovery target: src/postgres_embedded/server_recovery.py
-    partition and backup retention: src/postgres_embedded/server_data.py
     checksums and amcheck: src/postgres_embedded/server_diagnostics.py
-    serialization retry and advisory locks: src/postgres_embedded/server_data.py
     row security: src/postgres_embedded/server_auth.py
-    bloat ranking and slow-log ranking: src/postgres_embedded/server_diagnostics.py
-    migration verification: src/postgres_embedded/server_data.py
-    PITR drill, recovery target, warm standby: src/postgres_embedded/server_recovery.py
     major upgrade: src/postgres_embedded/server_upgrade.py
-    logical decoding consumer: src/postgres_embedded/server_cdc.py
   runtime_split_plan:
     order: [server_config.py, server_diagnostics.py, server_auth.py, server_data.py, server_backup.py, server_recovery.py, server_upgrade.py, server_cdc.py, server_disk.py, server_locale.py, server_metrics.py, server_versions.py, server_faults.py]
     moves:

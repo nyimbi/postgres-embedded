@@ -306,7 +306,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: minimise time to a ready server - measure p95 seconds from call to a connectable URI; postmasters after stop = 0.
   - Acceptance: a server is running, ready, and its URI is returned; stopping it leaves no process behind
   - Edge: the 57-extension set, backup/PITR/upgrade/supervision beyond the ancestor, and a measured readiness contract instead of a documented one
-  - Technical: benchmark pgserver (src-pgserver-pypi.md); SOTA n/a; check C-SRV-01.
+  - Technical: benchmark embedded-postgres (src-pgserver-pypi.md); SOTA n/a; check C-SRV-01.
 
 
 - **J-SRV-02 share one server across a process and stop it safely across processes**
@@ -315,7 +315,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: minimise the chance of corrupting a data directory - measure postmasters while two processes hold handles = 1; after the last release = 0.
   - Acceptance: exactly one postmaster exists while any handle is alive, and the last handle stops it
   - Edge: an executed two-process test, stale-handle reaping and shared-memory reaping after the count reaches zero
-  - Technical: benchmark pgserver (src-pgserver-pypi.md); SOTA n/a; check C-SRV-02.
+  - Technical: benchmark embedded-postgres (src-pgserver-pypi.md); SOTA n/a; check C-SRV-02.
 
 
 - **J-SRV-03 know why the server did not start, from the error, without reading logs**
@@ -324,7 +324,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: know why a start failed and what to do - measure share of injected failure classes whose error names phase, cause and next action (target 100%).
   - Acceptance: the error names the phase (initdb, start, readiness), the cause class (permissions, port, stale pid, missing binaries) and the next action
   - Edge: a structured cause taxonomy over the log and process state, proven by injecting each failure (distinct from J-SRV-18 - this job diagnoses a broken install (permissions, missing binaries); J-SRV-18 identifies a blocking resource (lock, pid, port))
-  - Technical: benchmark pg_ctl (src-pg-ctl.md); SOTA n/a; check C-SRV-03.
+  - Technical: benchmark embedded-postgres (src-pg-ctl.md); SOTA n/a; check C-SRV-03.
 
 
 - **J-SRV-04 make the database fail on purpose at a chosen moment and prove the app survives it**
@@ -901,7 +901,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: turn on what I need and know it works - measure extensions listed (target 57); create+verify success rate (target 100% of enabled).
   - Acceptance: the extension is listed, created, and reported installed with its version
   - Edge: a full inventory of 57 extensions with versions and a create/verify pair, not one bundled extension
-  - Technical: benchmark pgserver (src-pgserver-pypi.md); SOTA n/a; check C-EXT-01.
+  - Technical: benchmark embedded-postgres (src-pgserver-pypi.md); SOTA n/a; check C-EXT-01.
 
 
 - **J-EXT-02 store embeddings and search them well**
@@ -955,7 +955,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: use vectors, graphs and text - measure build phase and rows done reported (target: readable at any sample); stuck detection lag.
   - Acceptance: progress (phase, rows done) is reported or a reason it cannot be is given
   - Edge: separates "building" from "waiting on a lock" from "idle" using server state (distinct from J-EXT-06 - 07 monitors the build, 06 chooses the index)
-  - Technical: benchmark pgvector (src-vec-pgvector.md); SOTA src-pg-monitoring-stats.md; check C-EXT-07.
+  - Technical: benchmark pgvector (src-vec-pgvector.md); SOTA src-pg-progress-reporting.md; check C-EXT-07.
 
 
 - **J-EXT-08 migrate a vector column to a new dimension without losing the table**
@@ -1113,7 +1113,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: ship an app carrying its database - measure clean-machine install success (target 1); app starts its server (target 1).
   - Acceptance: the wheel installs and the app starts its own server on a clean machine
   - Edge: a larger extension set and operational features in the same wheel
-  - Technical: benchmark pgserver (src-pgserver-pypi.md); SOTA n/a; check C-TST-03.
+  - Technical: benchmark embedded-postgres (src-pgserver-pypi.md); SOTA n/a; check C-TST-03.
 
 
 - **J-TST-04 give every xdist worker its own isolated server**
@@ -1167,10 +1167,10 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: use PostgreSQL in pytest with no setup - measure overridden dependencies per test; overrides left set after (target 0).
   - Acceptance: app.dependency_overrides uses the embedded session, and the override is cleared afterwards
   - Edge: a real database behind the override (not a mock), cleaned per test
-  - Technical: benchmark FastAPI (src-fastapi-testing.md); SOTA src-fastapi-testing.md; check C-TST-09.
+  - Technical: benchmark FastAPI (src-fastapi-testing.md); SOTA src-fastapi-testing-deps.md; check C-TST-09.
 
 
-- **J-TST-12 run the same tests with and without a system database service and know which path is exerc**
+- **J-TST-12 run the same tests with and without a system database service and know which path is exercised**
   - What it does: run the same tests with and without a system database service and know which path is exercised
   - Kind: new (testing). Status: missing today. Action class: act.
   - Serves: use PostgreSQL in pytest with no setup - measure matrix legs (embedded vs service) and pass rate per leg (target 100%).

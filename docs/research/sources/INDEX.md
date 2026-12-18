@@ -17,6 +17,7 @@ is worse.
 | src-embedded-postgres-pypi | 0c79621de0fb70a9 | 30781 | T2 | oss | 0.6 | raw/src-embedded-postgres-pypi.json | src-embedded-postgres-pypi.md | competitive-landscape |
 | src-faker | ef78b4a3cc341828 | 391946 | T2 | repo | 0.3 | raw/src-faker.html | src-faker.md | competitive-landscape |
 | src-fastapi-testing | 479c3a8e57c24407 | 154640 | T2 | oss | 0.6 | raw/src-fastapi-testing.html | src-fastapi-testing.md | competitive-landscape |
+| src-fastapi-testing-deps | 5c1c9364622b30ee | 123564 | T2 | oss | 0.6 | raw/src-fastapi-testing-deps.html | src-fastapi-testing-deps.md | competitive-landscape |
 | src-freezegun | c4164a2d1d26ddea | 382850 | T2 | repo | 0.3 | raw/src-freezegun.html | src-freezegun.md | competitive-landscape |
 | src-geo-dbmanagement | 3f59f886f92fba8f | 251496 | T2 | oss | 0.6 | raw/src-geo-dbmanagement.html | src-geo-dbmanagement.md | competitive-landscape |
 | src-geo-postgis | 24944c4918268039 | 335737 | T2 | oss | 0.6 | raw/src-geo-postgis.html | src-geo-postgis.md | competitive-landscape |
@@ -58,6 +59,7 @@ is worse.
 | src-pg-partitioning | f91eafd04131a44a | 71631 | T1 | regulator | 0.9 | raw/src-pg-partitioning.html | src-pg-partitioning.md | competitive-landscape |
 | src-pg-pgstattuple | 97eecc5d741a2e51 | 37377 | T1 | regulator | 0.9 | raw/src-pg-pgstattuple.html | src-pg-pgstattuple.md | competitive-landscape |
 | src-pg-pitr | ba981703004d5823 | 75352 | T1 | regulator | 0.9 | raw/src-pg-pitr.html | src-pg-pitr.md | competitive-landscape |
+| src-pg-progress-reporting | 2e8e4bb92795391f | 83504 | T1 | regulator | 0.9 | raw/src-pg-progress-reporting.html | src-pg-progress-reporting.md | competitive-landscape |
 | src-pg-replication-slots-view | 31be7f96ab4bc759 | 27679 | T1 | regulator | 0.9 | raw/src-pg-replication-slots-view.html | src-pg-replication-slots-view.md | competitive-landscape |
 | src-pg-restore | a7878d32c9055205 | 60733 | T1 | regulator | 0.9 | raw/src-pg-restore.html | src-pg-restore.md | competitive-landscape |
 | src-pg-rls | 897da1fc71bb2d6e | 31266 | T1 | regulator | 0.9 | raw/src-pg-rls.html | src-pg-rls.md | competitive-landscape |

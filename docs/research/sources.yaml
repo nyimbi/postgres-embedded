@@ -195,6 +195,23 @@ sources:
   - FastAPI tests use TestClient against the app, with dependency overrides for test doubles.
   cited_by:
   - J-TST-09
+- id: src-fastapi-testing-deps
+  title: 'FastAPI documentation: Testing Dependencies with Overrides'
+  publisher: FastAPI project
+  url: https://fastapi.tiangolo.com/advanced/testing-dependencies/
+  fetched: '2026-12-18'
+  tier: T2
+  kind: oss
+  publisher_sells: false
+  credibility: 0.6
+  stale: false
+  archive: docs/research/sources/src-fastapi-testing-deps.md
+  raw: docs/research/sources/raw/src-fastapi-testing-deps.html
+  markdown: docs/research/sources/md/src-fastapi-testing-deps.md
+  sha256: 5c1c9364622b30ee89db3f04d19b49d215227ddb6f76b5d68b06a7a63536dbf7
+  used_in: []
+  claims:
+  - FastAPI provides app.dependency_overrides to replace dependencies in tests.
 - id: src-freezegun
   title: freezegun README
   publisher: freezegun project
@@ -1028,6 +1045,23 @@ sources:
   - J-DAT-27
   - J-DAT-28
   - J-SRV-14
+- id: src-pg-progress-reporting
+  title: 'PostgreSQL documentation: Progress Reporting'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/progress-reporting.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-progress-reporting.md
+  raw: docs/research/sources/raw/src-pg-progress-reporting.html
+  markdown: docs/research/sources/md/src-pg-progress-reporting.md
+  sha256: 2e8e4bb92795391fd89fc58fe11d8efaa1e9050e7028727b2309035d6bcd3728
+  used_in: []
+  claims:
+  - pg_stat_progress_create_index reports a build's phase and tuples done, per backend.
 - id: src-pg-replication-slots-view
   title: 'PostgreSQL documentation: pg_replication_slots'
   publisher: PostgreSQL Global Development Group
