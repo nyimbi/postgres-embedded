@@ -7,103 +7,111 @@ foundation:
   verdict: not yet
   why: |
     I judged the current tree on its own, not the revision notes. I read
-    target.yaml end to end (2,146 lines), catalog.md end to end, aim.md and
-    the owner's judgement file; parsed target.yaml and sources.yaml to check
-    the counts, ids and citations; and opened the extracts and stored
-    markdown behind every claim I doubted (src-pg-error-handling,
-    src-pg-locks-view, src-pg-runtime-config, src-pg-upgrade,
-    src-pg-collation, src-pg-monitoring-stats, src-pg-basebackup,
-    src-pg-pitr, src-pgserver-pypi, src-embedded-postgres-pypi, and the
-    developer pages cited for the host-lock and extension jobs).
+    target.yaml end to end (2,164 lines), catalog.md end to end, aim.md and
+    the owner's judgement file; parsed target.yaml and sources.yaml for the
+    counts, ids and citations; and opened the archived extracts behind every
+    claim I doubted (src-pg-runtime-config, src-pg-error-handling,
+    src-pg-locks-view, src-pg-collation, src-pg-upgrade, src-pg-templatedbs,
+    src-pg-pitr, src-pg-wal-config, src-pg-monitoring-stats, src-pg-ctl,
+    src-embedded-postgres-pypi, src-issues-pgserver), checking a doubtful
+    passage against the stored markdown when the extract was silent.
 
-    What holds. The form is complete: 115 jobs in four domains (server 32,
+    What holds. The form is complete: 116 jobs in four domains (server 33,
     data 33, extensions 22, testing 28), at least 20 new per domain (server
-    20, data 22, extensions 20, testing 20), 115 unique job ids and 115
-    unique checks, all 115 jobs present in catalog.md with no catalog-only
-    id, and 100 registered sources each with an extract and a stored
-    markdown file; every source target.yaml cites is registered. The domain
-    cut is right (each is an area a user experiences and clears 20
-    step-distinct capabilities), I found no capability I would call padding
-    or a rename after reading the sibling clauses, no duplicate job text and
-    no duplicate edge, and every edge's distinct_from names a real sibling.
-    The direction, the capability set, the aim and the architecture plan
-    (layers, owners, the runtime-split plan with per-module line budgets)
-    are strong, and the repository (README, src/) does the thing the target
-    describes. aim.md now states the judgement-file departures without the
-    stale data-job count, and J-SRV-19's edge now credits SHOW read-back to
-    PostgreSQL, so its remaining delta (snapshot plus rollback) is honest.
+    20, data 22, extensions 20, testing 20), 116 unique job ids and 116
+    unique checks, every target id present in catalog.md and no catalog-only
+    id, every cited source registered (80 of the 100 sources are cited),
+    every edge present and every distinct_from reference resolving to a real
+    sibling. The domain cut is right (each is an area a user experiences and
+    clears 20 step-distinct capabilities), I found no capability I would call
+    padding or a rename, and the direction, capability set, aim, positioning
+    and architecture plan (layers, owners, the runtime-split plan with
+    per-module line budgets) are strong. The earlier complaints that now
+    hold are acknowledged: J-SRV-23's restart_after_crash description is
+    quoted in its extract, J-SRV-06 and J-TST-38 both label the WAL-budget
+    derivation as this run's design, J-SRV-09 labels the libc-outside-
+    pg_upgrade silence as inference, and the embedded-postgres benchmarks
+    (J-SRV-01, J-EXT-01, J-TST-03) now cite src-embedded-postgres-pypi.
 
     What must change before this is sound.
 
-    1. J-SRV-22 (target.yaml:368-385) still claims a delta PostgreSQL
-       already provides. The edge (381) says "a per-role cap (PostgreSQL has
-       only a global one)". PostgreSQL has per-role connection limits:
-       ALTER ROLE ... CONNECTION LIMIT (rolconnlimit, read back from
-       pg_roles). The archived research never mentions it - rg over
-       docs/research/ finds no rolconnlimit or CONNECTION LIMIT - so the
-       premise is an unverified inference presented as fact. The sota
-       (382-384) also omits reserved_connections, which the page it cites
-       (src-pg-runtime-config, stored markdown lines 35-67) documents as the
-       non-superuser reserve, and the benchmark (377-380) names PostgreSQL
-       18.6 doing "pg_stat_activity reports the live backends", which does
-       not benchmark a connection cap at all (it is the monitoring page).
-       Benchmark the connection-limit mechanism, state how the wrapper's
-       reserve differs from reserved_connections plus rolconnlimit, or drop
-       the edge.
+    1. J-SRV-22 (target.yaml:368-385, catalog.md:457-463) still rests on a
+       premise PostgreSQL contradicts. Its edge (line 381) says "a per-role
+       cap (PostgreSQL has only a global one)"; PostgreSQL has per-role
+       connection limits (ALTER ROLE ... CONNECTION LIMIT, rolconnlimit in
+       pg_roles), and no archived source mentions them (rg finds neither
+       rolconnlimit nor "connection limit" in docs/research). The
+       parenthetical is an unverified inference stated as fact. The
+       benchmark (377-380) is pg_stat_activity from the monitoring page,
+       which does not show a connection cap at all, and the sota (382-384)
+       cites src-pg-runtime-config, whose extract (Passages 4-8) documents
+       max_connections, superuser_reserved_connections and
+       pg_use_reserved_connections but not per-role limits. Benchmark the
+       cap mechanism, state how the wrapper's reserve differs from
+       reserved_connections plus rolconnlimit, and drop or archive the
+       "only a global one" claim.
 
-    2. Five benchmarks name embedded-postgres but cite a source that is not
-       embedded-postgres. J-SRV-01 (41-44), J-SRV-02 (56-59), J-EXT-01
-       (1055-1058) and J-TST-03 (1463-1466) cite src-pgserver-pypi, whose
-       title is "pgserver 0.1.4 on PyPI" (Oscar Moll), and J-SRV-03 (71-74)
-       cites src-pg-ctl, PostgreSQL's own pg_ctl documentation, for an
-       embedded-postgres claim. src-embedded-postgres-pypi exists and
-       documents get_server (Passage 4); re-point the benchmark to it or
-       name pgserver as the benchmark. As written the benchmark does not
-       show doing/not-doing for the named product in the archived extract
-       (judgement lesson 4).
+    2. J-SRV-31 (target.yaml:558-560, catalog.md:547-553): the sota says
+       pg_ctl fails "on the first error it meets". The src-pg-ctl extract
+       documents start/stop/restart/status, the stop modes, the wait option
+       and log redirection, and its Claim says nothing about fail-fast; the
+       phrase appears in neither the extract nor the stored markdown. Drop
+       it or quote a passage that says it.
 
-    3. J-SRV-15's sota (254-256) names "WAL summarization enabled", which is
-       documented in src-pg-pitr (stored markdown 167-193), not in the
-       src-pg-basebackup it cites; the incremental/combinebackup/verifybackup
-       parts are supported there (Passages 14, 19, 29). Split the citation
-       or drop the summarization clause.
+    3. J-SRV-12 (target.yaml:217-220, catalog.md:394-400): the sota credits
+       pg_blocking_pids to src-pg-locks-view, but the extract quotes no such
+       passage: it appears only in the full markdown
+       (md/src-pg-locks-view.md:137), and the extract's own Stop says
+       "Nothing about resolving the blocking chain". Add the passage to the
+       extract. The edge (line 217) also presents pg_blocking_pids as the
+       delta while the sota calls it the documented method; restate the edge
+       as the wrapper's root-cause SQL and per-participant SQL.
 
-    4. J-DAT-05's sota (698-700) combines cursor-description type OIDs (a
-       psycopg fact, src-tool-psycopg) with COPY (src-pg-copy) but cites only
-       src-pg-copy. Cite both, as the method actually depends on both.
+    4. J-SRV-15 (target.yaml:254-256, catalog.md:615-621): the sota names
+       pg_basebackup --incremental, WAL summarization, pg_combinebackup and
+       pg_verifybackup, but cites only src-pg-pitr, whose extract (line 86)
+       supports summarization and incremental backup and neither
+       pg_combinebackup (only in md/src-pg-pitr.md) nor pg_verifybackup (in
+       src-pg-basebackup). Cite both sources or quote the missing passages.
 
-    5. J-SRV-06's sota (128-130) derives "max_wal_size plus the in-flight
-       rate times the timeout" without labelling it as this run's design;
-       src-pg-wal-config's own Stop line excludes disk-capacity planning.
-       J-TST-38 (2056-2058) labels the identical derivation "this run's
-       design" - make J-SRV-06 consistent.
+    5. J-SRV-09 (target.yaml:177-181, catalog.md:376-382): the benchmark
+       says pg_upgrade "checks the old and new clusters before an upgrade",
+       but the src-pg-upgrade extract does not quote --check (it is only in
+       md/src-pg-upgrade.md:59, 423-425). Add the --check passage.
 
-    6. J-SRV-31's sota (540-542) says pg_ctl fails "on the first error it
-       meets"; the archived src-pg-ctl extract documents modes and wait
-       behaviour only, so the fail-fast claim is unsourced.
+    6. J-SRV-37 (target.yaml:533-543, catalog.md:538-544): the benchmark
+       names PostgreSQL 18.6 with "initdb initialises a cluster from scratch
+       on every start, taking seconds", but cites src-pg-templatedbs, which
+       is about template1 and dump/restore, not initdb or timing. Re-point to
+       the initdb documentation (or measure the seconds), and consider
+       pytest-postgresql, which the landscape synthesis names as the
+       documented template-cloning speed technique, as the benchmark. The
+       catalog measure is copied from J-SRV-01 ("seconds from import to a
+       connectable URI") rather than a clone-versus-initdb time with the
+       isolation assertion.
 
-    7. J-SRV-12's edge (217) still claims the wait-graph walk as the delta,
-       but pg_blocking_pids() - now the sota - is the documented core
-       function that does the walk (src-pg-locks-view stored markdown line
-       137). Restate the edge as the root-cause SQL and per-participant
-       naming, not the walk.
+    7. J-SRV-02 (target.yaml:56-59, catalog.md:313-319): the benchmark says
+       embedded-postgres "documents cleanup when several independent
+       processes share a data dir". The src-embedded-postgres-pypi extract
+       documents only the fork, contrib, the no-OpenSSL build, get_server and
+       the "init, start and stop" summary. Quote the cleanup passage or
+       restate the benchmark.
 
-    8. J-SRV-23's sota (400-402) is now correctly labelled (the supervisor
-       half is this run's inference) and the Claim line's exit_on_error
-       error is corrected, but the extract passages for src-pg-error-handling
-       are still bare GUC tokens while the method sentence lives only in the
-       stored markdown (line 98: "PostgreSQL will automatically reinitialize
-       after a backend crash"). Quote it verbatim in the extract.
+    8. J-SRV-06 (target.yaml:123-126): the benchmark "postgres_exporter + a
+       dashboard" includes a dashboard the src-tool-postgres-exporter extract
+       does not document. Name only what the source shows, or archive a
+       source for the dashboard.
 
-    9. J-SRV-09's benchmark (178-180) says "a libc upgrade outside
-       pg_upgrade is silent". pg_upgrade --check is in the stored markdown
-       (lines 59-61, 423-437), so the first half holds, but the libc-outside
-       silence is an inference with no source; label it as such or archive a
-       passage that says it.
+    9. J-DAT-05 (target.yaml:716-718): the sota calls "reading the type
+       OIDs" this run's design; it is psycopg's cursor description, already
+       cited in the benchmark (711-714). Attribute it to psycopg.
+
+    Items 3, 4 and 5 share one cause: a citation was re-pointed but the
+    extract was not updated to quote the passage, so the claim is in the full
+    markdown and not in the evidence a reviewer is given.
 
     I would not bet the next six months on the target as written, because
     J-SRV-22's differentiator rests on a premise PostgreSQL contradicts and
-    five benchmarks cite a product that is not the one they name. The
-    direction, the domain cut, the capability set, the aim and the
-    architecture plan are strong; with 1-9 fixed I would expect to say
-    sound.
+    several sota/benchmark claims are not in the archived extracts they cite.
+    The direction, the domain cut, the capability set, the aim and the
+    architecture plan are strong; with 1-9 fixed I would expect to say sound.

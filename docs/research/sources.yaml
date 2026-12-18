@@ -903,6 +903,23 @@ sources:
   cited_by:
   - J-SRV-08
   - J-SRV-27
+- id: src-pg-initdb
+  title: 'PostgreSQL documentation: initdb'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/app-initdb.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-initdb.md
+  raw: docs/research/sources/raw/src-pg-initdb.html
+  markdown: docs/research/sources/md/src-pg-initdb.md
+  sha256: 9ffbe5d3e271fd87609e438208415935648f76e77b4dbbf3d7357cc3f1b6c594
+  used_in: []
+  claims:
+  - initdb creates a new database cluster from scratch.
 - id: src-pg-locks-view
   title: 'PostgreSQL documentation: pg_locks'
   publisher: PostgreSQL Global Development Group

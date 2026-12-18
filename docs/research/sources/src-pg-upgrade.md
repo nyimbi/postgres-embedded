@@ -41,6 +41,11 @@
 
 > What this does is to record the links created by pg_upgrade's link mode that connect files in the old and new clusters on the primary server. It then finds matching files in the standby's old cluster and creates links for them in the standby's new cluster. Files that were not linked on the primary are copied from the primary to the standby. (They are usually small.) This provides rapid standby upgrades. Unfortunately, rsync needlessly copies files associated with temporary and unlogged tables because these files don't normally exist on standby servers.
 
+## Passage 7
+- locator: "line containing '--check' selected from the stored markdown"
+
+> to create a dirty copy of the old cluster while the server is running, then shut down the old server and run `rsync --checksum`
+
 ## Claim
 
 pg_upgrade migrates a cluster to a newer major version by running the new binaries against the old data directory, with --old-bindir naming the old server.

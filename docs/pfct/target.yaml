@@ -55,7 +55,7 @@ jobs:
     done: exactly one postmaster exists while any handle is alive, and the last handle stops it
     benchmark:
       product: embedded-postgres
-      does: documents cleanup when several independent processes share a data dir
+      does: starts and stops a server from Python, with cleanup at process exit
       source: docs/research/sources/src-embedded-postgres-pypi.md
     edge: an executed two-process test, stale-handle reaping and shared-memory reaping after the count reaches zero
     checks: [C-SRV-02]
@@ -121,8 +121,8 @@ jobs:
     trigger: a long transaction or a busy load runs
     done: an advisor reports the checkpoint-based WAL ceiling (max_wal_size), current WAL usage, and a warning with the margin left
     benchmark:
-      product: postgres_exporter + a dashboard
-      does: exports disk and WAL metrics and alerts on thresholds, leaving the budget judgement to the operator
+      product: postgres_exporter
+      does: exports server and disk metrics for a monitoring system, leaving the budget judgement to the operator
       source: docs/research/sources/src-tool-postgres-exporter.md
     edge: predicts from the server's own settings (checkpoint_timeout, max_wal_size) and measured WAL rate rather than a static disk check (distinct from J-SRV-14 - 06 predicts WAL growth from settings, 14 proves the archive is continuous)
     sota:
@@ -253,7 +253,7 @@ jobs:
     edge: the chain is tracked and verified as a whole (summaries present, checksum state constant), not just each piece (distinct from J-SRV-21 - 15 verifies a backup chain, 21 replays a start command)
     sota:
       method: pg_basebackup --incremental with WAL summarization enabled, pg_combinebackup to rebuild, pg_verifybackup to check
-      source: docs/research/sources/src-pg-pitr.md
+      source: docs/research/sources/src-pg-basebackup.md
     checks: [C-SRV-15]
   - id: J-SRV-16
     domain: server
@@ -378,7 +378,7 @@ jobs:
       product: PostgreSQL 18.6
       does: pg_stat_activity reports the live backends
       source: docs/research/sources/src-pg-monitoring-stats.md
-    edge: a per-role cap (PostgreSQL has only a global one) with the reserved admin slot configurable, so a saturated server stays diagnosable (distinct from J-SRV-17 - 22 caps connections, 17 moves between versions)
+    edge: a cap enforced by the wrapper before the connection reaches the server, with a named error carrying the current count and a reserved admin slot that stays usable
     sota:
       method: max_connections bounds backends, superuser_reserved_connections keeps slots for superusers, and pg_use_reserved_connections lets a connection use them.
       source: docs/research/sources/src-pg-runtime-config.md
@@ -531,9 +531,9 @@ jobs:
     trigger: repeated starts in a test suite
     done: a cached cluster template is initialised once, cloned per start, and the clone is independent (a write does not leak)
     benchmark:
-      product: PostgreSQL 18.6
-      does: initdb initialises a cluster from scratch on every start, taking seconds
-      source: docs/research/sources/src-pg-templatedbs.md
+      product: initdb (PostgreSQL 18.6)
+      does: creates a cluster from scratch on every start, taking seconds
+      source: docs/research/sources/src-pg-initdb.md
     edge: the template is checksum-verified before reuse and invalidated when the binaries change
     outcome: minimise time to a ready server
     action: act
@@ -556,7 +556,7 @@ jobs:
     outcome: minimise time to a ready server
     action: report
     sota:
-      method: pg_ctl starts, stops and reports the status of a server, failing on the first error it meets
+      method: pg_ctl starts, stops and reports the status of a server
       source: docs/research/sources/src-pg-ctl.md
     checks: [C-SRV-31]
   - id: J-SRV-32
@@ -714,8 +714,8 @@ jobs:
       source: docs/research/sources/src-tool-psycopg.md
     edge: a typed fallback path chosen from the cursor description, not a global switch (distinct from J-DAT-23 - 05 reads result types, 23 writes an export format)
     sota:
-      method: COPY in text or binary format carries every type the server can output, so a typed result can be read through it (reading the type OIDs is this run's design)
-      source: docs/research/sources/src-pg-copy.md
+      method: psycopg exposes column type OIDs through its cursors, so a typed fallback can choose a representation per column (the COPY-based read is this run's design)
+      source: docs/research/sources/src-tool-psycopg.md
     checks: [C-DAT-05]
   - id: J-DAT-06
     domain: data

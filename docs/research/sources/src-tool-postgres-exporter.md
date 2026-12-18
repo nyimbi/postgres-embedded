@@ -28,6 +28,11 @@
 
 > metrics. PostgreSQL scrape-status and configuration-reload metrics remain available. Default is`false`
 
+## Passage 5
+- locator: "line containing 'metrics' selected from the stored markdown"
+
+> The exporter will attempt to dynamically export additional metrics if they are added in the future, but they will be marked as "untyped". Additional metric maps can be easily created from Postgres documentation by copying the tables and using the following Python snippet:
+
 ## Claim
 
 postgres_exporter exposes PostgreSQL metrics for Prometheus.

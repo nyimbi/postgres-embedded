@@ -52,6 +52,7 @@ is worse.
 | src-pg-explain | 91fddc2a96d73094 | 72722 | T1 | regulator | 0.9 | raw/src-pg-explain.html | src-pg-explain.md | competitive-landscape |
 | src-pg-functions-datetime | d47374583ea4ae30 | 111244 | T1 | regulator | 0.9 | raw/src-pg-functions-datetime.html | src-pg-functions-datetime.md | competitive-landscape |
 | src-pg-hba | 8d296254a9e48505 | 52737 | T1 | regulator | 0.9 | raw/src-pg-hba.html | src-pg-hba.md | competitive-landscape |
+| src-pg-initdb | 9ffbe5d3e271fd87 | 43744 | T1 | regulator | 0.9 | raw/src-pg-initdb.html | src-pg-initdb.md | competitive-landscape |
 | src-pg-locks-view | b61e48c7877c09eb | 30579 | T1 | regulator | 0.9 | raw/src-pg-locks-view.html | src-pg-locks-view.md | competitive-landscape |
 | src-pg-logging | 95e4b9b775cec8d4 | 102541 | T1 | regulator | 0.9 | raw/src-pg-logging.html | src-pg-logging.md | competitive-landscape |
 | src-pg-logical-decoding | 0a28781b9216e429 | 17910 | T1 | regulator | 0.9 | raw/src-pg-logical-decoding.html | src-pg-logical-decoding.md | competitive-landscape |

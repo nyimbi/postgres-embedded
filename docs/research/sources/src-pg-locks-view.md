@@ -53,6 +53,11 @@
 
 > view to get more information on prepared transactions that hold locks. (A prepared transaction can never be waiting for a lock, but it continues to hold the locks it acquired while running.) For example:
 
+## Passage 9
+- locator: "line containing 'pg_blocking_pids' selected from the stored markdown"
+
+> view does not expose information about which processes are ahead of which others in lock wait queues, nor information about which processes are parallel workers running on behalf of which other client sessions. It is better to use the `pg_blocking_pids()`
+
 ## Claim
 
 pg_locks shows the locks held and awaited, with pid, lock mode, relation and granted state.
