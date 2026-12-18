@@ -19,6 +19,8 @@ pain:
   evidence: docs/research/sources/src-issues-pgserver.md
 
 jobs:
+
+
   # ------------------------------------------------------------------ server
   - id: J-SRV-01
     domain: server
@@ -57,7 +59,7 @@ jobs:
       product: pg_ctl
       does: reports a status and leaves the diagnosis to reading the log
       source: docs/research/sources/src-pg-ctl.md
-    edge: a structured cause taxonomy over the log and process state, proven by injecting each failure
+    edge: a structured cause taxonomy over the log and process state, proven by injecting each failure (distinct from J-SRV-18 - this job diagnoses a broken install (permissions, missing binaries); J-SRV-18 identifies a blocking resource (lock, pid, port))
     checks: [C-SRV-03]
 
   - id: J-SRV-04
@@ -671,7 +673,7 @@ jobs:
       product: psql and the PostgreSQL tools run by hand
       does: the disk fills because a slot retains WAL
       source: docs/research/sources/src-pg-logical-decoding.md
-    edge: names the slot responsible for retained WAL before the disk fills, with the safe-drop confirmation
+    edge: names the slot responsible for retained WAL before the disk fills, with the safe-drop confirmation (distinct from J-DAT-25 - this job manages slot retention; J-DAT-25 consumes the change stream) (distinct from J-DAT-25 - this job manages slot retention; J-DAT-25 consumes the change stream)
     sota:
       method: replication slots retain WAL until a consumer advances; accounting the retained bytes per slot from the server's slot view is this run's design
       source: docs/research/sources/src-pg-logical-decoding.md
@@ -1192,7 +1194,7 @@ jobs:
       product: a hand-written conftest.py
       does: truncate tables between tests, slow and order-dependent
       source: docs/research/sources/src-pg-transaction-iso.md
-    edge: savepoint-based nesting, so a test that commits inside still rolls back to the outer savepoint
+    edge: savepoint-based nesting, so a test that commits inside still rolls back to the outer savepoint (distinct from J-TST-20 - this job prevents a test's writes from persisting; J-TST-20 detects that nothing changed) (distinct from J-TST-20 - this job prevents a test's writes from persisting; J-TST-20 detects that nothing changed)
     sota:
       method: a per-test transaction with SAVEPOINT/ROLLBACK TO keeps the seeded state while discarding writes
       source: docs/research/sources/src-pg-transaction-iso.md
@@ -1437,6 +1439,22 @@ jobs:
       method: a logical dump of schema plus per-table checksums is a deterministic state fingerprint
       source: docs/research/sources/src-pg-dump.md
     checks: [C-TST-20]
+  - id: J-TST-24
+    domain: testing
+    kind: new
+    who: developer testing SQL that must hold for all inputs
+    job: generate edge-case data instead of hand-writing three examples
+    trigger: a query or constraint must be correct for any input
+    done: a property test runs generated inputs, and a counterexample is shrunk to a minimal failing row
+    benchmark:
+      product: a hand-written conftest.py
+      does: three hand-written rows and hope
+      source: docs/research/sources/src-hypothesis.md
+    edge: generated values respect the schema's types, and the shrunk counterexample is inserted into the report as SQL
+    sota:
+      method: property-based testing with strategies and shrinking
+      source: docs/research/sources/src-hypothesis.md
+    checks: [C-TST-24]
   - id: J-DAT-25
     domain: data
     kind: new
@@ -1453,6 +1471,22 @@ jobs:
       method: logical decoding through a replication slot, consumed over the streaming protocol or SQL functions, with the consumer advancing confirmed_flush_lsn
       source: docs/research/sources/src-pg-logical-decoding.md
     checks: [C-DAT-25]
+  - id: J-TST-25
+    domain: testing
+    kind: new
+    who: developer trusting a test suite
+    job: know whether my tests would catch a bug, not just that they pass
+    trigger: a database helper is well tested by count
+    done: mutations of the helper are killed by the tests, and survivors are listed
+    benchmark:
+      product: a hand-written conftest.py
+      does: count coverage and assume it means strength
+      source: docs/research/sources/src-mutmut.md
+    edge: mutation score per helper, with the surviving mutants shown as concrete missed bugs
+    sota:
+      method: mutation testing (mutate the source, run the tests, report unkilled mutants)
+      source: docs/research/sources/src-mutmut.md
+    checks: [C-TST-25]
   - id: J-DAT-26
     domain: data
     kind: new
@@ -1469,6 +1503,22 @@ jobs:
       method: feed archived WAL to a machine loaded with the same base backup; it becomes a warm standby that can be brought up with a nearly-current copy
       source: docs/research/sources/src-pg-pitr.md
     checks: [C-DAT-26]
+  - id: J-TST-26
+    domain: testing
+    kind: new
+    who: developer hardening SQL generation
+    job: find wrong results in my query layer by comparing against an oracle
+    trigger: a query builder or migration generates SQL
+    done: generated SQL runs against the server, and a disagreement between oracles is reported with the query
+    benchmark:
+      product: a hand-written conftest.py
+      does: fixed example queries
+      source: docs/research/sources/src-sqlancer.md
+    edge: oracles suited to a real server (ternary logic, differential against a simpler model), not random text
+    sota:
+      method: SQLancer's oracle-based approach (generate SQL, compare oracles, minimize the failing case)
+      source: docs/research/sources/src-sqlancer.md
+    checks: [C-TST-26]
   - id: J-DAT-27
     domain: data
     kind: new
@@ -1485,6 +1535,22 @@ jobs:
       method: archive commands must refuse to overwrite an existing archive file and must return zero if and only if they succeed, or the server recycles WAL that was not archived
       source: docs/research/sources/src-pg-pitr.md
     checks: [C-DAT-27]
+  - id: J-TST-27
+    domain: testing
+    kind: new
+    who: developer testing triggers and policies
+    job: assert database behaviour from inside the database
+    trigger: a trigger, constraint or RLS policy must be proven
+    done: TAP assertions run in SQL and their results are read by the test runner
+    benchmark:
+      product: a hand-written conftest.py
+      does: assert from Python after round-tripping rows
+      source: docs/research/sources/src-pgtap.md
+    edge: the assertion runs in the same transaction as the behaviour, so it sees what the server sees
+    sota:
+      method: pgTAP provides assertion functions for testing inside PostgreSQL (emitting TAP is the library's contract)
+      source: docs/research/sources/src-pgtap.md
+    checks: [C-TST-27]
   - id: J-DAT-28
     domain: data
     kind: new
@@ -1501,6 +1567,22 @@ jobs:
       method: recovery_target_time / _lsn / _xid stop replay at the chosen point; the WAL records around it identify the bad transaction
       source: docs/research/sources/src-pg-pitr.md
     checks: [C-DAT-28]
+  - id: J-TST-28
+    domain: testing
+    kind: new
+    who: developer testing time-dependent data
+    job: pin the clock so now() and timestamps are reproducible
+    trigger: a test depends on the current time
+    done: the server's and the client's notion of now are frozen for the test, and the same assertions pass tomorrow
+    benchmark:
+      product: a hand-written conftest.py
+      does: sleep or compare ranges
+      source: docs/research/sources/src-freezegun.md
+    edge: both clocks (Python and the SQL session's) are pinned consistently
+    sota:
+      method: freeze the client clock and set the session timezone/time for SQL, so both sides agree
+      source: docs/research/sources/src-freezegun.md
+    checks: [C-TST-28]
   - id: J-DAT-29
     domain: data
     kind: new
@@ -1519,86 +1601,6 @@ jobs:
     checks: [C-DAT-29]
 
 
-  - id: J-TST-24
-    domain: testing
-    kind: new
-    who: developer testing SQL that must hold for all inputs
-    job: generate edge-case data instead of hand-writing three examples
-    trigger: a query or constraint must be correct for any input
-    done: a property test runs generated inputs, and a counterexample is shrunk to a minimal failing row
-    benchmark:
-      product: a hand-written conftest.py
-      does: three hand-written rows and hope
-      source: docs/research/sources/src-hypothesis.md
-    edge: generated values respect the schema's types, and the shrunk counterexample is inserted into the report as SQL
-    sota:
-      method: property-based testing with strategies and shrinking
-      source: docs/research/sources/src-hypothesis.md
-    checks: [C-TST-24]
-  - id: J-TST-25
-    domain: testing
-    kind: new
-    who: developer trusting a test suite
-    job: know whether my tests would catch a bug, not just that they pass
-    trigger: a database helper is well tested by count
-    done: mutations of the helper are killed by the tests, and survivors are listed
-    benchmark:
-      product: a hand-written conftest.py
-      does: count coverage and assume it means strength
-      source: docs/research/sources/src-mutmut.md
-    edge: mutation score per helper, with the surviving mutants shown as concrete missed bugs
-    sota:
-      method: mutation testing (mutate the source, run the tests, report unkilled mutants)
-      source: docs/research/sources/src-mutmut.md
-    checks: [C-TST-25]
-  - id: J-TST-26
-    domain: testing
-    kind: new
-    who: developer hardening SQL generation
-    job: find wrong results in my query layer by comparing against an oracle
-    trigger: a query builder or migration generates SQL
-    done: generated SQL runs against the server, and a disagreement between oracles is reported with the query
-    benchmark:
-      product: a hand-written conftest.py
-      does: fixed example queries
-      source: docs/research/sources/src-sqlancer.md
-    edge: oracles suited to a real server (ternary logic, differential against a simpler model), not random text
-    sota:
-      method: SQLancer's oracle-based approach (generate SQL, compare oracles, minimize the failing case)
-      source: docs/research/sources/src-sqlancer.md
-    checks: [C-TST-26]
-  - id: J-TST-27
-    domain: testing
-    kind: new
-    who: developer testing triggers and policies
-    job: assert database behaviour from inside the database
-    trigger: a trigger, constraint or RLS policy must be proven
-    done: TAP assertions run in SQL and their results are read by the test runner
-    benchmark:
-      product: a hand-written conftest.py
-      does: assert from Python after round-tripping rows
-      source: docs/research/sources/src-pgtap.md
-    edge: the assertion runs in the same transaction as the behaviour, so it sees what the server sees
-    sota:
-      method: pgTAP provides assertion functions for testing inside PostgreSQL (emitting TAP is the library's contract)
-      source: docs/research/sources/src-pgtap.md
-    checks: [C-TST-27]
-  - id: J-TST-28
-    domain: testing
-    kind: new
-    who: developer testing time-dependent data
-    job: pin the clock so now() and timestamps are reproducible
-    trigger: a test depends on the current time
-    done: the server's and the client's notion of now are frozen for the test, and the same assertions pass tomorrow
-    benchmark:
-      product: a hand-written conftest.py
-      does: sleep or compare ranges
-      source: docs/research/sources/src-freezegun.md
-    edge: both clocks (Python and the SQL session's) are pinned consistently
-    sota:
-      method: freeze the client clock and set the session timezone/time for SQL, so both sides agree
-      source: docs/research/sources/src-freezegun.md
-    checks: [C-TST-28]
   - id: J-TST-29
     domain: testing
     kind: new

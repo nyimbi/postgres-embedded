@@ -18,6 +18,9 @@ sources:
   used_in: []
   claims:
   - Apache AGE adds graph database capabilities (openCypher) to PostgreSQL.
+  cited_by:
+  - J-EXT-14
+  - J-EXT-15
 - id: src-alembic
   title: Alembic tutorial
   publisher: Alembic project
@@ -35,6 +38,8 @@ sources:
   used_in: []
   claims:
   - Alembic migrations are revisions applied and rolled back by upgrade/downgrade, with a revision chain.
+  cited_by:
+  - J-TST-08
 - id: src-chaos-principles
   title: Principles of Chaos Engineering
   publisher: Principles of Chaos Engineering
@@ -53,6 +58,8 @@ sources:
   claims:
   - Chaos engineering focuses on measurable steady-state output, with variables reflecting real-world
     events.
+  cited_by:
+  - J-SRV-04
 - id: src-cibuildwheel
   title: cibuildwheel documentation
   publisher: cibuildwheel project
@@ -70,6 +77,8 @@ sources:
   used_in: []
   claims:
   - cibuildwheel builds and tests wheels across platforms and Python versions in CI.
+  cited_by:
+  - J-TST-13
 - id: src-cron-pgcron
   title: pg_cron README
   publisher: Citus Data
@@ -87,6 +96,9 @@ sources:
   used_in: []
   claims:
   - pg_cron runs SQL on a schedule inside the database, with a job table and a history view.
+  cited_by:
+  - J-EXT-16
+  - J-EXT-17
 - id: src-django-testing
   title: 'Django documentation: Testing'
   publisher: Django Software Foundation
@@ -104,6 +116,8 @@ sources:
   used_in: []
   claims:
   - Django creates and tears down a test database per test run and supports transaction rollback per test.
+  cited_by:
+  - J-TST-06
 - id: src-embedded-postgres-github
   title: kainpl/embedded-postgres README
   publisher: Valeriy V. Pushkar
@@ -122,6 +136,7 @@ sources:
   claims:
   - embedded-postgres is an early pgserver fork
   - the project code is Apache-2.0 with PostgreSQL-licensed bundled binaries
+  cited_by: []
 - id: src-embedded-postgres-pypi
   title: embedded-postgres 18.6.3 on PyPI
   publisher: Valeriy V. Pushkar
@@ -141,6 +156,8 @@ sources:
   - embedded-postgres forked pgserver to track current PostgreSQL
   - embedded-postgres ships contrib modules alongside pgvector
   - embedded-postgres is built without OpenSSL for localhost or socket use
+  cited_by:
+  - J-SRV-01
 - id: src-faker
   title: Faker README
   publisher: Faker project
@@ -158,6 +175,8 @@ sources:
   used_in: []
   claims:
   - Faker generates fake data per locale for seeding and anonymised fixtures.
+  cited_by:
+  - J-TST-31
 - id: src-fastapi-testing
   title: 'FastAPI documentation: Testing'
   publisher: FastAPI project
@@ -175,6 +194,8 @@ sources:
   used_in: []
   claims:
   - FastAPI tests use TestClient against the app, with dependency overrides for test doubles.
+  cited_by:
+  - J-TST-09
 - id: src-freezegun
   title: freezegun README
   publisher: freezegun project
@@ -192,6 +213,8 @@ sources:
   used_in: []
   claims:
   - freezegun freezes time for tests with a decorator or context manager.
+  cited_by:
+  - J-TST-28
 - id: src-geo-postgis
   title: PostGIS README
   publisher: PostGIS project
@@ -209,6 +232,10 @@ sources:
   used_in: []
   claims:
   - PostGIS adds geometry/geography types, spatial indexes and spatial functions to PostgreSQL.
+  cited_by:
+  - J-EXT-11
+  - J-EXT-12
+  - J-EXT-13
 - id: src-geo-stisvalid
   title: 'PostGIS documentation: ST_IsValid'
   publisher: PostGIS project
@@ -226,6 +253,8 @@ sources:
   used_in: []
   claims:
   - ST_IsValid tests a geometry and ST_IsValidReason explains why it is invalid.
+  cited_by:
+  - J-EXT-12
 - id: src-gha-services
   title: GitHub Actions workflow syntax (services)
   publisher: GitHub
@@ -244,6 +273,8 @@ sources:
   claims:
   - GitHub Actions service containers provide backing services (such as databases) to jobs, with health
     checks.
+  cited_by:
+  - J-TST-12
 - id: src-h3-api
   title: h3-pg API reference
   publisher: h3-pg project
@@ -261,6 +292,8 @@ sources:
   used_in: []
   claims:
   - h3-pg exposes H3 core functions including h3_lat_lng_to_cell and index operators.
+  cited_by:
+  - J-EXT-20
 - id: src-h3-pg
   title: h3-pg README
   publisher: h3-pg project
@@ -278,6 +311,8 @@ sources:
   used_in: []
   claims:
   - h3-pg exposes the H3 hexagonal spatial index as PostgreSQL functions and an indexable type.
+  cited_by:
+  - J-EXT-20
 - id: src-hypothesis
   title: Hypothesis README
   publisher: Hypothesis project
@@ -296,6 +331,8 @@ sources:
   claims:
   - Hypothesis generates inputs from strategies and shrinks a failing example, which is property-based
     testing.
+  cited_by:
+  - J-TST-24
 - id: src-mcp-spec
   title: Model Context Protocol specification 2025-06-18
   publisher: Model Context Protocol project
@@ -313,6 +350,8 @@ sources:
   used_in: []
   claims:
   - 'The Model Context Protocol defines server features for clients: resources, prompts and tools.'
+  cited_by:
+  - J-SRV-11
 - id: src-mutmut
   title: mutmut README
   publisher: mutmut project
@@ -330,6 +369,8 @@ sources:
   used_in: []
   claims:
   - mutmut mutates source and reports which mutations the tests failed to kill, measuring test strength.
+  cited_by:
+  - J-TST-25
 - id: src-pg-advisory-lock
   title: 'PostgreSQL documentation: Explicit Locking'
   publisher: PostgreSQL Global Development Group
@@ -347,6 +388,8 @@ sources:
   used_in: []
   claims:
   - Advisory locks let an application take named locks with session or transaction scope.
+  cited_by:
+  - J-DAT-12
 - id: src-pg-amcheck
   title: 'PostgreSQL documentation: amcheck'
   publisher: PostgreSQL Global Development Group
@@ -364,6 +407,8 @@ sources:
   used_in: []
   claims:
   - amcheck verifies the logical and structural integrity of btree indexes and heap-relation consistency.
+  cited_by:
+  - J-DAT-10
 - id: src-pg-auth-password
   title: 'PostgreSQL documentation: Password Authentication'
   publisher: PostgreSQL Global Development Group
@@ -382,6 +427,7 @@ sources:
   claims:
   - PostgreSQL supports SCRAM-SHA-256 password authentication, a challenge-response scheme that resists
     password sniffing and stores hashed passwords.
+  cited_by: []
 - id: src-pg-basebackup
   title: 'PostgreSQL documentation: pg_basebackup'
   publisher: PostgreSQL Global Development Group
@@ -399,6 +445,11 @@ sources:
   used_in: []
   claims:
   - pg_basebackup takes full and incremental base backups, in plain or tar format, with a manifest.
+  cited_by:
+  - J-DAT-03
+  - J-DAT-21
+  - J-SRV-14
+  - J-SRV-15
 - id: src-pg-checksums
   title: 'PostgreSQL documentation: pg_checksums'
   publisher: PostgreSQL Global Development Group
@@ -416,6 +467,8 @@ sources:
   used_in: []
   claims:
   - pg_checksums enables, disables and verifies data page checksums in an offline cluster.
+  cited_by:
+  - J-DAT-09
 - id: src-pg-collation
   title: 'PostgreSQL documentation: Collation'
   publisher: PostgreSQL Global Development Group
@@ -434,6 +487,9 @@ sources:
   claims:
   - PostgreSQL collations may be deterministic or nondeterministic, affecting equality and sort order
     of text.
+  cited_by:
+  - J-SRV-09
+  - J-SRV-10
 - id: src-pg-config-setting
   title: 'PostgreSQL documentation: Setting Parameters'
   publisher: PostgreSQL Global Development Group
@@ -452,6 +508,9 @@ sources:
   claims:
   - ALTER SYSTEM writes parameter changes to postgresql.auto.conf, and SIGHUP or pg_reload_conf applies
     reloadable settings.
+  cited_by:
+  - J-SRV-19
+  - J-SRV-26
 - id: src-pg-copy
   title: 'PostgreSQL documentation: COPY'
   publisher: PostgreSQL Global Development Group
@@ -470,6 +529,10 @@ sources:
   claims:
   - COPY moves data between PostgreSQL tables and files in text, CSV and binary formats, server-side or
     client-side.
+  cited_by:
+  - J-DAT-05
+  - J-DAT-20
+  - J-DAT-23
 - id: src-pg-createextension
   title: 'PostgreSQL documentation: CREATE EXTENSION'
   publisher: PostgreSQL Global Development Group
@@ -488,6 +551,13 @@ sources:
   claims:
   - CREATE EXTENSION loads an extension into a database, with CASCADE resolving dependencies and VERSION/UPDATE
     choosing the script.
+  cited_by:
+  - J-EXT-03
+  - J-EXT-04
+  - J-EXT-05
+  - J-EXT-22
+  - J-EXT-23
+  - J-TST-19
 - id: src-pg-ctl
   title: 'PostgreSQL documentation: pg_ctl'
   publisher: PostgreSQL Global Development Group
@@ -506,6 +576,13 @@ sources:
   claims:
   - pg_ctl starts, stops, restarts and reports the status of a PostgreSQL server, with stop modes and
     a wait option.
+  cited_by:
+  - J-SRV-03
+  - J-SRV-18
+  - J-SRV-20
+  - J-SRV-21
+  - J-SRV-23
+  - J-SRV-24
 - id: src-pg-declare
   title: 'PostgreSQL documentation: DECLARE'
   publisher: PostgreSQL Global Development Group
@@ -523,6 +600,8 @@ sources:
   used_in: []
   claims:
   - DECLARE defines a cursor so a large result can be fetched in bounded chunks.
+  cited_by:
+  - J-DAT-06
 - id: src-pg-dump
   title: 'PostgreSQL documentation: pg_dump'
   publisher: PostgreSQL Global Development Group
@@ -540,6 +619,11 @@ sources:
   used_in: []
   claims:
   - pg_dump can run jobs in parallel for the directory format and supports selective dumps.
+  cited_by:
+  - J-DAT-02
+  - J-DAT-07
+  - J-DAT-19
+  - J-TST-20
 - id: src-pg-explain
   title: 'PostgreSQL documentation: Using EXPLAIN'
   publisher: PostgreSQL Global Development Group
@@ -557,6 +641,8 @@ sources:
   used_in: []
   claims:
   - EXPLAIN ANALYZE executes a query and reports actual row counts and timings against estimates.
+  cited_by:
+  - J-DAT-15
 - id: src-pg-hba
   title: 'PostgreSQL documentation: pg_hba.conf'
   publisher: PostgreSQL Global Development Group
@@ -575,6 +661,8 @@ sources:
   claims:
   - Client authentication is controlled per connection by pg_hba.conf records (type, database, user, address,
     method).
+  cited_by:
+  - J-SRV-08
 - id: src-pg-logging
   title: 'PostgreSQL documentation: Logging Configuration'
   publisher: PostgreSQL Global Development Group
@@ -592,6 +680,10 @@ sources:
   used_in: []
   claims:
   - log_min_duration_statement logs statements slower than a threshold, the basis of slow-query analysis.
+  cited_by:
+  - J-DAT-16
+  - J-SRV-25
+  - J-TST-11
 - id: src-pg-logical-decoding
   title: 'PostgreSQL documentation: Logical Decoding'
   publisher: PostgreSQL Global Development Group
@@ -610,6 +702,9 @@ sources:
   claims:
   - Logical decoding consumes the WAL through replication slots and outputs logical changes, with slots
     retaining WAL until consumed.
+  cited_by:
+  - J-DAT-17
+  - J-DAT-25
 - id: src-pg-monitoring-stats
   title: 'PostgreSQL documentation: Monitoring Database Activity'
   publisher: PostgreSQL Global Development Group
@@ -628,6 +723,12 @@ sources:
   claims:
   - PostgreSQL exposes live server activity (sessions, waits, I/O) through pg_stat_activity and related
     statistics views.
+  cited_by:
+  - J-DAT-29
+  - J-SRV-05
+  - J-SRV-12
+  - J-SRV-22
+  - J-TST-10
 - id: src-pg-partitioning
   title: 'PostgreSQL documentation: Table Partitioning'
   publisher: PostgreSQL Global Development Group
@@ -646,6 +747,8 @@ sources:
   claims:
   - Declarative partitioning splits a table by range, list or hash, enabling partition pruning and cheap
     bulk removal.
+  cited_by:
+  - J-DAT-18
 - id: src-pg-pitr
   title: 'PostgreSQL documentation: Continuous Archiving and Point-In-Time Recovery'
   publisher: PostgreSQL Global Development Group
@@ -664,6 +767,12 @@ sources:
   claims:
   - continuous archiving plus WAL replay enables point-in-time recovery
   - physical base backups and logical dumps are different classes
+  cited_by:
+  - J-DAT-04
+  - J-DAT-26
+  - J-DAT-27
+  - J-DAT-28
+  - J-SRV-14
 - id: src-pg-restore
   title: 'PostgreSQL documentation: pg_restore'
   publisher: PostgreSQL Global Development Group
@@ -682,6 +791,9 @@ sources:
   claims:
   - pg_restore restores a custom or directory archive, with parallel jobs and selective restore via list
     filtering.
+  cited_by:
+  - J-DAT-08
+  - J-DAT-22
 - id: src-pg-rls
   title: 'PostgreSQL documentation: Row Security Policies'
   publisher: PostgreSQL Global Development Group
@@ -700,6 +812,9 @@ sources:
   claims:
   - Row-level security restricts rows per role with USING and WITH CHECK policies, enforced after policies
     are enabled.
+  cited_by:
+  - J-DAT-13
+  - J-TST-32
 - id: src-pg-runtime-config
   title: 'PostgreSQL documentation: Connection Settings'
   publisher: PostgreSQL Global Development Group
@@ -718,6 +833,8 @@ sources:
   claims:
   - unix_socket_directories sets where the server creates its Unix-domain sockets, allowing several servers
     to share a host.
+  cited_by:
+  - J-SRV-16
 - id: src-pg-shutdown
   title: 'PostgreSQL documentation: Shutting Down the Server'
   publisher: PostgreSQL Global Development Group
@@ -736,6 +853,8 @@ sources:
   claims:
   - A smart shutdown refuses new connections and waits for existing sessions; fast and immediate modes
     trade that patience for speed.
+  cited_by:
+  - J-SRV-07
 - id: src-pg-stat-statements
   title: 'PostgreSQL documentation: pg_stat_statements'
   publisher: PostgreSQL Global Development Group
@@ -753,6 +872,8 @@ sources:
   used_in: []
   claims:
   - pg_stat_statements tracks execution statistics per normalized SQL statement, across the whole server.
+  cited_by:
+  - J-EXT-19
 - id: src-pg-transaction-iso
   title: 'PostgreSQL documentation: Transaction Isolation'
   publisher: PostgreSQL Global Development Group
@@ -771,6 +892,11 @@ sources:
   claims:
   - PostgreSQL implements serializable isolation via SSI, which may abort a transaction with a serialization
     failure that clients must retry.
+  cited_by:
+  - J-DAT-11
+  - J-DAT-24
+  - J-TST-05
+  - J-TST-33
 - id: src-pg-trgm
   title: 'PostgreSQL documentation: pg_trgm'
   publisher: PostgreSQL Global Development Group
@@ -789,6 +915,8 @@ sources:
   claims:
   - pg_trgm measures text similarity by trigrams and supports GIN/GiST indexes for fast similarity and
     LIKE search.
+  cited_by:
+  - J-EXT-18
 - id: src-pg-upgrade
   title: 'PostgreSQL documentation: pg_upgrade'
   publisher: PostgreSQL Global Development Group
@@ -807,6 +935,8 @@ sources:
   claims:
   - pg_upgrade migrates a cluster to a newer major version by running the new binaries against the old
     data directory, with --old-bindir naming the old server.
+  cited_by:
+  - J-SRV-17
 - id: src-pg-vacuum
   title: 'PostgreSQL documentation: Routine Vacuuming'
   publisher: PostgreSQL Global Development Group
@@ -824,6 +954,8 @@ sources:
   used_in: []
   claims:
   - Autovacuum reclaims dead tuples and prevents transaction-ID wraparound; bloat is its visible cost.
+  cited_by:
+  - J-DAT-14
 - id: src-pg-wal-config
   title: 'PostgreSQL documentation: WAL Configuration'
   publisher: PostgreSQL Global Development Group
@@ -842,6 +974,8 @@ sources:
   claims:
   - 'PostgreSQL''s checkpointer bounds WAL size: a checkpoint runs every checkpoint_timeout or when max_wal_size
     is about to be exceeded.'
+  cited_by:
+  - J-SRV-06
 - id: src-pgbench
   title: 'PostgreSQL documentation: pgbench'
   publisher: PostgreSQL Global Development Group
@@ -859,6 +993,8 @@ sources:
   used_in: []
   claims:
   - pgbench runs a scripted workload against PostgreSQL (TPC-B-like built-in) for benchmarking and stress.
+  cited_by:
+  - J-TST-30
 - id: src-pglite-about
   title: What is PGlite
   publisher: Electric SQL
@@ -877,6 +1013,7 @@ sources:
   claims:
   - PGlite runs Postgres in the browser, Node and Bun as WASM with no external dependencies
   - PGlite supports Postgres extensions including pgvector
+  cited_by: []
 - id: src-pglite-github
   title: electric-sql/pglite README
   publisher: Electric SQL
@@ -895,6 +1032,7 @@ sources:
   claims:
   - PGlite is a single-user, single-connection engine
   - PGlite ships pgvector and PostGIS
+  cited_by: []
 - id: src-pgserver-github
   title: orm011/pgserver README
   publisher: Oscar Moll
@@ -913,6 +1051,7 @@ sources:
   claims:
   - pgserver's management layer aims at robustness in hostile local environments
   - pgserver bundles pgvector
+  cited_by: []
 - id: src-pgserver-pypi
   title: pgserver 0.1.4 on PyPI
   publisher: Oscar Moll
@@ -931,6 +1070,11 @@ sources:
   claims:
   - pgserver ships Postgres binaries in Python wheels
   - pgserver handles root-less, container and Colab process management
+  cited_by:
+  - J-DAT-01
+  - J-EXT-01
+  - J-SRV-02
+  - J-TST-03
 - id: src-pgtap
   title: pgTAP README
   publisher: pgTAP project
@@ -948,6 +1092,8 @@ sources:
   used_in: []
   claims:
   - pgTAP provides TAP-emitting assertion functions for testing inside PostgreSQL.
+  cited_by:
+  - J-TST-27
 - id: src-prometheus-exposition
   title: 'Prometheus documentation: Exposition formats'
   publisher: Prometheus project
@@ -966,6 +1112,8 @@ sources:
   claims:
   - Prometheus scrapes targets that expose metrics in a documented exposition format with its content
     type.
+  cited_by:
+  - J-SRV-05
 - id: src-pytest-benchmark
   title: pytest-benchmark README
   publisher: pytest-benchmark project
@@ -984,6 +1132,8 @@ sources:
   claims:
   - pytest-benchmark times functions over repetitions and reports statistics, the basis of a performance
     regression gate.
+  cited_by:
+  - J-TST-29
 - id: src-pytest-fixtures
   title: 'pytest documentation: How to use fixtures'
   publisher: pytest project
@@ -1002,6 +1152,11 @@ sources:
   claims:
   - pytest fixtures are dependency-injected setup/teardown functions whose scopes and finalizers define
     when resources start and stop.
+  cited_by:
+  - J-TST-15
+  - J-TST-16
+  - J-TST-17
+  - J-TST-18
 - id: src-pytest-postgresql-github
   title: dbfixtures/pytest-postgresql README
   publisher: dbfixtures
@@ -1020,6 +1175,7 @@ sources:
   claims:
   - pytest-postgresql provides process and connection fixtures
   - noproc attaches to an already running server such as a Docker one
+  cited_by: []
 - id: src-pytest-postgresql-pypi
   title: pytest-postgresql 11.0.0 on PyPI
   publisher: dbfixtures
@@ -1038,6 +1194,8 @@ sources:
   claims:
   - pytest-postgresql requires an existing PostgreSQL >= 14
   - its client fixtures clone a template database per test
+  cited_by:
+  - J-TST-01
 - id: src-pytest-rerunfailures
   title: pytest-rerunfailures README
   publisher: pytest-rerunfailures project
@@ -1055,6 +1213,8 @@ sources:
   used_in: []
   claims:
   - pytest-rerunfailures reruns failing tests a number of times, the raw material for a quarantine policy.
+  cited_by:
+  - J-TST-15
 - id: src-pytest-snapshot
   title: pytest-snapshot README
   publisher: pytest-snapshot project
@@ -1072,6 +1232,8 @@ sources:
   used_in: []
   claims:
   - pytest-snapshot compares a value to a stored snapshot and updates it with an explicit --snapshot-update.
+  cited_by:
+  - J-TST-16
 - id: src-pytest-socket
   title: pytest-socket README
   publisher: pytest-socket project
@@ -1089,6 +1251,8 @@ sources:
   used_in: []
   claims:
   - pytest-socket can disable socket access in tests, with allowed hosts as exceptions.
+  cited_by:
+  - J-TST-18
 - id: src-pytest-xdist
   title: pytest-xdist documentation
   publisher: pytest-xdist project
@@ -1106,6 +1270,9 @@ sources:
   used_in: []
   claims:
   - pytest-xdist distributes tests across worker processes, so shared resources must be per-worker.
+  cited_by:
+  - J-TST-04
+  - J-TST-14
 - id: src-simon-pglite
   title: PGlite (Simon Willison's Weblog)
   publisher: Simon Willison
@@ -1123,6 +1290,7 @@ sources:
   used_in: []
   claims:
   - PGlite bundles compiled PostgreSQL in WASM at ~3.7MB gzipped
+  cited_by: []
 - id: src-sqlalchemy-engine
   title: 'SQLAlchemy documentation: Engine Configuration'
   publisher: SQLAlchemy project
@@ -1141,6 +1309,8 @@ sources:
   claims:
   - SQLAlchemy engines are created from a URL with pooling options, and are the connection factory for
     the ORM.
+  cited_by:
+  - J-TST-07
 - id: src-sqlancer
   title: SQLancer README
   publisher: SQLancer project
@@ -1159,6 +1329,8 @@ sources:
   claims:
   - SQLancer generates SQL and uses test oracles (e.g. ternary logic, differential) to find bugs in database
     systems.
+  cited_by:
+  - J-TST-26
 - id: src-testcontainers-docs
   title: Testcontainers PostgreSQL module
   publisher: Testcontainers / AtomicJar
@@ -1177,6 +1349,7 @@ sources:
   claims:
   - Testcontainers runs PostgreSQL in Docker from several languages
   - the Python module exposes PostgresContainer and a connection URL
+  cited_by: []
 - id: src-testcontainers-pypi
   title: testcontainers 4.15.0 on PyPI
   publisher: Sergey Pirogov
@@ -1195,6 +1368,7 @@ sources:
   claims:
   - testcontainers-python provides throwaway Docker instances for tests
   - its Postgres container returns a SQLAlchemy-compatible URL
+  cited_by: []
 - id: src-vec-pgvector
   title: pgvector README
   publisher: pgvector project
@@ -1213,3 +1387,10 @@ sources:
   claims:
   - pgvector supports exact and approximate nearest-neighbour search with IVFFlat and HNSW indexes and
     several vector types.
+  cited_by:
+  - J-EXT-02
+  - J-EXT-06
+  - J-EXT-07
+  - J-EXT-08
+  - J-EXT-09
+  - J-EXT-10
