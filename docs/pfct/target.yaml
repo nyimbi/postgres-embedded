@@ -91,7 +91,7 @@ jobs:
       source: docs/research/sources/src-tool-chaostoolkit.md
     edge: named injection points tied to the lifecycle (not random kills), a steady-state assertion around each, and a recorded recovery verdict (distinct from J-SRV-25 - 04 injects a failure on purpose, 25 reconstructs one after the fact)
     sota:
-      method: check a recorded operation history against a model under injected faults (Jepsen's consistency analysis)
+      method: a recorded operation history is checked against a model under injected faults
       source: docs/research/sources/src-jepsen.md
     checks: [C-SRV-04]
   - id: J-SRV-05
@@ -336,8 +336,8 @@ jobs:
       source: docs/research/sources/src-pg-config-setting.md
     edge: read-back verification of the effective value and automatic rollback, neither of which ALTER SYSTEM gives
     sota:
-      method: ALTER SYSTEM writes postgresql.auto.conf and pg_reload_conf or restart applies it; SHOW reads the effective value
-      source: docs/research/sources/src-pytest-snapshot.md
+      method: ALTER SYSTEM writes parameter changes to postgresql.auto.conf and pg_reload_conf or a restart applies them; SHOW reads the effective value
+      source: docs/research/sources/src-pg-config-setting.md
     checks: [C-SRV-19]
   - id: J-SRV-20
     domain: server
@@ -427,7 +427,7 @@ jobs:
     benchmark:
       product: pg_ctl
       does: reports whether the server is running, leaving recovery judgement to the log
-      source: docs/research/sources/src-paper-crashconsistency.md
+      source: docs/research/sources/src-pg-ctl.md
     edge: a recovery verdict read from the log and the server state, not a raw log dump (distinct from J-SRV-20 - 24 reports recovery after a crash, 20 repairs a partial init)
     sota:
       method: on start after an unclean stop, the server performs crash recovery from the last checkpoint; pg_ctl start and its log are the documented interface
@@ -447,7 +447,7 @@ jobs:
       product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
       does: write the log (logging_collector, log_rotation_size), with rotation left to the operator
       source: docs/research/sources/src-pg-logging.md
-    edge: a retention policy enforced by the wrapper, with the readable window stated
+    edge: a retention policy enforced by the wrapper, with the readable window stated (distinct from J-DAT-16 - 25 bounds the log's disk use, 16 ranks what the log says)
     sota:
       method: logging_collector with log_rotation_size and log_filename configures rotation; retention is a file policy on top
       source: docs/research/sources/src-pg-logging.md
@@ -548,7 +548,7 @@ jobs:
       product: pg_ctl
       does: fails at the first problem it meets, leaving the rest undiscovered
       source: docs/research/sources/src-pg-ctl.md
-    edge: one aggregated preflight instead of a fail-fast sequence, so a fix cycle is one round
+    edge: one aggregated preflight instead of a fail-fast sequence, so a fix cycle is one round (distinct from J-SRV-03 - 31 checks the environment before initdb, 03 explains a failure after it)
     outcome: minimise time to a ready server
     action: report
     sota:
@@ -566,11 +566,11 @@ jobs:
       product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
       does: psql echoes options in some error messages, which is why credentials must not be in argv
       source: docs/research/sources/src-pg-ctl.md
-    edge: a test with a hostile password that asserts its absence everywhere it could surface
+    edge: a test with a hostile password that asserts its absence everywhere it could surface (distinct from J-SRV-08 - 32 keeps secrets out of output, 08 audits who may connect)
     outcome: configure access safely
     action: report
     sota:
-      method: pass credentials through the environment or a password file, never argv, and redact known secret shapes from anything logged
+      method: credentials are never placed in argv because tools echo options in errors; pg_hba rules decide who may connect
       source: docs/research/sources/src-pg-hba.md
     checks: [C-SRV-32]
   - id: J-SRV-33
@@ -755,8 +755,8 @@ jobs:
       source: docs/research/sources/src-pg-checksums.md
     edge: the check is exposed as a lifecycle step (stop, verify, restart) with the result recorded (distinct from J-DAT-10 - 09 checks page checksums offline, 10 checks index and heap consistency online)
     sota:
-      method: pg_checksums --check on an offline cluster
-      source: docs/research/sources/src-pytest-socket.md
+      method: pg_checksums --check verifies data page checksums on an offline cluster
+      source: docs/research/sources/src-pg-checksums.md
     checks: [C-DAT-09]
   - id: J-DAT-10
     domain: data
@@ -939,8 +939,8 @@ jobs:
       source: docs/research/sources/src-pg-dump.md
     edge: a full comparison (count plus per-table checksum) that names every differing table, not a spot check (distinct from J-DAT-08 - 19 verifies a whole restore, 8 restores a subset)
     sota:
-      method: compare row counts between source and target after a dump/restore.
-      source: docs/research/sources/src-alembic.md
+      method: pg_dump exports a database consistently; comparing row counts between source and target verifies a restore
+      source: docs/research/sources/src-pg-dump.md
     checks: [C-DAT-19]
   - id: J-DAT-20
     domain: data
@@ -1113,8 +1113,8 @@ jobs:
     trigger: the install is large
     done: a report lists the bytes per extension (library and share files)
     benchmark:
-      product: pg_available_extensions
-      does: lists names and versions, not sizes
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: the catalog lists installed extensions, not their sizes
       source: docs/research/sources/src-pg-createextension.md
     edge: attribution per extension from its control file's files, not a directory guess (distinct from J-EXT-09 - 05 reports disk per extension, 09 reduces vector storage)
     sota:
@@ -1133,7 +1133,7 @@ jobs:
     benchmark:
       product: pgvectorscale
       does: adds DiskANN indexes for larger vector workloads
-      source: docs/research/sources/src-paper-hnsw.md
+      source: docs/research/sources/src-tool-pgvectorscale.md
     edge: measures recall against exact search on the user's own data before recommending (distinct from J-EXT-07 - 06 chooses an ANN index, 07 watches its build)
     sota:
       method: HNSW for incremental, query-heavy use; IVFFlat for bulk-built, memory-cheap sets, tuned by recall at fixed k measured against exact search
@@ -1203,9 +1203,9 @@ jobs:
     trigger: hybrid results feel wrong
     done: a report shows each side's rank contribution and a blended ranking with a stated fusion rule
     benchmark:
-      product: pgvector
-      does: the two ranked lists are fused
-      source: docs/research/sources/src-vec-pgvector.md
+      product: pg_trgm
+      does: ranks text similarity; combining it with vector ranking is the user's SQL
+      source: docs/research/sources/src-pg-trgm.md
     edge: the fusion rule is explicit (RRF vs weighted) and the weights are derived from measured contribution (distinct from J-EXT-19 - 10 tunes hybrid ranking weights, 19 diffs statement statistics)
     sota:
       method: ranked results from the keyword and the vector search are merged
@@ -1280,8 +1280,8 @@ jobs:
       source: docs/research/sources/src-age-docs.md
     edge: a discovery call over the graph's own catalogue rather than a written-down schema (distinct from J-EXT-15 - 14 discovers the graph schema, 15 passes values into cypher safely)
     sota:
-      method: AGE stores each label as a table in the graph schema; ag_catalog lists them, so discovery is a catalogue query
-      source: docs/research/sources/src-hypothesis.md
+      method: AGE stores each label as a table in the graph schema, listed by ag_catalog
+      source: docs/research/sources/src-age-docs.md
     checks: [C-EXT-14]
   - id: J-EXT-15
     domain: extensions
@@ -1372,8 +1372,8 @@ jobs:
       source: docs/research/sources/src-pg-stat-statements.md
     edge: a normalized diff (calls, total time, rows) that survives server restarts and parameter changes (distinct from J-EXT-10 - 19 diffs statement stats, 10 tunes a ranking)
     sota:
-      method: pg_stat_statements accumulates per normalized statement; two snapshots differ to show the change's effect
-      source: docs/research/sources/src-pytest-snapshot.md
+      method: pg_stat_statements accumulates counters per normalized statement
+      source: docs/research/sources/src-pg-stat-statements.md
     checks: [C-EXT-19]
   - id: J-EXT-20
     domain: extensions
@@ -1403,8 +1403,8 @@ jobs:
     trigger: a colleague or CI must match my database
     done: a manifest of enabled extensions and versions is exported, and applying it elsewhere reproduces the set or names the impossible ones
     benchmark:
-      product: psql
-      does: the operator lists pg_extension by hand and recreates each extension
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: the operator lists installed extensions by hand and recreates each
       source: docs/research/sources/src-pg-createextension.md
     edge: versions are pinned per database and the apply step reports mismatches instead of failing midway (distinct from J-EXT-03 - 22 reproduces a set, 03 resolves what creating it needs)
     sota:
@@ -1428,8 +1428,8 @@ jobs:
       source: docs/research/sources/src-pg-createextension.md
     edge: the report is generated from the shipped script files, so it describes this wheel exactly, not a generic upstream (distinct from J-EXT-04 - 23 audits pruned update paths, 04 upgrades what is enabled)
     sota:
-      method: an extension's update scripts are the version-to-version SQL files.
-      source: docs/research/sources/src-cibuildwheel.md
+      method: ALTER EXTENSION ... UPDATE needs an update path from the current version to the target
+      source: docs/research/sources/src-pg-alterextension.md
     checks: [C-EXT-23]
 
   # ----------------------------------------------------------------- testing
@@ -1476,7 +1476,7 @@ jobs:
       product: pytest-xdist
       does: xdist runs tests in separate worker processes
       source: docs/research/sources/src-pytest-xdist.md
-    edge: isolation derived from the worker id, with orphan cleanup after a worker dies
+    edge: isolation derived from the worker id, with orphan cleanup after a worker dies (distinct from J-TST-14 - 04 gives each worker its own server, 14 balances which tests each worker runs)
     sota:
       method: xdist runs tests in separate worker processes.
       source: docs/research/sources/src-pytest-xdist.md
@@ -1532,8 +1532,8 @@ jobs:
       source: docs/research/sources/src-sqlalchemy-engine.md
     edge: the URL comes from the running server, and pool settings are chosen for tests (NullPool or rollback) (distinct from J-TST-36 - 07 binds an engine to the server, 36 chooses the pool that isolates tests)
     sota:
-      method: create_engine from a database URL.
-      source: docs/research/sources/src-pytest-fixtures.md
+      method: create_engine builds an engine from a database URL
+      source: docs/research/sources/src-sqlalchemy-engine.md
     checks: [C-TST-07]
   - id: J-TST-08
     domain: testing
@@ -1584,7 +1584,7 @@ jobs:
       product: GitHub Actions
       does: runs service containers with health checks, one path per workflow
       source: docs/research/sources/src-gha-services.md
-    edge: the matrix proves the embedded server is equivalent to a stock server on the same suite, a differential test
+    edge: the matrix proves the embedded server is equivalent to a stock server on the same suite, a differential test (distinct from J-TST-13 - 12 compares the embedded server with a stock one, 13 proves the built wheel installs)
     sota:
       method: GitHub Actions job services with health checks are the documented way to attach a database; a matrix runs both paths
       source: docs/research/sources/src-gha-services.md
@@ -1602,7 +1602,7 @@ jobs:
       product: cibuildwheel
       does: tests the built wheel per platform when CIBW_TEST is configured
       source: docs/research/sources/src-cibuildwheel.md
-    edge: the smoke test runs inside the built wheel's environment (CIBW_TEST), catching pginstall path bugs
+    edge: the smoke test runs inside the built wheel's environment (CIBW_TEST), catching pginstall path bugs (distinct from J-TST-12 - 13 proves the wheel, 12 proves server equivalence)
     sota:
       method: cibuildwheel's test command installs the built wheel and runs the suite against it, per platform
       source: docs/research/sources/src-cibuildwheel.md
@@ -1620,7 +1620,7 @@ jobs:
       product: pytest-xdist
       does: xdist distributes tests across worker processes
       source: docs/research/sources/src-pytest-xdist.md
-    edge: durations recorded from this suite, re-balanced on request, with the makespan reported before and after
+    edge: durations recorded from this suite, re-balanced on request, with the makespan reported before and after (distinct from J-TST-04 - 14 balances tests across workers, 04 isolates their servers)
     sota:
       method: xdist distributes tests across worker processes.
       source: docs/research/sources/src-pytest-xdist.md
@@ -1638,7 +1638,7 @@ jobs:
       product: pytest-rerunfailures
       does: pytest-rerunfailures reruns failing tests
       source: docs/research/sources/src-pytest-rerunfailures.md
-    edge: the quarantine list carries evidence (attempts, failure texts) and expires
+    edge: the quarantine list carries evidence (attempts, failure texts) and expires (distinct from J-TST-35 - 15 marks an individual flaky test, 35 measures resource growth over cycles)
     sota:
       method: pytest-rerunfailures reruns failing tests.
       source: docs/research/sources/src-pytest-rerunfailures.md
@@ -1656,7 +1656,7 @@ jobs:
       product: pytest-snapshot
       does: pytest-snapshot compares and accepts snapshots
       source: docs/research/sources/src-pytest-snapshot.md
-    edge: deterministic normalization (ordered rows, stable types) so the snapshot diff is meaningful
+    edge: deterministic normalization (ordered rows, stable types) so the snapshot diff is meaningful (distinct from J-DAT-19 - 16 snapshots a query's output in a test, 19 compares two databases after a migration)
     sota:
       method: pytest-snapshot compares and accepts snapshots.
       source: docs/research/sources/src-pytest-snapshot.md
@@ -1676,8 +1676,8 @@ jobs:
       source: docs/research/sources/src-pg-createextension.md
     edge: a per-test extension set on top of a template, not a global one
     sota:
-      method: CREATE EXTENSION in a per-test (or template) database, from the wheel's own script set
-      source: docs/research/sources/src-pytest-fixtures.md
+      method: CREATE EXTENSION installs an extension into one database
+      source: docs/research/sources/src-pg-createextension.md
     checks: [C-TST-19]
   - id: J-TST-24
     domain: testing
@@ -1692,7 +1692,7 @@ jobs:
       product: Hypothesis
       does: generates from strategies and shrinks failures, leaving database schema awareness to the user
       source: docs/research/sources/src-hypothesis.md
-    edge: generated values respect the schema's types, and the shrunk counterexample is inserted into the report as SQL
+    edge: generated values respect the schema's types, and the shrunk counterexample is inserted into the report as SQL (distinct from J-TST-25 - 24 generates inputs for a property, 25 measures whether tests would catch a mutant)
     sota:
       method: property-based testing with strategies and shrinking
       source: docs/research/sources/src-hypothesis.md
@@ -1728,7 +1728,7 @@ jobs:
       product: mutmut
       does: mutates Python source and reports unkilled mutants, one module at a time
       source: docs/research/sources/src-mutmut.md
-    edge: mutation score per helper, with the surviving mutants shown as concrete missed bugs
+    edge: mutation score per helper, with the surviving mutants shown as concrete missed bugs (distinct from J-TST-24 - 25 scores test strength, 24 generates the inputs)
     sota:
       method: mutation testing (mutate the source, run the tests, report unkilled mutants)
       source: docs/research/sources/src-mutmut.md
@@ -1764,7 +1764,7 @@ jobs:
       product: SQLancer
       does: fuzzes SQL against a server and checks oracles, as a standalone tool
       source: docs/research/sources/src-sqlancer.md
-    edge: oracles suited to a real server (ternary logic, differential against a simpler model), not random text
+    edge: oracles suited to a real server (ternary logic, differential against a simpler model), not random text (distinct from J-TST-24 - 26 fuzzes SQL against oracles, 24 generates values for one property)
     sota:
       method: SQLancer's oracle-based approach (generate SQL, compare oracles, minimize the failing case)
       source: docs/research/sources/src-sqlancer.md
@@ -1801,7 +1801,7 @@ jobs:
       product: pgTAP
       does: asserts inside the database, with TAP output the runner must parse
       source: docs/research/sources/src-pgtap.md
-    edge: the assertion runs in the same transaction as the behaviour, so it sees what the server sees
+    edge: the assertion runs in the same transaction as the behaviour, so it sees what the server sees (distinct from J-TST-05 - 27 asserts inside the database, 05 rolls the test back)
     sota:
       method: pgTAP is a unit testing framework for PostgreSQL, implemented as SQL functions that emit TAP
       source: docs/research/sources/src-pgtap.md
@@ -1838,7 +1838,7 @@ jobs:
       product: freezegun
       does: freeze_time freezes the clock in Python, leaving the SQL session's clock to the user
       source: docs/research/sources/src-freezegun.md
-    edge: both clocks (Python and the SQL session's) are pinned consistently
+    edge: both clocks (Python and the SQL session's) are pinned consistently (distinct from J-TST-33 - 28 pins time, 33 interleaves two connections)
     sota:
       method: freeze_time freezes the clock in Python.
       source: docs/research/sources/src-freezegun.md
@@ -1877,7 +1877,7 @@ jobs:
       product: pytest-benchmark
       does: repeated timing with statistics and a stored baseline for comparison
       source: docs/research/sources/src-pytest-benchmark.md
-    edge: the baseline is per machine class, so a laptop is not compared with CI
+    edge: the baseline is per machine class, so a laptop is not compared with CI (distinct from J-TST-30 - 29 fails on a regression, 30 reports a load)
     sota:
       method: pytest-benchmark times functions over repetitions and reports statistics.
       source: docs/research/sources/src-pytest-benchmark.md
@@ -1896,7 +1896,7 @@ jobs:
       product: pgbench
       does: drives a load and prints TPS and latency, without recording the server's settings
       source: docs/research/sources/src-pgbench.md
-    edge: the embedded server's settings are recorded with the numbers, so a result can be reproduced
+    edge: the embedded server's settings are recorded with the numbers, so a result can be reproduced (distinct from J-TST-29 - 30 measures a load, 29 gates it)
     sota:
       method: pgbench with a stated scale, clients and duration, reporting TPS and latency
       source: docs/research/sources/src-pgbench.md
@@ -1914,7 +1914,7 @@ jobs:
       product: Faker
       does: generates fields independently, so foreign keys are the user's problem
       source: docs/research/sources/src-faker.md
-    edge: referential integrity is enforced during generation, and the seed reproduces the dataset exactly
+    edge: referential integrity is enforced during generation, and the seed reproduces the dataset exactly (distinct from J-TST-37 - 31 generates data, 37 loads real data)
     sota:
       method: provider-based fake data generation per locale with a fixed seed
       source: docs/research/sources/src-faker.md
@@ -1932,7 +1932,7 @@ jobs:
       product: psycopg 3
       does: opens several connections, the raw material for a concurrency test
       source: docs/research/sources/src-tool-psycopg.md
-    edge: a barrier between the two sessions, not a sleep, and the interleaving is stated in the test
+    edge: a barrier between the two sessions, not a sleep, and the interleaving is stated in the test (distinct from J-TST-28 - 33 interleaves two connections, 28 pins the clock)
     sota:
       method: two connections with explicit transactions and a synchronization barrier, asserting the isolation outcome (serializable aborts, lock waits)
       source: docs/research/sources/src-pg-transaction-iso.md
@@ -1964,8 +1964,8 @@ jobs:
     trigger: the install or disk changes
     done: the cluster runs from the new path with identical content, or a refusal names the stored path it cannot rewrite
     benchmark:
-      product: rsync and a text editor
-      does: reports the running server's pid and command line from the data directory; no relocation tool exists
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: pg_ctl reports the data directory's server; moving it is rsync plus edits by hand
       source: docs/research/sources/src-pg-ctl.md
     edge: a pre-move inventory of stored absolute paths and a checked move with a content comparison
     checks: [C-DAT-31]
@@ -1982,10 +1982,10 @@ jobs:
       product: pg_upgrade
       does: upgrades between binary trees, which the user must stage
       source: docs/research/sources/src-pg-upgrade.md
-    edge: the old wheel is installed from a release, not from the source tree, so the test exercises the real upgrade path
+    edge: the old wheel is installed from a release, not from the source tree, so the test exercises the real upgrade path (distinct from J-DAT-30 - 34 tests the upgrade path from the previous wheel, 30 performs an upgrade)
     sota:
-      method: pg_upgrade migrates a cluster to a newer major version.
-      source: docs/research/sources/src-cibuildwheel.md
+      method: pg_upgrade migrates a cluster to a newer major version with both binary trees present
+      source: docs/research/sources/src-pg-upgrade.md
     checks: [C-TST-34]
   - id: J-TST-35
     domain: testing
@@ -2001,10 +2001,10 @@ jobs:
       product: pytest-leaks
       does: detects leaked objects and descriptors between tests, which a repeated soak amplifies over cycles
       source: docs/research/sources/src-tool-pytest-leaks.md
-    edge: the resources are counted across cycles, with the postmaster count asserted after each
+    edge: the resources are counted across cycles, with the postmaster count asserted after each (distinct from J-TST-15 - 35 measures resources over cycles, 15 quarantines one flaky test)
     sota:
-      method: pgbench generates a sustained workload.
-      source: docs/research/sources/src-pgbench.md
+      method: pytest-leaks detects objects, descriptors and threads that survive a test
+      source: docs/research/sources/src-tool-pytest-leaks.md
     checks: [C-TST-35]
 
   - id: J-TST-36
@@ -2020,7 +2020,7 @@ jobs:
       product: pytest-leaks
       does: detects leaked objects and file descriptors between tests
       source: docs/research/sources/src-tool-pytest-leaks.md
-    edge: the choice is asserted by a leak test, not left to the user's memory
+    edge: the choice is asserted by a leak test, not left to the user's memory (distinct from J-TST-04 - 36 isolates connections per test, 04 isolates servers per worker)
     sota:
       method: a non-pooling engine opens and closes per checkout, while a pooled engine keeps connections, so test isolation depends on the pool
       source: docs/research/sources/src-sqlalchemy-engine.md
@@ -2040,8 +2040,8 @@ jobs:
       source: docs/research/sources/src-pg-restore.md
     edge: the wrapper verifies the restored counts against the archive instead of trusting the exit code (distinct from J-DAT-22 - 37 loads a realistic dump for tests, 21 loads a big fixture in parallel into a template)
     sota:
-      method: pg_restore restores a custom archive into the target database; -j parallelizes and -L selects
-      source: docs/research/sources/src-pgbench.md
+      method: pg_restore restores a custom archive into a database, with -j to parallelize
+      source: docs/research/sources/src-pg-restore.md
     checks: [C-TST-37]
   - id: J-TST-38
     domain: testing
