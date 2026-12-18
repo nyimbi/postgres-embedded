@@ -78,7 +78,7 @@ jobs:
     checks: [C-SRV-04]
   - id: J-SRV-05
     domain: server
-    kind: new
+    kind: improve
     who: operator running the server for a long time
     job: watch the server's health with the monitoring stack I already have
     trigger: a Prometheus-family collector exists
@@ -204,22 +204,6 @@ jobs:
       method: pg_stat_activity joined to pg_locks and pg_wait_events, following wait_event_type = Lock to the holder
       source: docs/research/sources/src-pg-monitoring-stats.md
     checks: [C-SRV-12]
-  - id: J-SRV-13
-    domain: server
-    kind: new
-    who: operator taking backups
-    job: prove my backup restores before I need it
-    trigger: a backup exists
-    done: a drill restores it into a scratch cluster, runs a consistency query, and reports a verdict with the target LSN
-    benchmark:
-      product: the current workaround
-      does: verify_backup checks the manifest, not a restore; the real proof happens in a disaster
-      source: docs/research/sources/src-pg-basebackup.md
-    edge: executes the restore and a recovery-target check instead of a manifest check alone
-    sota:
-      method: a base backup plus archived WAL replayed to a recovery target, with a new timeline proving the point
-      source: docs/research/sources/src-pg-pitr.md
-    checks: [C-SRV-13]
   - id: J-SRV-14
     domain: server
     kind: new
@@ -302,7 +286,7 @@ jobs:
     checks: [C-SRV-18]
   - id: J-SRV-19
     domain: server
-    kind: new
+    kind: improve
     who: operator changing settings
     job: change a setting, prove it took effect, and undo it if it did not
     trigger: reconfigure is called
@@ -380,6 +364,55 @@ jobs:
       method: pg_ctl starts the server detached from the caller; a supervisor must be its own process to outlive the parent
       source: docs/research/sources/src-pg-ctl.md
     checks: [C-SRV-23]
+
+  - id: J-SRV-24
+    domain: server
+    kind: new
+    who: operator after an unclean stop or power loss
+    job: know the server recovered safely before I trust it again
+    trigger: the process was killed or the machine crashed
+    done: the server starts, recovery is reported (whether it ran, the last checkpoint, the outcome), and a query answers
+    benchmark:
+      product: the current workaround
+      does: start it and hope; the recovery messages scroll past in the log
+      source: docs/research/sources/src-pg-ctl.md
+    edge: a recovery verdict read from the log and the server state, not a raw log dump
+    sota:
+      method: on start after an unclean stop, the server performs crash recovery from the last checkpoint; pg_ctl start and its log are the documented interface
+      source: docs/research/sources/src-pg-ctl.md
+    checks: [C-SRV-24]
+  - id: J-SRV-25
+    domain: server
+    kind: new
+    who: developer debugging a misbehaving local server
+    job: get one timeline of what happened to this server (starts, stops, errors, slow queries)
+    trigger: something went wrong earlier and the log is long
+    done: a chronological report groups log lines into events with times, and names the first error
+    benchmark:
+      product: the current workaround
+      does: tail the log and scroll
+      source: docs/research/sources/src-pg-logging.md
+    edge: parses the server's own log_line_prefix format instead of guessing, and separates lifecycle events from query noise
+    sota:
+      method: the server writes structured lines per log_line_prefix; grouping by timestamp and severity reconstructs the timeline
+      source: docs/research/sources/src-pg-logging.md
+    checks: [C-SRV-25]
+  - id: J-SRV-26
+    domain: server
+    kind: new
+    who: developer exploring an untrusted database copy
+    job: open a database read-only so nothing I type can change it
+    trigger: a dump from somewhere else must be inspected
+    done: the session rejects writes with the server's own error, while selects work
+    benchmark:
+      product: the current workaround
+      does: be careful, or set default_transaction_read_only by hand
+      source: docs/research/sources/src-pg-config-setting.md
+    edge: the mode is enforced at start (default_transaction_read_only) and reported by the server, not a client-side convention
+    sota:
+      method: default_transaction_read_only = on makes every new transaction read-only, settable per session or server-wide
+      source: docs/research/sources/src-pg-config-setting.md
+    checks: [C-SRV-26]
 
   # -------------------------------------------------------------------- data
   - id: J-DAT-01
@@ -469,7 +502,7 @@ jobs:
     checks: [C-DAT-06]
   - id: J-DAT-07
     domain: data
-    kind: new
+    kind: improve
     who: developer taking a dump of a big database
     job: dump and restore in parallel
     trigger: a dump takes minutes
@@ -501,7 +534,7 @@ jobs:
     checks: [C-DAT-08]
   - id: J-DAT-09
     domain: data
-    kind: new
+    kind: improve
     who: operator after an unclean shutdown
     job: prove the data files are checksum-clean before trusting them
     trigger: a crash or a hardware suspicion
@@ -517,7 +550,7 @@ jobs:
     checks: [C-DAT-09]
   - id: J-DAT-10
     domain: data
-    kind: new
+    kind: improve
     who: operator suspecting index corruption
     job: verify index and heap consistency while the server runs
     trigger: a query returns wrong rows or a crash happened
@@ -709,7 +742,7 @@ jobs:
     checks: [C-DAT-21]
   - id: J-DAT-22
     domain: data
-    kind: new
+    kind: improve
     who: developer needing a disposable copy of a database
     job: clone a database quickly for an experiment or a test
     trigger: two states must coexist
@@ -725,7 +758,7 @@ jobs:
     checks: [C-DAT-22]
   - id: J-DAT-23
     domain: data
-    kind: new
+    kind: improve
     who: developer exporting for analysis
     job: export a query to CSV so a spreadsheet or pandas reads it unchanged
     trigger: analysis moves to another tool
@@ -1464,6 +1497,88 @@ jobs:
       method: CREATE DATABASE ... TEMPLATE clones by copying files, much faster than recreating the schema
       source: docs/research/sources/src-pytest-postgresql-pypi.md
     checks: [C-TST-23]
+
+  - id: J-DAT-25
+    domain: data
+    kind: new
+    who: developer feeding another system from the database
+    job: consume database changes as a stream instead of polling
+    trigger: another service must react to rows changing
+    done: a logical slot streams inserts/updates/deletes, the consumer acknowledges them, and the slot's retained WAL stays bounded
+    benchmark:
+      product: the current workaround
+      does: poll a timestamp column and miss deletes
+      source: docs/research/sources/src-pg-logical-decoding.md
+    edge: acknowledgement and retained-WAL accounting are visible, so an abandoned consumer cannot fill the disk silently
+    sota:
+      method: logical decoding through a replication slot, consumed over the streaming protocol or SQL functions, with the consumer advancing confirmed_flush_lsn
+      source: docs/research/sources/src-pg-logical-decoding.md
+    checks: [C-DAT-25]
+  - id: J-DAT-26
+    domain: data
+    kind: new
+    who: developer needing a read-only copy that keeps up
+    job: run a warm standby of my local database for read queries
+    trigger: readers should not compete with writers
+    done: a standby from a base backup streams WAL, stays current, and serves read-only queries
+    benchmark:
+      product: the current workaround
+      does: dump and restore a copy now and then
+      source: docs/research/sources/src-pg-pitr.md
+    edge: the standby is managed through the same lifecycle (start, stop, catch-up reported)
+    sota:
+      method: feed archived WAL to a machine loaded with the same base backup; it becomes a warm standby that can be brought up with a nearly-current copy
+      source: docs/research/sources/src-pg-pitr.md
+    checks: [C-DAT-26]
+  - id: J-DAT-27
+    domain: data
+    kind: new
+    who: operator configuring archiving
+    job: know my archive_command cannot corrupt the archive before I rely on it
+    trigger: archive_to is configured
+    done: the command is checked for overwrite refusal and for a nonzero exit on failure, and a test simulates both
+    benchmark:
+      product: the current workaround
+      does: discover an overwriting or always-zero command at restore time
+      source: docs/research/sources/src-pg-pitr.md
+    edge: a behavioural test (it runs the command against an existing file and a failing copy) rather than a string check
+    sota:
+      method: archive commands must refuse to overwrite an existing archive file and must return zero if and only if they succeed, or the server recycles WAL that was not archived
+      source: docs/research/sources/src-pg-pitr.md
+    checks: [C-DAT-27]
+  - id: J-DAT-28
+    domain: data
+    kind: new
+    who: operator recovering from a mistake
+    job: find the exact recovery target (time or LSN) just before the bad change
+    trigger: someone dropped a table an hour ago
+    done: candidate targets are shown from WAL/archive contents with what happened around them, and one can be chosen for restore
+    benchmark:
+      product: the current workaround
+      does: guess a timestamp and restore, then retry
+      source: docs/research/sources/src-pg-pitr.md
+    edge: the target is derived from what the WAL actually contains, not from the operator's memory
+    sota:
+      method: recovery_target_time / _lsn / _xid stop replay at the chosen point; the WAL records around it identify the bad transaction
+      source: docs/research/sources/src-pg-pitr.md
+    checks: [C-DAT-28]
+  - id: J-DAT-29
+    domain: data
+    kind: new
+    who: operator whose disk will not shrink
+    job: find the transaction that blocks vacuum and space reclamation
+    trigger: dead tuples do not go away
+    done: the oldest xmin holder is named with its SQL, age and duration, and the consequence is stated
+    benchmark:
+      product: the current workaround
+      does: run VACUUM, see it not reclaim, and blame autovacuum
+      source: docs/research/sources/src-pg-monitoring-stats.md
+    edge: names the specific backend holding the xmin horizon instead of only reporting bloat
+    sota:
+      method: the xmin horizon is held by the oldest active transaction; pg_stat_activity's xact_start and backend_xmin identify it
+      source: docs/research/sources/src-pg-monitoring-stats.md
+    checks: [C-DAT-29]
+
 
 architecture:
   layers: [facade (__init__), runtime (postgres_server), shared kernel (_commands, errors, utils), feature modules (extensions, vector, graph, text, web, doctor, build), interfaces (__main__, pytest_plugin)]
