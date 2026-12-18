@@ -80,4 +80,9 @@ is worse.
 | src-sqlancer | df955e04fc14a374 | 299851 | T2 | repo | 0.3 | raw/src-sqlancer.html | src-sqlancer.md | competitive-landscape |
 | src-testcontainers-docs | e058ad9d7234c1c5 | 24770 | T2 | vendor_blog | 0.35 | raw/src-testcontainers-docs.html | src-testcontainers-docs.md | competitive-landscape |
 | src-testcontainers-pypi | 094add2a1a27096a | 102036 | T2 | oss | 0.6 | raw/src-testcontainers-pypi.json | src-testcontainers-pypi.md | competitive-landscape |
+| src-tool-patroni | 5d1fcbcbcadc076a | 350467 | T2 | repo | 0.3 | raw/src-tool-patroni.html | src-tool-patroni.md | competitive-landscape |
+| src-tool-pgbackrest | 965736461996b8b9 | 319986 | T2 | repo | 0.3 | raw/src-tool-pgbackrest.html | src-tool-pgbackrest.md | competitive-landscape |
+| src-tool-pgbadger | 4f303f3019e80510 | 427290 | T2 | repo | 0.3 | raw/src-tool-pgbadger.html | src-tool-pgbadger.md | competitive-landscape |
+| src-tool-pgloader | 956e1f392edb3f2a | 309043 | T2 | repo | 0.3 | raw/src-tool-pgloader.html | src-tool-pgloader.md | competitive-landscape |
+| src-tool-pgrepack | fd2e6fb7640af9d8 | 223776 | T2 | repo | 0.3 | raw/src-tool-pgrepack.html | src-tool-pgrepack.md | competitive-landscape |
 | src-vec-pgvector | e83fdc5ade4b181b | 675820 | T2 | repo | 0.3 | raw/src-vec-pgvector.html | src-vec-pgvector.md | competitive-landscape |

@@ -28,6 +28,11 @@
 
 > ) #Determines the number of connection “slots” that are reserved for connections by PostgreSQL superusers. At most max_connections connections can ever be active simultaneously. Whenever the number of active concurrent connections is at least `max_connections`
 
+## Passage 5
+- locator: "line containing 'superuser_reserved_connections' selected from the stored markdown"
+
+> ) #Determines the number of connection “slots” that are reserved for connections by roles with privileges of the pg_use_reserved_connections role. Whenever the number of free connection slots is greater than superuser_reserved_connections but less than or equal to the sum of `superuser_reserved_connections`
+
 ## Claim
 
 unix_socket_directories sets where the server creates its Unix-domain sockets, allowing several servers to share a host.

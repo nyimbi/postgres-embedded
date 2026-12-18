@@ -23,6 +23,11 @@
 
 > See also: <a href="#h3_latlng_to_cell.geometry.resolution.integer.h3index">h3_latlng_to_cell(`geometry`, `integer`)</a>, <a href="#h3_latlng_to_cell.geography.resolution.integer.h3index">h3_latlng_to_cell(`geography`, `integer`)</a>
 
+## Passage 4
+- locator: "line containing 'h3_latlng_to_cell' selected from the stored markdown"
+
+> ### h3_latlng_to_cell(latlng `point`, resolution `integer`) ⇒ `h3index`
+
 ## Claim
 
 h3-pg exposes H3 core functions including h3_lat_lng_to_cell and index operators.

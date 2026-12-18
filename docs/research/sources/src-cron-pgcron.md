@@ -28,6 +28,11 @@
 
 > SELECT cron.schedule('delete-job-run-details', '0 12 * * *', $$DELETE FROM cron.job_run_details WHERE end_time < now() - interval '7 days'$$);
 
+## Passage 5
+- locator: "line containing 'job_run_details' selected from the stored markdown"
+
+> -- Delete old cron.job_run_details records of the current user every day at noon
+
 ## Claim
 
 pg_cron runs SQL on a schedule inside the database, with a job table and a history view.

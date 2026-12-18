@@ -198,9 +198,9 @@ jobs:
     trigger: archiving is enabled
     done: a check walks the archived segments, reports gaps, unreadable segments and timeline switches
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: timeline history files plus segment naming give the expected sequence; comparing it with the archive directory proves continuity
-      source: docs/research/sources/src-pg-basebackup.md
+      product: pgBackRest
+      does: manages WAL archive integrity as part of backup
+      source: docs/research/sources/src-tool-pgbackrest.md
     edge: a continuity check across timelines, which a plain file listing cannot do (distinct from J-SRV-06 - 14 checks archived WAL for gaps, 06 predicts WAL volume)
     sota:
       method: timeline history files plus segment naming give the expected sequence; comparing it with the archive directory proves continuity
@@ -342,9 +342,9 @@ jobs:
     trigger: the embedding process dies
     done: a detached supervisor keeps restarting the postmaster, and a stop command ends it cleanly
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: pg_ctl starts and stops the server as a background process
-      source: docs/research/sources/src-pg-ctl.md
+      product: Patroni
+      does: is a template for a highly available PostgreSQL setup
+      source: docs/research/sources/src-tool-patroni.md
     edge: a detached mode with a stop command and a status file, not an in-process loop (distinct from J-SRV-07 - 23 supervises detached, 07 drains before a stop)
     sota:
       method: pg_ctl starts and stops the server as a background process; running the supervisor as its own detached process is this run's design
@@ -375,9 +375,9 @@ jobs:
     trigger: something went wrong earlier and the log is long
     done: a chronological report groups log lines into events with times, and names the first error
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: the server writes structured lines per log_line_prefix; grouping by timestamp and severity reconstructs the timeline
-      source: docs/research/sources/src-pg-logging.md
+      product: pgBadger
+      does: reports on what the log contains
+      source: docs/research/sources/src-tool-pgbadger.md
     edge: parses the server's own log_line_prefix format instead of guessing, and separates lifecycle events from query noise (distinct from J-SRV-04 - 25 reads the log as a timeline, 04 injects the event)
     sota:
       method: the server writes structured lines per log_line_prefix; grouping by timestamp and severity reconstructs the timeline
@@ -426,7 +426,7 @@ jobs:
       source: docs/research/sources/src-sqlalchemy-engine.md
     edge: every generated form is exercised by the real driver, not only by a string comparison (distinct from J-SRV-16 - 28 builds driver-correct connection strings, 16 isolates the socket those strings reach)
     sota:
-      method: SQLAlchemy engines are created from a URL, and the URL grammar differs by driver (socket host query parameter vs TCP host and port)
+      method: SQLAlchemy engines are created from a database URL, and the URL grammar differs by driver; generating and testing each form is this run's design
       source: docs/research/sources/src-sqlalchemy-engine.md
     checks: [C-SRV-28]
   # -------------------------------------------------------------------- data
@@ -464,9 +464,9 @@ jobs:
     trigger: before a risky change
     done: the backup verifies and a restored server answers a consistency query
     benchmark:
-      product: pg_basebackup + pg_verifybackup
-      does: take and verify a base backup
-      source: docs/research/sources/src-pg-basebackup.md
+      product: pgBackRest
+      does: takes full, differential and incremental backups with retention and archive management
+      source: docs/research/sources/src-tool-pgbackrest.md
     edge: the wrapper runs the restore drill, not only the manifest check
     checks: [C-DAT-03]
   - id: J-DAT-04
@@ -635,9 +635,9 @@ jobs:
     trigger: disk usage grows without data growth
     done: a report lists dead tuples, last autovacuum, wraparound risk and the recommended action per table
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: dead-tuple and last_autovacuum statistics from pg_stat_user_tables, with age(datfrozenxid) as the wraparound bound
-      source: docs/research/sources/src-pg-vacuum.md
+      product: pg_repack
+      does: removes bloat online once you know where it is
+      source: docs/research/sources/src-tool-pgrepack.md
     edge: ranks by cost-recovery, names the action (vacuum, analyze, reindex) and explains it (distinct from J-DAT-29 - 14 ranks bloat, 29 finds the transaction blocking its reclamation)
     sota:
       method: dead-tuple and last_autovacuum statistics from pg_stat_user_tables, with age(datfrozenxid) as the wraparound bound
@@ -667,9 +667,9 @@ jobs:
     trigger: log_min_duration_statement has collected entries
     done: a report ranks statements by total time, groups them by normalized form, and names the worst
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: log_min_duration_statement emits duration and statement; aggregating by normalized statement gives total time
-      source: docs/research/sources/src-pg-logging.md
+      product: pgBadger
+      does: builds a detailed report from PostgreSQL logs
+      source: docs/research/sources/src-tool-pgbadger.md
     edge: parses the actual log format the server emits, normalizes parameters, and separates count from duration (distinct from J-DAT-15 - 16 ranks log statements, 15 detects a plan regression)
     sota:
       method: log_min_duration_statement emits duration and statement; aggregating by normalized statement gives total time
@@ -731,9 +731,9 @@ jobs:
     trigger: a CSV must become a table
     done: a CREATE TABLE with inferred types and a COPY that loads it, with a preview before the load
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: COPY ... CSV with a header loads the file
-      source: docs/research/sources/src-pg-copy.md
+      product: pgloader
+      does: loads files and databases into PostgreSQL declaratively
+      source: docs/research/sources/src-tool-pgloader.md
     edge: inference limited to a closed type set with a preview and a refusal to coerce ambiguous columns silently (distinct from J-DAT-23 - 20 imports a CSV, 23 exports one)
     sota:
       method: COPY ... CSV with a header loads the file; inferring the column types from a sample is this run's design
@@ -747,9 +747,9 @@ jobs:
     trigger: the archive grows
     done: old backups beyond a policy are removed only when no retained incremental depends on them
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: a base backup plus WAL is the restore unit, and an incremental depends on its earlier backups, so retention is a graph operation
-      source: docs/research/sources/src-pg-basebackup.md
+      product: pgBackRest
+      does: manages backup retention as a first-class policy
+      source: docs/research/sources/src-tool-pgbackrest.md
     edge: dependency-aware retention over the chain, refusing to delete an anchor that a kept incremental needs (distinct from J-DAT-27 - 21 deletes backups safely, 27 checks the archive is continuous)
     sota:
       method: a base backup plus WAL is the restore unit, and an incremental depends on its earlier backups, so retention is a graph operation
@@ -972,7 +972,7 @@ jobs:
       source: docs/research/sources/src-geo-postgis.md
     edge: checks index usage in the actual plan, not only its existence (distinct from J-EXT-13 - 11 picks the spatial index, 13 gets the units right)
     sota:
-      method: PostGIS provides spatial indexes and functions over geometry; matching the index operator class to the operator used is this run's design
+      method: PostGIS provides spatial types, indexes and functions; choosing the index and checking that the plan uses it is this run's design
       source: docs/research/sources/src-geo-postgis.md
     checks: [C-EXT-11]
   - id: J-EXT-12
@@ -1209,7 +1209,7 @@ jobs:
       source: docs/research/sources/src-pg-transaction-iso.md
     edge: savepoint-based nesting, so a test that commits inside still rolls back to the outer savepoint (distinct from J-TST-20 - this job prevents a test's writes from persisting; J-TST-20 detects that nothing changed)
     sota:
-      method: a per-test transaction with SAVEPOINT/ROLLBACK TO keeps the seeded state while discarding writes
+      method: SAVEPOINT and ROLLBACK TO discard part of a transaction; wrapping each test in one is this run's design
       source: docs/research/sources/src-pg-savepoint.md
     checks: [C-TST-05]
   - id: J-TST-06
@@ -1241,7 +1241,7 @@ jobs:
       source: docs/research/sources/src-sqlalchemy-engine.md
     edge: the URL comes from the running server, and pool settings are chosen for tests (NullPool or rollback)
     sota:
-      method: create_engine with the embedded URI, disposing at teardown
+      method: create_engine from a database URL; disposing the engine at teardown is this run's design
       source: docs/research/sources/src-sqlalchemy-engine.md
     checks: [C-TST-07]
   - id: J-TST-08
@@ -1508,9 +1508,9 @@ jobs:
     trigger: archive_to is configured
     done: the command is checked for overwrite refusal and for a nonzero exit on failure, and a test simulates both
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: archive commands must refuse to overwrite an existing archive file and must return zero if and only if they succeed, or the server recycles WAL that was not archived
-      source: docs/research/sources/src-pg-pitr.md
+      product: pgBackRest
+      does: owns the archive push and checks it
+      source: docs/research/sources/src-tool-pgbackrest.md
     edge: a behavioural test (it runs the command against an existing file and a failing copy) rather than a string check (distinct from J-DAT-28 - 27 checks the archive, 28 finds a recovery target in it)
     sota:
       method: archive commands must refuse to overwrite an existing archive file and must return zero if and only if they succeed, or the server recycles WAL that was not archived
@@ -1540,9 +1540,9 @@ jobs:
     trigger: someone dropped a table an hour ago
     done: candidate targets are shown from WAL/archive contents with what happened around them, and one can be chosen for restore
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: recovery_target_time / _lsn / _xid stop replay at the chosen point; the WAL records around it identify the bad transaction
-      source: docs/research/sources/src-pg-pitr.md
+      product: pgBackRest
+      does: restores to a point in time from its archive
+      source: docs/research/sources/src-tool-pgbackrest.md
     edge: the target is derived from what the WAL actually contains, not from the operator's memory (distinct from J-DAT-27 - 28 finds a target, 27 proves the archive is whole)
     sota:
       method: recovery_target_time / _lsn / _xid stop replay at the chosen point; the WAL records around it identify the bad transaction
@@ -1561,7 +1561,7 @@ jobs:
       source: docs/research/sources/src-freezegun.md
     edge: both clocks (Python and the SQL session's) are pinned consistently
     sota:
-      method: freeze the client clock and set the session timezone/time for SQL, so both sides agree
+      method: freeze_time freezes the clock in Python; setting the SQL session's time consistently is this run's design
       source: docs/research/sources/src-freezegun.md
     checks: [C-TST-28]
   - id: J-DAT-29
@@ -1595,7 +1595,7 @@ jobs:
       source: docs/research/sources/src-pytest-benchmark.md
     edge: the baseline is per machine class, so a laptop is not compared with CI
     sota:
-      method: repeated timing with statistics and a stored baseline for comparison
+      method: pytest-benchmark times functions over repetitions and reports statistics; storing a baseline to compare against is this run's design
       source: docs/research/sources/src-pytest-benchmark.md
     checks: [C-TST-29]
   - id: J-TST-30
@@ -1643,7 +1643,7 @@ jobs:
       source: docs/research/sources/src-pg-rls.md
     edge: the full matrix, including roles that should see nothing
     sota:
-      method: row security restricts rows per role; connecting as each role and asserting per-verb visibility is this run's test design
+      method: row security restricts rows per role; the matrix test across roles and verbs is this run's design
       source: docs/research/sources/src-pg-rls.md
     checks: [C-TST-32]
   - id: J-TST-33
@@ -1701,7 +1701,7 @@ jobs:
       source: docs/research/sources/src-pg-upgrade.md
     edge: the old wheel is installed from a release, not from the source tree, so the test exercises the real upgrade path
     sota:
-      method: pg_upgrade with both bindirs present, followed by running the application's suite against the upgraded cluster
+      method: pg_upgrade migrates a cluster to a newer major version; running the application suite against the upgraded cluster is this run's design
       source: docs/research/sources/src-pg-upgrade.md
     checks: [C-TST-34]
   - id: J-TST-35
@@ -1717,7 +1717,7 @@ jobs:
       source: docs/research/sources/src-pgbench.md
     edge: the resources are counted across cycles, with the postmaster count asserted after each
     sota:
-      method: a sustained workload (pgbench) during repeated start/stop cycles, with process, fd and shared-memory counts sampled
+      method: pgbench generates a sustained workload; sampling process, fd and shared-memory counts across start/stop cycles is this run's design
       source: docs/research/sources/src-pgbench.md
     checks: [C-TST-35]
 

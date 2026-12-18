@@ -48,6 +48,16 @@
 
 > file format consists of a file header, zero or more tuples containing the row data, and a file trailer. Headers and data are in network byte order.
 
+## Passage 8
+- locator: "line containing 'HEADER' selected from the stored markdown"
+
+> ' ] [ CSV [ HEADER ] [ QUOTE [ AS ] '`null_string`
+
+## Passage 9
+- locator: "line containing 'NULL' selected from the stored markdown"
+
+> Each tuple begins with a 16-bit integer count of the number of fields in the tuple. (Presently, all tuples in a table will have the same count, but that might not always be true.) Then, repeated for each field in the tuple, there is a 32-bit length word followed by that many bytes of field data. (The length word does not include itself, and can be zero.) As a special case, -1 indicates a NULL field value. No value bytes follow in the NULL case.
+
 ## Claim
 
 COPY moves data between PostgreSQL tables and files in text, CSV and binary formats, server-side or client-side.

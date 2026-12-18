@@ -17,6 +17,11 @@
 
 > The format in which those changes are streamed is determined by the output plugin used. An example plugin is provided in the PostgreSQL distribution. Additional plugins can be written to extend the choice of available formats without modifying any core code. Every output plugin has access to each individual new row produced by `INSERT`
 
+## Passage 3
+- locator: "line containing 'replication slot' selected from the stored markdown"
+
+> Changes are sent out in streams identified by logical replication slots.
+
 ## Claim
 
 Logical decoding consumes the WAL through replication slots and outputs logical changes, with slots retaining WAL until consumed.

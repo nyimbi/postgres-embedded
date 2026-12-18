@@ -1467,6 +1467,93 @@ sources:
   - testcontainers-python provides throwaway Docker instances for tests
   - its Postgres container returns a SQLAlchemy-compatible URL
   cited_by: []
+- id: src-tool-patroni
+  title: Patroni README
+  publisher: the project's maintainers
+  url: https://github.com/patroni/patroni
+  fetched: '2026-12-18'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-tool-patroni.md
+  raw: docs/research/sources/raw/src-tool-patroni.html
+  markdown: docs/research/sources/md/src-tool-patroni.md
+  sha256: 5d1fcbcbcadc076aeaa7d17f947b45afee044eba4fa4dbe659ed9760f3a683bd
+  used_in: []
+  claims:
+  - Patroni is a PostgreSQL HA template using a distributed configuration store for leader election and
+    failover.
+- id: src-tool-pgbackrest
+  title: pgBackRest README
+  publisher: the project's maintainers
+  url: https://github.com/pgbackrest/pgbackrest
+  fetched: '2026-12-18'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-tool-pgbackrest.md
+  raw: docs/research/sources/raw/src-tool-pgbackrest.html
+  markdown: docs/research/sources/md/src-tool-pgbackrest.md
+  sha256: 965736461996b8b98a92e5069f50e4f62cebdccf31dce014e41c90fbe7145beb
+  used_in: []
+  claims:
+  - pgBackRest performs full, differential and incremental PostgreSQL backups with retention, archive
+    management and restore verification.
+- id: src-tool-pgbadger
+  title: pgBadger README
+  publisher: the project's maintainers
+  url: https://github.com/darold/pgbadger
+  fetched: '2026-12-18'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-tool-pgbadger.md
+  raw: docs/research/sources/raw/src-tool-pgbadger.html
+  markdown: docs/research/sources/md/src-tool-pgbadger.md
+  sha256: 4f303f3019e805105738d3892b56ccc27570072882c09c1acede113c3e4f47fa
+  used_in: []
+  claims:
+  - pgBadger parses PostgreSQL logs and builds a detailed activity report with graphs.
+- id: src-tool-pgloader
+  title: pgloader README
+  publisher: the project's maintainers
+  url: https://github.com/dimitri/pgloader
+  fetched: '2026-12-18'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-tool-pgloader.md
+  raw: docs/research/sources/raw/src-tool-pgloader.html
+  markdown: docs/research/sources/md/src-tool-pgloader.md
+  sha256: 956e1f392edb3f2a3b776611b6075718d92a9cd038ca6687cb1580e018b61b73
+  used_in: []
+  claims:
+  - pgloader migrates data into PostgreSQL from files and other databases with a declarative command language.
+- id: src-tool-pgrepack
+  title: pg_repack README
+  publisher: the project's maintainers
+  url: https://github.com/reorg/pg_repack
+  fetched: '2026-12-18'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-tool-pgrepack.md
+  raw: docs/research/sources/raw/src-tool-pgrepack.html
+  markdown: docs/research/sources/md/src-tool-pgrepack.md
+  sha256: fd2e6fb7640af9d8a6a738af512de31178aaa2f1da9427b18613bcde29bd2f3a
+  used_in: []
+  claims:
+  - pg_repack removes table and index bloat online, without holding an exclusive lock for the duration.
 - id: src-vec-pgvector
   title: pgvector README
   publisher: pgvector project
