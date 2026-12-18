@@ -1,21 +1,27 @@
 # src-django-testing
-
 - title: Django documentation: Testing
 - publisher: Django Software Foundation
 - url: https://docs.djangoproject.com/en/stable/topics/testing/overview/
 - fetched: 2026-12-18
 - sha256: c2bcfb3f681daf1144afcd5f487023eefdb47440c62e7e5f8b53422bd032db00
 - conversion: trafilatura 2.0 (markdown)
+- locator: "keyword 'test database' selected from the stored markdown (passage 1)"
+- locator: "keyword 'test database' selected from the stored markdown (passage 2)"
 
 ## Passage 1
-- locator: "keyword 'test database' selected from the stored markdown (passage 1)"
+- locator: "selected from the stored markdown"
 
 > Once the test database has been created, Django will run your tests. If everything goes well, you’ll see something like this:
 
 ## Passage 2
-- locator: "keyword 'test database' selected from the stored markdown (passage 2)"
+- locator: "selected from the stored markdown"
 
 > Note that the return code for the test-runner script is 1 for any number of failed tests (whether the failure was caused by an error, a failed assertion, or an unexpected success). If all the tests pass, the return code is 0. This feature is useful if you’re using the test-runner script in a shell script and need to test for success or failure at that level.
+
+## Passage 3
+- locator: "method-supporting line selected from the stored markdown"
+
+> Tests that require a database (namely, model tests) will not use your “real” (production) database. Separate, blank databases are created for the tests.
 
 ## Claim
 

@@ -940,8 +940,8 @@ jobs:
       source: docs/research/sources/src-geo-postgis.md
     edge: a full-table audit with per-row reasons and an explicit repair list, not an auto-fix
     sota:
-      method: ST_IsValid with ST_IsValidReason, and ST_MakeValid for the repair
-      source: docs/research/sources/src-geo-postgis.md
+      method: ST_IsValid with ST_IsValidReason (the repair via ST_MakeValid is documented separately and is this run's composition)
+      source: docs/research/sources/src-geo-stisvalid.md
     checks: [C-EXT-12]
   - id: J-EXT-13
     domain: extensions
@@ -1068,8 +1068,8 @@ jobs:
       source: docs/research/sources/src-h3-pg.md
     edge: a resolution advisor from the expected points-per-cell, and an index on the h3 column
     sota:
-      method: h3-pg's h3_latlng_to_cell for assignment with a GiST/B-tree index on the cell type
-      source: docs/research/sources/src-h3-pg.md
+      method: h3_latlng_to_cell for assignment; the index on the cell type is this run's addition (B-tree operators are listed in the same API reference)
+      source: docs/research/sources/src-h3-api.md
     checks: [C-EXT-20]
   - id: J-EXT-21
     domain: extensions
@@ -1333,8 +1333,8 @@ jobs:
       source: docs/research/sources/src-pytest-fixtures.md
     edge: the quarantine list carries evidence (attempts, failure texts) and expires
     sota:
-      method: a fixture-scoped reset plus a recorded retry policy turns flakiness into data instead of noise
-      source: docs/research/sources/src-pytest-fixtures.md
+      method: a recorded rerun policy (pytest-rerunfailures) plus a fixture-scoped database reset (the reset is this run's composition)
+      source: docs/research/sources/src-pytest-rerunfailures.md
     checks: [C-TST-15]
   - id: J-TST-16
     domain: testing
@@ -1349,8 +1349,8 @@ jobs:
       source: docs/research/sources/src-pytest-fixtures.md
     edge: deterministic normalization (ordered rows, stable types) so the snapshot diff is meaningful
     sota:
-      method: snapshot testing with an explicit accept step, normalized for nondeterminism
-      source: docs/research/sources/src-pytest-fixtures.md
+      method: snapshot comparison with an explicit accept step (--snapshot-update); normalizing nondeterminism is this run's design
+      source: docs/research/sources/src-pytest-snapshot.md
     checks: [C-TST-16]
   - id: J-TST-17
     domain: testing
@@ -1381,8 +1381,8 @@ jobs:
       source: docs/research/sources/src-pytest-fixtures.md
     edge: an opt-in fixture that blocks egress but allows loopback (the database socket), so the database still works
     sota:
-      method: a pytest autouse fixture that patches socket connect to refuse non-loopback addresses
-      source: docs/research/sources/src-pytest-fixtures.md
+      method: a socket-disabling fixture (pytest-socket) configured to allow loopback, so the database socket still works
+      source: docs/research/sources/src-pytest-socket.md
     checks: [C-TST-18]
   - id: J-TST-19
     domain: testing

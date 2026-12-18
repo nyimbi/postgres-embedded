@@ -1,21 +1,47 @@
 # src-vec-pgvector
-
 - title: pgvector README
 - publisher: pgvector project
 - url: https://github.com/pgvector/pgvector
 - fetched: 2026-12-18
 - sha256: e83fdc5ade4b181bf6b9c78099fdac460eb73f858411c78fb87485c086a15784
 - conversion: trafilatura 2.0 (markdown)
+- locator: "keyword 'HNSW' selected from the stored markdown (passage 1)"
+- locator: "keyword 'HNSW' selected from the stored markdown (passage 2)"
 
 ## Passage 1
-- locator: "keyword 'HNSW' selected from the stored markdown (passage 1)"
+- locator: "selected from the stored markdown"
 
 > An HNSW index creates a multilayer graph. It has better query performance than IVFFlat (in terms of speed-recall tradeoff), but has slower build times and uses more memory. Also, an index can be created without any data in the table since there isn’t a training step like IVFFlat.
 
 ## Passage 2
-- locator: "keyword 'HNSW' selected from the stored markdown (passage 2)"
+- locator: "selected from the stored markdown"
 
 > An IVFFlat index divides vectors into lists, and then searches a subset of those lists that are closest to the query vector. It has faster build times and uses less memory than HNSW, but has lower query performance (in terms of speed-recall tradeoff).
+
+## Passage 3
+- locator: "method-supporting line selected from the stored markdown"
+
+> A good place to start is creating an index on the filter column. This can provide fast, exact nearest neighbor search in many cases. Postgres has a number of index types for this: B-tree (default), hash, GiST, SP-GiST, GIN, and BRIN.
+
+## Passage 4
+- locator: "method-supporting line selected from the stored markdown"
+
+> A higher value provides better recall at the cost of speed, and it can be set to the number of lists for exact nearest neighbor search (at which point the planner won’t use the index)
+
+## Passage 5
+- locator: "method-supporting line selected from the stored markdown"
+
+> You can add an index to use approximate nearest neighbor search, which trades some recall for speed. Unlike typical indexes, you will see different results for queries after adding an approximate index.
+
+## Passage 6
+- locator: "index-type section selected from the stored markdown"
+
+> The phases for HNSW are:
+
+## Passage 7
+- locator: "index-type section selected from the stored markdown"
+
+> The phases for IVFFlat are:
 
 ## Claim
 

@@ -175,6 +175,23 @@ sources:
   used_in: []
   claims:
   - PostGIS adds geometry/geography types, spatial indexes and spatial functions to PostgreSQL.
+- id: src-geo-stisvalid
+  title: 'PostGIS documentation: ST_IsValid'
+  publisher: PostGIS project
+  url: https://postgis.net/docs/ST_IsValid.html
+  fetched: '2026-12-18'
+  tier: T2
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-geo-stisvalid.md
+  raw: docs/research/sources/raw/src-geo-stisvalid.html
+  markdown: docs/research/sources/md/src-geo-stisvalid.md
+  sha256: 61ac9be7f0ab61a15308fd87c8cc9fb318abe355317b0a16ce7cb3e67aee79bc
+  used_in: []
+  claims:
+  - ST_IsValid tests a geometry and ST_IsValidReason explains why it is invalid.
 - id: src-gha-services
   title: GitHub Actions workflow syntax (services)
   publisher: GitHub
@@ -193,6 +210,23 @@ sources:
   claims:
   - GitHub Actions service containers provide backing services (such as databases) to jobs, with health
     checks.
+- id: src-h3-api
+  title: h3-pg API reference
+  publisher: h3-pg project
+  url: https://github.com/zachasme/h3-pg/blob/main/docs/api.md
+  fetched: '2026-12-18'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-h3-api.md
+  raw: docs/research/sources/raw/src-h3-api.html
+  markdown: docs/research/sources/md/src-h3-api.md
+  sha256: 807762e847571f6d0ab660383b9da3978765bcda7cd52913376a4c905a25c069
+  used_in: []
+  claims:
+  - h3-pg exposes H3 core functions including h3_lat_lng_to_cell and index operators.
 - id: src-h3-pg
   title: h3-pg README
   publisher: h3-pg project
@@ -883,6 +917,57 @@ sources:
   claims:
   - pytest-postgresql requires an existing PostgreSQL >= 14
   - its client fixtures clone a template database per test
+- id: src-pytest-rerunfailures
+  title: pytest-rerunfailures README
+  publisher: pytest-rerunfailures project
+  url: https://github.com/pytest-dev/pytest-rerunfailures
+  fetched: '2026-12-18'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-pytest-rerunfailures.md
+  raw: docs/research/sources/raw/src-pytest-rerunfailures.html
+  markdown: docs/research/sources/md/src-pytest-rerunfailures.md
+  sha256: e477bc0dee74bec392e740abe6dab6c1674e107506cb96d3d80b56cd06ff884e
+  used_in: []
+  claims:
+  - pytest-rerunfailures reruns failing tests a number of times, the raw material for a quarantine policy.
+- id: src-pytest-snapshot
+  title: pytest-snapshot README
+  publisher: pytest-snapshot project
+  url: https://github.com/joseph-roitman/pytest-snapshot
+  fetched: '2026-12-18'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-pytest-snapshot.md
+  raw: docs/research/sources/raw/src-pytest-snapshot.html
+  markdown: docs/research/sources/md/src-pytest-snapshot.md
+  sha256: 9695b26b9e2b7883e2bb52cc4e78f1dc4205b60d95fc36dd3984602d734a8893
+  used_in: []
+  claims:
+  - pytest-snapshot compares a value to a stored snapshot and updates it with an explicit --snapshot-update.
+- id: src-pytest-socket
+  title: pytest-socket README
+  publisher: pytest-socket project
+  url: https://github.com/miketheman/pytest-socket
+  fetched: '2026-12-18'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-pytest-socket.md
+  raw: docs/research/sources/raw/src-pytest-socket.html
+  markdown: docs/research/sources/md/src-pytest-socket.md
+  sha256: 6435c91a68f3949f0a0aef0b49dbbd5e9c39ed8c6a5fe431e12bd2d68a4edea3
+  used_in: []
+  claims:
+  - pytest-socket can disable socket access in tests, with allowed hosts as exceptions.
 - id: src-pytest-xdist
   title: pytest-xdist documentation
   publisher: pytest-xdist project

@@ -17,7 +17,9 @@ is worse.
 | src-embedded-postgres-pypi | 0c79621de0fb70a9 | 30781 | T2 | oss | 0.6 | raw/src-embedded-postgres-pypi.json | src-embedded-postgres-pypi.md | competitive-landscape |
 | src-fastapi-testing | 479c3a8e57c24407 | 154640 | T2 | oss | 0.6 | raw/src-fastapi-testing.html | src-fastapi-testing.md | competitive-landscape |
 | src-geo-postgis | 24944c4918268039 | 335737 | T2 | oss | 0.6 | raw/src-geo-postgis.html | src-geo-postgis.md | competitive-landscape |
+| src-geo-stisvalid | 61ac9be7f0ab61a1 | 10127 | T2 | regulator | 0.9 | raw/src-geo-stisvalid.html | src-geo-stisvalid.md | competitive-landscape |
 | src-gha-services | e3b11ae09d82298a | 2128384 | T2 | oss | 0.6 | raw/src-gha-services.html | src-gha-services.md | competitive-landscape |
+| src-h3-api | 807762e847571f6d | 24274 | T2 | repo | 0.3 | raw/src-h3-api.html | src-h3-api.md | competitive-landscape |
 | src-h3-pg | 472e21bdd31dbe48 | 263249 | T2 | repo | 0.3 | raw/src-h3-pg.html | src-h3-pg.md | competitive-landscape |
 | src-mcp-spec | 8a4def88fe734485 | 163831 | T2 | regulator | 0.9 | raw/src-mcp-spec.html | src-mcp-spec.md | competitive-landscape |
 | src-pg-advisory-lock | c49b2a8269cd0b24 | 47034 | T1 | regulator | 0.9 | raw/src-pg-advisory-lock.html | src-pg-advisory-lock.md | competitive-landscape |
@@ -57,6 +59,9 @@ is worse.
 | src-pytest-fixtures | 3d7c00411f5630f5 | 185208 | T2 | oss | 0.6 | raw/src-pytest-fixtures.html | src-pytest-fixtures.md | competitive-landscape |
 | src-pytest-postgresql-github | 7d80d74f3b93d2e4 | 422536 | T2 | repo | 0.3 | raw/src-pytest-postgresql-github.html | src-pytest-postgresql-github.md | competitive-landscape |
 | src-pytest-postgresql-pypi | f5a4358df68cc782 | 97679 | T2 | oss | 0.6 | raw/src-pytest-postgresql-pypi.json | src-pytest-postgresql-pypi.md | competitive-landscape |
+| src-pytest-rerunfailures | e477bc0dee74bec3 | 334471 | T2 | repo | 0.3 | raw/src-pytest-rerunfailures.html | src-pytest-rerunfailures.md | competitive-landscape |
+| src-pytest-snapshot | 9695b26b9e2b7883 | 281674 | T2 | repo | 0.3 | raw/src-pytest-snapshot.html | src-pytest-snapshot.md | competitive-landscape |
+| src-pytest-socket | 6435c91a68f3949f | 290549 | T2 | repo | 0.3 | raw/src-pytest-socket.html | src-pytest-socket.md | competitive-landscape |
 | src-pytest-xdist | dda1e7671170b208 | 19907 | T2 | oss | 0.6 | raw/src-pytest-xdist.html | src-pytest-xdist.md | competitive-landscape |
 | src-simon-pglite | a31dce5b44dcbbc1 | 14361 | T2 | press | 0.6 | raw/src-simon-pglite.html | src-simon-pglite.md | competitive-landscape |
 | src-sqlalchemy-engine | be7e63d276d08e0e | 259362 | T2 | oss | 0.6 | raw/src-sqlalchemy-engine.html | src-sqlalchemy-engine.md | competitive-landscape |

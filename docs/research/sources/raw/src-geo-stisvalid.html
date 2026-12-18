@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <title>ST_IsValid</title>
+    <link rel="stylesheet" type="text/css" href="../style.css?v=3353941095"/>
+    <script src="../postgis-ref-index.js?v=3353941095" type="text/javascript"> </script>
+    <script src="../example-blocks.js?v=3353941095" type="text/javascript"> </script>
+    <meta name="generator" content="DocBook XSL Stylesheets V1.79.2"/>
+    <link rel="prev" href="ST_SwapOrdinates.html" title="ST_SwapOrdinates"/>
+    <link rel="next" href="ST_IsValidDetail.html" title="ST_IsValidDetail"/>
+  </head>
+  <body>
+    <header>
+      <div class="navheader">
+        <table style="width: 100%; ">
+          <tr>
+            <th style="text-align: center; " colspan="3">ST_IsValid</th>
+          </tr>
+          <tr>
+            <td style="width: 20%; text-align: left; "><a accesskey="p" href="ST_SwapOrdinates.html">Prev</a> </td>
+            <th style="width: 60%; text-align: center; ">7.6. Geometry Validation</th>
+            <td style="width: 20%; text-align: right; "> <a accesskey="n" href="ST_IsValidDetail.html">Next</a></td>
+          </tr>
+        </table>
+      </div>
+    </header>
+    <div class="refentry" id="ST_IsValid">
+      <div class="titlepage"/>
+      <div class="refnamediv">
+        <h2>Name</h2>
+        <p>ST_IsValid — Tests if a geometry is well-formed in 2D.
+		</p>
+      </div>
+      <div class="refsynopsisdiv">
+        <h2>Synopsis</h2>
+        <div class="funcsynopsis">
+          <p><code class="funcdef">boolean <strong class="fsfunc">ST_IsValid</strong>(</code>geometry  <var class="pdparam">g</var><code>)</code>;</p>
+          <p><code class="funcdef">boolean <strong class="fsfunc">ST_IsValid</strong>(</code>geometry  <var class="pdparam">g</var>, integer  <var class="pdparam">flags</var><code>)</code>;</p>
+        </div>
+      </div>
+      <div class="refsection" id="id9738">
+        <h2>Description</h2>
+        <p>
+        Tests if an ST_Geometry value is well-formed and valid in 2D according to the OGC rules.
+        For geometries with 3 and 4 dimensions, the validity is still only tested in 2 dimensions.
+		For geometries that are invalid, a PostgreSQL NOTICE is emitted providing details of why it is not valid.
+                </p>
+        <p>
+For the version with the <code class="varname">flags</code> parameter,
+supported values are documented in <a class="xref" href="ST_IsValidDetail.html" title="ST_IsValidDetail">ST_IsValidDetail</a>
+This version does not print a NOTICE explaining invalidity.
+		</p>
+        <p>For more information on the definition of geometry validity, refer
+			to <a class="xref" href="using_postgis_dbmanagement.html#OGC_Validity" title="4.4. Geometry Validation">Section 4.4, “Geometry Validation”</a>
+		</p>
+        <div class="note">
+          <table style="border: 0; ">
+            <tr>
+              <td style="text-align: center; vertical-align: top; width: 25px; " rowspan="2">
+                <img alt="[Note]" src="../images/note.png"/>
+              </td>
+              <th style="text-align: left; "/>
+            </tr>
+            <tr>
+              <td style="text-align: left; vertical-align: top; ">
+                <p>SQL-MM defines the result of ST_IsValid(NULL) to be 0, while
+			PostGIS returns NULL.</p>
+              </td>
+            </tr>
+          </table>
+        </div>
+        <p>Performed by the GEOS module.</p>
+        <p>The version accepting flags is available starting with 2.0.0.		</p>
+        <p>
+            <span class="inlinemediaobject"><img src="../images/check.png"/></span>
+            This method implements the <a class="link" href="http://www.opengeospatial.org/standards/sfs" target="_top">OGC Simple Features
+            Implementation Specification for SQL 1.1.</a>
+        </p>
+        <p>
+            <span class="inlinemediaobject"><img src="../images/check.png"/></span>
+            This method implements the SQL/MM specification.
+         SQL-MM 3: 5.1.9</p>
+        <div class="note">
+          <table style="border: 0; ">
+            <tr>
+              <td style="text-align: center; vertical-align: top; width: 25px; " rowspan="2">
+                <img alt="[Note]" src="../images/note.png"/>
+              </td>
+              <th style="text-align: left; "/>
+            </tr>
+            <tr>
+              <td style="text-align: left; vertical-align: top; ">
+                <p>
+Neither OGC-SFS nor SQL-MM specifications include a flag argument
+for ST_IsValid. The flag is a PostGIS extension.
+			</p>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+      <div class="refsection" id="id9761">
+        <h2>Examples</h2>
+        <div role="group" data-postgis-block="code" data-postgis-visual-id="visual-st-isvalid-01" class="postgis-example-block postgis-example-code postgis-example-language-sql" data-postgis-language="sql" aria-labelledby="postgis-block-label-id9763">
+          <div class="postgis-example-header">
+            <div class="postgis-example-label" id="postgis-block-label-id9763">Code</div>
+            <button class="postgis-copy-button" type="button" data-postgis-copy="code" aria-label="Copy" title="Copy" data-copy-label="Copy" data-copied-label="Copied" data-copy-failed-label="Failed">Copy</button>
+          </div>
+          <pre class="programlisting language-sql" data-postgis-language="sql">SELECT ST_IsValid('LINESTRING(0 0,1 1)') As good_line,
+ST_IsValid('POLYGON((0 0,1 1,1 2,1 1,0 0))') As bad_poly;</pre>
+        </div>
+        <div role="group" data-postgis-block="output" class="postgis-example-block postgis-example-output" data-postgis-visual-id="visual-st-isvalid-01" data-postgis-show-text-label="Show text" data-postgis-hide-text-label="Hide text" data-postgis-show-output-text-label="Show output text" data-postgis-hide-output-text-label="Hide output text" data-postgis-show-hexewkb-label="Show HEXEWKB" data-postgis-show-native-hexewkb-label="Show native HEXEWKB" data-postgis-show-ewkt-label="Show EWKT" data-postgis-show-readable-ewkt-label="Show readable EWKT" aria-labelledby="postgis-block-label-id9764">
+          <div class="postgis-example-header">
+            <div class="postgis-example-label" id="postgis-block-label-id9764">Output</div>
+          </div>
+          <pre class="screen">NOTICE:  Self-intersection at or near point 0 0
+ good_line | bad_poly
+-----------+----------
+ t         | f</pre>
+        </div>
+        <div class="postgis-geometry-figure" data-postgis-built-geometry="true" data-postgis-visual-id="visual-st-isvalid-01">
+          <div class="postgis-example-header">
+            <div class="postgis-example-label">Figure</div>
+          </div>
+          <object type="image/svg+xml" width="600" height="380" class="postgis-geometry-figure-body" data="../images/visual-examples/visual-st-isvalid-01.svg?v=3353941095">
+            <img class="postgis-geometry-figure-fallback" src="../images/visual-examples/visual-st-isvalid-01.svg?v=3353941095" alt="Geometry figure for visual-st-isvalid-01"/>
+          </object>
+        </div>
+        <p>Find tables with invalid geometries in registered geometry columns.</p>
+        <div role="group" data-postgis-block="code" class="postgis-example-block postgis-example-code postgis-example-language-sql" data-postgis-language="sql" aria-labelledby="postgis-block-label-id9766">
+          <div class="postgis-example-header">
+            <div class="postgis-example-label" id="postgis-block-label-id9766">Code</div>
+            <button class="postgis-copy-button" type="button" data-postgis-copy="code" aria-label="Copy" title="Copy" data-copy-label="Copy" data-copied-label="Copied" data-copy-failed-label="Failed">Copy</button>
+          </div>
+          <pre class="programlisting language-sql" data-postgis-language="sql">
+CREATE TEMP TABLE invalid_geometry_columns (
+    table_name text,
+    column_name text,
+    invalid_count bigint
+);
+
+DO $$
+DECLARE
+    rec record;
+    invalid_count bigint;
+BEGIN
+    FOR rec IN
+        SELECT f_table_schema, f_table_name, f_geometry_column
+        FROM geometry_columns
+        ORDER BY f_table_schema, f_table_name, f_geometry_column
+    LOOP
+        EXECUTE format(
+            'SELECT count(*) FROM %I.%I WHERE NOT ST_IsValid(%I, 0)',
+            rec.f_table_schema,
+            rec.f_table_name,
+            rec.f_geometry_column
+        ) INTO invalid_count;
+
+        IF invalid_count &gt; 0 THEN
+            INSERT INTO invalid_geometry_columns
+            VALUES (
+                format('%I.%I', rec.f_table_schema, rec.f_table_name),
+                rec.f_geometry_column,
+                invalid_count
+            );
+        END IF;
+    END LOOP;
+END;
+$$;
+
+SELECT * FROM invalid_geometry_columns;
+</pre>
+        </div>
+      </div>
+      <div class="refsection" id="id9767">
+        <h2>See Also</h2>
+        <p>
+<a class="xref" href="ST_IsSimple.html" title="ST_IsSimple">ST_IsSimple</a>,
+<a class="xref" href="ST_IsValidReason.html" title="ST_IsValidReason">ST_IsValidReason</a>,
+<a class="xref" href="ST_IsValidDetail.html" title="ST_IsValidDetail">ST_IsValidDetail</a>,
+</p>
+      </div>
+    </div>
+    <footer>
+      <div class="navfooter">
+        <table style="width: 100%; ">
+          <tr>
+            <td style="width: 40%; text-align: left; "><a accesskey="p" href="ST_SwapOrdinates.html">Prev</a> </td>
+            <td style="width: 20%; text-align: center; ">
+              <a accesskey="u" href="reference.html#Geometry_Validation">Up</a>
+            </td>
+            <td style="width: 40%; text-align: right; "> <a accesskey="n" href="ST_IsValidDetail.html">Next</a></td>
+          </tr>
+          <tr>
+            <td style="width: 40%; text-align: left; vertical-align: top; ">ST_SwapOrdinates </td>
+            <td style="width: 20%; text-align: center; ">
+              <a accesskey="h" href="index.html">Home</a>
+            </td>
+            <td style="width: 40%; text-align: right; vertical-align: top; "> ST_IsValidDetail</td>
+          </tr>
+        </table>
+      </div>
+    </footer>
+  </body>
+</html>
