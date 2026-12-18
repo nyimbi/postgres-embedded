@@ -12,7 +12,7 @@ themselves.
 ## Where it stands today
 
 - A working wheel: PostgreSQL 18.6 with 57 extensions and six platform targets; the Python layer is
-  14 modules at 5,224 physical lines (`wc -l src/postgres_embedded/*.py`) and 3,620 code lines
+  14 modules at 5,224 physical lines (`wc -l src/postgres_embedded/*.py`) and 3,275 code lines
   (cloc 2.12, `cloc --not-match-d=pginstall src/postgres_embedded`: 3,275 code lines), plus tests and build scripts. The suite today is 325 passed, 3 skipped, 1 failed
   (recorded in RUN-LOG.md).
 - The runtime is one god component: `postgres_server.py`, 2,869 lines, `get_server` alone 157

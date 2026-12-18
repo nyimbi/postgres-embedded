@@ -190,12 +190,12 @@ jobs:
     outcome: get correct rows and types back
     action: act
     who: developer building search over user text
-    job: search case- and accent-insensitively without LOWER() indexes everywhere
+    job: search case-insensitively without LOWER() indexes everywhere
     trigger: a text column must match regardless of case
     done: a nondeterministic collation exists in the database and a query using it matches across case
     benchmark:
       product: PostgreSQL 18.6
-      does: CREATE COLLATION and CREATE INDEX are written by hand, and nothing proves the index is used
+      does: CREATE COLLATION is written by hand and the nondeterministic option is documented, leaving the index and its proof to the user
       source: docs/research/sources/src-pg-collation.md
     edge: one call creates the nondeterministic collation and an index, and a test proves the index is used by the query
     sota:
@@ -526,25 +526,6 @@ jobs:
     outcome: minimise time to a ready server
     action: act
     checks: [C-SRV-30]
-  - id: J-SRV-37
-    domain: server
-    kind: new
-    who: developer starting many servers
-    job: start a server in milliseconds by cloning a pre-initialised cluster
-    trigger: repeated starts in a test suite
-    done: a cached cluster template is initialised once, cloned per start, and the clone is independent (a write does not leak)
-    benchmark:
-      product: initdb (PostgreSQL 18.6)
-      does: creates a cluster from scratch on every start, taking the full initdb time
-      source: docs/research/sources/src-pg-initdb.md
-    edge: the template is checksum-verified before reuse and invalidated when the binaries change (distinct from J-SRV-01 - 37 clones a pre-initialised cluster, 01 starts from scratch)
-    outcome: minimise time to a ready server
-    action: act
-    provisional: [F-LAND-07]
-    sota:
-      method: CREATE DATABASE ... TEMPLATE copies an existing database instead of building it again; the same copy idea applied to a whole cluster is this run's design, built on initdb's one-time cost
-      source: docs/research/sources/src-pg-templatedbs.md
-    checks: [C-SRV-37]
   - id: J-SRV-31
     domain: server
     kind: new
@@ -641,6 +622,44 @@ jobs:
     outcome: get correct rows and types back
     action: act
     checks: [C-SRV-36]
+  - id: J-SRV-37
+    domain: server
+    kind: new
+    who: developer starting many servers
+    job: start a server in milliseconds by cloning a pre-initialised cluster
+    trigger: repeated starts in a test suite
+    done: a cached cluster template is initialised once, cloned per start, and the clone is independent (a write does not leak)
+    benchmark:
+      product: initdb (PostgreSQL 18.6)
+      does: creates a cluster from scratch on every start, taking the full initdb time
+      source: docs/research/sources/src-pg-initdb.md
+    edge: the template is checksum-verified before reuse and invalidated when the binaries change (distinct from J-SRV-01 - 37 clones a pre-initialised cluster, 01 starts from scratch)
+    outcome: minimise time to a ready server
+    action: act
+    provisional: [F-LAND-07]
+    sota:
+      method: CREATE DATABASE ... TEMPLATE copies an existing database instead of building it again; the same copy idea applied to a whole cluster is this run's design, built on initdb's one-time cost
+      source: docs/research/sources/src-pg-templatedbs.md
+    checks: [C-SRV-37]
+  - id: J-SRV-38
+    domain: server
+    kind: new
+    who: developer after installing a wheel
+    job: know the bundled binaries and extension scripts are the versions the package claims
+    trigger: a wheel is installed or upgraded
+    done: postgres --version, PG_VERSION and every available extension's version are compared with the manifest, and a mismatch is named
+    benchmark:
+      product: PostgreSQL 18.6
+      does: the server knows its own version, but nothing compares the tree against the package's claim
+      source: docs/research/sources/src-pg-createextension.md
+    edge: a per-file inventory of the bundled tree against the manifest, not a single version string
+    outcome: keep extensions working across upgrades
+    action: report
+    sota:
+      method: an extension's control file declares its version, and pg_available_extensions lists what the tree actually carries
+      source: docs/research/sources/src-pg-createextension.md
+    checks: [C-SRV-38]
+
   # -------------------------------------------------------------------- data
   - id: J-DAT-01
     domain: data
@@ -1517,7 +1536,7 @@ jobs:
     done: the test's writes disappear afterwards while the schema and seeded data remain
     benchmark:
       product: Django
-      does: wraps each test in a transaction and rolls it back, a feature of its test runner
+      does: runs each test inside a transaction to provide isolation, with rollback emulation for other databases
       source: docs/research/sources/src-django-testing.md
     edge: savepoint-based nesting, so a test that commits inside still rolls back to the outer savepoint (distinct from J-DAT-19 - this job prevents a test's writes from persisting; J-DAT-19 detects a data difference)
     sota:
@@ -1922,6 +1941,21 @@ jobs:
       method: pgbench with a stated scale, clients and duration, reporting TPS and latency
       source: docs/research/sources/src-pgbench.md
     checks: [C-TST-30]
+  - id: J-DAT-30
+    domain: data
+    kind: improve
+    outcome: move between PostgreSQL versions safely
+    action: recommend
+    who: operator
+    job: upgrade a major version with my data
+    trigger: a new wheel ships a new major
+    done: the upgraded cluster serves the same data (or the run records the unexecuted entry naming PG_OLD_BINDIR)
+    benchmark:
+      product: pg_upgrade
+      does: upgrades with --old-bindir and --new-bindir, requiring both binary trees
+      source: docs/research/sources/src-pg-upgrade.md
+    edge: the wrapper locates both trees, checks the preconditions (checksums, sockets) and verifies the data after (distinct from J-TST-34 - 30 is the upgrade operation itself, 34 tests it from the previous wheel and 17 runs versions side by side)
+    checks: [C-DAT-30]
   - id: J-TST-31
     domain: testing
     kind: new
@@ -1940,6 +1974,21 @@ jobs:
       method: provider-based fake data generation per locale with a fixed seed
       source: docs/research/sources/src-faker.md
     checks: [C-TST-31]
+  - id: J-DAT-31
+    domain: data
+    kind: improve
+    outcome: minimise the chance of corrupting a data directory
+    action: recommend
+    who: operator
+    job: move the data directory to a new path or disk
+    trigger: the install or disk changes
+    done: the cluster runs from the new path with identical content, or a refusal names the stored path it cannot rewrite
+    benchmark:
+      product: PostgreSQL 18.6
+      does: the server reads postmaster.opts and tablespace links from the data dir, so a move must rewrite them by hand
+      source: docs/research/sources/src-pg-ctl.md
+    edge: a pre-move inventory of stored absolute paths and a checked move with a content comparison
+    checks: [C-DAT-31]
   - id: J-TST-33
     domain: testing
     kind: new
@@ -1958,36 +2007,6 @@ jobs:
       method: two connections with explicit transactions and a synchronization barrier, asserting the isolation outcome (serializable aborts, lock waits)
       source: docs/research/sources/src-pg-transaction-iso.md
     checks: [C-TST-33]
-  - id: J-DAT-30
-    domain: data
-    kind: improve
-    outcome: move between PostgreSQL versions safely
-    action: recommend
-    who: operator
-    job: upgrade a major version with my data
-    trigger: a new wheel ships a new major
-    done: the upgraded cluster serves the same data (or the run records the unexecuted entry naming PG_OLD_BINDIR)
-    benchmark:
-      product: pg_upgrade
-      does: upgrades with --old-bindir and --new-bindir, requiring both binary trees
-      source: docs/research/sources/src-pg-upgrade.md
-    edge: the wrapper locates both trees, checks the preconditions (checksums, sockets) and verifies the data after (distinct from J-TST-34 - 30 is the upgrade operation itself, 34 tests it from the previous wheel and 17 runs versions side by side)
-    checks: [C-DAT-30]
-  - id: J-DAT-31
-    domain: data
-    kind: improve
-    outcome: minimise the chance of corrupting a data directory
-    action: recommend
-    who: operator
-    job: move the data directory to a new path or disk
-    trigger: the install or disk changes
-    done: the cluster runs from the new path with identical content, or a refusal names the stored path it cannot rewrite
-    benchmark:
-      product: PostgreSQL 18.6
-      does: the server reads postmaster.opts and tablespace links from the data dir, so a move must rewrite them by hand
-      source: docs/research/sources/src-pg-ctl.md
-    edge: a pre-move inventory of stored absolute paths and a checked move with a content comparison
-    checks: [C-DAT-31]
   - id: J-TST-34
     domain: testing
     kind: new
