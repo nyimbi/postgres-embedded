@@ -267,7 +267,7 @@ jobs:
     done: each server has its own socket directory; orphaned directories from dead servers are identified and removable
     benchmark:
       product: PostgreSQL 18.6
-      does: unix_socket_directories is a server setting; nothing tracks which directory belongs to a live server
+      does: unix_socket_directories is a server setting; no ownership tracking exists (this run's inference)
       source: docs/research/sources/src-pg-runtime-config.md
     edge: a path-length-safe per-server directory plus ownership detection (both this run's design on top of the documented setting) (distinct from J-SRV-18 - 16 allocates an isolated socket dir, 18 diagnoses a collision)
     sota:
@@ -308,7 +308,7 @@ jobs:
       source: docs/research/sources/src-pg-ctl.md
     edge: distinguishes a stale pid from a live one by probing the process, and a port from a socket, with a decision per case (distinct from J-SRV-12 - 18 explains why a start failed, 12 why a query waits)
     sota:
-      method: pg_ctl reports the server's status from the data directory; the pid file and the socket or port state are what a failed start leaves behind
+      method: pg_ctl reports the server's status from the data directory
       source: docs/research/sources/src-pg-ctl.md
     checks: [C-SRV-18]
   - id: J-SRV-19
@@ -1567,11 +1567,11 @@ jobs:
     done: app.dependency_overrides uses the embedded session, and the override is cleared afterwards
     benchmark:
       product: FastAPI
-      does: documents dependency overrides and TestClient, leaving the database to the developer
+      does: documents TestClient, leaving the database to the developer
       source: docs/research/sources/src-fastapi-testing.md
     edge: a real database behind the override (not a mock), cleaned per test
     sota:
-      method: TestClient sends requests to the app in-process, so a test asserts the HTTP response
+      method: TestClient sends requests to the app, so a test asserts the HTTP response
       source: docs/research/sources/src-fastapi-testing.md
     checks: [C-TST-09]
   - id: J-TST-12
@@ -2089,7 +2089,7 @@ architecture:
       - {from: postgres_server.py, to: server_recovery.py, content: restore_to_point, recovery target, warm standby}
       - {from: postgres_server.py, to: server_upgrade.py, content: upgrade and its checks}
       - {from: postgres_server.py, to: server_cdc.py, content: logical decoding consumer}
-      - {from: postgres_server.py, to: server_data.py, content: typed results, streaming cursors, CSV import and export, serialization retry, advisory locks, retention}
+      - {from: postgres_server.py, to: server_data.py, content: typed results, streaming cursors, CSV import and export, serialization retry, advisory locks, retention, migration verification}
       - {from: postgres_server.py, to: server_diagnostics.py, content: checksums, amcheck, bloat and slow-log ranking}
       - {from: postgres_server.py, to: server_auth.py, content: row security}
       - {from: postgres_server.py, to: server_disk.py, content: check_disk, WAL budget}

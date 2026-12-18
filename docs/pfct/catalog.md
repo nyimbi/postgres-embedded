@@ -468,7 +468,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: keep running without a babysitter - measure restarts after kills; seconds for the stop command to end the supervisor (target <= 5).
   - Acceptance: a detached supervisor keeps restarting the postmaster, and a stop command ends it cleanly
   - Edge: zero-configuration single node (Patroni needs a distributed configuration store), with a stop command and a status file (distinct from J-SRV-07 - 23 keeps the server running detached, 07 drains before a stop)
-  - Technical: benchmark Patroni (src-tool-patroni.md); SOTA src-pg-ctl.md; check C-SRV-23.
+  - Technical: benchmark Patroni (src-tool-patroni.md); SOTA src-pg-error-handling.md; check C-SRV-23.
 
 
 - **J-SRV-24 know the server recovered safely before I trust it again**
@@ -955,7 +955,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: use vectors, graphs and text - measure build phase and rows done reported (target: readable at any sample); stuck detection lag.
   - Acceptance: progress (phase, rows done) is reported or a reason it cannot be is given
   - Edge: separates "building" from "waiting on a lock" from "idle" using server state (distinct from J-EXT-06 - 07 monitors the build, 06 chooses the index)
-  - Technical: benchmark pgvector (src-vec-pgvector.md); SOTA src-vec-pgvector.md; check C-EXT-07.
+  - Technical: benchmark pgvector (src-vec-pgvector.md); SOTA src-pg-monitoring-stats.md; check C-EXT-07.
 
 
 - **J-EXT-08 migrate a vector column to a new dimension without losing the table**

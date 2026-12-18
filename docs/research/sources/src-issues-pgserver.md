@@ -65,6 +65,11 @@
 
 > ### #8 Support choosing specific port when running get_server()
 
+## Passage 12
+- locator: "issue #7 body"
+
+> Hello! Would it be possible to run pgserver with Python 3.13?
+
 ## Claim
 
 pgserver users report start failures on macOS 14 and unprivileged RHEL 9, missing Python 3.13 support, port choice, and a vector extension that does not create; one user thanks the project for circumventing sudo.

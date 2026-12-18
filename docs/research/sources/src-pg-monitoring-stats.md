@@ -100,6 +100,16 @@
 
 > | Returns a record of information about the backend with the specified process ID, or one record for each active backend in the system if `NULL`{.literal} is specified. The fields returned are a subset of those in the `pg_stat_activity`{.structname} view.                                                                                                                                                                                                                                                                                                                                                                                                                    |
 
+## Passage 15
+- locator: "line containing 'pg_stat_progress_create_index' selected from the stored markdown"
+
+>   `pg_stat_progress_create_index`{.structname}[]{#id-1.6.14.7.6.7.2.2.10.1.2 .indexterm}   One row for each backend running `CREATE INDEX`{.command} or `REINDEX`{.command}, showing current progress. See [Section 27.4.4](progress-reporting.html#CREATE-INDEX-PROGRESS-REPORTING "27.4.4. CREATE INDEX Progress Reporting"){.xref}.
+
+## Passage 16
+- locator: "line containing 'lock' selected from the stored markdown"
+
+> | []{#id-1.6.14.7.33.4.2.2.6.1.1.1 .indexterm} `pg_stat_get_xact_blocks_fetched`{.function} ( `oid`{.type} ) → `bigint`{.returnvalue}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+
 ## Claim
 
 PostgreSQL exposes live server activity (sessions, waits, I/O) through pg_stat_activity and related statistics views.

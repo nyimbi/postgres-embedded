@@ -17,6 +17,11 @@
 
 > On some operating systems, the status of data in the kernel's page cache is unknown after a write-back failure. In some cases it might have been entirely forgotten, making it unsafe to retry; the second attempt may be reported as successful, when in fact the data has been lost. In these circumstances, the only way to avoid data loss is to recover from the WAL after any failure is reported, preferably after investigating the root cause of the failure and replacing any faulty hardware.
 
+## Passage 3
+- locator: "line containing 'restart_after_crash' selected from the stored markdown"
+
+> `restart_after_crash`
+
 ## Claim
 
 restart_after_crash makes the postmaster restart itself after a backend crash, and exit_on_error controls whether a session error terminates the server.
