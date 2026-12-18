@@ -1,0 +1,251 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" />
+  <meta name="readthedocs-addons-api-version" content="1"><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pytest-xdist &mdash; pytest-xdist  documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=5929fcd5"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <script src="_static/js/versions.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Running tests across multiple CPUs" href="distribution.html" /> 
+<script async type="text/javascript" src="/_/static/javascript/readthedocs-addons.js"></script><meta name="readthedocs-project-slug" content="pytest-xdist" /><meta name="readthedocs-version-slug" content="stable" /><meta name="readthedocs-resolver-filename" content="/" /><meta name="readthedocs-http-status" content="200" /></head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="#" class="icon icon-home">
+            pytest-xdist
+          </a>
+              <div class="switch-menus">
+                <div class="version-switch"></div>
+                <div class="language-switch"></div>
+              </div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="distribution.html">Running tests across multiple CPUs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="subprocess.html">Running tests in a Python subprocess</a></li>
+<li class="toctree-l1"><a class="reference internal" href="remote.html">Sending tests to remote SSH accounts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="crash.html">When tests crash</a></li>
+<li class="toctree-l1"><a class="reference internal" href="how-to.html">How-tos</a></li>
+<li class="toctree-l1"><a class="reference internal" href="how-it-works.html">How it works?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="known-limitations.html">Known limitations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="changelog.html">Changelog</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="#">pytest-xdist</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="#" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">pytest-xdist</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/index.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="pytest-xdist">
+<h1>pytest-xdist<a class="headerlink" href="#pytest-xdist" title="Link to this heading"></a></h1>
+<p>The <a class="reference internal" href="#pytest-xdist">pytest-xdist</a> plugin extends pytest with new test execution modes, the most used being distributing
+tests across multiple CPUs to speed up test execution:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pytest</span> <span class="o">-</span><span class="n">n</span> <span class="n">auto</span>
+</pre></div>
+</div>
+<p>With this call, pytest will spawn a number of workers processes equal to the number of available CPUs, and distribute
+the tests randomly across them.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Due to how pytest-xdist is implemented, the <code class="docutils literal notranslate"><span class="pre">-s/--capture=no</span></code> option does not work.</p>
+</div>
+<section id="installation">
+<h2>Installation<a class="headerlink" href="#installation" title="Link to this heading"></a></h2>
+<p>Install the plugin with:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pip</span> <span class="n">install</span> <span class="n">pytest</span><span class="o">-</span><span class="n">xdist</span>
+</pre></div>
+</div>
+<p>To use <code class="docutils literal notranslate"><span class="pre">psutil</span></code> for detection of the number of CPUs available, install the <code class="docutils literal notranslate"><span class="pre">psutil</span></code> extra:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pip</span> <span class="n">install</span> <span class="n">pytest</span><span class="o">-</span><span class="n">xdist</span><span class="p">[</span><span class="n">psutil</span><span class="p">]</span>
+</pre></div>
+</div>
+</section>
+<section id="features">
+<h2>Features<a class="headerlink" href="#features" title="Link to this heading"></a></h2>
+<ul>
+<li><p>Test run <a class="reference internal" href="distribution.html#parallelization"><span class="std std-ref">Running tests across multiple CPUs</span></a>: tests can be executed across  multiple CPUs or hosts.
+This allows to speed up development or to use special resources of <a class="reference internal" href="remote.html#remote-machines"><span class="std std-ref">Sending tests to remote SSH accounts</span></a>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--looponfail</span></code>: run your tests repeatedly in a subprocess.  After each run
+pytest waits until a file in your project changes and then re-runs
+the previously failing tests.  This is repeated until all tests pass
+after which again a full run is performed (DEPRECATED).</p></li>
+<li><p><a class="reference internal" href="remote.html#multi-platform"><span class="std std-ref">Sending tests to remote SSH accounts</span></a> coverage: you can specify different Python interpreters
+or different platforms and run tests in parallel on all of them.</p>
+<p>Before running tests remotely, <code class="docutils literal notranslate"><span class="pre">pytest</span></code> efficiently “rsyncs” your
+program source code to the remote place.
+You may specify different Python versions and interpreters. It does not
+installs/synchronize dependencies however.</p>
+<p><strong>Note</strong>: this mode exists mostly for backward compatibility, as modern development
+relies on continuous integration for multi-platform testing.</p>
+</li>
+</ul>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="distribution.html">Running tests across multiple CPUs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="subprocess.html">Running tests in a Python subprocess</a></li>
+<li class="toctree-l1"><a class="reference internal" href="remote.html">Sending tests to remote SSH accounts</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="remote.html#sending-tests-to-remote-socket-servers">Sending tests to remote Socket Servers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="remote.html#using-proxies-to-run-multiple-workers-on-remote-machines">Using proxies to run multiple workers on remote machines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="remote.html#running-tests-on-many-platforms-at-once">Running tests on many platforms at once</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="crash.html">When tests crash</a></li>
+<li class="toctree-l1"><a class="reference internal" href="how-to.html">How-tos</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="how-to.html#identifying-the-worker-process-during-a-test">Identifying the worker process during a test</a></li>
+<li class="toctree-l2"><a class="reference internal" href="how-to.html#identifying-workers-from-the-system-environment">Identifying workers from the system environment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="how-to.html#uniquely-identifying-the-current-test-run">Uniquely identifying the current test run</a></li>
+<li class="toctree-l2"><a class="reference internal" href="how-to.html#accessing-sys-argv-from-the-controller-node-in-workers">Accessing <code class="docutils literal notranslate"><span class="pre">sys.argv</span></code> from the controller node in workers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="how-to.html#specifying-test-exec-environments-in-an-ini-file">Specifying test exec environments in an ini file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="how-to.html#specifying-rsync-dirs-in-an-ini-file">Specifying “rsync” dirs in an ini-file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="how-to.html#making-session-scoped-fixtures-execute-only-once">Making session-scoped fixtures execute only once</a></li>
+<li class="toctree-l2"><a class="reference internal" href="how-to.html#creating-one-log-file-for-each-worker">Creating one log file for each worker</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="how-it-works.html">How it works?</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="how-it-works.html#faq">FAQ</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="known-limitations.html">Known limitations</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="known-limitations.html#order-and-amount-of-test-must-be-consistent">Order and amount of test must be consistent</a></li>
+<li class="toctree-l2"><a class="reference internal" href="known-limitations.html#output-stdout-and-stderr-from-workers">Output (stdout and stderr) from workers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="known-limitations.html#terminal-size">Terminal size</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="changelog.html">Changelog</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-3-9-0-2026-12-08">pytest-xdist 3.9.0 (2026-12-08)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-3-8-0-2025-06-30">pytest-xdist 3.8.0 (2025-06-30)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-3-7-0-2025-05-26">pytest-xdist 3.7.0 (2025-05-26)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-3-6-1-2024-04-28">pytest-xdist 3.6.1 (2024-04-28)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-3-6-0-2024-04-19">pytest-xdist 3.6.0 (2024-04-19)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-3-5-0-2023-11-21">pytest-xdist 3.5.0 (2023-11-21)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-3-4-0-2023-11-11">pytest-xdist 3.4.0 (2023-11-11)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-3-3-1-2023-05-19">pytest-xdist 3.3.1 (2023-05-19)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-3-3-0-2023-05-12">pytest-xdist 3.3.0 (2023-05-12)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-3-2-1-2023-03-12">pytest-xdist 3.2.1 (2023-03-12)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-3-2-0-2023-02-07">pytest-xdist 3.2.0 (2023-02-07)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-3-1-0-2022-12-01">pytest-xdist 3.1.0 (2022-12-01)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-3-0-2-2022-10-25">pytest-xdist 3.0.2 (2022-10-25)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-2-5-0-2021-12-10">pytest-xdist 2.5.0 (2021-12-10)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-2-4-0-2021-09-20">pytest-xdist 2.4.0 (2021-09-20)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-2-3-0-2021-06-16">pytest-xdist 2.3.0 (2021-06-16)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-2-2-1-2021-02-09">pytest-xdist 2.2.1 (2021-02-09)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-2-2-0-2020-12-14">pytest-xdist 2.2.0 (2020-12-14)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-2-1-0-2020-08-25">pytest-xdist 2.1.0 (2020-08-25)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-2-0-0-2020-08-12">pytest-xdist 2.0.0 (2020-08-12)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-1-34-0-2020-07-27">pytest-xdist 1.34.0 (2020-07-27)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-1-33-0-2020-07-09">pytest-xdist 1.33.0 (2020-07-09)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-1-32-0-2020-05-03">pytest-xdist 1.32.0 (2020-05-03)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-1-31-0-2019-12-19">pytest-xdist 1.31.0 (2019-12-19)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-1-30-0-2019-10-01">pytest-xdist 1.30.0 (2019-10-01)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-1-29-0-2019-06-14">pytest-xdist 1.29.0 (2019-06-14)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-1-28-0-2019-04-02">pytest-xdist 1.28.0 (2019-04-02)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-1-27-0-2019-02-15">pytest-xdist 1.27.0 (2019-02-15)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-1-26-1-2019-01-28">pytest-xdist 1.26.1 (2019-01-28)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-1-26-0-2019-01-11">pytest-xdist 1.26.0 (2019-01-11)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-1-25-0-2018-12-12">pytest-xdist 1.25.0 (2018-12-12)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-1-24-1-2018-11-09">pytest-xdist 1.24.1 (2018-11-09)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-1-24-0-2018-10-18">pytest-xdist 1.24.0 (2018-10-18)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-1-23-2-2018-09-28">pytest-xdist 1.23.2 (2018-09-28)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-1-23-1-2018-09-25">pytest-xdist 1.23.1 (2018-09-25)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-1-23-0-2018-08-23">pytest-xdist 1.23.0 (2018-08-23)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-1-22-5-2018-07-27">pytest-xdist 1.22.5 (2018-07-27)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-1-22-4-2018-07-27">pytest-xdist 1.22.4 (2018-07-27)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-1-22-3-2018-07-23">pytest-xdist 1.22.3 (2018-07-23)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-1-22-2-2018-02-26">pytest-xdist 1.22.2 (2018-02-26)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-1-22-1-2018-02-19">pytest-xdist 1.22.1 (2018-02-19)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-1-22-0-2018-01-11">pytest-xdist 1.22.0 (2018-01-11)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-1-21-0-2017-12-22">pytest-xdist 1.21.0 (2017-12-22)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-1-20-1-2017-10-05">pytest-xdist 1.20.1 (2017-10-05)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-1-20-0-2017-08-17">pytest-xdist 1.20.0 (2017-08-17)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-1-19-1-2017-08-10">pytest-xdist 1.19.1 (2017-08-10)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-1-19-0-2017-08-09">pytest-xdist 1.19.0 (2017-08-09)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-1-18-2-2017-07-28">pytest-xdist 1.18.2 (2017-07-28)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-1-18-1-2017-07-05">pytest-xdist 1.18.1 (2017-07-05)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-1-18-0-2017-06-26">pytest-xdist 1.18.0 (2017-06-26)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#pytest-xdist-1-17-1-2017-06-10">pytest-xdist 1.17.1 (2017-06-10)</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="distribution.html" class="btn btn-neutral float-right" title="Running tests across multiple CPUs" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2010, holger krekel and contributors.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -8,11 +8,16 @@ is worse.
 | Source id | sha256 | bytes | tier | kind | credibility | raw | extract | informed |
 |---|
 | src-age-docs | b41f77d23624a714 | 412776 | T2 | oss | 0.6 | raw/src-age-docs.html | src-age-docs.md | competitive-landscape |
+| src-alembic | 071de575bd66dfa7 | 111237 | T2 | oss | 0.6 | raw/src-alembic.html | src-alembic.md | competitive-landscape |
 | src-chaos-principles | 06bb2df5d5da7442 | 8281 | T2 | oss | 0.6 | raw/src-chaos-principles.html | src-chaos-principles.md | competitive-landscape |
+| src-cibuildwheel | 43eec86675d0218f | 63220 | T2 | oss | 0.6 | raw/src-cibuildwheel.html | src-cibuildwheel.md | competitive-landscape |
 | src-cron-pgcron | fb58c63d9b5c01ec | 450836 | T2 | repo | 0.3 | raw/src-cron-pgcron.html | src-cron-pgcron.md | competitive-landscape |
+| src-django-testing | c2bcfb3f681daf11 | 68526 | T2 | oss | 0.6 | raw/src-django-testing.html | src-django-testing.md | competitive-landscape |
 | src-embedded-postgres-github | cd990aac009bcc5d | 246961 | T2 | repo | 0.3 | raw/src-embedded-postgres-github.html | src-embedded-postgres-github.md | competitive-landscape |
 | src-embedded-postgres-pypi | 0c79621de0fb70a9 | 30781 | T2 | oss | 0.6 | raw/src-embedded-postgres-pypi.json | src-embedded-postgres-pypi.md | competitive-landscape |
+| src-fastapi-testing | 479c3a8e57c24407 | 154640 | T2 | oss | 0.6 | raw/src-fastapi-testing.html | src-fastapi-testing.md | competitive-landscape |
 | src-geo-postgis | 24944c4918268039 | 335737 | T2 | oss | 0.6 | raw/src-geo-postgis.html | src-geo-postgis.md | competitive-landscape |
+| src-gha-services | e3b11ae09d82298a | 2128384 | T2 | oss | 0.6 | raw/src-gha-services.html | src-gha-services.md | competitive-landscape |
 | src-h3-pg | 472e21bdd31dbe48 | 263249 | T2 | repo | 0.3 | raw/src-h3-pg.html | src-h3-pg.md | competitive-landscape |
 | src-mcp-spec | 8a4def88fe734485 | 163831 | T2 | regulator | 0.9 | raw/src-mcp-spec.html | src-mcp-spec.md | competitive-landscape |
 | src-pg-advisory-lock | c49b2a8269cd0b24 | 47034 | T1 | regulator | 0.9 | raw/src-pg-advisory-lock.html | src-pg-advisory-lock.md | competitive-landscape |
@@ -49,9 +54,12 @@ is worse.
 | src-pgserver-github | 1662f075f39e0a36 | 259336 | T2 | repo | 0.3 | raw/src-pgserver-github.html | src-pgserver-github.md | competitive-landscape |
 | src-pgserver-pypi | 77cddd2f11f3f3b8 | 182179 | T2 | oss | 0.6 | raw/src-pgserver-pypi.json | src-pgserver-pypi.md | competitive-landscape |
 | src-prometheus-exposition | b03bce87b634df26 | 326836 | T2 | vendor_blog | 0.35 | raw/src-prometheus-exposition.html | src-prometheus-exposition.md | competitive-landscape |
+| src-pytest-fixtures | 3d7c00411f5630f5 | 185208 | T2 | oss | 0.6 | raw/src-pytest-fixtures.html | src-pytest-fixtures.md | competitive-landscape |
 | src-pytest-postgresql-github | 7d80d74f3b93d2e4 | 422536 | T2 | repo | 0.3 | raw/src-pytest-postgresql-github.html | src-pytest-postgresql-github.md | competitive-landscape |
 | src-pytest-postgresql-pypi | f5a4358df68cc782 | 97679 | T2 | oss | 0.6 | raw/src-pytest-postgresql-pypi.json | src-pytest-postgresql-pypi.md | competitive-landscape |
+| src-pytest-xdist | dda1e7671170b208 | 19907 | T2 | oss | 0.6 | raw/src-pytest-xdist.html | src-pytest-xdist.md | competitive-landscape |
 | src-simon-pglite | a31dce5b44dcbbc1 | 14361 | T2 | press | 0.6 | raw/src-simon-pglite.html | src-simon-pglite.md | competitive-landscape |
+| src-sqlalchemy-engine | be7e63d276d08e0e | 259362 | T2 | oss | 0.6 | raw/src-sqlalchemy-engine.html | src-sqlalchemy-engine.md | competitive-landscape |
 | src-testcontainers-docs | e058ad9d7234c1c5 | 24770 | T2 | vendor_blog | 0.35 | raw/src-testcontainers-docs.html | src-testcontainers-docs.md | competitive-landscape |
 | src-testcontainers-pypi | 094add2a1a27096a | 102036 | T2 | oss | 0.6 | raw/src-testcontainers-pypi.json | src-testcontainers-pypi.md | competitive-landscape |
 | src-vec-pgvector | e83fdc5ade4b181b | 675820 | T2 | repo | 0.3 | raw/src-vec-pgvector.html | src-vec-pgvector.md | competitive-landscape |

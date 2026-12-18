@@ -1104,6 +1104,367 @@ jobs:
       source: docs/research/sources/src-pg-createextension.md
     checks: [C-EXT-22]
 
+  # ----------------------------------------------------------------- testing
+  - id: J-TST-01
+    domain: testing
+    kind: improve
+    who: developer
+    job: use PostgreSQL in pytest with no setup
+    trigger: a test needs a database
+    done: fixtures hand the test a connection, a URI and a database; options configure the server
+    benchmark:
+      product: pytest-postgresql
+      does: fixtures over an installed or external PostgreSQL
+      source: docs/research/sources/src-pytest-postgresql-pypi.md
+    edge: the server comes from the wheel, so no system PostgreSQL and no Docker is needed
+    checks: [C-TST-01]
+  - id: J-TST-02
+    domain: testing
+    kind: gap
+    who: developer running a large suite
+    job: run tests in parallel without workers fighting over one server
+    trigger: pytest -n is used
+    done: each worker has its own server or database, and a nested run under -n 2 passes
+    benchmark:
+      product: pytest-xdist users with pytest-postgresql or Testcontainers
+      does: one database per worker by convention, documented per plugin
+      source: docs/research/sources/src-pytest-xdist.md
+    edge: the isolation is provided by the plugin itself (per-worker data dir), not left to the user's conftest
+    checks: [C-TST-02]
+  - id: J-TST-03
+    domain: testing
+    kind: improve
+    who: developer shipping a Postgres-backed app
+    job: ship the app and have it work on a machine with no PostgreSQL
+    trigger: pip install runs
+    done: the wheel installs and the app starts its own server on a clean machine
+    benchmark:
+      product: pgserver
+      does: pip-installable Postgres for the app
+      source: docs/research/sources/src-pgserver-pypi.md
+    edge: a larger extension set and operational features in the same wheel
+    checks: [C-TST-03]
+  - id: J-TST-04
+    domain: testing
+    kind: new
+    who: developer with a parallel suite
+    job: give every xdist worker its own isolated server
+    trigger: pytest -n auto
+    done: N workers run concurrently, each with its own data dir and sockets, and no cross-worker interference
+    benchmark:
+      product: the current workaround
+      does: workers share one server and flake on template collisions
+      source: docs/research/sources/src-pytest-xdist.md
+    edge: isolation derived from the worker id, with orphan cleanup after a worker dies
+    sota:
+      method: xdist gives each worker an id and a separate process, so a per-worker resource keyed by that id is the documented isolation pattern
+      source: docs/research/sources/src-pytest-xdist.md
+    checks: [C-TST-04]
+  - id: J-TST-05
+    domain: testing
+    kind: new
+    who: developer with fast, independent tests
+    job: roll every test back so each starts from the same state
+    trigger: each test opens a transaction
+    done: the test's writes disappear afterwards while the schema and seeded data remain
+    benchmark:
+      product: the current workaround
+      does: truncate tables between tests, slow and order-dependent
+      source: docs/research/sources/src-pg-transaction-iso.md
+    edge: savepoint-based nesting, so a test that commits inside still rolls back to the outer savepoint
+    sota:
+      method: a per-test transaction with SAVEPOINT/ROLLBACK TO keeps the seeded state while discarding writes
+      source: docs/research/sources/src-pg-transaction-iso.md
+    checks: [C-TST-05]
+  - id: J-TST-06
+    domain: testing
+    kind: new
+    who: Django developer
+    job: point Django's test database at the embedded server
+    trigger: pytest-django or manage.py test runs
+    done: DATABASES carries the embedded URI and the suite runs with no external PostgreSQL
+    benchmark:
+      product: the current workaround
+      does: run a system PostgreSQL for the test database
+      source: docs/research/sources/src-django-testing.md
+    edge: the settings injection respects Django's own test-database creation (test_<name>) instead of bypassing it
+    sota:
+      method: Django creates and destroys a test database from DATABASES; overriding the connection settings is the supported hook
+      source: docs/research/sources/src-django-testing.md
+    checks: [C-TST-06]
+  - id: J-TST-07
+    domain: testing
+    kind: new
+    who: SQLAlchemy developer
+    job: get an engine and session bound to the embedded server
+    trigger: an ORM test needs a connection
+    done: create_engine(pg_uri) yields a working engine, a session fixture commits and rolls back
+    benchmark:
+      product: the current workaround
+      does: hard-code a localhost URL and hope a server runs there
+      source: docs/research/sources/src-sqlalchemy-engine.md
+    edge: the URL comes from the running server, and pool settings are chosen for tests (NullPool or rollback)
+    sota:
+      method: create_engine with the embedded URI, disposing at teardown
+      source: docs/research/sources/src-sqlalchemy-engine.md
+    checks: [C-TST-07]
+  - id: J-TST-08
+    domain: testing
+    kind: new
+    who: developer with migrations
+    job: run my migrations up before a test and down after it, against a real database
+    trigger: a test asserts migrated behaviour
+    done: alembic upgrade head runs, the test runs, downgrade returns to base
+    benchmark:
+      product: the current workaround
+      does: test against create_all(), which can differ from the migration
+      source: docs/research/sources/src-alembic.md
+    edge: each migration's downgrade is exercised, which create_all() never does
+    sota:
+      method: alembic upgrade/downgrade against a real database, with the revision chain as the order
+      source: docs/research/sources/src-alembic.md
+    checks: [C-TST-08]
+  - id: J-TST-09
+    domain: testing
+    kind: new
+    who: FastAPI developer
+    job: override the database dependency so an API test uses the embedded server
+    trigger: TestClient runs against the app
+    done: app.dependency_overrides uses the embedded session, and the override is cleared afterwards
+    benchmark:
+      product: the current workaround
+      does: hit a real dev database, or mock the session away
+      source: docs/research/sources/src-fastapi-testing.md
+    edge: a real database behind the override (not a mock), cleaned per test
+    sota:
+      method: app.dependency_overrides with TestClient is FastAPI's documented testing hook
+      source: docs/research/sources/src-fastapi-testing.md
+    checks: [C-TST-09]
+  - id: J-TST-10
+    domain: testing
+    kind: new
+    who: developer with a leaking suite
+    job: find which test leaks connections
+    trigger: the suite slows as connections pile up
+    done: after each test, the connection delta is recorded and the leaking test is named
+    benchmark:
+      product: the current workaround
+      does: notice "too many clients already" at the end
+      source: docs/research/sources/src-pg-monitoring-stats.md
+    edge: per-test attribution rather than a global count
+    sota:
+      method: pg_stat_activity counts backends per database; a before/after delta per test attributes the leak
+      source: docs/research/sources/src-pg-monitoring-stats.md
+    checks: [C-TST-10]
+  - id: J-TST-11
+    domain: testing
+    kind: new
+    who: developer with a slow suite
+    job: fail a test that runs slower than its budget, with the query that did it
+    trigger: a test exceeds its time budget
+    done: the budget is per test, and the slowest statement is named from the server log
+    benchmark:
+      product: the current workaround
+      does: a global timeout with no explanation
+      source: docs/research/sources/src-pg-logging.md
+    edge: the statement that consumed the time, not only the test name
+    sota:
+      method: log_min_duration_statement collects slow statements; pairing them with the test window names the culprit
+      source: docs/research/sources/src-pg-logging.md
+    checks: [C-TST-11]
+  - id: J-TST-12
+    domain: testing
+    kind: new
+    who: maintainer of CI
+    job: run the same tests with and without a system database service and know which path is exercised
+    trigger: CI has a service-container option
+    done: the workflow declares a matrix and each leg states whether it used the embedded server or the service container
+    benchmark:
+      product: the current workaround
+      does: one CI path, so the embedded path is never compared with a real server
+      source: docs/research/sources/src-gha-services.md
+    edge: the matrix proves the embedded server is equivalent to a stock server on the same suite, a differential test
+    sota:
+      method: GitHub Actions job services with health checks are the documented way to attach a database; a matrix runs both paths
+      source: docs/research/sources/src-gha-services.md
+    checks: [C-TST-12]
+  - id: J-TST-13
+    domain: testing
+    kind: new
+    who: maintainer of the wheel
+    job: prove the built wheel works after install, not just the source checkout
+    trigger: cibuildwheel builds a wheel
+    done: the wheel installs into a clean environment and a smoke test starts a server
+    benchmark:
+      product: the current workaround
+      does: test the source tree only, and discover packaging breaks at release
+      source: docs/research/sources/src-cibuildwheel.md
+    edge: the smoke test runs inside the built wheel's environment (CIBW_TEST), catching pginstall path bugs
+    sota:
+      method: cibuildwheel's test command installs the built wheel and runs the suite against it, per platform
+      source: docs/research/sources/src-cibuildwheel.md
+    checks: [C-TST-13]
+  - id: J-TST-14
+    domain: testing
+    kind: new
+    who: developer with long tests
+    job: split the suite across workers by measured duration, not by file count
+    trigger: parallel runs finish unevenly
+    done: a shard map from recorded durations balances the workers within a stated tolerance
+    benchmark:
+      product: the current workaround
+      does: -n auto and one worker takes all the slow tests
+      source: docs/research/sources/src-pytest-xdist.md
+    edge: durations recorded from this suite, re-balanced on request, with the makespan reported before and after
+    sota:
+      method: xdist distributes by scheduling, so a duration-weighted shard map is the input that balances workers
+      source: docs/research/sources/src-pytest-xdist.md
+    checks: [C-TST-14]
+  - id: J-TST-15
+    domain: testing
+    kind: new
+    who: developer with an intermittently failing test
+    job: quarantine a flaky test without hiding a real bug
+    trigger: a test fails and passes on re-run
+    done: the test is marked, its history recorded, and its database state reset between attempts
+    benchmark:
+      product: the current workaround
+      does: rerun blindly with pytest-rerunfailures and forget
+      source: docs/research/sources/src-pytest-fixtures.md
+    edge: the quarantine list carries evidence (attempts, failure texts) and expires
+    sota:
+      method: a fixture-scoped reset plus a recorded retry policy turns flakiness into data instead of noise
+      source: docs/research/sources/src-pytest-fixtures.md
+    checks: [C-TST-15]
+  - id: J-TST-16
+    domain: testing
+    kind: new
+    who: developer changing SQL output
+    job: catch an unintended change in a query's result shape or values
+    trigger: a query or schema changes
+    done: the result is snapshotted and a diff shows exactly what changed, to be accepted or rejected
+    benchmark:
+      product: the current workaround
+      does: assert a few columns and miss the rest
+      source: docs/research/sources/src-pytest-fixtures.md
+    edge: deterministic normalization (ordered rows, stable types) so the snapshot diff is meaningful
+    sota:
+      method: snapshot testing with an explicit accept step, normalized for nondeterminism
+      source: docs/research/sources/src-pytest-fixtures.md
+    checks: [C-TST-16]
+  - id: J-TST-17
+    domain: testing
+    kind: new
+    who: developer maintaining a large conftest
+    job: know my fixtures are wired correctly before the suite runs
+    trigger: conftest changes
+    done: a graph of fixture dependencies is validated (no cycles, no unused fixtures, no missing ones)
+    benchmark:
+      product: the current workaround
+      does: discover a broken fixture in the middle of the suite
+      source: docs/research/sources/src-pytest-fixtures.md
+    edge: a static check at collection time, naming the unused fixture (dead code) as well as the broken one
+    sota:
+      method: pytest resolves fixtures by name at collection; validating the graph needs the collected fixture definitions, not a run
+      source: docs/research/sources/src-pytest-fixtures.md
+    checks: [C-TST-17]
+  - id: J-TST-18
+    domain: testing
+    kind: new
+    who: developer whose tests call the network
+    job: fail a test that touches the network unexpectedly
+    trigger: a test runs offline or must not call out
+    done: any socket to a non-local address raises with the test name and destination
+    benchmark:
+      product: the current workaround
+      does: tests pass on a developer laptop and fail in an air-gapped CI
+      source: docs/research/sources/src-pytest-fixtures.md
+    edge: an opt-in fixture that blocks egress but allows loopback (the database socket), so the database still works
+    sota:
+      method: a pytest autouse fixture that patches socket connect to refuse non-loopback addresses
+      source: docs/research/sources/src-pytest-fixtures.md
+    checks: [C-TST-18]
+  - id: J-TST-19
+    domain: testing
+    kind: new
+    who: developer testing extension-dependent code
+    job: request exactly the extensions a test needs and get a database with them
+    trigger: a test names extensions
+    done: a fixture creates them in the test database (or a template) and the test sees them installed
+    benchmark:
+      product: the current workaround
+      does: create extensions by hand in one shared database and depend on ordering
+      source: docs/research/sources/src-pg-createextension.md
+    edge: a per-test extension set on top of a template, not a global one
+    sota:
+      method: CREATE EXTENSION in a per-test (or template) database, from the wheel's own script set
+      source: docs/research/sources/src-pg-createextension.md
+    checks: [C-TST-19]
+  - id: J-TST-20
+    domain: testing
+    kind: new
+    who: developer asserting a test changed nothing
+    job: prove a test left the database as it found it
+    trigger: a test claims only to read
+    done: a schema and data fingerprint before and after is compared, and any difference is named
+    benchmark:
+      product: the current workaround
+      does: trust the test
+      source: docs/research/sources/src-pg-dump.md
+    edge: a cheap fingerprint (schema dump plus table checksums) that names the table that changed
+    sota:
+      method: a logical dump of schema plus per-table checksums is a deterministic state fingerprint
+      source: docs/research/sources/src-pg-dump.md
+    checks: [C-TST-20]
+  - id: J-TST-21
+    domain: testing
+    kind: new
+    who: developer seeding a large fixture database
+    job: load and snapshot a big fixture database quickly
+    trigger: tests need a realistic dataset
+    done: a directory-format dump restores in parallel into a template, and tests clone it
+    benchmark:
+      product: the current workaround
+      does: load SQL row by row for every test
+      source: docs/research/sources/src-pg-dump.md
+    edge: the combination of parallel restore and template cloning, measured startup per test
+    sota:
+      method: pg_restore -j into a template database, then CREATE DATABASE ... TEMPLATE per test
+      source: docs/research/sources/src-pg-dump.md
+    checks: [C-TST-21]
+  - id: J-TST-22
+    domain: testing
+    kind: new
+    who: developer shipping migrations
+    job: prove every migration can be rolled back
+    trigger: a migration is added
+    done: the suite upgrades to head, downgrades one revision, and verifies the schema matches the previous version
+    benchmark:
+      product: the current workaround
+      does: never test downgrade until a rollback is needed
+      source: docs/research/sources/src-alembic.md
+    edge: a schema comparison between the downgraded state and the expected revision, not just "downgrade ran"
+    sota:
+      method: alembic downgrade to a revision, then compare the actual schema to the revision's expected one
+      source: docs/research/sources/src-alembic.md
+    checks: [C-TST-22]
+  - id: J-TST-23
+    domain: testing
+    kind: new
+    who: developer with many test databases
+    job: make every test start from a clean clone quickly
+    trigger: a test needs a fresh database
+    done: a template database is cloned per test and the clone time is bounded
+    benchmark:
+      product: the current workaround
+      does: create/drop the schema per test, which is slow
+      source: docs/research/sources/src-pytest-postgresql-pypi.md
+    edge: cloning from the embedded server's template with the time measured, plus a cap on concurrent clones
+    sota:
+      method: CREATE DATABASE ... TEMPLATE clones by copying files, much faster than recreating the schema
+      source: docs/research/sources/src-pytest-postgresql-pypi.md
+    checks: [C-TST-23]
+
 architecture:
   layers: [facade (__init__), runtime (postgres_server), shared kernel (_commands, errors, utils), feature modules (extensions, vector, graph, text, web, doctor, build), interfaces (__main__, pytest_plugin)]
   owners:

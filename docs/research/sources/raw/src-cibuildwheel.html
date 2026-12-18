@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="None" />
+      <link rel="shortcut icon" href="img/favicon.ico" />
+    <title>cibuildwheel</title>
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var properdocs_page_name = "Home";
+        var properdocs_page_input_path = "index.md";
+        var properdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/yaml.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+<script async type="text/javascript" src="/_/static/javascript/readthedocs-addons.js"></script><meta name="readthedocs-project-slug" content="cibuildwheel" /><meta name="readthedocs-version-slug" content="stable" /><meta name="readthedocs-resolver-filename" content="/" /><meta name="readthedocs-http-status" content="200" /></head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="." class="icon icon-home"> cibuildwheel
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="./search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">Home</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#what-does-it-do">What does it do?</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#usage">Usage</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#how-it-works">How it works</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="setup/">Getting started</a>
+    <ul>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="ci-services/">Configuring a CI service</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="ci-services/#github-actions">GitHub Actions [linux/mac/windows]</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="ci-services/#azure-pipelines">Azure Pipelines [linux/mac/windows]</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="ci-services/#circleci">CircleCI [linux/mac/windows]</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="ci-services/#gitlab-ci">Gitlab CI [linux]</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="ci-services/#other-ci-services">Other CI services</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="ci-services/#appveyor">AppVeyor</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="ci-services/#cirrus-ci">Cirrus CI [linux/mac/windows]</a>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="deliver-to-pypi/">Delivering to PyPI</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="deliver-to-pypi/#automatic-method">Automatic method</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="deliver-to-pypi/#github-actions">GitHub Actions</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="deliver-to-pypi/#manual-method">Manual method</a>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="faq/">Tips and tricks</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="faq/#tips">Tips</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="faq/#emulation">Building Linux wheels for non-native archs using emulation</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="faq/#abi3">Building CPython ABI3 wheels (Limited API)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="faq/#optional-extensions">Packages with optional C extensions</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="faq/#building-with-numpy">Building with NumPy</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="faq/#building-with-meson-python-on-windows">Building with Meson-Python on Windows</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="faq/#build-backend-cannot-find-msvc-compilers-on-windows">Build backend cannot find MSVC compilers on Windows</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="faq/#caching">Caching cibuildwheel's downloaded tools</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="faq/#automatic-updates">Automatic updates using Dependabot</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="faq/#cibw-options-alternatives">Alternatives to cibuildwheel options</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="faq/#building-wheels-with-cuda-on-linux">Building wheels with CUDA on Linux</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="faq/#troubleshooting">Troubleshooting</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="faq/#missing-dependencies">Missing dependencies</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="faq/#building-rust-wheels">Building Rust wheels</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="faq/#macos-no-module-named-xyz-errors-after-running-cibuildwheel">macOS: 'No module named XYZ' errors after running cibuildwheel</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="faq/#macos-passing-dyld_library_path-to-delocate">macOS: Passing DYLD_LIBRARY_PATH to delocate</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="faq/#macos-library-dependencies-do-not-satisfy-target-macos">macOS: Library dependencies do not satisfy target MacOS</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="faq/#windows-importerror-dll-load-failed-the-specific-module-could-not-be-found">Windows: 'ImportError: DLL load failed: The specific module could not be found'</a>
+    </li>
+        </ul>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="cpp_standards/">Modern C++ standards</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="cpp_standards/#manylinux2014-and-c20">manylinux2014 and C++20</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="cpp_standards/#macos-and-deployment-target-versions">macOS and deployment target versions</a>
+    </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Reference</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="options/">Options</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="options/#build-selection">Build selection</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="options/#platform">platform</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="options/#build-skip">build, skip</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="options/#archs">archs</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="options/#requires-python">project-requires-python</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="options/#enable">enable</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="options/#allow-empty">allow-empty</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="options/#build-customization">Build customization</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="options/#build-frontend">build-frontend</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="options/#config-settings">config-settings</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="options/#environment">environment</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="options/#environment-pass">environment-pass</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="options/#before-all">before-all</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="options/#before-build">before-build</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="options/#xbuild-tools">xbuild-tools</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="options/#xbuild-files">xbuild-files</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="options/#repair-wheel-command">repair-wheel-command</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="options/#linux-image">manylinux-*-image, musllinux-*-image</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="options/#container-engine">container-engine</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="options/#dependency-versions">dependency-versions</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="options/#pyodide-version">pyodide-version</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="options/#auditing">Auditing</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="options/#audit-requires">audit-requires</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="options/#audit-command">audit-command</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="options/#testing">Testing</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="options/#test-command">test-command</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="options/#before-test">before-test</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="options/#test-sources">test-sources</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="options/#test-requires">test-requires</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="options/#test-extras">test-extras</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="options/#test-groups">test-groups</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="options/#test-skip">test-skip</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="options/#test-environment">test-environment</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="options/#test-runtime">test-runtime</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="options/#debugging">Debugging</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="options/#build-verbosity">build-verbosity</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="options/#debug-keep-container">debug-keep-container</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="options/#debug-traceback">debug-traceback</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="options/#log-fold-mode">log-fold-mode</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="options/#command-line">Command line</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="options/#options_1">Options</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="options/#return-codes">Return codes</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="options/#placeholders">Placeholders</a>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="configuration/">Configuration</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="configuration/#environment-variables">Environment variables</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="configuration/#configuration-file">Configuration file</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="configuration/#overrides">Configuration overrides</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="configuration/#examples">Examples:</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="configuration/#inherit">Option inheritance</a>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="platforms/">Platforms</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="platforms/#linux">Linux</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="platforms/#system-requirements">System requirements</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="platforms/#linux-containers">Build containers</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="platforms/#macos">macOS</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="platforms/#system-requirements_1">System requirements</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="platforms/#macos-version-compatibility">macOS Version Compatibility</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="platforms/#macos-architectures">macOS architectures</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="platforms/#windows">Windows</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="platforms/#system-requirements_2">System requirements</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="platforms/#windows-arm64">Windows ARM64 builds</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="platforms/#pyodide">Pyodide/WebAssembly</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="platforms/#system-requirements_3">System requirements</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="platforms/#specifying-a-pyodide-build">Specifying a pyodide build</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="platforms/#pyodide-choosing-a-version">Choosing a Pyodide version</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="platforms/#running-tests">Running tests</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="platforms/#repairing-wheels">Repairing wheels</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="platforms/#pyodide-build-frontend">Build frontend support</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="platforms/#android">Android</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="platforms/#prerequisites">Prerequisites</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="platforms/#android-version-compatibility">Android version compatibility</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="platforms/#build-frontend-support">Build frontend support</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="platforms/#tests">Tests</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="platforms/#ios">iOS</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="platforms/#ios-system-requirements">System requirements</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="platforms/#specifying-an-ios-build">Specifying an iOS build</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="platforms/#ios-version-compatibility">iOS version compatibility</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="platforms/#cross-platform-builds">Cross platform builds</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="platforms/#build-frontend-support_1">Build frontend support</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="platforms/#build-environment">Build environment</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="platforms/#tests_1">Tests</a>
+    </li>
+        </ul>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="working-examples/">Working examples</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">About</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="contributing/">Contributing</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="contributing/#design-goals">Design Goals</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="contributing/#cibuildwheels-relationship-with-build-errors">cibuildwheel's relationship with build errors</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="contributing/#using-ai-in-contributions">Using AI in contributions</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="contributing/#the-basics">The basics</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="contributing/#deciding-to-work-on-something">Deciding to work on something</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="contributing/#ai-in-communication">AI in communication</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="contributing/#in-closing">In closing...</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="contributing/#development">Development</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="contributing/#running-the-tests">Running the tests</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="contributing/#linting-docs">Linting, docs</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="contributing/#setting-up-a-dev-environment">Setting up a dev environment</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="contributing/#maintainer-notes">Maintainer notes</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="contributing/#testing-sample-configs">Testing sample configs</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="contributing/#making-a-release">Making a release</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="contributing/#platform-specific-maintenance">Platform-specific maintenance</a>
+    </li>
+        </ul>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="changelog/">Changelog</a>
+    <ul>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v440">v4.4.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v435">v4.3.5</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v434">v4.3.4</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v433">v4.3.3</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v432">v4.3.2</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v431">v4.3.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v430">v4.3.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v421">v4.2.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v420">v4.2.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v411">v4.1.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v410">v4.1.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v400">v4.0.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v341">v3.4.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v340">v3.4.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v331">v3.3.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v330">v3.3.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v321">v3.2.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v320">v3.2.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v314">v3.1.4</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v313">v3.1.3</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v312">v3.1.2</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v311">v3.1.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v310">v3.1.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v301">v3.0.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v300">v3.0.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2234">v2.23.4</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2233">v2.23.3</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2232">v2.23.2</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2231">v2.23.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2230">v2.23.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2220">v2.22.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2213">v2.21.3</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2212">v2.21.2</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2211">v2.21.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2210">v2.21.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2200">v2.20.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2192">v2.19.2</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2191">v2.19.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2190">v2.19.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2181">v2.18.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2180">v2.18.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2170">v2.17.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2165">v2.16.5</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2164">v2.16.4</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2163">v2.16.3</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2162">v2.16.2</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2161">v2.16.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2160">v2.16.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2150">v2.15.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2141">v2.14.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2140">v2.14.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2131">v2.13.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2130">v2.13.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2123">v2.12.3</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2122">v2.12.2</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2121">v2.12.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2120">v2.12.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2114">v2.11.4</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2113">v2.11.3</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2112">v2.11.2</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2111">v2.11.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2110">v2.11.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2102">v2.10.2</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2101">v2.10.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v2100">v2.10.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v290">v2.9.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v281">v2.8.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v280">v2.8.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v270">v2.7.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v261">v2.6.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v260">v2.6.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v250">v2.5.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v240">v2.4.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v231">v2.3.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v230">v2.3.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v222">v2.2.2</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v221">v2.2.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v220">v2.2.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v213">v2.1.3</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v212">v2.1.2</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v211">v2.1.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v201">v2.0.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v200">v2.0.0 🎉</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v1120">v1.12.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v1111">v1.11.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v1110">v1.11.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v1100">v1.10.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#v190">v1.9.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#180">1.8.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#174">1.7.4</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#173">1.7.3</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#172">1.7.2</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#171">1.7.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#170">1.7.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#164">1.6.4</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#163">1.6.3</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#162">1.6.2</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#161">1.6.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#160">1.6.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#155">1.5.5</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#154">1.5.4</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#153">1.5.3</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#152">1.5.2</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#151">1.5.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#150">1.5.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#142">1.4.2</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#141">1.4.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#140">1.4.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#130">1.3.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#120">1.2.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#110">1.1.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#100">1.0.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#0120">0.12.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#0111">0.11.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#0110">0.11.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#0102">0.10.2</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#0101">0.10.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#0100">0.10.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#094">0.9.4</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#093">0.9.3</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#092">0.9.2</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#091">0.9.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#090">0.9.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#080">0.8.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#071">0.7.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#070">0.7.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#060">0.6.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#051">0.5.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#050">0.5.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#041">0.4.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#040">0.4.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#030">0.3.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#021">0.2.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#020">0.2.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="changelog/#013">0.1.3</a>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="" href="https://github.com/pypa/cibuildwheel">Source repository</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href=".">cibuildwheel</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">Home</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/pypa/cibuildwheel/edit/main/docs/index.md" class="icon icon-github"> Edit on GitHub</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="cibuildwheel">cibuildwheel<a class="headerlink" href="#cibuildwheel" title="Permanent link">&para;</a></h1>
+<p>Python wheels are great. Building them across <strong>Mac, Linux, Windows</strong>, on <strong>multiple versions of Python</strong>, is not.</p>
+<p><code>cibuildwheel</code> is here to help. <code>cibuildwheel</code> runs on your CI server - currently it supports GitHub Actions, Azure Pipelines, CircleCI, and GitLab CI - and it builds and tests your wheels across all of your platforms.</p>
+<h2 id="what-does-it-do">What does it do?<a class="headerlink" href="#what-does-it-do" title="Permanent link">&para;</a></h2>
+<p>While cibuildwheel itself requires a recent Python version to run (we support the last three releases), it can target the following versions to build wheels:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>macOS Intel</th>
+<th>macOS Apple Silicon</th>
+<th>Windows 64bit</th>
+<th>Windows 32bit</th>
+<th>Windows Arm64</th>
+<th>manylinux<br/>musllinux x86_64</th>
+<th>manylinux<br/>musllinux i686</th>
+<th>manylinux<br/>musllinux aarch64</th>
+<th>manylinux<br/>musllinux ppc64le</th>
+<th>manylinux<br/>musllinux s390x</th>
+<th>manylinux<br/>musllinux armv7l</th>
+<th>Android</th>
+<th>iOS</th>
+<th>Pyodide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPython 3.9</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅<sup>2</sup></td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅<sup>4</sup></td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td>CPython 3.10</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅<sup>2</sup></td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅<sup>4</sup></td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td>CPython 3.11</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅<sup>2</sup></td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅<sup>4</sup></td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td>CPython 3.12</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅<sup>2</sup></td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅<sup>4</sup></td>
+<td>N/A</td>
+<td>N/A</td>
+<td>✅<sup>3</sup></td>
+</tr>
+<tr>
+<td>CPython 3.13</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅<sup>2</sup></td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅<sup>4</sup></td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>CPython 3.14</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅<sup>2</sup></td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅<sup>4</sup></td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>CPython 3.15</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅<sup>2</sup></td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅<sup>4</sup></td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>PyPy 3.9 v7.3</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>✅<sup>1</sup></td>
+<td>✅<sup>1</sup></td>
+<td>✅<sup>1</sup></td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td>PyPy 3.10 v7.3</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>✅<sup>1</sup></td>
+<td>✅<sup>1</sup></td>
+<td>✅<sup>1</sup></td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td>PyPy 3.11 v8.0</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>✅<sup>1</sup></td>
+<td>✅<sup>1</sup></td>
+<td>✅<sup>1</sup></td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td>PyPy 3.12 v8.0</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>✅<sup>1</sup></td>
+<td>✅<sup>1</sup></td>
+<td>✅<sup>1</sup></td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td>GraalPy 3.12 v25.0</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>✅<sup>1</sup></td>
+<td>N/A</td>
+<td>✅<sup>1</sup></td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td>GraalPy 3.13 v25.3</td>
+<td>N/A</td>
+<td>✅</td>
+<td>✅</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>✅<sup>1</sup></td>
+<td>N/A</td>
+<td>✅<sup>1</sup></td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+</tr>
+</tbody>
+</table>
+<p><sup><strong>1</strong> PyPy &amp; GraalPy are only supported for manylinux wheels.</sup><br>
+<sup><strong>2</strong> Windows arm64 support is experimental.</sup><br>
+<sup><strong>3</strong> Not supported on PyPI, uses old <code>pyodide</code> tag instead of <code>pyemscripten</code>. Requires <code>pyodide-eol</code> <a href="https://cibuildwheel.pypa.io/en/stable/options/#enable"><code>enable</code></a>.</sup><br>
+<sup><strong>4</strong> manylinux armv7l support is experimental. As there are no RHEL based image for this architecture, it's using an Ubuntu based image instead.</sup><br></p>
+<ul>
+<li>Builds manylinux, musllinux, macOS, Windows, pyemscripten, iOS, and Android wheels</li>
+<li>Supports CPython, PyPy, and GraalPy</li>
+<li>Works on GitHub Actions, Azure Pipelines, CircleCI, and GitLab CI</li>
+<li>Bundles shared library dependencies on Linux through <a href="https://github.com/pypa/auditwheel">auditwheel</a>, macOS through <a href="https://github.com/matthew-brett/delocate">delocate</a>, and Windows through <a href="https://github.com/adang1345/delvewheel">delvewheel</a></li>
+<li>Runs your library's tests against the wheel-installed version of your library</li>
+</ul>
+<p>See the <a href="https://cibuildwheel.pypa.io/en/1.x/">cibuildwheel 1 documentation</a> if you need to build unsupported versions of Python, such as Python 2.</p>
+<h2 id="usage">Usage<a class="headerlink" href="#usage" title="Permanent link">&para;</a></h2>
+<p><code>cibuildwheel</code> runs inside a CI service. Supported platforms depend on which service you're using:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Linux</th>
+<th>macOS</th>
+<th>Windows</th>
+<th>Linux ARM</th>
+<th>macOS ARM</th>
+<th>Windows ARM</th>
+<th>Android</th>
+<th>iOS</th>
+<th>Pyodide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GitHub Actions</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅<sup>2</sup></td>
+<td>✅<sup>4</sup></td>
+<td>✅<sup>3</sup></td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Azure Pipelines</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td></td>
+<td>✅</td>
+<td>✅<sup>2</sup></td>
+<td>✅<sup>4</sup></td>
+<td>✅<sup>3</sup></td>
+<td>✅<sup>5</sup></td>
+</tr>
+<tr>
+<td>CircleCI</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td></td>
+<td>✅<sup>4</sup><sup>5</sup></td>
+<td>✅<sup>3</sup><sup>5</sup></td>
+<td>✅<sup>5</sup></td>
+</tr>
+<tr>
+<td>GitLab CI</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅<sup>1</sup></td>
+<td>✅</td>
+<td></td>
+<td>✅<sup>4</sup><sup>5</sup></td>
+<td>✅<sup>3</sup><sup>5</sup></td>
+<td>✅<sup>5</sup></td>
+</tr>
+</tbody>
+</table>
+<p><sup><strong>1</strong> <a href="https://cibuildwheel.pypa.io/en/stable/faq/#emulation">Requires emulation</a>, distributed separately. Other services may also support Linux ARM through emulation or third-party build hosts, but these are not tested in our CI.</sup><br>
+<sup><strong>2</strong> <a href="https://cibuildwheel.pypa.io/en/stable/faq/#windows-arm64">Uses cross-compilation</a>. It is not possible to test <code>arm64</code> on this CI platform.</sup><br>
+<sup><strong>3</strong> Requires a macOS runner; runs tests on the simulator for the runner's architecture. </sup><br>
+<sup><strong>4</strong> Building for Android requires the runner to be Linux x86_64, macOS ARM64 or macOS x86_64. Testing has <a href="https://cibuildwheel.pypa.io/en/stable/platforms/#android">additional requirements</a>.</sup><br>
+<sup><strong>5</strong> Builds may work, but are untested in cibuildwheel's CI.</sup><br></p>
+<p>To get started, head over to the <a href="setup/">setup guide</a>.</p>
+<h2 id="how-it-works">How it works<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h2>
+<p>This diagram summarises the steps that cibuildwheel takes on each platform to build your package's wheels.</p>
+<div id="flow-diagram">
+  <div class="diagram-grid" v-bind:style="gridStyle">
+    <!-- BEHIND THE GRID CONTENT -->
+    <!-- line for each platform -->
+    <div class="grid-line" style="grid-row-start: 3"></div>
+    <div class="grid-line" style="grid-row-start: 4"></div>
+    <div class="grid-line" style="grid-row-start: 5"></div>
+    <div class="grid-line" style="grid-row-start: 6"></div>
+    <div class="grid-line" style="grid-row-start: 7"></div>
+    <div class="grid-line" style="grid-row-start: 8"></div>
+    <!-- the docker container outline -->
+    <div class="grid-outline docker">
+      <div class="outline">
+        Manylinux container
+      </div>
+    </div>
+    <!-- the venv outlines -->
+    <div class="grid-outline testVenv" style="grid-row-start: 3">
+      <div class="outline">Test virtualenv</div>
+    </div>
+    <div class="grid-outline testVenv" style="grid-row-start: 4"><div class="outline"></div></div>
+    <div class="grid-outline testVenv" style="grid-row-start: 5"><div class="outline"></div></div>
+    <div class="grid-outline testVenv" style="grid-row-start: 6"><div class="outline"></div></div>
+    <div class="grid-outline testVenv" style="grid-row-start: 7"><div class="outline"></div></div>
+    <div class="grid-outline testVenv" style="grid-row-start: 8"><div class="outline"></div></div>
+    <!-- THE GRID CONTENT -->
+    <!-- the row labels -->
+    <div class="grid-row-label" style="grid-row-start: 3">Linux</div>
+    <div class="grid-row-label" style="grid-row-start: 4">macOS</div>
+    <div class="grid-row-label" style="grid-row-start: 5">Windows</div>
+    <div class="grid-row-label" style="grid-row-start: 6">Android</div>
+    <div class="grid-row-label" style="grid-row-start: 7">iOS</div>
+    <div class="grid-row-label" style="grid-row-start: 8">Pyodide</div>
+    <!-- the column labels -->
+    <div class="grid-column-label"
+         style="grid-row: 1 / span 1; grid-column: 5 / -3">
+      <div class="label">For each version of Python</div>
+    </div>
+    <div class="grid-column-label"
+         style="grid-row: 2 / span 1;
+                grid-column: 10 / -3;
+                margin-bottom: 0.5em;">
+      <div class="label">If tests are configured</div>
+    </div>
+    <!-- the steps -->
+    <div class="step" v-for="(step, sIndex) in diagram.steps">
+      <component v-for="action in step"
+                 class="action"
+                 v-bind:is="action.href ? 'a' : 'div'"
+                 v-bind:href="action.href">
+        <div class="dots" v-if="action.style == 'dot'">
+          <div class="dot"
+               v-info="action"
+               v-for="(platform, pIndex) in platforms"
+               v-if="action.platforms.includes(platform)"
+               v-bind:style="{gridRowStart: `${pIndex+3}`,
+                              gridColumnStart: `${sIndex+2}`}">
+            <div class="dot-graphic"></div>
+          </div>
+        </div>
+        <div class="block-container" v-if="action.style == 'block'">
+          <div class="block"
+               v-info="action"
+               v-bind:style="{...blockStyle(action),
+                              gridColumnStart: `${sIndex+2}`}">
+            {{action.label}}
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+</div>
+
+<noscript>
+  <img src="data/how-it-works.png" alt="Diagram showing the steps for each platform">
+  <p><strong>Enable JavaScript for an interactive version of this diagram.</strong></p>
+</noscript>
+
+<script type="module" async>
+  import Vue from 'https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.esm.browser.js'
+  import 'https://unpkg.com/@popperjs/core@2/dist/umd/popper.min.js'
+  import 'https://unpkg.com/tippy.js@6/dist/tippy-bundle.umd.js'
+
+  const diagram = {
+    steps: [
+      [
+        {
+          label: 'copy project into container',
+          platforms: ['linux'],
+          style: 'block',
+          width: 2,
+        },
+      ],
+      [], // empty column so that the manylinux outline intersects the previous column in the middle.
+      [
+        {
+          href: 'options/#before-all',
+          platforms: ['linux', 'macos', 'windows', 'android', 'ios', 'pyodide'],
+          style: 'dot',
+          tooltip: {
+            title: 'CIBW_BEFORE_ALL',
+            tag: 'Optional step',
+            description: 'Execute a shell command on the build system before any wheels are built.'
+          },
+        },
+      ],
+      [
+        {
+          label: 'Install Python',
+          platforms: ['macos', 'windows'],
+          style: 'block',
+          tooltip: {
+            description: 'Install the version of Python required to build this wheel.'
+          },
+        },
+        {
+          label: 'Install Python & set up cross-compilation',
+          platforms: ['android', 'ios'],
+          style: 'block',
+          tooltip: {
+            description: 'Install Python for the build and target platforms, and set up a cross-compilation environment.'
+          },
+        },
+        {
+          label: 'Set up Pyodide xbuildenv',
+          platforms: ['pyodide'],
+          style: 'block',
+          tooltip: {
+            description: 'Install a base Python, set up a build virtualenv with pyodide-build, install the Pyodide cross-build environment and Emscripten toolchain.'
+          },
+        },
+      ],
+      [
+        {
+          href: 'options/#before-build',
+          platforms: ['linux', 'macos', 'windows', 'android', 'ios', 'pyodide'],
+          style: 'dot',
+          tooltip: {
+            title: 'CIBW_BEFORE_BUILD',
+            tag: 'Optional step',
+            description: "Execute a shell command preparing each wheel's build.",
+          },
+        },
+      ],
+      [
+        {
+          label: 'Build wheel',
+          href: 'options/#build-frontend',
+          platforms: ['linux', 'macos', 'windows', 'android', 'ios', 'pyodide'],
+          style: 'block',
+          tooltip: {
+            title: 'CIBW_BUILD_FRONTEND',
+            tag: 'Customisable step',
+            description: 'Build the wheel according to your package configuration, using the frontend of your choice – pip, build, or uv.'
+          },
+        },
+      ],
+      [
+        {
+          label: 'Repair using auditwheel',
+          href: 'options/#repair-wheel-command',
+          platforms: ['linux'],
+          style: 'block',
+          tooltip: {
+            title: 'CIBW_REPAIR_WHEEL_COMMAND',
+            tag: 'Customisable step',
+            description: 'Bundle shared libraries and ensure manylinux compliance by running auditwheel on each built wheel.'
+          },
+        },
+        {
+          label: 'Repair using delocate',
+          href: 'options/#repair-wheel-command',
+          platforms: ['macos'],
+          style: 'block',
+          tooltip: {
+            title: 'CIBW_REPAIR_WHEEL_COMMAND',
+            tag: 'Customisable step',
+            description: 'Bundle shared libraries by running delocate on each built wheel.'
+          },
+        },
+        {
+          label: 'Repair using auditwheel',
+          href: 'options/#repair-wheel-command',
+          platforms: ['android'],
+          style: 'block',
+          tooltip: {
+            title: 'CIBW_REPAIR_WHEEL_COMMAND',
+            tag: 'Customisable step',
+            description: 'Bundle shared libraries by running auditwheel on each built wheel.'
+          },
+        },
+        {
+          label: 'Repair using delvewheel',
+          href: 'options/#repair-wheel-command',
+          platforms: ['windows'],
+          style: 'block',
+          tooltip: {
+            title: 'CIBW_REPAIR_WHEEL_COMMAND',
+            tag: 'Customisable step',
+            description: 'Bundle shared libraries by running delvewheel on each built wheel.'
+          },
+        },
+        {
+          href: 'options/#repair-wheel-command',
+          platforms: ['ios', 'pyodide'],
+          style: 'dot',
+          tooltip: {
+            title: 'CIBW_REPAIR_WHEEL_COMMAND',
+            tag: 'Optional step',
+            description: 'Execute a shell command to repair each built wheel.'
+          },
+        },
+      ],
+      [
+        {
+          env: "CIBW_AUDIT_COMMAND",
+          href: 'options/#audit-command',
+          label: 'audit wheel',
+          platforms: ['linux', 'macos', 'windows'],
+          style: 'dot',
+          tooltip: {
+            title: 'CIBW_AUDIT_COMMAND',
+            tag: 'Optional step',
+            description: 'Runs a shell command to check each built wheel. By default this runs abi3audit if produced wheels are abi3.'
+          },
+        }
+      ],
+      [
+        {
+          href: 'options/#before-test',
+          platforms: ['linux', 'macos', 'windows', 'android', 'ios', 'pyodide'],
+          style: 'dot',
+          tooltip: {
+            title: 'CIBW_BEFORE_TEST',
+            tag: 'Optional step',
+            description: 'Execute a shell command before testing each wheel'
+          },
+        },
+      ],
+      [
+        {
+          label: 'Install wheel',
+          platforms: ['linux', 'macos', 'windows', 'android', 'ios', 'pyodide'],
+          style: 'block',
+          tooltip: {
+            description: 'Install the wheel we just built into the test environment.'
+          },
+        },
+      ],
+      [
+        {
+          label: 'Test wheel',
+          href: 'options/#test-command',
+          platforms: ['linux', 'macos', 'windows'],
+          style: 'block',
+          tooltip: {
+            title: 'CIBW_TEST_COMMAND',
+            tag: 'Optional step',
+            description: 'Execute a shell command to test each built wheel.'
+          },
+        },
+        {
+          label: 'Test on emulator',
+          href: 'options/#test-command',
+          platforms: ['android'],
+          style: 'block',
+          tooltip: {
+            title: 'CIBW_TEST_COMMAND',
+            tag: 'Optional step',
+            description: 'Run the test command on an Android emulator using the CPython testbed.'
+          },
+        },
+        {
+          label: 'Test on simulator',
+          href: 'options/#test-command',
+          platforms: ['ios'],
+          style: 'block',
+          tooltip: {
+            title: 'CIBW_TEST_COMMAND',
+            tag: 'Optional step',
+            description: 'Run the test command on an iOS simulator using the testbed app.'
+          },
+        },
+        {
+          label: 'Test in Node.js',
+          href: 'options/#test-command',
+          platforms: ['pyodide'],
+          style: 'block',
+          tooltip: {
+            title: 'CIBW_TEST_COMMAND',
+            tag: 'Optional step',
+            description: 'Run the test command in a Pyodide virtualenv powered by Node.js.'
+          },
+        },
+      ],
+      [
+        {
+          label: 'Copy wheels out of container',
+          platforms: ['linux'],
+          style: 'block',
+          width: 2,
+        },
+      ],
+      [],
+    ]
+  }
+
+  const diagramComponent = new Vue({
+    el: '#flow-diagram',
+    data() {
+      return {
+        diagram,
+        platforms: ['linux', 'macos', 'windows', 'android', 'ios', 'pyodide'],
+      }
+    },
+    methods: {
+      blockStyle(action) {
+        const platformOrder = ['linux', 'macos', 'windows', 'android', 'ios', 'pyodide']
+        const rowOffset = 3 // first platform starts at grid row 3
+
+        let start = null
+        let end = null
+        for (let i = 0; i < platformOrder.length; i++) {
+          if (action.platforms.includes(platformOrder[i])) {
+            if (start === null) start = rowOffset + i
+            end = rowOffset + i + 1
+          }
+        }
+
+        return {
+          gridRowStart: start.toString(),
+          gridRowEnd: end.toString(),
+          gridColumnEnd: `span ${action.width || 1}`,
+        }
+      }
+    },
+    computed: {
+      gridStyle() {
+        return {
+          gridTemplateRows: `auto auto repeat(${this.platforms.length}, 1fr)`,
+          gridTemplateColumns: `repeat(${this.diagram.steps.length+1}, auto)`,
+        }
+      },
+    },
+    directives: {
+      info: {
+        inserted(el, binding) {
+          const action = binding.value
+          const {env, label, optional=false, description='', href=''} = action
+          const tooltip = action.tooltip
+
+          if (tooltip) {
+            const tippyInstance = tippy(el, {
+              content: `
+                <a class="tooltip-contents" href="${href || ''}">
+                  <div class="tooltip-title">
+                    ${tooltip.title || ''}
+                  </div>
+                  <div class="tooltip-tag">
+                    ${tooltip.tag || ''}
+                  </div>
+                  <div class="tooltip-description">
+                    ${tooltip.description}
+                  </div>
+                </a>
+              `,
+              placement: 'right-start',
+              allowHTML: true,
+              maxWidth: 'none',
+              appendTo: document.getElementById('flow-diagram'),
+              offset: [0, 10],
+              onShow(instance) {
+                const stepEl = el.closest('.action')
+                stepEl.classList.add('tooltip-open')
+                instance.setProps({
+                  interactive: tippy.currentInput.isTouch
+                })
+              },
+              onHide() {
+                const stepEl = el.closest('.action')
+                stepEl.classList.remove('tooltip-open')
+              }
+            })
+
+            el.addEventListener('click', e => {
+              // click event should just open the tooltip on touch devices
+              if (tippy.currentInput.isTouch) {
+                e.preventDefault()
+              }
+            })
+          }
+        }
+      }
+    }
+  })
+</script>
+
+<style>
+  #flow-diagram {
+    background: #fcfcfc;
+    /* font-family: Inter; */
+    /* font-size: 10px; */
+    font-size: 0.7em;
+    padding-bottom: 2em;
+  }
+  .no-js #flow-diagram {
+    display: none
+  }
+  .diagram-grid {
+    display: grid;
+    overflow-x: auto;
+  }
+  .platform, .step, .dots, .block-container, .action {
+    display: contents;
+  }
+  .block, .dot {
+    position: relative;
+    margin: 2em 0.5em;
+  }
+  .block {
+    background-color: #eee;
+    /* margin: 0.5em auto; */
+    padding: 0.5em;
+    max-width: 6em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .dot {
+    /* margin: 0.5em; */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .dot-graphic {
+    width: 1.3em;
+    height: 1.3em;
+    border-radius: 50%;
+    background: #DADADA;
+  }
+  a.action {
+    color: inherit;
+  }
+  .action.tooltip-open .dot-graphic {
+    background-color: #416EDA;
+  }
+  .action.tooltip-open .block {
+    background-color: #416EDA;
+    color: white;
+  }
+  .grid-column-label {
+    height: 2em;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 0.5em;
+  }
+  .grid-column-label::before {
+    content: "";
+    height: 1px;
+    background-color: currentColor;
+    position: absolute;
+    top: calc(50% - 0.5px);
+    left: 0;
+    right: 0;
+  }
+  .grid-column-label .label {
+    background: #fcfcfc;
+    padding: 0 1em;
+    position: relative;
+  }
+  .grid-row-label {
+    grid-column: 1 / span 1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    text-align: right;
+    background: #fcfcfc;
+    position: relative;
+    padding-right: 1em;
+    font-size: 1.1em;
+  }
+  .grid-line {
+    grid-column: 1 / -1;
+    grid-row-end: span 1;
+    position: relative;
+  }
+  .grid-line::after {
+    content: "";
+    height: 1px;
+    background-color: #979797;
+    position: absolute;
+    top: calc(50% - 1px);
+    left: 0;
+    right: 0;
+  }
+  .grid-outline {
+    grid-row-end: span 1;
+    position: relative;
+    color: #666666;
+  }
+  .grid-outline.docker {
+    grid-row: 3 / span 1;
+    grid-column: 3 / -2;
+  }
+  .grid-outline.testVenv {
+    grid-column: 10 / span 3;
+  }
+  .grid-outline .outline {
+    position: absolute;
+    border: 1px solid #e5e5e5;
+    padding: 1px 3px;
+  }
+  .grid-outline.docker .outline  {
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+  }
+  .grid-outline.testVenv .outline  {
+    left: 0;
+    right: 0;
+    top: 0.5em;
+    bottom: 0.5em;
+  }
+
+  /* style the tooltip */
+  .tippy-box {
+    background: white;
+    box-shadow: 0 2px 6px -1px rgba(0,0,0,0.12);
+    border-radius: 0;
+    text-align: left;
+    font-size: 1em;
+    color: #1F1F1F;
+    border: 1px solid rgba(0, 0, 0, 0.02);
+    width: 14em;
+    min-width: min-content;
+  }
+  .tippy-box[data-placement^='top'] > .tippy-arrow::before {
+    border-top-color: white;
+  }
+  .tippy-box[data-placement^='bottom'] > .tippy-arrow::before {
+    border-bottom-color: white;
+  }
+  .tippy-box[data-placement^='left'] > .tippy-arrow::before {
+    border-left-color: white;
+  }
+  .tippy-box[data-placement^='right'] > .tippy-arrow::before {
+    border-right-color: white;
+  }
+  a.tooltip-contents {
+    color: inherit;
+    text-decoration: none;
+    display: block;
+  }
+  .tooltip-title {
+    font-weight: 600;
+    font-size: 1.1em;
+    color: #416EDA;
+  }
+  .tooltip-tag {
+    font-weight: 500;
+    text-transform: uppercase;
+    font-size: 0.9em;
+    color: #888888;
+  }
+  .tooltip-description {
+    margin-top: 1px;
+    margin-bottom: 2px;
+  }
+</style>
+
+<p>This isn't exhaustive, for a full list of the things cibuildwheel can do, check the <a href="options/">options</a> page.</p>
+<div class="admonition warning">
+<p class="admonition-title">A note on security</p>
+<p>Building and testing wheels executes arbitrary code from your project and its dependencies. Although cibuildwheel uses OCI containers and Pyodide for some builds, these provide no security guarantees - the code you're building and testing has full access to the environment that's invoking cibuildwheel.</p>
+<p>If you cannot trust all the code that's pulled in, maintain good security hygiene: keep the job that builds distributions separate from the job that uploads them to PyPI, handle secrets and credentials with care and rotate them regularly, and follow the principle of least privilege when granting permissions. Do not store sensitive data on CI runners.</p>
+</div>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="setup/" class="btn btn-neutral float-right" title="Getting started">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://properdocs.org/">ProperDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  
+    <script src="js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = ".";</script>
+    <script src="js/theme_extra.js"></script>
+    <script src="js/theme.js"></script>
+      <script src="extra.js"></script>
+      <script src="search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>
+
+<!--
+ProperDocs version : ProperDocs 1.6.7
+Build Date UTC : 2026-12-09 18:42:57.636035+00:00
+-->

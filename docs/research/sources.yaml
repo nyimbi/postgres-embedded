@@ -18,6 +18,23 @@ sources:
   used_in: []
   claims:
   - Apache AGE adds graph database capabilities (openCypher) to PostgreSQL.
+- id: src-alembic
+  title: Alembic tutorial
+  publisher: Alembic project
+  url: https://alembic.sqlalchemy.org/en/latest/tutorial.html
+  fetched: '2026-12-18'
+  tier: T2
+  kind: oss
+  publisher_sells: false
+  credibility: 0.6
+  stale: false
+  archive: docs/research/sources/src-alembic.md
+  raw: docs/research/sources/raw/src-alembic.html
+  markdown: docs/research/sources/md/src-alembic.md
+  sha256: 071de575bd66dfa73dde579e21b4edbcbfb8df7e436c6c9e73bb85d810b78178
+  used_in: []
+  claims:
+  - Alembic migrations are revisions applied and rolled back by upgrade/downgrade, with a revision chain.
 - id: src-chaos-principles
   title: Principles of Chaos Engineering
   publisher: Principles of Chaos Engineering
@@ -36,6 +53,23 @@ sources:
   claims:
   - Chaos engineering focuses on measurable steady-state output, with variables reflecting real-world
     events.
+- id: src-cibuildwheel
+  title: cibuildwheel documentation
+  publisher: cibuildwheel project
+  url: https://cibuildwheel.pypa.io/en/stable/
+  fetched: '2026-12-18'
+  tier: T2
+  kind: oss
+  publisher_sells: false
+  credibility: 0.6
+  stale: false
+  archive: docs/research/sources/src-cibuildwheel.md
+  raw: docs/research/sources/raw/src-cibuildwheel.html
+  markdown: docs/research/sources/md/src-cibuildwheel.md
+  sha256: 43eec86675d0218fb7ae678e6139b5704337bea628144279b05bfcd75829b9e9
+  used_in: []
+  claims:
+  - cibuildwheel builds and tests wheels across platforms and Python versions in CI.
 - id: src-cron-pgcron
   title: pg_cron README
   publisher: Citus Data
@@ -53,6 +87,23 @@ sources:
   used_in: []
   claims:
   - pg_cron runs SQL on a schedule inside the database, with a job table and a history view.
+- id: src-django-testing
+  title: 'Django documentation: Testing'
+  publisher: Django Software Foundation
+  url: https://docs.djangoproject.com/en/stable/topics/testing/overview/
+  fetched: '2026-12-18'
+  tier: T2
+  kind: oss
+  publisher_sells: false
+  credibility: 0.6
+  stale: false
+  archive: docs/research/sources/src-django-testing.md
+  raw: docs/research/sources/raw/src-django-testing.html
+  markdown: docs/research/sources/md/src-django-testing.md
+  sha256: c2bcfb3f681daf1144afcd5f487023eefdb47440c62e7e5f8b53422bd032db00
+  used_in: []
+  claims:
+  - Django creates and tears down a test database per test run and supports transaction rollback per test.
 - id: src-embedded-postgres-github
   title: kainpl/embedded-postgres README
   publisher: Valeriy V. Pushkar
@@ -90,6 +141,23 @@ sources:
   - embedded-postgres forked pgserver to track current PostgreSQL
   - embedded-postgres ships contrib modules alongside pgvector
   - embedded-postgres is built without OpenSSL for localhost or socket use
+- id: src-fastapi-testing
+  title: 'FastAPI documentation: Testing'
+  publisher: FastAPI project
+  url: https://fastapi.tiangolo.com/tutorial/testing/
+  fetched: '2026-12-18'
+  tier: T2
+  kind: oss
+  publisher_sells: false
+  credibility: 0.6
+  stale: false
+  archive: docs/research/sources/src-fastapi-testing.md
+  raw: docs/research/sources/raw/src-fastapi-testing.html
+  markdown: docs/research/sources/md/src-fastapi-testing.md
+  sha256: 479c3a8e57c24407ed853da455f7fa6dea85b97b48b2e9c810462f901456e764
+  used_in: []
+  claims:
+  - FastAPI tests use TestClient against the app, with dependency overrides for test doubles.
 - id: src-geo-postgis
   title: PostGIS README
   publisher: PostGIS project
@@ -107,6 +175,24 @@ sources:
   used_in: []
   claims:
   - PostGIS adds geometry/geography types, spatial indexes and spatial functions to PostgreSQL.
+- id: src-gha-services
+  title: GitHub Actions workflow syntax (services)
+  publisher: GitHub
+  url: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
+  fetched: '2026-12-18'
+  tier: T2
+  kind: oss
+  publisher_sells: false
+  credibility: 0.6
+  stale: false
+  archive: docs/research/sources/src-gha-services.md
+  raw: docs/research/sources/raw/src-gha-services.html
+  markdown: docs/research/sources/md/src-gha-services.md
+  sha256: e3b11ae09d82298a61d07bcb9e8d6064c5a5942a9610e2607986e43d44a24c02
+  used_in: []
+  claims:
+  - GitHub Actions service containers provide backing services (such as databases) to jobs, with health
+    checks.
 - id: src-h3-pg
   title: h3-pg README
   publisher: h3-pg project
@@ -743,6 +829,24 @@ sources:
   claims:
   - Prometheus scrapes targets that expose metrics in a documented exposition format with its content
     type.
+- id: src-pytest-fixtures
+  title: 'pytest documentation: How to use fixtures'
+  publisher: pytest project
+  url: https://docs.pytest.org/en/stable/how-to/fixtures.html
+  fetched: '2026-12-18'
+  tier: T2
+  kind: oss
+  publisher_sells: false
+  credibility: 0.6
+  stale: false
+  archive: docs/research/sources/src-pytest-fixtures.md
+  raw: docs/research/sources/raw/src-pytest-fixtures.html
+  markdown: docs/research/sources/md/src-pytest-fixtures.md
+  sha256: 3d7c00411f5630f5974c2d009bdd18acb09161ea0b51d436603aa1117cca751a
+  used_in: []
+  claims:
+  - pytest fixtures are dependency-injected setup/teardown functions whose scopes and finalizers define
+    when resources start and stop.
 - id: src-pytest-postgresql-github
   title: dbfixtures/pytest-postgresql README
   publisher: dbfixtures
@@ -779,6 +883,23 @@ sources:
   claims:
   - pytest-postgresql requires an existing PostgreSQL >= 14
   - its client fixtures clone a template database per test
+- id: src-pytest-xdist
+  title: pytest-xdist documentation
+  publisher: pytest-xdist project
+  url: https://pytest-xdist.readthedocs.io/en/stable/
+  fetched: '2026-12-18'
+  tier: T2
+  kind: oss
+  publisher_sells: false
+  credibility: 0.6
+  stale: false
+  archive: docs/research/sources/src-pytest-xdist.md
+  raw: docs/research/sources/raw/src-pytest-xdist.html
+  markdown: docs/research/sources/md/src-pytest-xdist.md
+  sha256: dda1e7671170b208d1466576bde30b3279afebecac5d6bc22fd4d3aec13ebade
+  used_in: []
+  claims:
+  - pytest-xdist distributes tests across worker processes, so shared resources must be per-worker.
 - id: src-simon-pglite
   title: PGlite (Simon Willison's Weblog)
   publisher: Simon Willison
@@ -796,6 +917,24 @@ sources:
   used_in: []
   claims:
   - PGlite bundles compiled PostgreSQL in WASM at ~3.7MB gzipped
+- id: src-sqlalchemy-engine
+  title: 'SQLAlchemy documentation: Engine Configuration'
+  publisher: SQLAlchemy project
+  url: https://docs.sqlalchemy.org/en/20/core/engines.html
+  fetched: '2026-12-18'
+  tier: T2
+  kind: oss
+  publisher_sells: false
+  credibility: 0.6
+  stale: false
+  archive: docs/research/sources/src-sqlalchemy-engine.md
+  raw: docs/research/sources/raw/src-sqlalchemy-engine.html
+  markdown: docs/research/sources/md/src-sqlalchemy-engine.md
+  sha256: be7e63d276d08e0e38983dae746b57543bed99725fa5d81359d2d21da0c25afa
+  used_in: []
+  claims:
+  - SQLAlchemy engines are created from a URL with pooling options, and are the connection factory for
+    the ORM.
 - id: src-testcontainers-docs
   title: Testcontainers PostgreSQL module
   publisher: Testcontainers / AtomicJar
