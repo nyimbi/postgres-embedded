@@ -8,6 +8,12 @@
 - locator: keyword 'benchmark' selected from the stored markdown
 - locator: keyword 'benchmark' selected from the stored markdown
 - locator: "line containing 'benchmark' selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "evidence-supporting line selected from the stored markdown"
 
 ## Passage 1
 - locator: "selected from the stored markdown"
@@ -25,19 +31,29 @@
 > - This plugin benchmarks functions and only that. If you want to measure block of code or whole programs you will need to write a wrapper function.
 
 ## Passage 4
-- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > - Timing code and ideas taken from: https://github.com/vstinner/misc/blob/34d3128468e450dad15b6581af96a790f8bd58ce/python/benchmark.py
 
 ## Passage 5
-- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > - In a test you can only benchmark one function. If you want to benchmark many functions write more tests or use parametrization.
 
 ## Passage 6
-- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > For master branch (may include documentation fixes): pytest-benchmark.readthedocs.io/en/latest.
+
+## Passage 7
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> For latest release: pytest-benchmark.readthedocs.org/en/stable.
+
+## Passage 8
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> # Sometimes you may want to check the result, fast functions
 
 ## Claim
 

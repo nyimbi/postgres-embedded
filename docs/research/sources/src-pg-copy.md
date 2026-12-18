@@ -21,6 +21,18 @@
 - locator: "method-supporting line selected from the stored markdown"
 - locator: "line containing 'HEADER' selected from the stored markdown"
 - locator: "line containing 'NULL' selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "evidence-supporting line selected from the stored markdown"
 
 ## Passage 1
 - locator: "selected from the stored markdown"
@@ -68,19 +80,29 @@
 > Each tuple begins with a 16-bit integer count of the number of fields in the tuple. (Presently, all tuples in a table will have the same count, but that might not always be true.) Then, repeated for each field in the tuple, there is a 32-bit length word followed by that many bytes of field data. (The length word does not include itself, and can be zero.) As a special case, -1 indicates a NULL field value. No value bytes follow in the NULL case.
 
 ## Passage 10
-- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > #Do not match the specified columns' values against the null string. In the default case where the null string is empty, this means that empty values will be read as zero-length strings rather than nulls, even when they are not quoted. If `*`
 
 ## Passage 11
-- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > format. You might prefer an empty string even in text format for cases where you don't want to distinguish nulls from empty strings. This option is not allowed when using `binary`
 
 ## Passage 12
-- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > can be used simultaneously on the same column. This results in converting quoted null strings to null values and unquoted null strings to empty strings.
+
+## Passage 13
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> This design allows for both backwards-compatible header additions (add header extension chunks, or set low-order flag bits) and non-backwards-compatible changes (set high-order flag bits to signal such changes, and add supporting data to the extension area if needed).
+
+## Passage 14
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> The header extension area is envisioned to contain a sequence of self-identifying chunks. The flags field is not intended to tell readers what is in the extension area. Specific design of header extension contents is left for a later release.
 
 ## Claim
 

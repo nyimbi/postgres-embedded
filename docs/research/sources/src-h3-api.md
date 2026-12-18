@@ -7,6 +7,10 @@
 - conversion: none (markdown fetched as-is)
 - locator: keyword 'h3_lat_lng_to_cell' selected from the stored markdown
 - locator: keyword 'h3_lat_lng_to_cell' selected from the stored markdown
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "method-supporting line selected from the stored markdown"
+- locator: "line containing 'h3_latlng_to_cell' selected from the stored markdown"
 
 ## Passage 1
 - locator: "selected from the stored markdown"
@@ -19,14 +23,24 @@
 > See also: <a href="#h3_polygon_to_cells.multi.geometry.resolution.integer.SETOF.h3index">h3_polygon_to_cells(`geometry`, `integer`)</a>, <a href="#h3_polygon_to_cells.multi.geography.resolution.integer.SETOF.h3index">h3_polygon_to_cells(`geography`, `integer`)</a>
 
 ## Passage 3
-- locator: "method-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > See also: <a href="#h3_latlng_to_cell.geometry.resolution.integer.h3index">h3_latlng_to_cell(`geometry`, `integer`)</a>, <a href="#h3_latlng_to_cell.geography.resolution.integer.h3index">h3_latlng_to_cell(`geography`, `integer`)</a>
 
 ## Passage 4
-- locator: "line containing 'h3_latlng_to_cell' selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > ### h3_latlng_to_cell(latlng `point`, resolution `integer`) ⇒ `h3index`
+
+## Passage 5
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> ### h3_latlng_to_cell(`geography`, resolution `integer`) ⇒ `h3index`
+
+## Passage 6
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> ### h3_latlng_to_cell(`geometry`, resolution `integer`) ⇒ `h3index`
 
 ## Claim
 

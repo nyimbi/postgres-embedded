@@ -45,6 +45,24 @@
 - locator: "selected from the stored markdown"
 - locator: "benchmark-supporting line selected from the stored markdown"
 - locator: "benchmark-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "line containing 'status' selected from the stored markdown"
 
 ## Passage 1
 - locator: "selected from the stored markdown"
@@ -117,24 +135,39 @@
 > mode commands the standby server that is running in the specified data directory to end standby mode and begin read-write operations.
 
 ## Passage 15
-- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > Append the server log output to * filename*. If the file does not exist, it is created. By default, only the cluster owner can access the log file. If group access is enabled in the cluster, users in the same group as the cluster owner can also read it.
 
 ## Passage 16
-- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > mode creates a new PostgreSQL database cluster, that is, a collection of databases that will be managed by a single server instance. This mode invokes the `initdb`
 
 ## Passage 17
-- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > `pg_ctl: server is running (PID: 13718) /usr/local/pgsql/bin/postgres "-D" "/usr/local/pgsql/data" "-p" "5433" "-B" "128"`
 
 ## Passage 18
-- locator: "line containing 'status' selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > exits with a nonzero exit status. But note that the operation might continue in the background and eventually succeed.
+
+## Passage 19
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> Restarting the server is almost equivalent to stopping the server and starting it again, except that by default, `pg_ctl`
+
+## Passage 20
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> pg_ctl — initialize, start, stop, or control a PostgreSQL server
+
+## Passage 21
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> If this file exists in the data directory, pg_ctl (in `restart`
 
 ## Claim
 

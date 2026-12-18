@@ -8,6 +8,13 @@
 - locator: "keyword 'create_engine' selected from the stored markdown (passage 1)"
 - locator: "keyword 'create_engine' selected from the stored markdown (passage 2)"
 - locator: "line containing 'create_engine' selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "line containing 'URL' selected from the stored markdown"
 
 ## Passage 1
 - locator: "selected from the stored markdown"
@@ -25,24 +32,39 @@
 > , etc. The ‘prefix’ argument indicates the prefix to be searched for. Each matching key (after the prefix is stripped) is treated as though it were the corresponding keyword argument to a`create_engine()`
 
 ## Passage 4
-- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > and related methods.The function accepts a URL which is used only to determine the kind of dialect to be used, as well as an “executor” callable function which will receive a SQL expression object and parameters, which can then be echoed or otherwise printed. The executor’s return value is not handled, nor does the engine allow regular string statements to be invoked, and is therefore only useful for DDL that is sent to the database without receiving any results.
 
 ## Passage 5
-- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > **drivername**¶ – the name of the database backend. This name will correspond to a module in sqlalchemy/databases or a third party plug-in.**username**¶ – The user name.**password**¶ –database password. Is typically a string, but may also be an object that can be stringified with
 
 ## Passage 6
-- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > **max_overflow=10**¶ – the number of connections to allow in connection pool “overflow”, that is connections that can be opened above and beyond the pool_size setting, which defaults to five. this is only used with`QueuePool`
 
 ## Passage 7
-- locator: "line containing 'URL' selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > The advantage of using the query string is that additional DBAPI options may be specified in configuration files in a manner that’s portable to the DBAPI specified in the URL. The specific parameters passed through at this level vary by SQLAlchemy dialect. Some dialects pass all arguments through as strings, while others will parse for specific datatypes and move parameters to different places, such as into driver-level DSNs and connect strings. As per-dialect behavior in this area currently varies, the dialect documentation should be consulted for the specific dialect in use to see if particular parameters are supported at this level.
+
+## Passage 8
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> instance. If non-None, this pool will be used directly as the underlying connection pool for the engine, bypassing whatever connection parameters are present in the URL argument. For information on constructing connection pools manually, see Connection Pooling.**poolclass=None**¶ – a`Pool`
+
+## Passage 9
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> **isolation_level**¶ –optional string name of an isolation level which will be set on all new connections unconditionally. Isolation levels are typically some subset of the string names
+
+## Passage 10
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> , where it may be used to create multiple engines with different isolation levels that share a common connection pool and dialect.Changed in version 2.0: The
 
 ## Claim
 

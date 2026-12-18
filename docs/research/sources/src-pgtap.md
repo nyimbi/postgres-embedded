@@ -7,6 +7,10 @@
 - conversion: trafilatura 2.0 (markdown)
 - locator: keyword 'ok(' selected from the stored markdown
 - locator: keyword 'ok(' selected from the stored markdown
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "benchmark-supporting line selected from the stored markdown"
+- locator: "benchmark-supporting line selected from the stored markdown"
 
 ## Passage 1
 - locator: "selected from the stored markdown"
@@ -19,14 +23,19 @@
 > IN NO EVENT SHALL DAVID E. WHEELER BE LIABLE TO ANY PARTY FOR DIRECT, INDIRECT, SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, INCLUDING LOST PROFITS, ARISING OUT OF THE USE OF THIS SOFTWARE AND ITS DOCUMENTATION, EVEN IF DAVID E. WHEELER HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ## Passage 3
-- locator: "benchmark-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > If you've upgraded your cluster to PostgreSQL 9.1 and already had pgTAP installed, you can upgrade it to a properly packaged extension with:
 
 ## Passage 4
-- locator: "benchmark-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > pgTAP must be installed on a host with PostgreSQL server running; it cannot be installed remotely.
+
+## Passage 5
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> Makefile:52: *** pgTAP requires PostgreSQL 9.1 or later. This is . Stop.
 
 ## Claim
 

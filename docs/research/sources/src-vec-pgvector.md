@@ -14,6 +14,15 @@
 - locator: "method-supporting line selected from the stored markdown"
 - locator: "index-type section selected from the stored markdown"
 - locator: "index-type section selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "method-supporting line selected from the stored markdown"
+- locator: "method-supporting line selected from the stored markdown"
 
 ## Passage 1
 - locator: "selected from the stored markdown"
@@ -51,14 +60,19 @@
 > The phases for IVFFlat are:
 
 ## Passage 8
-- locator: "method-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > `SELECT phase, round(100.0 * tuples_done / nullif(tuples_total, 0), 1) AS "%" FROM pg_stat_progress_create_index;`
 
 ## Passage 9
-- locator: "method-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > `SELECT phase, round(100.0 * blocks_done / nullif(blocks_total, 0), 1) AS "%" FROM pg_stat_progress_create_index;`
+
+## Passage 10
+- locator: "evidence-supporting line selected from the stored markdown"
+
+> By default, pgvector performs exact nearest neighbor search, which provides perfect recall.
 
 ## Claim
 
