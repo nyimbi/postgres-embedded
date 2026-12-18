@@ -687,7 +687,8 @@ sources:
   used_in: []
   claims:
   - citext is a case-insensitive text type, so equality and indexes ignore case without lower() wrappers.
-  cited_by: []
+  cited_by:
+  - J-SRV-10
 - id: src-pg-collation
   title: 'PostgreSQL documentation: Collation'
   publisher: PostgreSQL Global Development Group
@@ -709,6 +710,7 @@ sources:
   cited_by:
   - J-SRV-09
   - J-SRV-10
+  - J-SRV-39
 - id: src-pg-config-setting
   title: 'PostgreSQL documentation: Setting Parameters'
   publisher: PostgreSQL Global Development Group
@@ -749,7 +751,6 @@ sources:
   - COPY moves data between PostgreSQL tables and files in text, CSV and binary formats, server-side or
     client-side.
   cited_by:
-  - J-DAT-01
   - J-DAT-05
   - J-DAT-20
   - J-DAT-23
@@ -802,8 +803,8 @@ sources:
   - J-SRV-18
   - J-SRV-20
   - J-SRV-21
+  - J-SRV-23
   - J-SRV-24
-  - J-SRV-32
 - id: src-pg-declare
   title: 'PostgreSQL documentation: DECLARE'
   publisher: PostgreSQL Global Development Group
@@ -941,7 +942,7 @@ sources:
   - initdb creates a new database cluster from scratch.
   cited_by:
   - J-SRV-31
-  - J-SRV-37
+  - J-SRV-39
 - id: src-pg-locks-view
   title: 'PostgreSQL documentation: pg_locks'
   publisher: PostgreSQL Global Development Group
@@ -1123,7 +1124,8 @@ sources:
   claims:
   - pg_replication_slots shows each slot's active state and the LSNs (restart_lsn, confirmed_flush_lsn)
     that determine retained WAL.
-  cited_by: []
+  cited_by:
+  - J-DAT-17
 - id: src-pg-restore
   title: 'PostgreSQL documentation: pg_restore'
   publisher: PostgreSQL Global Development Group
@@ -1506,6 +1508,47 @@ sources:
     type.
   cited_by:
   - J-SRV-05
+- id: src-psycopg-cursors
+  title: 'psycopg 3 documentation: Cursors'
+  publisher: psycopg project
+  url: https://www.psycopg.org/psycopg3/docs/advanced/cursors.html
+  fetched: '2026-12-18'
+  tier: T2
+  kind: oss
+  publisher_sells: false
+  credibility: 0.6
+  stale: false
+  archive: docs/research/sources/src-psycopg-cursors.md
+  raw: docs/research/sources/raw/src-psycopg-cursors.html
+  markdown: docs/research/sources/md/src-psycopg-cursors.md
+  sha256: 87d189807985310e05f44d2d4e3592fd9bc00201e5b89561362a437bf764d4c7
+  used_in: []
+  claims:
+  - psycopg 3 cursors can be client-side or server-side, and expose result metadata including column types.
+  cited_by:
+  - J-DAT-01
+  - J-DAT-05
+  - J-DAT-06
+- id: src-psycopg-transactions
+  title: 'psycopg 3 documentation: Transactions'
+  publisher: psycopg project
+  url: https://www.psycopg.org/psycopg3/docs/basic/transactions.html
+  fetched: '2026-12-18'
+  tier: T2
+  kind: oss
+  publisher_sells: false
+  credibility: 0.6
+  stale: false
+  archive: docs/research/sources/src-psycopg-transactions.md
+  raw: docs/research/sources/raw/src-psycopg-transactions.html
+  markdown: docs/research/sources/md/src-psycopg-transactions.md
+  sha256: 5d3f9555f276dec1d69f72a717102f37af50614e5efcd374bdfbd183cb5fe9f6
+  used_in: []
+  claims:
+  - psycopg 3 manages transactions and supports savepoints and rollback.
+  cited_by:
+  - J-DAT-11
+  - J-DAT-24
 - id: src-pytest-benchmark
   title: pytest-benchmark README
   publisher: pytest-benchmark project
@@ -1583,6 +1626,7 @@ sources:
   - pytest-postgresql requires an existing PostgreSQL >= 14
   - its client fixtures clone a template database per test
   cited_by:
+  - J-SRV-37
   - J-TST-01
 - id: src-pytest-rerunfailures
   title: pytest-rerunfailures README
@@ -1815,8 +1859,7 @@ sources:
   claims:
   - Patroni is a PostgreSQL HA template using a distributed configuration store for leader election and
     failover.
-  cited_by:
-  - J-SRV-23
+  cited_by: []
 - id: src-tool-pgbackrest
   title: pgBackRest README
   publisher: the project's maintainers
@@ -1956,6 +1999,7 @@ sources:
   - pgvectorscale adds StreamingDiskANN and statistical binary quantization to pgvector for larger vector
     workloads.
   cited_by:
+  - J-EXT-02
   - J-EXT-06
 - id: src-tool-postgres-exporter
   title: postgres_exporter README
@@ -2071,7 +2115,6 @@ sources:
   - pgvector supports exact and approximate nearest-neighbour search with IVFFlat and HNSW indexes and
     several vector types.
   cited_by:
-  - J-EXT-02
   - J-EXT-06
   - J-EXT-07
   - J-EXT-08

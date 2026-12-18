@@ -324,6 +324,7 @@ This record is reconstructed from the run's own history (jobs written, merged, r
 | J-SRV-35 | server | developer on Windows | get a working server on Windows, or a clear statement that it is unsupported | pip install on Windows | the wheel starts a server and runs a query, or the error names the platform and what is supported | planned (improve - documented as existing, not yet checked) | none yet (planned) | C-SRV-35 | P1 | J-SRV-35 | know why a start failed and what to do | Windows smoke: server starts and a query answers, or an explicit unsupported statement |
 | J-SRV-36 | server | developer creating a database | get UTF-8 for a new database by default instead of the platform encoding | a database is created on Windows | a new database is UTF-8 unless the caller asks otherwise, and the choice is reported | planned (improve - documented as existing, not yet checked) | none yet (planned) | C-SRV-36 | P1 | J-SRV-36 | get correct rows and types back | new databases created UTF-8 by default (target 100%); non-ASCII round-trip passes |
 | J-SRV-37 | server | developer starting many servers | start a server in milliseconds by cloning a pre-initialised cluster | repeated starts in a test suite | a cached cluster template is initialised once, cloned per start, and the clone is independent (a write does not leak) | planned (new capability) | none yet (planned) | C-SRV-37 | P1 | J-SRV-37 | minimise time to a ready server | warm start p95 in milliseconds versus a cold initdb start in seconds |
+| J-SRV-39 | server | developer relying on text ordering | get a stable default locale so sort order cannot change under me | a cluster is created | the default is a documented stable locale (builtin C.UTF-8), stated in the start report, or the inherited LANG is reported as the choice | planned (improve - documented as existing, not yet checked) | none yet (planned) | C-SRV-39 | P1 | J-SRV-39 | minimise the chance of corrupting a data directory | the locale actually in force is printed and recorded; a libc change is detectable |
 
 Target-only rows (no A- row above) are the jobs this run commits to that the product does not do yet. Priority there is provisional at domain level (data P0 because restore and loss live there; server, extensions and testing P1); the plan sets per-job priority.
 
@@ -518,7 +519,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Acceptance: a nondeterministic collation exists in the database and a query using it matches across case
   - Edge: one call creates the nondeterministic collation and an index, and a test proves the index is used by the query
   - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
-  - Technical: benchmark PostgreSQL 18.6 (src-pg-collation.md); SOTA src-pg-collation.md; check C-SRV-10.
+  - Technical: benchmark citext (src-pg-citext.md); SOTA src-pg-collation.md; check C-SRV-10.
 
 
 - **J-SRV-12 find which query is blocking which, and who holds the lock**
@@ -608,7 +609,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Acceptance: a detached supervisor keeps restarting the postmaster, and a stop command ends it cleanly
   - Edge: zero-configuration single node (Patroni needs a distributed configuration store), with a stop command and a status file (distinct from J-SRV-07 - 23 keeps the server running detached, 07 drains before a stop)
   - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
-  - Technical: benchmark Patroni (src-tool-patroni.md); SOTA src-pg-error-handling.md; check C-SRV-23.
+  - Technical: benchmark pg_ctl (src-pg-ctl.md); SOTA src-pg-error-handling.md; check C-SRV-23.
 
 
 - **J-SRV-24 know the server recovered safely before I trust it again**
@@ -698,7 +699,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Acceptance: a scan of the error and the server log finds no credential-shaped value, including the DSN
   - Edge: a test with a hostile password that asserts its absence everywhere it could surface (distinct from J-SRV-08 - 32 keeps secrets out of output, 08 audits who may connect)
   - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
-  - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-ctl.md); SOTA src-pg-auth-password.md; check C-SRV-32.
+  - Technical: benchmark PostgreSQL 18.6 (src-pg-auth-password.md); SOTA src-pg-auth-password.md; check C-SRV-32.
 
 
 - **J-SRV-33 run on the Python versions my app supports**
@@ -748,7 +749,17 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Acceptance: a cached cluster template is initialised once, cloned per start, and the clone is independent (a write does not leak)
   - Edge: the template is checksum-verified before reuse and invalidated when the binaries change (distinct from J-SRV-01 - 37 clones a pre-initialised cluster, 01 starts from scratch)
   - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
-  - Technical: benchmark initdb (PostgreSQL 18.6) (src-pg-initdb.md); SOTA src-pg-templatedbs.md; check C-SRV-37.
+  - Technical: benchmark pytest-postgresql (src-pytest-postgresql-pypi.md); SOTA src-pg-templatedbs.md; check C-SRV-37.
+
+
+- **J-SRV-39 get a stable default locale so sort order cannot change under me**
+  - What it does: get a stable default locale so sort order cannot change under me
+  - Kind: improve (server). Status: exists today (documented, not yet checked). Action class: recommend.
+  - Serves: minimise the chance of corrupting a data directory - measure the locale actually in force is printed and recorded; a libc change is detectable.
+  - Acceptance: the default is a documented stable locale (builtin C.UTF-8), stated in the start report, or the inherited LANG is reported as the choice
+  - Edge: the locale actually in force is printed and recorded with the cluster, so a later glibc change is detectable
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
+  - Technical: benchmark PostgreSQL 18.6 (src-pg-initdb.md); SOTA src-pg-collation.md; check C-SRV-39.
 
 
 ### data
@@ -761,7 +772,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Acceptance: rows come back as dicts; a type without a JSON cast fails with a named error, never a traceback
   - Edge: rows() returns structured dicts via json_agg, with a typed fallback for types JSON cannot carry (distinct from J-DAT-05 - 01 is the ordinary row path, 05 is the typed fallback for unsupported column types)
   - Does not: Not a query engine or an ORM: it runs PostgreSQL's own tools and does not reimplement SQL semantics.
-  - Technical: benchmark psql (src-pg-copy.md); SOTA n/a; check C-DAT-01.
+  - Technical: benchmark psycopg 3 (src-psycopg-cursors.md); SOTA n/a; check C-DAT-01.
 
 
 - **J-DAT-02 dump and restore a database without surprises**
@@ -801,7 +812,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Acceptance: the value comes back typed (text or binary decoded), or a named UnsupportedTypeError says which type and what to use instead
   - Edge: a typed fallback path chosen from the cursor description, not a global switch (distinct from J-DAT-23 - 05 reads result types, 23 writes an export format)
   - Does not: Not a query engine or an ORM: it runs PostgreSQL's own tools and does not reimplement SQL semantics.
-  - Technical: benchmark psql (src-pg-copy.md); SOTA src-pg-copy.md; check C-DAT-05.
+  - Technical: benchmark psycopg 3 (src-psycopg-cursors.md); SOTA src-pg-copy.md; check C-DAT-05.
 
 
 - **J-DAT-06 stream a huge result without holding it in memory**
@@ -811,7 +822,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Acceptance: rows arrive in bounded chunks and memory stays flat
   - Edge: a chunked iterator on the Server API with the cursor closed on error (distinct from J-DAT-05 - 06 streams a large result, 05 types a result)
   - Does not: Not a query engine or an ORM: it runs PostgreSQL's own tools and does not reimplement SQL semantics.
-  - Technical: benchmark psql (src-pg-declare.md); SOTA src-pg-declare.md; check C-DAT-06.
+  - Technical: benchmark psycopg 3 (src-psycopg-cursors.md); SOTA src-pg-declare.md; check C-DAT-06.
 
 
 - **J-DAT-07 dump and restore in parallel**
@@ -861,7 +872,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Acceptance: the transaction is retried with backoff up to a bound, and the final outcome is reported
   - Edge: retries only the documented serialization SQLSTATE, never general errors, with a bounded attempt count (distinct from J-DAT-24 - 11 retries a serialization failure, 24 rolls back part of one transaction)
   - Does not: Not a query engine or an ORM: it runs PostgreSQL's own tools and does not reimplement SQL semantics.
-  - Technical: benchmark psql (src-pg-transaction-iso.md); SOTA src-pg-transaction-iso.md; check C-DAT-11.
+  - Technical: benchmark psycopg 3 (src-psycopg-transactions.md); SOTA src-pg-transaction-iso.md; check C-DAT-11.
 
 
 - **J-DAT-12 take a named lock that my database releases for me**
@@ -941,7 +952,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Acceptance: a report lists slots with retained WAL, lag and active state, and can drop an abandoned slot after confirming it
   - Edge: names the slot responsible for retained WAL before the disk fills, with the safe-drop confirmation (distinct from J-DAT-25 - this job manages slot retention; J-DAT-25 consumes the change stream)
   - Does not: Not a query engine or an ORM: it runs PostgreSQL's own tools and does not reimplement SQL semantics.
-  - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-logical-decoding.md); SOTA src-pg-logical-decoding.md; check C-DAT-17.
+  - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-logical-decoding.md); SOTA src-pg-replication-slots-view.md; check C-DAT-17.
 
 
 - **J-DAT-18 keep the database small by dropping old data cheaply**
@@ -1011,7 +1022,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Acceptance: a savepoint rolls back the inner part and the outer transaction commits
   - Edge: a context manager that emits SAVEPOINT / ROLLBACK TO / RELEASE and keeps the outer transaction alive (distinct from J-DAT-11 - 24 nests inside a transaction, 11 retries a whole one)
   - Does not: Not a query engine or an ORM: it runs PostgreSQL's own tools and does not reimplement SQL semantics.
-  - Technical: benchmark psql (src-pg-savepoint.md); SOTA src-pg-savepoint.md; check C-DAT-24.
+  - Technical: benchmark psycopg 3 (src-psycopg-transactions.md); SOTA src-pg-savepoint.md; check C-DAT-24.
 
 
 - **J-DAT-25 consume database changes as a stream instead of polling**
@@ -1104,7 +1115,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Acceptance: nearest neighbours come back in order and an ANN index is used
   - Edge: helpers that choose the index type, monitor the build and tune hybrid weights
   - Does not: Not a package manager for arbitrary extensions: it manages the set the wheel carries.
-  - Technical: benchmark pgvector alone (src-vec-pgvector.md); SOTA n/a; check C-EXT-02.
+  - Technical: benchmark pgvectorscale (src-tool-pgvectorscale.md); SOTA n/a; check C-EXT-02.
 
 
 - **J-EXT-03 enable an extension whose dependencies are missing, and understand the failure**

@@ -82,6 +82,8 @@ is worse.
 | src-pgserver-pypi | 77cddd2f11f3f3b8 | 182179 | T2 | oss | 0.6 | raw/src-pgserver-pypi.json | src-pgserver-pypi.md | competitive-landscape |
 | src-pgtap | ed524f6e6765ceff | 245847 | T2 | repo | 0.3 | raw/src-pgtap.html | src-pgtap.md | competitive-landscape |
 | src-prometheus-exposition | b03bce87b634df26 | 326836 | T2 | vendor_blog | 0.35 | raw/src-prometheus-exposition.html | src-prometheus-exposition.md | competitive-landscape |
+| src-psycopg-cursors | 87d189807985310e | 53186 | T2 | oss | 0.6 | raw/src-psycopg-cursors.html | src-psycopg-cursors.md | competitive-landscape |
+| src-psycopg-transactions | 5d3f9555f276dec1 | 61390 | T2 | oss | 0.6 | raw/src-psycopg-transactions.html | src-psycopg-transactions.md | competitive-landscape |
 | src-pytest-benchmark | a01a96529632508d | 297814 | T2 | repo | 0.3 | raw/src-pytest-benchmark.html | src-pytest-benchmark.md | competitive-landscape |
 | src-pytest-fixtures | 3d7c00411f5630f5 | 185208 | T2 | oss | 0.6 | raw/src-pytest-fixtures.html | src-pytest-fixtures.md | competitive-landscape |
 | src-pytest-postgresql-github | 7d80d74f3b93d2e4 | 422536 | T2 | repo | 0.3 | raw/src-pytest-postgresql-github.html | src-pytest-postgresql-github.md | competitive-landscape |

@@ -193,9 +193,9 @@ jobs:
     trigger: a text column must match regardless of case
     done: a nondeterministic collation exists in the database and a query using it matches across case
     benchmark:
-      product: PostgreSQL 18.6
-      does: CREATE COLLATION is written by hand and the nondeterministic option is documented, leaving the index and its proof to the user
-      source: docs/research/sources/src-pg-collation.md
+      product: citext
+      does: ships a case-insensitive text type whose docs point at nondeterministic collations
+      source: docs/research/sources/src-pg-citext.md
     edge: one call creates the nondeterministic collation and an index, and a test proves the index is used by the query
     sota:
       method: a nondeterministic collation (ICU, deterministic = false) gives case/accent-insensitive comparison at the collation layer
@@ -263,6 +263,7 @@ jobs:
     kind: new
     outcome: know why a start failed and what to do
     action: report
+    provisional: [F-LAND-08]
     who: developer whose server will not start
     job: find out which lock, pid or port is blocking me and what to do
     trigger: start fails
@@ -359,9 +360,9 @@ jobs:
     trigger: the embedding process dies
     done: a detached supervisor keeps restarting the postmaster, and a stop command ends it cleanly
     benchmark:
-      product: Patroni
-      does: is a template for a highly available PostgreSQL setup
-      source: docs/research/sources/src-tool-patroni.md
+      product: pg_ctl
+      does: starts and stops the server, with restart left to the OS service manager
+      source: docs/research/sources/src-pg-ctl.md
     edge: zero-configuration single node (Patroni needs a distributed configuration store), with a stop command and a status file (distinct from J-SRV-07 - 23 keeps the server running detached, 07 drains before a stop)
     sota:
       method: restart_after_crash makes the postmaster restart after a backend crash, which covers crashes inside the process; a supervisor is needed when the postmaster itself exits (this run's inference)
@@ -515,9 +516,9 @@ jobs:
     trigger: a connection fails with a password set
     done: a scan of the error and the server log finds no credential-shaped value, including the DSN
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: psql echoes options in some error messages, which is why credentials must not be in argv
-      source: docs/research/sources/src-pg-ctl.md
+      product: PostgreSQL 18.6
+      does: connection settings can carry a password, and keeping it out of logs is the caller's job
+      source: docs/research/sources/src-pg-auth-password.md
     edge: a test with a hostile password that asserts its absence everywhere it could surface (distinct from J-SRV-08 - 32 keeps secrets out of output, 08 audits who may connect)
     outcome: configure access safely
     action: report
@@ -554,6 +555,7 @@ jobs:
     edge: the platform is checked before initdb, so the error is a platform statement, not a raw command dump
     outcome: know why a start failed and what to do
     action: report
+    provisional: [F-LAND-08]
     checks: [C-SRV-34]
   - id: J-SRV-35
     domain: server
@@ -569,6 +571,7 @@ jobs:
     edge: the platform support is asserted by a smoke test on the wheel, not by a classifier entry
     outcome: know why a start failed and what to do
     action: report
+    provisional: [F-LAND-08]
     checks: [C-SRV-35]
   - id: J-SRV-36
     domain: server
@@ -593,9 +596,9 @@ jobs:
     trigger: repeated starts in a test suite
     done: a cached cluster template is initialised once, cloned per start, and the clone is independent (a write does not leak)
     benchmark:
-      product: initdb (PostgreSQL 18.6)
-      does: creating a cluster takes the full initdb time; there is no template cache to start from
-      source: docs/research/sources/src-pg-initdb.md
+      product: pytest-postgresql
+      does: test fixtures that clone a prepared database per test
+      source: docs/research/sources/src-pytest-postgresql-pypi.md
     edge: the template is checksum-verified before reuse and invalidated when the binaries change (distinct from J-SRV-01 - 37 clones a pre-initialised cluster, 01 starts from scratch)
     outcome: minimise time to a ready server
     action: act
@@ -604,6 +607,24 @@ jobs:
       method: CREATE DATABASE ... TEMPLATE copies an existing database instead of building it again; the same copy idea applied to a whole cluster is this run's design, built on initdb's one-time cost
       source: docs/research/sources/src-pg-templatedbs.md
     checks: [C-SRV-37]
+  - id: J-SRV-39
+    domain: server
+    kind: improve
+    who: developer relying on text ordering
+    job: get a stable default locale so sort order cannot change under me
+    trigger: a cluster is created
+    done: the default is a documented stable locale (builtin C.UTF-8), stated in the start report, or the inherited LANG is reported as the choice
+    benchmark:
+      product: PostgreSQL 18.6
+      does: initdb inherits LANG for its locale, so sort order depends on the caller's environment
+      source: docs/research/sources/src-pg-initdb.md
+    edge: the locale actually in force is printed and recorded with the cluster, so a later glibc change is detectable
+    outcome: minimise the chance of corrupting a data directory
+    action: recommend
+    sota:
+      method: the builtin provider with C.UTF-8 collates by code point, so sort order never changes with libc
+      source: docs/research/sources/src-pg-collation.md
+    checks: [C-SRV-39]
   # -------------------------------------------------------------------- data
   - id: J-DAT-01
     domain: data
@@ -615,9 +636,9 @@ jobs:
     trigger: a query is needed
     done: rows come back as dicts; a type without a JSON cast fails with a named error, never a traceback
     benchmark:
-      product: psql
-      does: raw text output that the caller parses
-      source: docs/research/sources/src-pg-copy.md
+      product: psycopg 3
+      does: cursors return rows as Python objects with type metadata
+      source: docs/research/sources/src-psycopg-cursors.md
     edge: rows() returns structured dicts via json_agg, with a typed fallback for types JSON cannot carry (distinct from J-DAT-05 - 01 is the ordinary row path, 05 is the typed fallback for unsupported column types)
     checks: [C-DAT-01]
   - id: J-DAT-02
@@ -678,9 +699,9 @@ jobs:
     trigger: a query returns agtype or a custom type
     done: the value comes back typed (text or binary decoded), or a named UnsupportedTypeError says which type and what to use instead
     benchmark:
-      product: psql
-      does: every value as text, so the caller casts
-      source: docs/research/sources/src-pg-copy.md
+      product: psycopg 3
+      does: exposes column type metadata through its cursors
+      source: docs/research/sources/src-psycopg-cursors.md
     edge: a typed fallback path chosen from the cursor description, not a global switch (distinct from J-DAT-23 - 05 reads result types, 23 writes an export format)
     sota:
       method: COPY in text or binary format carries every type the server can output, so a typed result can be read through it
@@ -696,9 +717,9 @@ jobs:
     trigger: the result is larger than RAM
     done: rows arrive in bounded chunks and memory stays flat
     benchmark:
-      product: psql
-      does: the whole result is materialized
-      source: docs/research/sources/src-pg-declare.md
+      product: psycopg 3
+      does: offers server-side cursors that fetch in batches
+      source: docs/research/sources/src-psycopg-cursors.md
     edge: a chunked iterator on the Server API with the cursor closed on error (distinct from J-DAT-05 - 06 streams a large result, 05 types a result)
     sota:
       method: a server-side cursor declared with DECLARE and fetched in bounded batches
@@ -786,9 +807,9 @@ jobs:
     trigger: the server aborts a transaction with a serialization failure
     done: the transaction is retried with backoff up to a bound, and the final outcome is reported
     benchmark:
-      product: psql
-      does: an error aborts the transaction and the user retries by hand
-      source: docs/research/sources/src-pg-transaction-iso.md
+      product: psycopg 3
+      does: raises the serialization error and leaves retrying to the caller
+      source: docs/research/sources/src-psycopg-transactions.md
     edge: retries only the documented serialization SQLSTATE, never general errors, with a bounded attempt count (distinct from J-DAT-24 - 11 retries a serialization failure, 24 rolls back part of one transaction)
     sota:
       method: serializable isolation can abort a transaction with a serialization failure, and the client must retry the whole transaction
@@ -835,6 +856,7 @@ jobs:
     kind: new
     outcome: prove a backup restores
     action: report
+    provisional: [F-LAND-08]
     who: operator
     job: know my WAL archive is continuous and readable before I need to restore
     trigger: archiving is enabled
@@ -871,6 +893,7 @@ jobs:
     kind: new
     outcome: prove a backup restores
     action: recommend
+    provisional: [F-LAND-08]
     who: operator with a large database
     job: take an incremental backup and know the chain restores
     trigger: a full base backup exists
@@ -936,7 +959,7 @@ jobs:
     edge: names the slot responsible for retained WAL before the disk fills, with the safe-drop confirmation (distinct from J-DAT-25 - this job manages slot retention; J-DAT-25 consumes the change stream)
     sota:
       method: replication slots retain WAL until a consumer advances (logical decoding docs).
-      source: docs/research/sources/src-pg-logical-decoding.md
+      source: docs/research/sources/src-pg-replication-slots-view.md
     checks: [C-DAT-17]
   - id: J-DAT-18
     domain: data
@@ -997,6 +1020,7 @@ jobs:
     kind: new
     outcome: prove a backup restores
     action: recommend
+    provisional: [F-LAND-08]
     who: operator with a backup history
     job: keep only the useful backups without breaking the chains that still restore
     trigger: the archive grows
@@ -1056,9 +1080,9 @@ jobs:
     trigger: part of a transaction may fail without aborting all of it
     done: a savepoint rolls back the inner part and the outer transaction commits
     benchmark:
-      product: psql
-      does: savepoints are written by hand
-      source: docs/research/sources/src-pg-savepoint.md
+      product: psycopg 3
+      does: supports savepoints through SQL inside a transaction
+      source: docs/research/sources/src-psycopg-transactions.md
     edge: a context manager that emits SAVEPOINT / ROLLBACK TO / RELEASE and keeps the outer transaction alive (distinct from J-DAT-11 - 24 nests inside a transaction, 11 retries a whole one)
     sota:
       method: SAVEPOINT, ROLLBACK TO SAVEPOINT and RELEASE inside a transaction
@@ -1107,6 +1131,7 @@ jobs:
     kind: new
     outcome: prove a backup restores
     action: report
+    provisional: [F-LAND-08]
     who: operator configuring archiving
     job: know my archive_command cannot corrupt the archive before I rely on it
     trigger: archive_to is configured
@@ -1125,6 +1150,7 @@ jobs:
     kind: new
     outcome: recover to a point in time
     action: report
+    provisional: [F-LAND-08]
     who: operator recovering from a mistake
     job: find the exact recovery target (time or LSN) just before the bad change
     trigger: someone dropped a table an hour ago
@@ -1214,9 +1240,9 @@ jobs:
     trigger: a document set must be searchable
     done: nearest neighbours come back in order and an ANN index is used
     benchmark:
-      product: pgvector alone
-      does: pgvector provides the extension; the SQL is written by the user
-      source: docs/research/sources/src-vec-pgvector.md
+      product: pgvectorscale
+      does: adds DiskANN indexes and quantization on top of pgvector for larger workloads
+      source: docs/research/sources/src-tool-pgvectorscale.md
     edge: helpers that choose the index type, monitor the build and tune hybrid weights
     checks: [C-EXT-02]
   - id: J-EXT-03
@@ -1568,6 +1594,7 @@ jobs:
     kind: new
     outcome: keep extensions working across upgrades
     action: report
+    provisional: [F-LAND-08]
     who: operator of the wheel
     job: know which extension upgrade paths this wheel's prune mode removed
     trigger: a PRUNE_MODE is chosen at build time

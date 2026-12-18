@@ -2,154 +2,184 @@
 # Verdicts are judgements, so each carries its reasoning.
 
 foundation:
-  reviewer: fresh foundation reviewer (SubQ Savant 1.4 Free); did not write the target; judged the current tree from target.yaml, catalog.md, aim.md, docs/research, the repository and the owner's judgement file
+  reviewer: fresh foundation reviewer (SubQ Savant 1.4 Free), independent of the author; judged target.yaml, catalog.md, aim.md, docs/research, the repository and the owner's judgement file
   date: 2026-12-18
   verdict: not yet
   why: |
-    I judged the current tree afresh, not the rounds behind it. I read
-    target.yaml (2,195 lines, 117 jobs), catalog.md (1,609), aim.md (147),
-    HANDOFF.md, the competitive-landscape synthesis and the owner's
-    judgement file; parsed target.yaml and sources.yaml for ids, required
-    fields, duplicate texts, citation existence, domain counts and
-    catalog/target agreement; re-ran aim.md's measurements; and opened the
-    extracts behind every claim I doubted (src-tool-psycopg, src-django-
-    testing, src-pg-collation, src-pg-initdb, src-pg-createextension,
-    src-pg-pgstattuple, src-pg-templatedbs). That is a targeted audit, not
-    all 104 extracts, and the scope note at the end says what it leaves.
+    I judged the current tree afresh, not the review rounds behind it. I read
+    target.yaml (2,181 lines, 116 jobs), catalog.md, aim.md, README.md,
+    HANDOFF.md, the competitive-landscape synthesis, the backups-locale-move
+    research, findings.yaml, sources.yaml and the owner's judgement file;
+    parsed target.yaml and sources.yaml for ids, required fields, duplicate
+    texts, domain counts, source resolution and cited_by agreement; re-ran
+    aim.md's measurements (wc 5,224; cloc 3,275; postgres_server.py 2,869;
+    get_server 157); and opened the extracts behind every claim I doubted
+    (pg-initdb, pg-templatedbs, pg-upgrade, pg-collation, django-testing,
+    pg-ctl, pgserver-pypi, embedded-postgres-pypi, pg-copy, logical-decoding,
+    pg-replication-slots-view, pgstattuple, h3-api, h3-pg, paper-hnsw,
+    paper-rrf, pg-wal-config, pg-shutdown, pg-locks-view, error-handling,
+    functions-datetime, patroni, citext). That is a targeted audit, not all
+    104 extracts; the scope note at the end says what it leaves.
 
-    What holds. The shape is complete and consistent: 117 jobs in four
-    domains, and by the domain field the score gate counts, server 34 (21
-    new), data 33 (22), extensions 22 (20), testing 28 (20) - every domain
-    above min_new 20. Ids and checks are unique, no job/trigger/done/edge
-    text is duplicated, every job carries its required fields, every new job
-    has a sota, every benchmark and sota source is registered and archived
-    (104 sources, 84 cited), every cited_by id resolves, and no J- reference
-    dangles (the stale J-TST-21 merge is gone; snapshot loading now points at
-    J-DAT-22). All 117 catalog feature entries carry Acceptance, Serves,
-    Technical, Edge and a non-goal, every job outcome is in the opportunity
-    table, and catalog and target name the same benchmark and sota sources.
-    aim.md now reproduces: 14 modules and 5,224 wc lines, cloc 2.12 at 3,275
-    code lines with its command, postgres_server.py 2,869 lines, get_server
-    157 lines, and the 325 passed / 3 skipped / 1 failed suite line matches
-    RUN-LOG.md:73. J-SRV-10's benchmark now states the manual CREATE
-    COLLATION setup the extract documents, and its title and done are
-    case-only. Every pgserver issue in the archive (#2, #5, #6, #7, #8, #11)
-    is covered by a job (J-SRV-36, 29, 34, 33, 30, 35).
+    What holds. The shape is complete and consistent: 116 jobs in four
+    domains, and by the domain field the score gate counts, server 33 (20
+    new), data 33 (22), extensions 22 (20), testing 28 (20) - every domain at
+    or above min_new 20. Ids and checks are unique, no job/trigger/done/edge
+    text is duplicated (repeated outcomes are the shared outcome vocabulary,
+    as intended), every job carries its required fields, and every new job
+    has a sota. Sources resolve: 104 registered, 83 cited by the target,
+    every cited source present with archive, raw and markdown on disk, the
+    registry's cited_by equal to what the target actually cites, and no cited
+    source stale. The catalog has 116 feature entries, one per target job,
+    each with Acceptance, Serves, Technical and Edge, and every target
+    outcome appears in the opportunity table. aim.md's measurements
+    reproduce against the checkout. The architecture maps owners for every
+    new capability, orders the split plan, gives each module a line budget,
+    and states the right acceptance rule (a pure move is behaviour-
+    preserving). The domain cut is right: four areas users experience, each
+    large enough for 20 new jobs; I would not merge or split any of them. The
+    ambition is past parity: restore drills, PITR target discovery, crash and
+    partial-init recovery, preflight, fault injection and cluster templates
+    are grounded in the aim, and the pool record uses many lenses and records
+    its rejections honestly. I found no job I would call padding, a rename or
+    a duplicate, so the 20-per-domain floor is met by real work, not by
+    splitting.
 
     What must change before this is sound.
 
-    1. User evidence. 111 of the 117 jobs name a benchmark source that is
-       PostgreSQL, extension or tool documentation or a repository; only six
-       benchmark a user-voice source (src-issues-pgserver: J-SRV-29, 30, 33,
-       34, 36; src-issues-pytest-postgresql: J-SRV-35), and every `who` is
-       inferred. The landscape's own gap list says user evidence is missing
-       (docs/research/competitive-landscape/SYNTHESIS.md:55). The highest-
-       opportunity jobs carry no user-side source and no provisional marker
-       naming the inference: J-DAT-03 and J-DAT-21 (prove a backup restores),
-       J-DAT-04 and J-DAT-28 (PITR), J-SRV-03 and J-SRV-18 (start failure),
-       J-EXT-04 and J-EXT-23 (extension upgrade). Do a user-evidence pass on
-       the competitors' trackers and forums, or mark each inferred job
-       provisional with its reason, as F-LAND-07 is marked.
+    1. J-SRV-32 (target.yaml:510-527) benchmarks "PostgreSQL's own tools
+       (psql, pg_ctl, pg_dump)" and says "psql echoes options in some error
+       messages", citing src-pg-ctl.md. The pg_ctl extract - and its stored
+       markdown - contains no psql passage at all. Archive a psql source that
+       shows the leak, or reword to what pg_ctl's page does support (server
+       output goes to stdout or the -l log, which is owner/group readable).
+       Judgement lesson 4: the archived extract must show the doing.
 
-    2. psycopg 3 is cited for capabilities its archived source does not
-       show. src-tool-psycopg.md is the psycopg README and its two passages
-       are installation text selected by the keyword "cursor" (lines 13,
-       18); neither the extract nor the stored markdown mentions typed
-       cursors, server-side cursors, savepoints, advisory locks,
-       SerializationFailure or column type OIDs. It is the benchmark for
-       J-DAT-01, J-DAT-05, J-DAT-06, J-DAT-11, J-DAT-12, J-DAT-24 and
-       J-TST-33. Archive the psycopg API pages that document those methods
-       (cursors, transactions, errors, connections) or re-benchmark those
-       jobs; today the doing is not in the extract (judgement lesson 4).
+    2. J-DAT-01 (target.yaml:608-622) and J-DAT-05 (671-688) benchmark psql
+       ("raw text output that the caller parses", "every value as text")
+       citing src-pg-copy.md. The COPY extract is about COPY, not psql; the
+       stored markdown mentions psql only inside COPY examples and the
+       extract quotes none of them. It is also a weak benchmark for a Python
+       API returning dicts and typed values: psycopg 3 is the real incumbent
+       (it held these benchmarks until its extract was judged insufficient).
+       Archive psycopg's API pages (cursors, rows, errors) and cite them, or
+       cite psql's own documentation and say why a text shell is the right
+       comparison for a typed-result job.
 
-    3. J-SRV-37 (target.yaml:625-643) benchmarks initdb, and its `does` is
-       false: initdb initialises a cluster once, it does not run on every
-       start (src-pg-initdb.md documents initdb's own options, nothing about
-       repeated starts). The documented fast-test technique is template
-       cloning (pytest-postgresql, SYNTHESIS.md:33; CREATE DATABASE ...
-       TEMPLATE, src-pg-templatedbs.md:22). Benchmark pytest-postgresql or
-       CREATE DATABASE ... TEMPLATE.
+    3. J-SRV-20 (target.yaml:297-314): the benchmark says pg_ctl lets "the
+       server fail on a directory that 'looks' populated, and the user
+       deletes it by hand". src-pg-ctl.md documents init/start/stop/restart/
+       status and nothing about a half-initialised directory; initdb's
+       extract does not show it either. Quote a source for that failure or
+       label it as this run's inference.
 
-    4. J-SRV-38 (target.yaml:644-661), the job added for margin, has four
-       defects:
-       - its sota says "pg_available_extensions lists what the tree actually
-         carries", but src-pg-createextension.md does not quote that (the
-         stored markdown has it at line 74): quote it or reword (lesson 5);
-       - its benchmark is PostgreSQL 18.6, which by the job's own text does
-         nothing here ("nothing compares the tree against the package's
-         claim"); a benchmark that does not do the job cannot be beaten.
-         Package-integrity tools do it: dpkg -V / rpm -V verify installed
-         files against a manifest. Archive one and name it;
-       - catalog.md:757 reads "Serves: keep extensions working across
-         upgrades - measure keep extensions working across upgrades", the
-         outcome repeated. The opportunity table already has the measure
-         (catalog.md:64, "extensions still loading after an upgrade (target
-         100%)"). State a real measure (mismatched files named / manifest
-         entries, target 100%);
-       - it is the only one of the 117 target jobs absent from the catalog's
-         jobs table (no J- row and no A- row), so the table's inventory is
-         116.
+    4. J-DAT-14 (target.yaml:851-868): the benchmark is now pg_repack, which
+       removes bloat but does not report dead tuples, last autovacuum or
+       wraparound risk - the first half of the done state. catalog.md:126
+       still says "pgstattuple is the benchmark for the bloat report",
+       contradicting the target, and src-pg-pgstattuple is archived and
+       uncited. Name both (pgstattuple for the report, pg_repack for the
+       action) or narrow done to one of them.
 
-    5. J-TST-05 (target.yaml:1528-1545): the benchmark now says "runs each
-       test inside a transaction to provide isolation, with rollback
-       emulation for other databases". The first clause appears only as the
-       tail fragment "transaction to provide isolation:" (src-django-
-       testing.md:37), and the Rollback-emulation material is in the stored
-       markdown (md/src-django-testing.md:327) but not in the archived
-       extract; line 51 of the extract is the researcher's claim, not a
-       quote. Quote the Rollback-emulation passage into the extract or drop
-       "with rollback emulation for other databases".
+    5. J-DAT-17 (target.yaml:923-940): retained WAL per slot is documented
+       by src-pg-replication-slots-view.md (restart_lsn, confirmed_flush_lsn),
+       which is archived and uncited. The target cites src-pg-logical-
+       decoding, which is about consuming changes. Cite the slots view for
+       retention; keep logical decoding for J-DAT-25.
 
-    6. J-DAT-14 (target.yaml:887-904): the benchmark pgstattuple measures
-       bloat, but the job's done includes "can run the action on request".
-       catalog.md:126 now explains pgstattuple as the benchmark for the
-       report, yet nothing benchmarks the action. Either narrow done to the
-       report and recommendation, or name pg_repack (archived as
-       src-tool-pgrepack, uncited) for the action half.
+    6. J-EXT-02 (target.yaml:1207-1221): "pgvector alone" is the primitive
+       the product wraps, not a product doing the job. pgvectorscale
+       (archived, and cited by J-EXT-06) offers embedding storage plus ANN
+       indexes and is the stronger embedded incumbent. Name it, or justify
+       comparing only with the primitive.
 
-    7. Ordering and grouping are half fixed (the earlier review's item 6).
-       The list is numeric inside the merged region, not grouped by domain:
-       under the "# testing" comment (target.yaml:1479) sit J-DAT-25 (1744),
-       J-DAT-26 (1780), J-DAT-27 (1816), J-DAT-28 (1852), J-DAT-29 (1888),
-       J-DAT-30 (1944) and J-DAT-31 (1977); and J-SRV-14 and J-SRV-15
-       (domain: data) sit in the server section (223, 241). Put each domain
-       in its own section (or renumber the data ids), so the section comments
-       are true and duplicate and omission checks are reliable.
+    7. J-SRV-37 (target.yaml:588-606) still benchmarks initdb. initdb is the
+       cost being avoided, not the strongest at the job: the documented fast
+       technique is template cloning - pytest-postgresql "populates the
+       template database once ... clones it for every test"
+       (src-pytest-postgresql-pypi.md, passages 3-4; F-LAND-03; the landscape
+       synthesis names it). Benchmark pytest-postgresql for the start-time
+       job, or state why whole-cluster cloning is a different job from
+       template-database cloning.
 
-    8. Server pairs still rest on a distinctness clause, not a user source:
-       J-SRV-09 and J-SRV-10 ("make text comparison safe"), and J-SRV-18 and
-       J-SRV-31 ("explain why a start cannot proceed"). Server is at 21 new
-       by the domain field, so one merge leaves 20 and two leave 19, below
-       the floor. Justify each split with a source or merge one.
+    8. J-SRV-10 (target.yaml:186-203): the incumbent for case-insensitive
+       text is citext, which this wheel ships. src-pg-citext.md is archived
+       and says "Use nondeterministic collations instead of citext". The
+       benchmark should be citext (with the nondeterministic collation as the
+       documented successor), not only PostgreSQL 18.6.
 
-    9. The catalog's per-job non-goals are templated: all 117 entries carry
-       one of four identical domain sentences (34 server, 33 data, 22
-       extensions, 28 testing). That meets the prior ask in letter but is
-       the templated field judgement lesson 2 warns about - and it hides a
-       contradiction: J-SRV-23 is "keep the server supervised even when my
-       Python process exits", yet its entry says "Not a service manager or an
-       OS process supervisor" (catalog.md:610). Make the non-goal job-
-       specific, or state once that the domain non-goal applies to every
-       entry, and fix J-SRV-23 (it is a detached supervisor; its incumbent is
-       systemd/launchd, not Patroni).
+    9. A missing job: a stable default locale. The target has detection
+       (J-SRV-09) and nondeterministic collation (J-SRV-10) but no job for
+       choosing a locale provider that survives libc upgrades, which this
+       run's own research recommends: builtin C.UTF-8 makes sort order code-
+       point order independent of libc (backups-locale-move/README.md:38-55;
+       SYNTHESIS.md:49, 95, 110). Add it. It would also give the server domain
+       margin above the floor.
 
-    10. Pool consistency: the data pool rejects "logical replication
-        subscriber setup" because "a second server is a different product"
-        (catalog.md:123), yet J-DAT-26 keeps a warm standby - also a second
-        server. State why one is in scope and the other is not, or drop one.
+    10. J-SRV-23 (target.yaml:351-369) benchmarks Patroni, an HA template
+        over a distributed configuration store (src-tool-patroni.md: "Nothing
+        about single-node embedding"). The job is detached single-node
+        supervision, whose real incumbent is systemd/launchd (or pg_ctl plus
+        a watchdog). Name that incumbent or justify Patroni. The catalog
+        entry now correctly says the supervisor manages only this package's
+        server, which fixes the earlier contradiction.
 
-    Scope note: form, field presence, citation existence, domain counts,
+    11. F-LAND-08 is marked on J-SRV-03 (target.yaml:60), J-DAT-03 (638),
+        J-DAT-04 (654) and J-EXT-04 (1240), but not on their siblings under
+        the same highest-opportunity outcomes: J-SRV-18 (261), J-DAT-21
+        (995), J-DAT-28 (1123), J-EXT-23 (1566). Mark every job under those
+        four outcomes, or state why one job per outcome represents it.
+
+    12. The catalog's per-job non-goals are still templated: all 116 entries
+        carry one of four identical sentences ("Not an OS service manager..."
+        33, "Not a query engine or an ORM..." 33, "Not a test framework..."
+        28, "Not a package manager..." 22). Judgement lesson 2. State the
+        domain non-goal once in the catalog preamble and keep a per-job line
+        only where there is a real boundary (J-SRV-23 now does).
+
+    13. Server is exactly at the floor: 20 new jobs after J-SRV-38 was
+        removed. J-SRV-09/J-SRV-10 and J-SRV-03/J-SRV-18 still rest on
+        distinctness clauses with no separate user source, so a merge of
+        either pair leaves 19. I am not calling them duplicates - I am saying
+        the margin is zero and each pair needs a source, not only a clause.
+
+    14. Two jobs still use the composite where a concrete incumbent exists:
+        J-EXT-05 (target.yaml:1259-1276) for extension disk (the tools are
+        pg_config --sharedir, du, pg_ls_dir) and J-TST-38 (2068-2085) for per-
+        test WAL (pg_stat_wal, pg_waldump). A composite makes the benchmark
+        untestable as a comparison.
+
+    15. Section comments: target.yaml:1068 "# extensions" sits above
+        J-DAT-25..J-DAT-31, which are data jobs, and the testing comment is
+        duplicated at 1585-1586. The grouping itself is now correct (server,
+        data, extensions, testing); delete or fix the stale comments.
+
+    16. The suite figure disagrees between artifacts: aim.md:16 and :101 say
+        325 passed, 3 skipped, 1 failed (RUN-LOG.md:73), HANDOFF.md:19 says
+        190 passed, 2 skipped. One is stale. Reconcile them so "where it
+        stands today" is one measurement.
+
+    17. Minor: target.yaml:5-6 lists only F-LAND-07 in the top-level
+        provisional list while eight jobs carry F-LAND-07 or F-LAND-08. Add
+        F-LAND-08 with its reason. Also append the full Django sentence to
+        the src-django-testing extract: the stored markdown has "that runs
+        each test inside a transaction to provide isolation", while the
+        extract quotes only the fragment "transaction to provide isolation:".
+
+    Scope note. Form, field presence, source resolution, domain counts,
     catalog/target agreement and the named measurements were checked for
     every job; extracts were opened for the claims above. The remaining risk
-    is a benchmark or sota sentence whose source passage I did not open,
-    most likely among the 12 jobs that share the composite benchmark
-    "PostgreSQL's own tools (psql, pg_ctl, pg_dump)" and the 7 that share
-    "PostgreSQL 18.6"; for J-TST-38 (WAL per test) and J-EXT-05 (extension
-    disk) that composite does not do the job, so a concrete incumbent
-    should be named there too.
+    is a benchmark or sota sentence whose source passage I did not open, most
+    likely among the 12 jobs sharing the composite "PostgreSQL's own tools
+    (psql, pg_ctl, pg_dump)" and the 6 sharing "PostgreSQL 18.6". Web search
+    was unavailable in this session (no search key), so no competitor beyond
+    the archive was checked; the archive itself is where the stronger
+    benchmarks above were found.
 
     I would not yet bet the next six months on the target as written. The
     aim, the four-domain cut, the capability set and the architecture hold;
-    the defects are citation and benchmark precision, one templated field
-    with a contradiction, and the unaddressed user-evidence gap. Items 1-5
-    and 9 are the ones I would require before saying sound.
+    what remains is citation precision (items 1-6), one benchmark that
+    under-sells a documented technique (7), two incumbent choices (8, 10),
+    one missing job (9), the incomplete provisional marking (11), one
+    templated field (12), and the hygiene items (13-17). Items 1-12 are the
+    ones I would require before saying sound.
