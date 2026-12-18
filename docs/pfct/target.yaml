@@ -180,7 +180,7 @@ jobs:
       source: docs/research/sources/src-pg-upgrade.md
     edge: a before-upgrade comparison of the collation actually stored per database against the new default, with EXISTS queries over pg_index using text types (distinct from J-SRV-10 - 09 detects a silent collation hazard, 10 enables a collation feature)
     sota:
-      method: collations are deterministic or nondeterministic and depend on the provider; comparing the stored provider/locale per database is the only sound check
+      method: collations are deterministic or nondeterministic and depend on the provider; comparing the stored provider/locale per database is this run's check
       source: docs/research/sources/src-pg-collation.md
     checks: [C-SRV-09]
   - id: J-SRV-10
@@ -216,7 +216,7 @@ jobs:
       source: docs/research/sources/src-pg-monitoring-stats.md
     edge: one call that walks the wait graph and names the root blocker, with the SQL of each participant (distinct from J-SRV-18 - 12 finds the query blocking a query, 18 finds what blocks a start)
     sota:
-      method: pg_locks shows held and awaited locks with pid and granted state; pg_stat_activity names the waiting backend, so joining them follows the wait graph to the holder
+      method: pg_blocking_pids(pid) returns the pids blocking a backend, which the documentation recommends over joining pg_locks and pg_stat_activity
       source: docs/research/sources/src-pg-locks-view.md
     checks: [C-SRV-12]
   - id: J-SRV-14
@@ -324,7 +324,7 @@ jobs:
       product: PostgreSQL 18.6
       does: SET and SHOW change and read one setting, and ALTER SYSTEM plus a restart persists it
       source: docs/research/sources/src-pg-config-setting.md
-    edge: read-back verification of the effective value and automatic rollback, neither of which ALTER SYSTEM gives
+    edge: a stored snapshot and automatic rollback on failure (SHOW read-back is PostgreSQL's own), which ALTER SYSTEM does not give
     sota:
       method: ALTER SYSTEM writes parameter changes to postgresql.auto.conf and pg_reload_conf or a restart applies them; SHOW reads the effective value
       source: docs/research/sources/src-pg-config-setting.md
@@ -375,12 +375,12 @@ jobs:
     trigger: a load generator opens more connections than the machine can serve
     done: past a configured cap, new connections fail with a named error and the current count, while existing work continues
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      product: PostgreSQL 18.6
       does: pg_stat_activity reports the live backends
       source: docs/research/sources/src-pg-monitoring-stats.md
-    edge: reserves a slot for the wrapper's admin connection on top of PostgreSQL's superuser reservation, so a saturated server stays diagnosable (distinct from J-SRV-17 - 22 caps connections, 17 moves between versions)
+    edge: a per-role cap (PostgreSQL has only a global one) with the reserved admin slot configurable, so a saturated server stays diagnosable (distinct from J-SRV-17 - 22 caps connections, 17 moves between versions)
     sota:
-      method: max_connections bounds backends and superuser_reserved_connections keeps slots for superusers.
+      method: max_connections bounds backends, superuser_reserved_connections keeps slots for superusers, and pg_use_reserved_connections lets a connection use them.
       source: docs/research/sources/src-pg-runtime-config.md
     checks: [C-SRV-22]
   - id: J-SRV-23
@@ -398,7 +398,7 @@ jobs:
       source: docs/research/sources/src-tool-patroni.md
     edge: zero-configuration single node (Patroni needs a distributed configuration store), with a stop command and a status file (distinct from J-SRV-07 - 23 keeps the server running detached, 07 drains before a stop)
     sota:
-      method: restart_after_crash makes the postmaster restart after a backend crash, which covers crashes inside the process; a supervisor is needed when the postmaster itself exits
+      method: restart_after_crash makes the postmaster restart after a backend crash, which covers crashes inside the process; a supervisor is needed when the postmaster itself exits (this run's inference)
       source: docs/research/sources/src-pg-error-handling.md
     checks: [C-SRV-23]
 
