@@ -27,6 +27,7 @@ is worse.
 | src-mcp-spec | 8a4def88fe734485 | 163831 | T2 | regulator | 0.9 | raw/src-mcp-spec.html | src-mcp-spec.md | competitive-landscape |
 | src-mutmut | f4c891c351e68a15 | 424909 | T2 | repo | 0.3 | raw/src-mutmut.html | src-mutmut.md | competitive-landscape |
 | src-pg-advisory-lock | c49b2a8269cd0b24 | 47034 | T1 | regulator | 0.9 | raw/src-pg-advisory-lock.html | src-pg-advisory-lock.md | competitive-landscape |
+| src-pg-alterextension | c9f168ed4487a39b | 24303 | T1 | regulator | 0.9 | raw/src-pg-alterextension.html | src-pg-alterextension.md | competitive-landscape |
 | src-pg-amcheck | f7eaa6fa3bdc1fe3 | 38307 | T1 | regulator | 0.9 | raw/src-pg-amcheck.html | src-pg-amcheck.md | competitive-landscape |
 | src-pg-auth-password | d119aaaf1f857df1 | 16988 | T1 | regulator | 0.9 | raw/src-pg-auth-password.html | src-pg-auth-password.md | competitive-landscape |
 | src-pg-basebackup | 4d6b0fd5fe913936 | 57367 | T1 | regulator | 0.9 | raw/src-pg-basebackup.html | src-pg-basebackup.md | competitive-landscape |
@@ -40,14 +41,17 @@ is worse.
 | src-pg-dump | e32c6017852df68d | 89829 | T1 | regulator | 0.9 | raw/src-pg-dump.html | src-pg-dump.md | competitive-landscape |
 | src-pg-explain | 91fddc2a96d73094 | 72722 | T1 | regulator | 0.9 | raw/src-pg-explain.html | src-pg-explain.md | competitive-landscape |
 | src-pg-hba | 8d296254a9e48505 | 52737 | T1 | regulator | 0.9 | raw/src-pg-hba.html | src-pg-hba.md | competitive-landscape |
+| src-pg-locks-view | b61e48c7877c09eb | 30579 | T1 | regulator | 0.9 | raw/src-pg-locks-view.html | src-pg-locks-view.md | competitive-landscape |
 | src-pg-logging | 95e4b9b775cec8d4 | 102541 | T1 | regulator | 0.9 | raw/src-pg-logging.html | src-pg-logging.md | competitive-landscape |
 | src-pg-logical-decoding | 0a28781b9216e429 | 17910 | T1 | regulator | 0.9 | raw/src-pg-logical-decoding.html | src-pg-logical-decoding.md | competitive-landscape |
 | src-pg-monitoring-stats | 41d38c4b0c9e9346 | 319054 | T1 | regulator | 0.9 | raw/src-pg-monitoring-stats.html | src-pg-monitoring-stats.md | competitive-landscape |
 | src-pg-partitioning | f91eafd04131a44a | 71631 | T1 | regulator | 0.9 | raw/src-pg-partitioning.html | src-pg-partitioning.md | competitive-landscape |
 | src-pg-pitr | ba981703004d5823 | 75352 | T1 | regulator | 0.9 | raw/src-pg-pitr.html | src-pg-pitr.md | competitive-landscape |
+| src-pg-replication-slots-view | 31be7f96ab4bc759 | 27679 | T1 | regulator | 0.9 | raw/src-pg-replication-slots-view.html | src-pg-replication-slots-view.md | competitive-landscape |
 | src-pg-restore | a7878d32c9055205 | 60733 | T1 | regulator | 0.9 | raw/src-pg-restore.html | src-pg-restore.md | competitive-landscape |
 | src-pg-rls | 897da1fc71bb2d6e | 31266 | T1 | regulator | 0.9 | raw/src-pg-rls.html | src-pg-rls.md | competitive-landscape |
 | src-pg-runtime-config | 0434d7ddb1c90af6 | 62570 | T1 | regulator | 0.9 | raw/src-pg-runtime-config.html | src-pg-runtime-config.md | competitive-landscape |
+| src-pg-savepoint | 414b6c0c0e8c034e | 17654 | T1 | regulator | 0.9 | raw/src-pg-savepoint.html | src-pg-savepoint.md | competitive-landscape |
 | src-pg-shutdown | 1eb314ce76a99f58 | 17794 | T1 | regulator | 0.9 | raw/src-pg-shutdown.html | src-pg-shutdown.md | competitive-landscape |
 | src-pg-stat-statements | 3d63d8f479a2ad61 | 63444 | T1 | regulator | 0.9 | raw/src-pg-stat-statements.html | src-pg-stat-statements.md | competitive-landscape |
 | src-pg-transaction-iso | fd699ddaab7fcd0b | 48283 | T1 | regulator | 0.9 | raw/src-pg-transaction-iso.html | src-pg-transaction-iso.md | competitive-landscape |

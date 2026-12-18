@@ -390,6 +390,24 @@ sources:
   - Advisory locks let an application take named locks with session or transaction scope.
   cited_by:
   - J-DAT-12
+- id: src-pg-alterextension
+  title: 'PostgreSQL documentation: ALTER EXTENSION'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/sql-alterextension.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-alterextension.md
+  raw: docs/research/sources/raw/src-pg-alterextension.html
+  markdown: docs/research/sources/md/src-pg-alterextension.md
+  sha256: c9f168ed4487a39bf0d24c8b9c5f964eedd02cf69ef5add8ada0ab5eada0949f
+  used_in: []
+  claims:
+  - ALTER EXTENSION ... UPDATE changes an installed extension to another version, and the target version
+    must have an update path from the current one.
 - id: src-pg-amcheck
   title: 'PostgreSQL documentation: amcheck'
   publisher: PostgreSQL Global Development Group
@@ -663,6 +681,23 @@ sources:
     method).
   cited_by:
   - J-SRV-08
+- id: src-pg-locks-view
+  title: 'PostgreSQL documentation: pg_locks'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/view-pg-locks.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-locks-view.md
+  raw: docs/research/sources/raw/src-pg-locks-view.html
+  markdown: docs/research/sources/md/src-pg-locks-view.md
+  sha256: b61e48c7877c09eb2ef846ca9f7e449df97e4c669030b33b29c1ec58b3565d5f
+  used_in: []
+  claims:
+  - pg_locks shows the locks held and awaited, with pid, lock mode, relation and granted state.
 - id: src-pg-logging
   title: 'PostgreSQL documentation: Logging Configuration'
   publisher: PostgreSQL Global Development Group
@@ -773,6 +808,24 @@ sources:
   - J-DAT-27
   - J-DAT-28
   - J-SRV-14
+- id: src-pg-replication-slots-view
+  title: 'PostgreSQL documentation: pg_replication_slots'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/view-pg-replication-slots.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-replication-slots-view.md
+  raw: docs/research/sources/raw/src-pg-replication-slots-view.html
+  markdown: docs/research/sources/md/src-pg-replication-slots-view.md
+  sha256: 31be7f96ab4bc7596f92d6bfff573e0fa256dba46acf708f2759ef3d24408076
+  used_in: []
+  claims:
+  - pg_replication_slots shows each slot's active state and the LSNs (restart_lsn, confirmed_flush_lsn)
+    that determine retained WAL.
 - id: src-pg-restore
   title: 'PostgreSQL documentation: pg_restore'
   publisher: PostgreSQL Global Development Group
@@ -835,6 +888,23 @@ sources:
     to share a host.
   cited_by:
   - J-SRV-16
+- id: src-pg-savepoint
+  title: 'PostgreSQL documentation: SAVEPOINT'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/sql-savepoint.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-savepoint.md
+  raw: docs/research/sources/raw/src-pg-savepoint.html
+  markdown: docs/research/sources/md/src-pg-savepoint.md
+  sha256: 414b6c0c0e8c034e636faaa33f9528d4455996c78dfe162e06023ae08fa31b36
+  used_in: []
+  claims:
+  - SAVEPOINT, ROLLBACK TO SAVEPOINT and RELEASE manage nested transaction state inside an open transaction.
 - id: src-pg-shutdown
   title: 'PostgreSQL documentation: Shutting Down the Server'
   publisher: PostgreSQL Global Development Group

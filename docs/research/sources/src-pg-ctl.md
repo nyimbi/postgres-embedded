@@ -75,6 +75,11 @@
 
 > will write its output to the controlling terminal (from the background) and will not leave the shell's process group. On Windows, by default the server's standard output and standard error are sent to the terminal. These default behaviors can be changed by using `-l`
 
+## Passage 12
+- locator: "line containing 'postmaster.pid' selected from the stored markdown"
+
+> `postmaster.pid`
+
 ## Claim
 
 pg_ctl starts, stops, restarts and reports the status of a PostgreSQL server, with stop modes and a wait option.

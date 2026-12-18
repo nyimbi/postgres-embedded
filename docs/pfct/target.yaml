@@ -203,8 +203,8 @@ jobs:
       source: docs/research/sources/src-pg-monitoring-stats.md
     edge: one call that walks the wait graph and names the root blocker, with the SQL of each participant
     sota:
-      method: pg_stat_activity joined to pg_locks and pg_wait_events, following wait_event_type = Lock to the holder
-      source: docs/research/sources/src-pg-monitoring-stats.md
+      method: pg_locks shows held and awaited locks with pid and granted state; pg_stat_activity names the waiting backend, so joining them follows the wait graph to the holder
+      source: docs/research/sources/src-pg-locks-view.md
     checks: [C-SRV-12]
   - id: J-SRV-14
     domain: server
@@ -347,7 +347,7 @@ jobs:
       source: docs/research/sources/src-pg-monitoring-stats.md
     edge: reserves a slot for the wrapper's own administration connection, which a plain max_connections cannot
     sota:
-      method: pg_stat_activity reports the live backends; the connection cap builds on PostgreSQL's max_connections concept, and the reserved admin slot is this run's design
+      method: pg_stat_activity reports the live backends; the connection cap builds on the server's own connection limit, and the reserved admin slot is this run's design
       source: docs/research/sources/src-pg-monitoring-stats.md
     checks: [C-SRV-22]
   - id: J-SRV-23
@@ -675,8 +675,8 @@ jobs:
       source: docs/research/sources/src-pg-logical-decoding.md
     edge: names the slot responsible for retained WAL before the disk fills, with the safe-drop confirmation (distinct from J-DAT-25 - this job manages slot retention; J-DAT-25 consumes the change stream) (distinct from J-DAT-25 - this job manages slot retention; J-DAT-25 consumes the change stream)
     sota:
-      method: replication slots retain WAL until a consumer advances; accounting the retained bytes per slot from the server's slot view is this run's design
-      source: docs/research/sources/src-pg-logical-decoding.md
+      method: replication slots retain WAL until a consumer advances; accounting the retained bytes per slot from restart_lsn and confirmed_flush_lsn is this run's design
+      source: docs/research/sources/src-pg-replication-slots-view.md
     checks: [C-DAT-17]
   - id: J-DAT-18
     domain: data
@@ -788,7 +788,7 @@ jobs:
     edge: a context manager that emits SAVEPOINT / ROLLBACK TO / RELEASE and keeps the outer transaction alive
     sota:
       method: SAVEPOINT, ROLLBACK TO SAVEPOINT and RELEASE inside a transaction
-      source: docs/research/sources/src-pg-transaction-iso.md
+      source: docs/research/sources/src-pg-savepoint.md
     checks: [C-DAT-24]
 
   # -------------------------------------------------------------- extensions
@@ -847,8 +847,8 @@ jobs:
       source: docs/research/sources/src-pg-createextension.md
     edge: a matrix of enabled vs available versions across every database, not just the default one
     sota:
-      method: ALTER EXTENSION name UPDATE TO version, with the available target versions read from pg_available_extension_versions
-      source: docs/research/sources/src-pg-createextension.md
+      method: ALTER EXTENSION ... UPDATE changes an installed extension to another version, and the target must have an update path from the current one
+      source: docs/research/sources/src-pg-alterextension.md
     checks: [C-EXT-04]
   - id: J-EXT-05
     domain: extensions
@@ -1119,7 +1119,7 @@ jobs:
       source: docs/research/sources/src-pg-createextension.md
     edge: versions are pinned per database and the apply step reports mismatches instead of failing midway
     sota:
-      method: pg_extension records name and extversion per database; CREATE EXTENSION ... VERSION replays it
+      method: CREATE EXTENSION ... VERSION creates a named version; the installed set is read back from the server and replayed
       source: docs/research/sources/src-pg-createextension.md
     checks: [C-EXT-22]
 
@@ -1197,7 +1197,7 @@ jobs:
     edge: savepoint-based nesting, so a test that commits inside still rolls back to the outer savepoint (distinct from J-TST-20 - this job prevents a test's writes from persisting; J-TST-20 detects that nothing changed) (distinct from J-TST-20 - this job prevents a test's writes from persisting; J-TST-20 detects that nothing changed)
     sota:
       method: a per-test transaction with SAVEPOINT/ROLLBACK TO keeps the seeded state while discarding writes
-      source: docs/research/sources/src-pg-transaction-iso.md
+      source: docs/research/sources/src-pg-savepoint.md
     checks: [C-TST-05]
   - id: J-TST-06
     domain: testing

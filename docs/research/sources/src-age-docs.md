@@ -37,6 +37,16 @@
 
 > ), every statement commits automatically, so this is never noticed. In a non-autocommit client, the first statement you run implicitly opens a transaction that stays open until you call `commit()`
 
+## Passage 6
+- locator: "line containing 'ag_catalog' selected from the stored markdown"
+
+> To create a graph, use the create_graph function located in the ag_catalog namespace.
+
+## Passage 7
+- locator: "line containing 'cypher' selected from the stored markdown"
+
+> `cypher('g', $$ CREATE (:L {...}) $$)` |
+
 ## Claim
 
 Apache AGE adds graph database capabilities (openCypher) to PostgreSQL.
