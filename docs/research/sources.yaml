@@ -840,6 +840,8 @@ sources:
   used_in: []
   claims:
   - now() is the transaction start time and transaction_timestamp() is its explicit synonym.
+  cited_by:
+  - J-TST-28
 - id: src-pg-hba
   title: 'PostgreSQL documentation: pg_hba.conf'
   publisher: PostgreSQL Global Development Group
