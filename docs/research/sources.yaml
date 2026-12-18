@@ -1,6 +1,23 @@
 schema_version: 1
 freshness_sweep: '2026-12-18'
 sources:
+- id: src-age-docs
+  title: Apache AGE README
+  publisher: Apache AGE
+  url: https://github.com/apache/age
+  fetched: '2026-12-18'
+  tier: T2
+  kind: oss
+  publisher_sells: false
+  credibility: 0.6
+  stale: false
+  archive: docs/research/sources/src-age-docs.md
+  raw: docs/research/sources/raw/src-age-docs.html
+  markdown: docs/research/sources/md/src-age-docs.md
+  sha256: b41f77d23624a7142bf54a01094f60168cfeff7753aa661a9789dfb5825ac3d8
+  used_in: []
+  claims:
+  - Apache AGE adds graph database capabilities (openCypher) to PostgreSQL.
 - id: src-chaos-principles
   title: Principles of Chaos Engineering
   publisher: Principles of Chaos Engineering
@@ -19,6 +36,23 @@ sources:
   claims:
   - Chaos engineering focuses on measurable steady-state output, with variables reflecting real-world
     events.
+- id: src-cron-pgcron
+  title: pg_cron README
+  publisher: Citus Data
+  url: https://github.com/citusdata/pgcron
+  fetched: '2026-12-18'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-cron-pgcron.md
+  raw: docs/research/sources/raw/src-cron-pgcron.html
+  markdown: docs/research/sources/md/src-cron-pgcron.md
+  sha256: fb58c63d9b5c01ec184a7d5107e12ad5603b6ea481562d567cb90dccd2fd16c1
+  used_in: []
+  claims:
+  - pg_cron runs SQL on a schedule inside the database, with a job table and a history view.
 - id: src-embedded-postgres-github
   title: kainpl/embedded-postgres README
   publisher: Valeriy V. Pushkar
@@ -56,6 +90,40 @@ sources:
   - embedded-postgres forked pgserver to track current PostgreSQL
   - embedded-postgres ships contrib modules alongside pgvector
   - embedded-postgres is built without OpenSSL for localhost or socket use
+- id: src-geo-postgis
+  title: PostGIS README
+  publisher: PostGIS project
+  url: https://github.com/postgis/postgis
+  fetched: '2026-12-18'
+  tier: T2
+  kind: oss
+  publisher_sells: false
+  credibility: 0.6
+  stale: false
+  archive: docs/research/sources/src-geo-postgis.md
+  raw: docs/research/sources/raw/src-geo-postgis.html
+  markdown: docs/research/sources/md/src-geo-postgis.md
+  sha256: 24944c49182680394703cacded6699596afd3ee76eb4230909c6d4615899aef3
+  used_in: []
+  claims:
+  - PostGIS adds geometry/geography types, spatial indexes and spatial functions to PostgreSQL.
+- id: src-h3-pg
+  title: h3-pg README
+  publisher: h3-pg project
+  url: https://github.com/zachasme/h3-pg
+  fetched: '2026-12-18'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-h3-pg.md
+  raw: docs/research/sources/raw/src-h3-pg.html
+  markdown: docs/research/sources/md/src-h3-pg.md
+  sha256: 472e21bdd31dbe48c5c512d1ced6728e0880f708b58f3c3b71846ed9c3494d8d
+  used_in: []
+  claims:
+  - h3-pg exposes the H3 hexagonal spatial index as PostgreSQL functions and an indexable type.
 - id: src-mcp-spec
   title: Model Context Protocol specification 2025-06-18
   publisher: Model Context Protocol project
@@ -73,6 +141,40 @@ sources:
   used_in: []
   claims:
   - 'The Model Context Protocol defines server features for clients: resources, prompts and tools.'
+- id: src-pg-advisory-lock
+  title: 'PostgreSQL documentation: Explicit Locking'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/explicit-locking.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-advisory-lock.md
+  raw: docs/research/sources/raw/src-pg-advisory-lock.html
+  markdown: docs/research/sources/md/src-pg-advisory-lock.md
+  sha256: c49b2a8269cd0b24d25145eb2d3e7fbd9aaaeb8ff381038009f870d81a5ff67f
+  used_in: []
+  claims:
+  - Advisory locks let an application take named locks with session or transaction scope.
+- id: src-pg-amcheck
+  title: 'PostgreSQL documentation: amcheck'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/amcheck.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-amcheck.md
+  raw: docs/research/sources/raw/src-pg-amcheck.html
+  markdown: docs/research/sources/md/src-pg-amcheck.md
+  sha256: f7eaa6fa3bdc1fe32d7b09cf9db7189892701fa13e7622c578e27649493c9f31
+  used_in: []
+  claims:
+  - amcheck verifies the logical and structural integrity of btree indexes and heap-relation consistency.
 - id: src-pg-auth-password
   title: 'PostgreSQL documentation: Password Authentication'
   publisher: PostgreSQL Global Development Group
@@ -91,6 +193,40 @@ sources:
   claims:
   - PostgreSQL supports SCRAM-SHA-256 password authentication, a challenge-response scheme that resists
     password sniffing and stores hashed passwords.
+- id: src-pg-basebackup
+  title: 'PostgreSQL documentation: pg_basebackup'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/app-pgbasebackup.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-basebackup.md
+  raw: docs/research/sources/raw/src-pg-basebackup.html
+  markdown: docs/research/sources/md/src-pg-basebackup.md
+  sha256: 4d6b0fd5fe91393646d05352fda87ff845317d5178b5afef591d0c68aec8302e
+  used_in: []
+  claims:
+  - pg_basebackup takes full and incremental base backups, in plain or tar format, with a manifest.
+- id: src-pg-checksums
+  title: 'PostgreSQL documentation: pg_checksums'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/app-pgchecksums.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-checksums.md
+  raw: docs/research/sources/raw/src-pg-checksums.html
+  markdown: docs/research/sources/md/src-pg-checksums.md
+  sha256: 81b92b536e49254e2e2bde4fe02d1888cbe6d4402ad30486b996c3902ab10a01
+  used_in: []
+  claims:
+  - pg_checksums enables, disables and verifies data page checksums in an offline cluster.
 - id: src-pg-collation
   title: 'PostgreSQL documentation: Collation'
   publisher: PostgreSQL Global Development Group
@@ -109,6 +245,182 @@ sources:
   claims:
   - PostgreSQL collations may be deterministic or nondeterministic, affecting equality and sort order
     of text.
+- id: src-pg-config-setting
+  title: 'PostgreSQL documentation: Setting Parameters'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/config-setting.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-config-setting.md
+  raw: docs/research/sources/raw/src-pg-config-setting.html
+  markdown: docs/research/sources/md/src-pg-config-setting.md
+  sha256: 2b0286c9655d9a1cd48ef2972c51cd4626292365d00a01c6af55e28c852faac0
+  used_in: []
+  claims:
+  - ALTER SYSTEM writes parameter changes to postgresql.auto.conf, and SIGHUP or pg_reload_conf applies
+    reloadable settings.
+- id: src-pg-copy
+  title: 'PostgreSQL documentation: COPY'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/sql-copy.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-copy.md
+  raw: docs/research/sources/raw/src-pg-copy.html
+  markdown: docs/research/sources/md/src-pg-copy.md
+  sha256: 9544cf414a98babf7ed953468ff469736d91bbd444afe2ae34360e44fcd6a506
+  used_in: []
+  claims:
+  - COPY moves data between PostgreSQL tables and files in text, CSV and binary formats, server-side or
+    client-side.
+- id: src-pg-createextension
+  title: 'PostgreSQL documentation: CREATE EXTENSION'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/sql-createextension.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-createextension.md
+  raw: docs/research/sources/raw/src-pg-createextension.html
+  markdown: docs/research/sources/md/src-pg-createextension.md
+  sha256: 5a5e4778e3be4bfe6e39d2f699e0b1f0be9efd01035de91ebdb3413da22d50b1
+  used_in: []
+  claims:
+  - CREATE EXTENSION loads an extension into a database, with CASCADE resolving dependencies and VERSION/UPDATE
+    choosing the script.
+- id: src-pg-ctl
+  title: 'PostgreSQL documentation: pg_ctl'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/app-pg-ctl.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-ctl.md
+  raw: docs/research/sources/raw/src-pg-ctl.html
+  markdown: docs/research/sources/md/src-pg-ctl.md
+  sha256: 8eb07f567ec6f5849a84883a35a010d9dc1b5d46358146f5e1f0cd9d774560e0
+  used_in: []
+  claims:
+  - pg_ctl starts, stops, restarts and reports the status of a PostgreSQL server, with stop modes and
+    a wait option.
+- id: src-pg-declare
+  title: 'PostgreSQL documentation: DECLARE'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/sql-declare.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-declare.md
+  raw: docs/research/sources/raw/src-pg-declare.html
+  markdown: docs/research/sources/md/src-pg-declare.md
+  sha256: 7bff7a6700512102a35c8430bba93c41006cb43e4ffa31f8e2f83e9b36eca27c
+  used_in: []
+  claims:
+  - DECLARE defines a cursor so a large result can be fetched in bounded chunks.
+- id: src-pg-dump
+  title: 'PostgreSQL documentation: pg_dump'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/app-pgdump.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-dump.md
+  raw: docs/research/sources/raw/src-pg-dump.html
+  markdown: docs/research/sources/md/src-pg-dump.md
+  sha256: e32c6017852df68d043b4336c1fc4bc5b21aa330495fcfcf12c81e78a6c05bd4
+  used_in: []
+  claims:
+  - pg_dump can run jobs in parallel for the directory format and supports selective dumps.
+- id: src-pg-explain
+  title: 'PostgreSQL documentation: Using EXPLAIN'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/using-explain.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-explain.md
+  raw: docs/research/sources/raw/src-pg-explain.html
+  markdown: docs/research/sources/md/src-pg-explain.md
+  sha256: 91fddc2a96d73094e4eac366081c1692567e95a336ca56dc49347e54e27cb644
+  used_in: []
+  claims:
+  - EXPLAIN ANALYZE executes a query and reports actual row counts and timings against estimates.
+- id: src-pg-hba
+  title: 'PostgreSQL documentation: pg_hba.conf'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/auth-pg-hba-conf.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-hba.md
+  raw: docs/research/sources/raw/src-pg-hba.html
+  markdown: docs/research/sources/md/src-pg-hba.md
+  sha256: 8d296254a9e4850592b587a5598bbed42995f91dfbbc1c537af82659ffeff5a0
+  used_in: []
+  claims:
+  - Client authentication is controlled per connection by pg_hba.conf records (type, database, user, address,
+    method).
+- id: src-pg-logging
+  title: 'PostgreSQL documentation: Logging Configuration'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/runtime-config-logging.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-logging.md
+  raw: docs/research/sources/raw/src-pg-logging.html
+  markdown: docs/research/sources/md/src-pg-logging.md
+  sha256: 95e4b9b775cec8d4e2483e7d5adae94229ead36584da9d0eb20b026150e02499
+  used_in: []
+  claims:
+  - log_min_duration_statement logs statements slower than a threshold, the basis of slow-query analysis.
+- id: src-pg-logical-decoding
+  title: 'PostgreSQL documentation: Logical Decoding'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/logicaldecoding.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-logical-decoding.md
+  raw: docs/research/sources/raw/src-pg-logical-decoding.html
+  markdown: docs/research/sources/md/src-pg-logical-decoding.md
+  sha256: 0a28781b9216e4291b38ec8fe346224ba33dc8ee53d6fc75accc0e39794528a0
+  used_in: []
+  claims:
+  - Logical decoding consumes the WAL through replication slots and outputs logical changes, with slots
+    retaining WAL until consumed.
 - id: src-pg-monitoring-stats
   title: 'PostgreSQL documentation: Monitoring Database Activity'
   publisher: PostgreSQL Global Development Group
@@ -127,6 +439,24 @@ sources:
   claims:
   - PostgreSQL exposes live server activity (sessions, waits, I/O) through pg_stat_activity and related
     statistics views.
+- id: src-pg-partitioning
+  title: 'PostgreSQL documentation: Table Partitioning'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/ddl-partitioning.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-partitioning.md
+  raw: docs/research/sources/raw/src-pg-partitioning.html
+  markdown: docs/research/sources/md/src-pg-partitioning.md
+  sha256: f91eafd04131a44ad64ab760c32f681332febc0fb73a0fb50f7c6a4a2f4a9b50
+  used_in: []
+  claims:
+  - Declarative partitioning splits a table by range, list or hash, enabling partition pruning and cheap
+    bulk removal.
 - id: src-pg-pitr
   title: 'PostgreSQL documentation: Continuous Archiving and Point-In-Time Recovery'
   publisher: PostgreSQL Global Development Group
@@ -145,6 +475,60 @@ sources:
   claims:
   - continuous archiving plus WAL replay enables point-in-time recovery
   - physical base backups and logical dumps are different classes
+- id: src-pg-restore
+  title: 'PostgreSQL documentation: pg_restore'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/app-pgrestore.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-restore.md
+  raw: docs/research/sources/raw/src-pg-restore.html
+  markdown: docs/research/sources/md/src-pg-restore.md
+  sha256: a7878d32c905520508306a0f3edf2d5ef9d0e1a41e2ec72ae9e21bb1ebbbdb25
+  used_in: []
+  claims:
+  - pg_restore restores a custom or directory archive, with parallel jobs and selective restore via list
+    filtering.
+- id: src-pg-rls
+  title: 'PostgreSQL documentation: Row Security Policies'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/ddl-rowsecurity.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-rls.md
+  raw: docs/research/sources/raw/src-pg-rls.html
+  markdown: docs/research/sources/md/src-pg-rls.md
+  sha256: 897da1fc71bb2d6e8cae9ec0340bc6ec1f41efc9a0db1f9fa83113e7958e9002
+  used_in: []
+  claims:
+  - Row-level security restricts rows per role with USING and WITH CHECK policies, enforced after policies
+    are enabled.
+- id: src-pg-runtime-config
+  title: 'PostgreSQL documentation: Connection Settings'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/runtime-config-connection.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-runtime-config.md
+  raw: docs/research/sources/raw/src-pg-runtime-config.html
+  markdown: docs/research/sources/md/src-pg-runtime-config.md
+  sha256: 0434d7ddb1c90af6c9992667e8a6b917f5af592ed06c690d9efd7981eecd00bc
+  used_in: []
+  claims:
+  - unix_socket_directories sets where the server creates its Unix-domain sockets, allowing several servers
+    to share a host.
 - id: src-pg-shutdown
   title: 'PostgreSQL documentation: Shutting Down the Server'
   publisher: PostgreSQL Global Development Group
@@ -163,6 +547,94 @@ sources:
   claims:
   - A smart shutdown refuses new connections and waits for existing sessions; fast and immediate modes
     trade that patience for speed.
+- id: src-pg-stat-statements
+  title: 'PostgreSQL documentation: pg_stat_statements'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/pgstatstatements.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-stat-statements.md
+  raw: docs/research/sources/raw/src-pg-stat-statements.html
+  markdown: docs/research/sources/md/src-pg-stat-statements.md
+  sha256: 3d63d8f479a2ad61687efb993d94c8023c655587c82ecb14f7b8771be2139471
+  used_in: []
+  claims:
+  - pg_stat_statements tracks execution statistics per normalized SQL statement, across the whole server.
+- id: src-pg-transaction-iso
+  title: 'PostgreSQL documentation: Transaction Isolation'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/transaction-iso.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-transaction-iso.md
+  raw: docs/research/sources/raw/src-pg-transaction-iso.html
+  markdown: docs/research/sources/md/src-pg-transaction-iso.md
+  sha256: fd699ddaab7fcd0bb6ed1f14d0a4574813b0239362030faec2193bdd0a749a30
+  used_in: []
+  claims:
+  - PostgreSQL implements serializable isolation via SSI, which may abort a transaction with a serialization
+    failure that clients must retry.
+- id: src-pg-trgm
+  title: 'PostgreSQL documentation: pg_trgm'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/pgtrgm.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-trgm.md
+  raw: docs/research/sources/raw/src-pg-trgm.html
+  markdown: docs/research/sources/md/src-pg-trgm.md
+  sha256: 1bb60599406778cddf7a6296edd6a840e67060ade75701cf717cfc9969ac67f4
+  used_in: []
+  claims:
+  - pg_trgm measures text similarity by trigrams and supports GIN/GiST indexes for fast similarity and
+    LIKE search.
+- id: src-pg-upgrade
+  title: 'PostgreSQL documentation: pg_upgrade'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/pgupgrade.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-upgrade.md
+  raw: docs/research/sources/raw/src-pg-upgrade.html
+  markdown: docs/research/sources/md/src-pg-upgrade.md
+  sha256: e6a7be4cc0439d38e0f639f07248caedddbb5bc8b8d3de225d74dd69c9a2ede0
+  used_in: []
+  claims:
+  - pg_upgrade migrates a cluster to a newer major version by running the new binaries against the old
+    data directory, with --old-bindir naming the old server.
+- id: src-pg-vacuum
+  title: 'PostgreSQL documentation: Routine Vacuuming'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/routine-vacuuming.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-vacuum.md
+  raw: docs/research/sources/raw/src-pg-vacuum.html
+  markdown: docs/research/sources/md/src-pg-vacuum.md
+  sha256: 0dee519cd2d509ed477a918e04d7b220c2e9f962f9c9de7555d211ab01e26a34
+  used_in: []
+  claims:
+  - Autovacuum reclaims dead tuples and prevents transaction-ID wraparound; bloat is its visible cost.
 - id: src-pg-wal-config
   title: 'PostgreSQL documentation: WAL Configuration'
   publisher: PostgreSQL Global Development Group
@@ -360,3 +832,21 @@ sources:
   claims:
   - testcontainers-python provides throwaway Docker instances for tests
   - its Postgres container returns a SQLAlchemy-compatible URL
+- id: src-vec-pgvector
+  title: pgvector README
+  publisher: pgvector project
+  url: https://github.com/pgvector/pgvector
+  fetched: '2026-12-18'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-vec-pgvector.md
+  raw: docs/research/sources/raw/src-vec-pgvector.html
+  markdown: docs/research/sources/md/src-vec-pgvector.md
+  sha256: e83fdc5ade4b181bf6b9c78099fdac460eb73f858411c78fb87485c086a15784
+  used_in: []
+  claims:
+  - pgvector supports exact and approximate nearest-neighbour search with IVFFlat and HNSW indexes and
+    several vector types.

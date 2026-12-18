@@ -332,6 +332,777 @@ jobs:
       method: a cluster is identified by PG_VERSION and a valid catalog; presence of the directory alone is not evidence
       source: docs/research/sources/src-pg-ctl.md
     checks: [C-SRV-20]
+  - id: J-SRV-21
+    domain: server
+    kind: new
+    who: developer returning to a server started earlier
+    job: restart a server exactly as it was last started
+    trigger: the process was restarted or the machine rebooted
+    done: the start command, options and data dir are read back from the cluster and replayed, or a refusal explains why they are stale
+    benchmark:
+      product: the current workaround
+      does: remember the flags by hand; postmaster.opts is written but never read
+      source: docs/research/sources/src-pg-ctl.md
+    edge: reads postmaster.opts and validates it against the live cluster before replaying, instead of trusting it blindly
+    sota:
+      method: postmaster.opts records the exact command line of the last start, so replaying it reproduces the configuration
+      source: docs/research/sources/src-pg-ctl.md
+    checks: [C-SRV-21]
+  - id: J-SRV-22
+    domain: server
+    kind: new
+    who: operator of a small single-node service
+    job: cap how many connections the server accepts and get a clear error past the cap
+    trigger: a load generator opens more connections than the machine can serve
+    done: past a configured cap, new connections fail with a named error and the current count, while existing work continues
+    benchmark:
+      product: the current workaround
+      does: the server hits max_connections and everything fails at once, including admin access
+    source: docs/research/sources/src-pg-monitoring-stats.md
+    edge: reserves a slot for the wrapper's own administration connection, which a plain max_connections cannot
+    sota:
+      method: max_connections bounds backends, and pg_stat_activity counts what is live; a reserved superuser slot is PostgreSQL's own superuser_reserved_connections idea
+      source: docs/research/sources/src-pg-monitoring-stats.md
+    checks: [C-SRV-22]
+  - id: J-SRV-23
+    domain: server
+    kind: new
+    who: operator of a long-running single-node service
+    job: keep the server supervised even when my Python process exits
+    trigger: the embedding process dies
+    done: a detached supervisor keeps restarting the postmaster, and a stop command ends it cleanly
+    benchmark:
+      product: the current workaround
+      does: supervise() is a loop inside the caller's process, so it dies with it
+      source: docs/research/sources/src-pg-ctl.md
+    edge: a detached mode with a stop command and a status file, not an in-process loop
+    sota:
+      method: pg_ctl starts the server detached from the caller; a supervisor must be its own process to outlive the parent
+      source: docs/research/sources/src-pg-ctl.md
+    checks: [C-SRV-23]
+
+  # -------------------------------------------------------------------- data
+  - id: J-DAT-01
+    domain: data
+    kind: improve
+    who: developer running SQL
+    job: run SQL and get rows back with the right types
+    trigger: a query is needed
+    done: rows come back as dicts; a type without a JSON cast fails with a named error, never a traceback
+    benchmark:
+      product: pgserver / embedded-postgres
+      does: expose a psql() wrapper returning raw text output
+      source: docs/research/sources/src-pgserver-pypi.md
+    edge: rows() returns structured dicts via json_agg, with a typed fallback for types JSON cannot carry
+    checks: [C-DAT-01]
+  - id: J-DAT-02
+    domain: data
+    kind: improve
+    who: developer moving data
+    job: dump and restore a database without surprises
+    trigger: seeding, exporting or recovering
+    done: a dump restores into a fresh database and the row counts match
+    benchmark:
+      product: pg_dump / pg_restore
+      does: dump and restore with format-specific flags
+      source: docs/research/sources/src-pg-dump.md
+    edge: the wrapper pairs the right format with the right parallelism and verifies the restored row counts
+    checks: [C-DAT-02]
+  - id: J-DAT-03
+    domain: data
+    kind: improve
+    who: operator
+    job: take a backup I can prove restores
+    trigger: before a risky change
+    done: the backup verifies and a restored server answers a consistency query
+    benchmark:
+      product: pg_basebackup + pg_verifybackup
+      does: take and verify a base backup
+      source: docs/research/sources/src-pg-basebackup.md
+    edge: the wrapper runs the restore drill, not only the manifest check
+    checks: [C-DAT-03]
+  - id: J-DAT-04
+    domain: data
+    kind: gap
+    who: operator on Windows
+    job: restore to a point in time on Windows
+    trigger: a bad change happened on a Windows install
+    done: archive_to and restore_to_point work on Windows, or the limitation is stated where the user reads it
+    benchmark:
+      product: PostgreSQL on Windows
+      does: documents Windows archive_command syntax and restore_command
+      source: docs/research/sources/src-pg-pitr.md
+    edge: the wrapper's POSIX-only commands are replaced by cross-platform equivalents
+    checks: [C-DAT-04]
+
+  - id: J-DAT-05
+    domain: data
+    kind: new
+    who: developer querying AGE or another typed extension
+    job: read results whose column types have no JSON cast
+    trigger: a query returns agtype or a custom type
+    done: the value comes back typed (text or binary decoded), or a named UnsupportedTypeError says which type and what to use instead
+    benchmark:
+      product: the current workaround
+      does: rows() fails on agtype, documented; the user falls back to psql text output
+      source: docs/research/sources/src-pg-copy.md
+    edge: a typed fallback path chosen from the cursor description, not a global switch
+    sota:
+      method: read column type OIDs from the cursor description and fetch those columns through COPY (text or binary), which carries every type the server can output
+      source: docs/research/sources/src-pg-copy.md
+    checks: [C-DAT-05]
+  - id: J-DAT-06
+    domain: data
+    kind: new
+    who: developer exporting a large table
+    job: stream a huge result without holding it in memory
+    trigger: the result is larger than RAM
+    done: rows arrive in bounded chunks and memory stays flat
+    benchmark:
+      product: the current workaround
+      does: fetchall() and hope, or hand-written psycopg named cursors
+      source: docs/research/sources/src-pg-declare.md
+    edge: a chunked iterator on the Server API with the cursor closed on error
+    sota:
+      method: a server-side cursor declared with DECLARE and fetched in bounded batches
+      source: docs/research/sources/src-pg-declare.md
+    checks: [C-DAT-06]
+  - id: J-DAT-07
+    domain: data
+    kind: new
+    who: developer taking a dump of a big database
+    job: dump and restore in parallel
+    trigger: a dump takes minutes
+    done: the dump runs with N jobs in directory format and restores with N jobs
+    benchmark:
+      product: the current workaround
+      does: single-threaded dump_sql / load_sql
+      source: docs/research/sources/src-pg-dump.md
+    edge: format and job flags chosen together (parallel dump requires directory format), refusing impossible combinations
+    sota:
+      method: pg_dump -Fd -j N with pg_restore -j N
+      source: docs/research/sources/src-pg-dump.md
+    checks: [C-DAT-07]
+  - id: J-DAT-08
+    domain: data
+    kind: new
+    who: developer restoring into a live database
+    job: restore only the objects I choose
+    trigger: a partial recovery is needed
+    done: a list file selects objects, and the restore creates exactly them
+    benchmark:
+      product: the current workaround
+      does: restore everything into a scratch DB and copy by hand
+      source: docs/research/sources/src-pg-restore.md
+    edge: a generated list file from table names, with the exact-object assertion
+    sota:
+      method: pg_restore -L list-file for selective restore
+      source: docs/research/sources/src-pg-restore.md
+    checks: [C-DAT-08]
+  - id: J-DAT-09
+    domain: data
+    kind: new
+    who: operator after an unclean shutdown
+    job: prove the data files are checksum-clean before trusting them
+    trigger: a crash or a hardware suspicion
+    done: a checksum verification over the stopped cluster reports ok or the bad blocks
+    benchmark:
+      product: the current workaround
+      does: discover corruption at query time
+      source: docs/research/sources/src-pg-checksums.md
+    edge: the check is exposed as a lifecycle step (stop, verify, restart) with the result recorded
+    sota:
+      method: pg_checksums --check on an offline cluster
+      source: docs/research/sources/src-pg-checksums.md
+    checks: [C-DAT-09]
+  - id: J-DAT-10
+    domain: data
+    kind: new
+    who: operator suspecting index corruption
+    job: verify index and heap consistency while the server runs
+    trigger: a query returns wrong rows or a crash happened
+    done: amcheck reports ok or names the failing relation and block
+    benchmark:
+      product: the current workaround
+      does: REINDEX everything and hope
+      source: docs/research/sources/src-pg-amcheck.md
+    edge: a structured verdict per relation, not a boolean, and no rebuild before the verdict
+    sota:
+      method: bt_index_check / bt_index_parent_check plus verify_heapam
+      source: docs/research/sources/src-pg-amcheck.md
+    checks: [C-DAT-10]
+  - id: J-DAT-11
+    domain: data
+    kind: new
+    who: developer using serializable isolation
+    job: retry a serialization failure correctly instead of crashing
+    trigger: the server aborts a transaction with a serialization failure
+    done: the transaction is retried with backoff up to a bound, and the final outcome is reported
+    benchmark:
+      product: the current workaround
+      does: catch Exception broadly, or not at all
+      source: docs/research/sources/src-pg-transaction-iso.md
+    edge: retries only the documented serialization SQLSTATE, never general errors, with a bounded attempt count
+    sota:
+      method: SSI aborts on a serialization failure, and the client must retry the whole transaction; retrying is the documented protocol
+      source: docs/research/sources/src-pg-transaction-iso.md
+    checks: [C-DAT-11]
+  - id: J-DAT-12
+    domain: data
+    kind: new
+    who: developer coordinating two processes
+    job: take a named lock that my database releases for me
+    trigger: two workers must not run a job twice
+    done: a named advisory lock is held for the transaction or session and released on exit
+    benchmark:
+      product: the current workaround
+      does: a lock row in a table, leaked on crash
+      source: docs/research/sources/src-pg-advisory-lock.md
+    edge: context-manager scoping with the key namespace documented, and the lock level (shared/exclusive, session/transaction) chosen explicitly
+    sota:
+      method: pg_advisory_xact_lock for transaction scope, pg_advisory_lock for session scope
+      source: docs/research/sources/src-pg-advisory-lock.md
+    checks: [C-DAT-12]
+  - id: J-DAT-13
+    domain: data
+    kind: new
+    who: developer building multi-user data access
+    job: restrict rows by role without hand-writing every WHERE clause
+    trigger: more than one principal reads a table
+    done: RLS is enabled with policies for select/insert/update/delete and a test per role proves the filter
+    benchmark:
+      product: the current workaround
+      does: WHERE owner = ... in every query, forgotten once and leaked
+      source: docs/research/sources/src-pg-rls.md
+    edge: a helper that enables RLS and creates a policy per verb, with a matrix test showing each role sees exactly its rows
+    sota:
+      method: ALTER TABLE ... ENABLE ROW LEVEL SECURITY with per-command policies using USING and WITH CHECK; the owner bypasses unless FORCE is set
+      source: docs/research/sources/src-pg-rls.md
+    checks: [C-DAT-13]
+  - id: J-DAT-14
+    domain: data
+    kind: new
+    who: operator
+    job: know which tables are bloating and what to do
+    trigger: disk usage grows without data growth
+    done: a report lists dead tuples, last autovacuum, wraparound risk and the recommended action per table
+    benchmark:
+      product: the current workaround
+      does: pg_stat_user_tables by hand, or nothing until a wraparound warning
+      source: docs/research/sources/src-pg-vacuum.md
+    edge: ranks by cost-recovery, names the action (vacuum, analyze, reindex) and explains it
+    sota:
+      method: dead-tuple and last_autovacuum statistics from pg_stat_user_tables, with age(datfrozenxid) as the wraparound bound
+      source: docs/research/sources/src-pg-vacuum.md
+    checks: [C-DAT-14]
+  - id: J-DAT-15
+    domain: data
+    kind: new
+    who: developer after a wheel upgrade
+    job: catch a query plan regression before it hurts
+    trigger: a new version or a new index
+    done: plans for a saved query set are captured before and after, and a changed plan is reported with both plans
+    benchmark:
+      product: the current workaround
+      does: notice latency later
+      source: docs/research/sources/src-pg-explain.md
+    edge: a stored plan fingerprint per query, diffed across versions, with the row-estimate error named
+    sota:
+      method: EXPLAIN (ANALYZE, BUFFERS) with estimated versus actual rows; the plan structure, not just time, is the regression signal
+      source: docs/research/sources/src-pg-explain.md
+    checks: [C-DAT-15]
+  - id: J-DAT-16
+    domain: data
+    kind: new
+    who: developer tuning a slow app
+    job: turn the slow-query log into a ranked list of what to fix
+    trigger: log_min_duration_statement has collected entries
+    done: a report ranks statements by total time, groups them by normalized form, and names the worst
+    benchmark:
+      product: the current workaround
+      does: grep the log and guess
+      source: docs/research/sources/src-pg-logging.md
+    edge: parses the actual log format the server emits, normalizes parameters, and separates count from duration
+    sota:
+      method: log_min_duration_statement emits duration and statement; aggregating by normalized statement gives total time
+      source: docs/research/sources/src-pg-logging.md
+    checks: [C-DAT-16]
+  - id: J-DAT-17
+    domain: data
+    kind: new
+    who: operator with logical consumers
+    job: manage replication slots so WAL does not grow without bound
+    trigger: a logical consumer exists
+    done: a report lists slots with retained WAL, lag and active state, and can drop an abandoned slot after confirming it
+    benchmark:
+      product: the current workaround
+      does: the disk fills because a slot retains WAL
+      source: docs/research/sources/src-pg-logical-decoding.md
+    edge: names the slot responsible for retained WAL before the disk fills, with the safe-drop confirmation
+    sota:
+      method: pg_replication_slots with active, confirmed_flush_lsn and restart_lsn give the retained WAL per slot
+      source: docs/research/sources/src-pg-logical-decoding.md
+    checks: [C-DAT-17]
+  - id: J-DAT-18
+    domain: data
+    kind: new
+    who: operator with growing time-series data
+    job: keep the database small by dropping old data cheaply
+    trigger: data older than a retention window exists
+    done: old partitions are dropped in one statement and the space is really freed
+    benchmark:
+      product: the current workaround
+      does: DELETE ... where ts < ... and VACUUM, which leaves bloat
+      source: docs/research/sources/src-pg-partitioning.md
+    edge: a retention helper that requires a partitioned table and refuses a plain DELETE path, with space measured after
+    sota:
+      method: declarative partitioning with DROP TABLE of the expired partition, which frees space immediately instead of leaving dead tuples
+      source: docs/research/sources/src-pg-partitioning.md
+    checks: [C-DAT-18]
+  - id: J-DAT-19
+    domain: data
+    kind: new
+    who: developer migrating between environments
+    job: know a migration moved all the data and exactly the data
+    trigger: a dump loaded into a new database
+    done: per-table row counts and checksums match the source, and a mismatch names the table
+    benchmark:
+      product: the current workaround
+      does: SELECT count(*) by hand for a few tables
+      source: docs/research/sources/src-pg-dump.md
+    edge: a full comparison (count plus per-table checksum) that names every differing table, not a spot check
+    sota:
+      method: compare row counts and a deterministic table checksum (md5/aggregate over ordered rows) between source and target after a dump/restore
+      source: docs/research/sources/src-pg-dump.md
+    checks: [C-DAT-19]
+  - id: J-DAT-20
+    domain: data
+    kind: new
+    who: developer importing a CSV
+    job: load a CSV with the right column types without hand-writing a schema
+    trigger: a CSV must become a table
+    done: a CREATE TABLE with inferred types and a COPY that loads it, with a preview before the load
+    benchmark:
+      product: the current workaround
+      does: write CREATE TABLE by hand, guess types, fix errors after the load
+      source: docs/research/sources/src-pg-copy.md
+    edge: inference limited to a closed type set with a preview and a refusal to coerce ambiguous columns silently
+    sota:
+      method: COPY ... CSV with a header, preceded by a sampled type inference over the file
+      source: docs/research/sources/src-pg-copy.md
+    checks: [C-DAT-20]
+  - id: J-DAT-21
+    domain: data
+    kind: new
+    who: operator with a backup history
+    job: keep only the useful backups without breaking the chains that still restore
+    trigger: the archive grows
+    done: old backups beyond a policy are removed only when no retained incremental depends on them
+    benchmark:
+      product: the current workaround
+      does: delete by date and discover the broken chain later
+      source: docs/research/sources/src-pg-basebackup.md
+    edge: dependency-aware retention over the chain, refusing to delete an anchor that a kept incremental needs
+    sota:
+      method: a base backup plus WAL is the restore unit, and an incremental depends on its earlier backups, so retention is a graph operation
+      source: docs/research/sources/src-pg-basebackup.md
+    checks: [C-DAT-21]
+  - id: J-DAT-22
+    domain: data
+    kind: new
+    who: developer needing a disposable copy of a database
+    job: clone a database quickly for an experiment or a test
+    trigger: two states must coexist
+    done: an independent copy exists and changes to it do not touch the original
+    benchmark:
+      product: the current workaround
+      does: dump and restore, minutes for a big database
+      source: docs/research/sources/src-pg-restore.md
+    edge: the copy path is chosen by size (template clone when idle, dump/restore otherwise) and the isolation is tested
+    sota:
+      method: CREATE DATABASE ... TEMPLATE clones at file-copy speed, while pg_restore from a custom archive works from a live source
+      source: docs/research/sources/src-pg-restore.md
+    checks: [C-DAT-22]
+  - id: J-DAT-23
+    domain: data
+    kind: new
+    who: developer exporting for analysis
+    job: export a query to CSV so a spreadsheet or pandas reads it unchanged
+    trigger: analysis moves to another tool
+    done: a CSV file with a header, correct quoting, and NULLs distinguishable from empty strings
+    benchmark:
+      product: the current workaround
+      does: psql \copy by hand
+      source: docs/research/sources/src-pg-copy.md
+    edge: NULL versus empty-string kept distinct in the output, which a naive CSV export loses
+    sota:
+      method: COPY ... TO with CSV format and an explicit NULL marker
+      source: docs/research/sources/src-pg-copy.md
+    checks: [C-DAT-23]
+  - id: J-DAT-24
+    domain: data
+    kind: new
+    who: developer using a savepoint-heavy workflow
+    job: nest transactions safely
+    trigger: part of a transaction may fail without aborting all of it
+    done: a savepoint rolls back the inner part and the outer transaction commits
+    benchmark:
+      product: the current workaround
+      does: a failed inner statement aborts the whole transaction, and the developer re-runs everything
+      source: docs/research/sources/src-pg-transaction-iso.md
+    edge: a context manager that emits SAVEPOINT / ROLLBACK TO / RELEASE and keeps the outer transaction alive
+    sota:
+      method: SAVEPOINT, ROLLBACK TO SAVEPOINT and RELEASE inside a transaction
+      source: docs/research/sources/src-pg-transaction-iso.md
+    checks: [C-DAT-24]
+
+  # -------------------------------------------------------------- extensions
+  - id: J-EXT-01
+    domain: extensions
+    kind: improve
+    who: developer
+    job: know which extensions this build carries and turn one on
+    trigger: the app needs an extension
+    done: the extension is listed, created, and reported installed with its version
+    benchmark:
+      product: pgserver / embedded-postgres
+      does: ship pgvector (and contrib for embedded-postgres) with no catalogue API
+      source: docs/research/sources/src-pgserver-pypi.md
+    edge: a full inventory of 57 extensions with versions and a create/verify pair, not one bundled extension
+    checks: [C-EXT-01]
+  - id: J-EXT-02
+    domain: extensions
+    kind: improve
+    who: developer building retrieval
+    job: store embeddings and search them well
+    trigger: a document set must be searchable
+    done: nearest neighbours come back in order and an ANN index is used
+    benchmark:
+      product: pgvector alone
+      does: the extension, with SQL the user writes
+      source: docs/research/sources/src-vec-pgvector.md
+    edge: helpers that choose the index type, monitor the build and tune hybrid weights
+    checks: [C-EXT-02]
+  - id: J-EXT-03
+    domain: extensions
+    kind: new
+    who: developer enabling an extension with prerequisites
+    job: enable an extension whose dependencies are missing, and understand the failure
+    trigger: CREATE EXTENSION fails on a dependency
+    done: the missing prerequisites are named and CASCADE resolves them, with the resulting set reported
+    benchmark:
+      product: the current workaround
+      does: read the error, guess the dependency, retry
+      source: docs/research/sources/src-pg-createextension.md
+    edge: a pre-flight dependency report before the attempt, and the final set listed after
+    sota:
+      method: CREATE EXTENSION ... CASCADE resolves dependencies from the control file's requires field
+      source: docs/research/sources/src-pg-createextension.md
+    checks: [C-EXT-03]
+  - id: J-EXT-04
+    domain: extensions
+    kind: new
+    who: operator after a wheel upgrade
+    job: upgrade every enabled extension to the new scripts and know which cannot
+    trigger: the wheel changed
+    done: each enabled extension is at its target version or named as un-upgradable with the reason
+    benchmark:
+      product: the current workaround
+      does: ALTER EXTENSION ... UPDATE one by one, or never
+      source: docs/research/sources/src-pg-createextension.md
+    edge: a matrix of enabled vs available versions across every database, not just the default one
+    sota:
+      method: ALTER EXTENSION name UPDATE TO version, with the available target versions read from pg_available_extension_versions
+      source: docs/research/sources/src-pg-createextension.md
+    checks: [C-EXT-04]
+  - id: J-EXT-05
+    domain: extensions
+    kind: new
+    who: operator
+    job: know which extension costs me disk
+    trigger: the install is large
+    done: a report lists the bytes per extension (library and share files)
+    benchmark:
+      product: the current workaround
+      does: du on the whole pginstall
+      source: docs/research/sources/src-pg-createextension.md
+    edge: attribution per extension from its control file's files, not a directory guess
+    sota:
+      method: an extension's control file and SQL scripts name its objects; mapping installed files to extensions gives the footprint
+      source: docs/research/sources/src-pg-createextension.md
+    checks: [C-EXT-05]
+  - id: J-EXT-06
+    domain: extensions
+    kind: new
+    who: developer with a vector table
+    job: choose the right vector index for my data size and query pattern
+    trigger: the table grows past exact-search speed
+    done: a recommendation (HNSW vs IVFFlat, parameters) with the reasoning and a measured recall/latency comparison
+    benchmark:
+      product: the current workaround
+      does: copy a tutorial's HNSW setting
+      source: docs/research/sources/src-vec-pgvector.md
+    edge: measures recall against exact search on the user's own data before recommending
+    sota:
+      method: HNSW for incremental, query-heavy use; IVFFlat for bulk-built, memory-cheap sets, tuned by recall at fixed k measured against exact search
+      source: docs/research/sources/src-vec-pgvector.md
+    checks: [C-EXT-06]
+  - id: J-EXT-07
+    domain: extensions
+    kind: new
+    who: developer waiting on an index build
+    job: see an ANN index build progress and know whether it is stuck
+    trigger: CREATE INDEX ... USING hnsw runs long
+    done: progress (phase, rows done) is reported or a reason it cannot be is given
+    benchmark:
+      product: the current workaround
+      does: wait, then notice it is still running
+      source: docs/research/sources/src-vec-pgvector.md
+    edge: separates "building" from "waiting on a lock" from "idle" using server state
+    sota:
+      method: pg_stat_progress_create_index exposes the build phase and tuples done; pg_stat_activity shows lock waits
+      source: docs/research/sources/src-vec-pgvector.md
+    checks: [C-EXT-07]
+  - id: J-EXT-08
+    domain: extensions
+    kind: new
+    who: developer who changed the embedding model
+    job: migrate a vector column to a new dimension without losing the table
+    trigger: the new model outputs a different size
+    done: the column is altered with a plan that states the downtime, or a new column is filled beside the old one
+    benchmark:
+      product: the current workaround
+      does: ALTER COLUMN TYPE and wait, or rebuild the table
+      source: docs/research/sources/src-vec-pgvector.md
+    edge: a staged plan (new column, backfill, index, swap) with the index rebuild cost measured
+    sota:
+      method: additive migration (add a vector(n) column, backfill, build the index concurrently, then swap names)
+      source: docs/research/sources/src-vec-pgvector.md
+    checks: [C-EXT-08]
+  - id: J-EXT-09
+    domain: extensions
+    kind: new
+    who: developer with too many embeddings
+    job: cut vector storage without destroying search quality
+    trigger: the vector table dominates disk
+    done: a quantization choice (halfvec, bit) is offered with its measured recall loss
+    benchmark:
+      product: the current workaround
+      does: store float4 and run out of disk
+      source: docs/research/sources/src-vec-pgvector.md
+    edge: the recall loss is measured on the user's data before the storage win is taken
+    sota:
+      method: halfvec and bit vector types trade precision for size, with recall measured against the float4 baseline
+      source: docs/research/sources/src-vec-pgvector.md
+    checks: [C-EXT-09]
+  - id: J-EXT-10
+    domain: extensions
+    kind: new
+    who: developer tuning hybrid search
+    job: know whether my keyword or my vector side is winning, and tune the blend
+    trigger: hybrid results feel wrong
+    done: a report shows each side's rank contribution and a blended ranking with a stated fusion rule
+    benchmark:
+      product: the current workaround
+      does: fixed 50/50 weights, never revisited
+      source: docs/research/sources/src-vec-pgvector.md
+    edge: the fusion rule is explicit (RRF vs weighted) and the weights are derived from measured contribution
+    sota:
+      method: reciprocal-rank fusion of the two ranked lists, with weights evaluated on a labelled query set
+      source: docs/research/sources/src-vec-pgvector.md
+    checks: [C-EXT-10]
+  - id: J-EXT-11
+    domain: extensions
+    kind: new
+    who: developer storing locations
+    job: know which spatial index to build and whether it is being used
+    trigger: geometry queries get slow
+    done: a GiST index exists and EXPLAIN shows it used for the query
+    benchmark:
+      product: the current workaround
+      does: add an index and never check
+      source: docs/research/sources/src-geo-postgis.md
+    edge: checks index usage in the actual plan, not only its existence
+    sota:
+      method: a GiST index over geometry with the operator class matching the operator used (&&, ST_DWithin)
+      source: docs/research/sources/src-geo-postgis.md
+    checks: [C-EXT-11]
+  - id: J-EXT-12
+    domain: extensions
+    kind: new
+    who: developer importing shapes
+    job: find invalid geometries before they break spatial queries
+    trigger: data arrives from a file
+    done: invalid rows are listed with the validity reason and can be repaired explicitly
+    benchmark:
+      product: the current workaround
+      does: the query errors on the first bad geometry
+      source: docs/research/sources/src-geo-postgis.md
+    edge: a full-table audit with per-row reasons and an explicit repair list, not an auto-fix
+    sota:
+      method: ST_IsValid with ST_IsValidReason, and ST_MakeValid for the repair
+      source: docs/research/sources/src-geo-postgis.md
+    checks: [C-EXT-12]
+  - id: J-EXT-13
+    domain: extensions
+    kind: new
+    who: developer measuring distances
+    job: get distances in the units I mean, not degrees
+    trigger: a distance query returns a strange small number
+    done: the query uses geography or a projected CRS and the units are stated
+    benchmark:
+      product: the current workaround
+      does: ST_Distance on SRID 4326 and mistakes degrees for metres
+      source: docs/research/sources/src-geo-postgis.md
+    edge: a check that flags degree-based distance on a geographic CRS and suggests the right operator
+    sota:
+      method: geography type or ST_Transform to a projected CRS for metric distances over geometry
+      source: docs/research/sources/src-geo-postgis.md
+    checks: [C-EXT-13]
+  - id: J-EXT-14
+    domain: extensions
+    kind: new
+    who: developer querying a graph
+    job: discover the labels and properties my graph actually has
+    trigger: an AGE graph exists
+    done: labels, edge labels and property keys are listed with counts
+    benchmark:
+      product: the current workaround
+      does: read ag_catalog tables by hand
+      source: docs/research/sources/src-age-docs.md
+    edge: a discovery call over the graph's own catalogue rather than a written-down schema
+    sota:
+      method: AGE stores each label as a table in the graph schema; ag_catalog lists them, so discovery is a catalogue query
+      source: docs/research/sources/src-age-docs.md
+    checks: [C-EXT-14]
+  - id: J-EXT-15
+    domain: extensions
+    kind: new
+    who: developer building cypher strings
+    job: pass user values into cypher without injection
+    trigger: a user supplies a value
+    done: the value is a bound parameter, and a test with a quote and a comment proves it is data
+    benchmark:
+      product: the current workaround
+      does: f-string interpolation into cypher
+      source: docs/research/sources/src-age-docs.md
+    edge: a parameterized cypher helper with an injection regression test, which the AGE examples do not show
+    sota:
+      method: cypher supports parameters ($name) bound by the prepared statement, so user values never become code
+      source: docs/research/sources/src-age-docs.md
+    checks: [C-EXT-15]
+  - id: J-EXT-16
+    domain: extensions
+    kind: new
+    who: operator with scheduled jobs
+    job: see whether my cron jobs ran, failed or overlapped
+    trigger: a job is late or wrong
+    done: a report lists each job with its last runs, outcomes and duration, and flags overlaps
+    benchmark:
+      product: the current workaround
+      does: SELECT from cron.job_run_details by hand, noticing overlaps only when data doubles
+      source: docs/research/sources/src-cron-pgcron.md
+    edge: overlap detection by comparing run intervals per job, which the history view alone does not name
+    sota:
+      method: cron.job and cron.job_run_details hold the schedule and per-run status and times; overlapping intervals are detectable from them
+      source: docs/research/sources/src-cron-pgcron.md
+    checks: [C-EXT-16]
+  - id: J-EXT-17
+    domain: extensions
+    kind: new
+    who: operator scheduling a long job
+    job: stop a cron job from running twice at once
+    trigger: a job outlives its interval
+    done: the second run skips with a recorded reason, or the job uses a lock the first holds
+    benchmark:
+      product: the current workaround
+      does: two copies run and corrupt the result
+      source: docs/research/sources/src-cron-pgcron.md
+    edge: a lock helper around the scheduled SQL, with the skip recorded where the operator sees it
+    sota:
+      method: pg_try_advisory_lock at the start of the job body makes a second invocation skip
+      source: docs/research/sources/src-cron-pgcron.md
+    checks: [C-EXT-17]
+  - id: J-EXT-18
+    domain: extensions
+    kind: new
+    who: developer writing a search box
+    job: find rows despite typos
+    trigger: a user mistypes a name
+    done: fuzzy matches are returned ranked by similarity, with a threshold named
+    benchmark:
+      product: the current workaround
+      does: LIKE '%...%' which misses typos and cannot use an index
+      source: docs/research/sources/src-pg-trgm.md
+    edge: a ranked similarity with a GIN index able to serve the operator, not a full scan
+    sota:
+      method: pg_trgm similarity with a GIN trigram index, threshold chosen from the score distribution
+      source: docs/research/sources/src-pg-trgm.md
+    checks: [C-EXT-18]
+  - id: J-EXT-19
+    domain: extensions
+    kind: new
+    who: developer tuning queries
+    job: compare statement statistics before and after a change
+    trigger: an optimisation is attempted
+    done: a snapshot of pg_stat_statements is taken, the change applied, another snapshot taken, and the top movers reported
+    benchmark:
+      product: the current workaround
+      does: read the view by hand and forget the old numbers
+      source: docs/research/sources/src-pg-stat-statements.md
+    edge: a normalized diff (calls, total time, rows) that survives server restarts and parameter changes
+    sota:
+      method: pg_stat_statements accumulates per normalized statement; two snapshots differ to show the change's effect
+      source: docs/research/sources/src-pg-stat-statements.md
+    checks: [C-EXT-19]
+  - id: J-EXT-20
+    domain: extensions
+    kind: new
+    who: developer bucketing points on a map
+    job: group points into hexagonal cells for aggregation and indexing
+    trigger: a map has too many points
+    done: points are assigned an h3 cell at a chosen resolution and aggregated per cell
+    benchmark:
+      product: the current workaround
+      does: round lat/long to two decimals, which distorts cell shape and size
+      source: docs/research/sources/src-h3-pg.md
+    edge: a resolution advisor from the expected points-per-cell, and an index on the h3 column
+    sota:
+      method: h3-pg's h3_latlng_to_cell for assignment with a GiST/B-tree index on the cell type
+      source: docs/research/sources/src-h3-pg.md
+    checks: [C-EXT-20]
+  - id: J-EXT-21
+    domain: extensions
+    kind: new
+    who: operator after a wheel upgrade
+    job: know every enabled extension still loads and still answers
+    trigger: a new wheel is installed
+    done: each enabled extension is loaded and a representative function called, with failures named per extension
+    benchmark:
+      product: the current workaround
+      does: find out when a query fails in production
+      source: docs/research/sources/src-pg-createextension.md
+    edge: a per-extension smoke call, not only the catalogue version string
+    sota:
+      method: pg_available_extensions vs pg_extension gives the inventory; a smoke call per extension proves its library loads
+      source: docs/research/sources/src-pg-createextension.md
+    checks: [C-EXT-21]
+  - id: J-EXT-22
+    domain: extensions
+    kind: new
+    who: developer reproducing an environment
+    job: recreate exactly this extension set, with versions, somewhere else
+    trigger: a colleague or CI must match my database
+    done: a manifest of enabled extensions and versions is exported, and applying it elsewhere reproduces the set or names the impossible ones
+    benchmark:
+      product: the current workaround
+      does: a README list of extension names, versions drifting silently
+      source: docs/research/sources/src-pg-createextension.md
+    edge: versions are pinned per database and the apply step reports mismatches instead of failing midway
+    sota:
+      method: pg_extension records name and extversion per database; CREATE EXTENSION ... VERSION replays it
+      source: docs/research/sources/src-pg-createextension.md
+    checks: [C-EXT-22]
 
 architecture:
   layers: [facade (__init__), runtime (postgres_server), shared kernel (_commands, errors, utils), feature modules (extensions, vector, graph, text, web, doctor, build), interfaces (__main__, pytest_plugin)]

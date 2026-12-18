@@ -7,15 +7,42 @@ is worse.
 
 | Source id | sha256 | bytes | tier | kind | credibility | raw | extract | informed |
 |---|
+| src-age-docs | b41f77d23624a714 | 412776 | T2 | oss | 0.6 | raw/src-age-docs.html | src-age-docs.md | competitive-landscape |
 | src-chaos-principles | 06bb2df5d5da7442 | 8281 | T2 | oss | 0.6 | raw/src-chaos-principles.html | src-chaos-principles.md | competitive-landscape |
+| src-cron-pgcron | fb58c63d9b5c01ec | 450836 | T2 | repo | 0.3 | raw/src-cron-pgcron.html | src-cron-pgcron.md | competitive-landscape |
 | src-embedded-postgres-github | cd990aac009bcc5d | 246961 | T2 | repo | 0.3 | raw/src-embedded-postgres-github.html | src-embedded-postgres-github.md | competitive-landscape |
 | src-embedded-postgres-pypi | 0c79621de0fb70a9 | 30781 | T2 | oss | 0.6 | raw/src-embedded-postgres-pypi.json | src-embedded-postgres-pypi.md | competitive-landscape |
+| src-geo-postgis | 24944c4918268039 | 335737 | T2 | oss | 0.6 | raw/src-geo-postgis.html | src-geo-postgis.md | competitive-landscape |
+| src-h3-pg | 472e21bdd31dbe48 | 263249 | T2 | repo | 0.3 | raw/src-h3-pg.html | src-h3-pg.md | competitive-landscape |
 | src-mcp-spec | 8a4def88fe734485 | 163831 | T2 | regulator | 0.9 | raw/src-mcp-spec.html | src-mcp-spec.md | competitive-landscape |
+| src-pg-advisory-lock | c49b2a8269cd0b24 | 47034 | T1 | regulator | 0.9 | raw/src-pg-advisory-lock.html | src-pg-advisory-lock.md | competitive-landscape |
+| src-pg-amcheck | f7eaa6fa3bdc1fe3 | 38307 | T1 | regulator | 0.9 | raw/src-pg-amcheck.html | src-pg-amcheck.md | competitive-landscape |
 | src-pg-auth-password | d119aaaf1f857df1 | 16988 | T1 | regulator | 0.9 | raw/src-pg-auth-password.html | src-pg-auth-password.md | competitive-landscape |
+| src-pg-basebackup | 4d6b0fd5fe913936 | 57367 | T1 | regulator | 0.9 | raw/src-pg-basebackup.html | src-pg-basebackup.md | competitive-landscape |
+| src-pg-checksums | 81b92b536e49254e | 18831 | T1 | regulator | 0.9 | raw/src-pg-checksums.html | src-pg-checksums.md | competitive-landscape |
 | src-pg-collation | fb7584385b98251f | 66194 | T1 | regulator | 0.9 | raw/src-pg-collation.html | src-pg-collation.md | competitive-landscape |
+| src-pg-config-setting | 2b0286c9655d9a1c | 35552 | T1 | regulator | 0.9 | raw/src-pg-config-setting.html | src-pg-config-setting.md | competitive-landscape |
+| src-pg-copy | 9544cf414a98babf | 68104 | T1 | regulator | 0.9 | raw/src-pg-copy.html | src-pg-copy.md | competitive-landscape |
+| src-pg-createextension | 5a5e4778e3be4bfe | 21370 | T1 | regulator | 0.9 | raw/src-pg-createextension.html | src-pg-createextension.md | competitive-landscape |
+| src-pg-ctl | 8eb07f567ec6f584 | 39799 | T1 | regulator | 0.9 | raw/src-pg-ctl.html | src-pg-ctl.md | competitive-landscape |
+| src-pg-declare | 7bff7a6700512102 | 28123 | T1 | regulator | 0.9 | raw/src-pg-declare.html | src-pg-declare.md | competitive-landscape |
+| src-pg-dump | e32c6017852df68d | 89829 | T1 | regulator | 0.9 | raw/src-pg-dump.html | src-pg-dump.md | competitive-landscape |
+| src-pg-explain | 91fddc2a96d73094 | 72722 | T1 | regulator | 0.9 | raw/src-pg-explain.html | src-pg-explain.md | competitive-landscape |
+| src-pg-hba | 8d296254a9e48505 | 52737 | T1 | regulator | 0.9 | raw/src-pg-hba.html | src-pg-hba.md | competitive-landscape |
+| src-pg-logging | 95e4b9b775cec8d4 | 102541 | T1 | regulator | 0.9 | raw/src-pg-logging.html | src-pg-logging.md | competitive-landscape |
+| src-pg-logical-decoding | 0a28781b9216e429 | 17910 | T1 | regulator | 0.9 | raw/src-pg-logical-decoding.html | src-pg-logical-decoding.md | competitive-landscape |
 | src-pg-monitoring-stats | 41d38c4b0c9e9346 | 319054 | T1 | regulator | 0.9 | raw/src-pg-monitoring-stats.html | src-pg-monitoring-stats.md | competitive-landscape |
+| src-pg-partitioning | f91eafd04131a44a | 71631 | T1 | regulator | 0.9 | raw/src-pg-partitioning.html | src-pg-partitioning.md | competitive-landscape |
 | src-pg-pitr | ba981703004d5823 | 75352 | T1 | regulator | 0.9 | raw/src-pg-pitr.html | src-pg-pitr.md | competitive-landscape |
+| src-pg-restore | a7878d32c9055205 | 60733 | T1 | regulator | 0.9 | raw/src-pg-restore.html | src-pg-restore.md | competitive-landscape |
+| src-pg-rls | 897da1fc71bb2d6e | 31266 | T1 | regulator | 0.9 | raw/src-pg-rls.html | src-pg-rls.md | competitive-landscape |
+| src-pg-runtime-config | 0434d7ddb1c90af6 | 62570 | T1 | regulator | 0.9 | raw/src-pg-runtime-config.html | src-pg-runtime-config.md | competitive-landscape |
 | src-pg-shutdown | 1eb314ce76a99f58 | 17794 | T1 | regulator | 0.9 | raw/src-pg-shutdown.html | src-pg-shutdown.md | competitive-landscape |
+| src-pg-stat-statements | 3d63d8f479a2ad61 | 63444 | T1 | regulator | 0.9 | raw/src-pg-stat-statements.html | src-pg-stat-statements.md | competitive-landscape |
+| src-pg-transaction-iso | fd699ddaab7fcd0b | 48283 | T1 | regulator | 0.9 | raw/src-pg-transaction-iso.html | src-pg-transaction-iso.md | competitive-landscape |
+| src-pg-trgm | 1bb60599406778cd | 42141 | T1 | regulator | 0.9 | raw/src-pg-trgm.html | src-pg-trgm.md | competitive-landscape |
+| src-pg-upgrade | e6a7be4cc0439d38 | 59232 | T1 | regulator | 0.9 | raw/src-pg-upgrade.html | src-pg-upgrade.md | competitive-landscape |
+| src-pg-vacuum | 0dee519cd2d509ed | 78982 | T1 | regulator | 0.9 | raw/src-pg-vacuum.html | src-pg-vacuum.md | competitive-landscape |
 | src-pg-wal-config | ca67a22f10e37f65 | 37567 | T1 | regulator | 0.9 | raw/src-pg-wal-config.html | src-pg-wal-config.md | competitive-landscape |
 | src-pglite-about | 2d30f6ca14cad7bc | 28957 | T2 | vendor_blog | 0.35 | raw/src-pglite-about.html | src-pglite-about.md | competitive-landscape |
 | src-pglite-github | c92cc3e17d981048 | 314251 | T2 | repo | 0.3 | raw/src-pglite-github.html | src-pglite-github.md | competitive-landscape |
@@ -27,3 +54,4 @@ is worse.
 | src-simon-pglite | a31dce5b44dcbbc1 | 14361 | T2 | press | 0.6 | raw/src-simon-pglite.html | src-simon-pglite.md | competitive-landscape |
 | src-testcontainers-docs | e058ad9d7234c1c5 | 24770 | T2 | vendor_blog | 0.35 | raw/src-testcontainers-docs.html | src-testcontainers-docs.md | competitive-landscape |
 | src-testcontainers-pypi | 094add2a1a27096a | 102036 | T2 | oss | 0.6 | raw/src-testcontainers-pypi.json | src-testcontainers-pypi.md | competitive-landscape |
+| src-vec-pgvector | e83fdc5ade4b181b | 675820 | T2 | repo | 0.3 | raw/src-vec-pgvector.html | src-vec-pgvector.md | competitive-landscape |
