@@ -573,6 +573,36 @@ jobs:
       method: pass credentials through the environment or a password file, never argv, and redact known secret shapes from anything logged
       source: docs/research/sources/src-pg-hba.md
     checks: [C-SRV-32]
+  - id: J-SRV-33
+    domain: server
+    kind: improve
+    who: developer on a newer Python
+    job: run on the Python versions my app supports
+    trigger: a new Python (3.13) is the app's interpreter
+    done: the suite passes on the newest supported Python, and requires-python states the range honestly
+    benchmark:
+      product: pgserver
+      does: a user asked whether it runs on Python 3.13 (issue #7), with no answer recorded
+      source: docs/research/sources/src-issues-pgserver.md
+    edge: the CI matrix covers the newest Python, and pyproject's range matches what is tested
+    outcome: minimise time to a ready server
+    action: report
+    checks: [C-SRV-33]
+  - id: J-SRV-34
+    domain: server
+    kind: improve
+    who: developer on macOS 14 Intel
+    job: start the server on my platform, or get a clear unsupported-platform error
+    trigger: initdb fails on start
+    done: either the server starts, or the error names the platform triple and the supported ones
+    benchmark:
+      product: pgserver
+      does: a user reported initdb failing on macOS 14.4 Intel (issue #6)
+      source: docs/research/sources/src-issues-pgserver.md
+    edge: the platform is checked before initdb, so the error is a platform statement, not a raw command dump
+    outcome: know why a start failed and what to do
+    action: report
+    checks: [C-SRV-34]
   # -------------------------------------------------------------------- data
   - id: J-DAT-01
     domain: data
