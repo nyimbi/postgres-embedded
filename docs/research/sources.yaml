@@ -902,6 +902,24 @@ sources:
     bulk removal.
   cited_by:
   - J-DAT-18
+- id: src-pg-pgstattuple
+  title: 'PostgreSQL documentation: pgstattuple'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/pgstattuple.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-pgstattuple.md
+  raw: docs/research/sources/raw/src-pg-pgstattuple.html
+  markdown: docs/research/sources/md/src-pg-pgstattuple.md
+  sha256: 97eecc5d741a2e51711e97b75c77092c68a204448ca79ad2016e9cdc3cc26300
+  used_in: []
+  claims:
+  - pgstattuple reports the fraction of dead tuples and free space in a table, the measurement a bloat
+    report needs.
 - id: src-pg-pitr
   title: 'PostgreSQL documentation: Continuous Archiving and Point-In-Time Recovery'
   publisher: PostgreSQL Global Development Group

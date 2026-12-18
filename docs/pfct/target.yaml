@@ -99,7 +99,6 @@ jobs:
     kind: improve
     outcome: keep running without a babysitter
     action: report
-    provisional: [A3]
     who: operator running the server for a long time
     job: watch the server's health with the monitoring stack I already have
     trigger: a Prometheus-family collector exists
@@ -118,7 +117,6 @@ jobs:
     kind: new
     outcome: know the disk budget before it fills
     action: report
-    provisional: [A3]
     who: operator
     job: know before the disk fills whether WAL growth will exhaust it
     trigger: a long transaction or a busy load runs
@@ -137,7 +135,6 @@ jobs:
     kind: new
     outcome: keep running without a babysitter
     action: recommend
-    provisional: [A3]
     who: operator stopping a production-ish local server
     job: stop the server without cutting off work in flight
     trigger: cleanup or stop is requested while sessions are open
@@ -174,7 +171,6 @@ jobs:
     kind: new
     outcome: minimise the chance of corrupting a data directory
     action: report
-    provisional: [A3]
     who: operator upgrading a wheel
     job: know whether a locale or collation change will silently invalidate my text indexes
     trigger: a new version or a platform libc upgrade is installed
@@ -230,7 +226,6 @@ jobs:
     kind: new
     outcome: prove a backup restores
     action: report
-    provisional: [A3]
     who: operator
     job: know my WAL archive is continuous and readable before I need to restore
     trigger: archiving is enabled
@@ -249,7 +244,6 @@ jobs:
     kind: new
     outcome: prove a backup restores
     action: recommend
-    provisional: [A3]
     who: operator with a large database
     job: take an incremental backup and know the chain restores
     trigger: a full base backup exists
@@ -325,7 +319,6 @@ jobs:
     kind: improve
     outcome: keep running without a babysitter
     action: recommend
-    provisional: [A3]
     who: operator changing settings
     job: change a setting, prove it took effect, and undo it if it did not
     trigger: reconfigure is called
@@ -380,7 +373,6 @@ jobs:
     kind: new
     outcome: keep running without a babysitter
     action: act
-    provisional: [A3]
     who: operator of a small single-node service
     job: cap how many connections the server accepts and get a clear error past the cap
     trigger: a load generator opens more connections than the machine can serve
@@ -399,7 +391,6 @@ jobs:
     kind: new
     outcome: keep running without a babysitter
     action: recommend
-    provisional: [A3]
     who: operator of a long-running single-node service
     job: keep the server supervised even when my Python process exits
     trigger: the embedding process dies
@@ -408,7 +399,7 @@ jobs:
       product: Patroni
       does: is a template for a highly available PostgreSQL setup
       source: docs/research/sources/src-tool-patroni.md
-    edge: a detached mode with a stop command and a status file, not an in-process loop (distinct from J-SRV-07 - 23 supervises detached, 07 drains before a stop)
+    edge: zero-configuration single node (Patroni needs a distributed configuration store), with a stop command and a status file
     sota:
       method: pg_ctl starts and stops the server as a background process.
       source: docs/research/sources/src-pg-ctl.md
@@ -419,7 +410,6 @@ jobs:
     kind: new
     outcome: minimise the chance of corrupting a data directory
     action: report
-    provisional: [A3]
     who: operator after an unclean stop or power loss
     job: know the server recovered safely before I trust it again
     trigger: the process was killed or the machine crashed
@@ -438,7 +428,6 @@ jobs:
     kind: new
     outcome: know the disk budget before it fills
     action: recommend
-    provisional: [A3]
     who: operator of a long-running local server
     job: keep the server log from filling the disk, without losing the window I need for diagnosis
     trigger: the log grows without bound
@@ -603,6 +592,36 @@ jobs:
     outcome: know why a start failed and what to do
     action: report
     checks: [C-SRV-34]
+  - id: J-SRV-35
+    domain: server
+    kind: improve
+    who: developer on Windows
+    job: get a working server on Windows, or a clear statement that it is unsupported
+    trigger: pip install on Windows
+    done: the wheel starts a server and runs a query, or the error names the platform and what is supported
+    benchmark:
+      product: pgserver
+      does: Windows builds were reported broken (issue #11)
+      source: docs/research/sources/src-issues-pgserver.md
+    edge: the platform support is asserted by a smoke test on the wheel, not by a classifier entry
+    outcome: know why a start failed and what to do
+    action: report
+    checks: [C-SRV-35]
+  - id: J-SRV-36
+    domain: server
+    kind: improve
+    who: developer creating a database
+    job: get UTF-8 for a new database by default instead of the platform encoding
+    trigger: a database is created on Windows
+    done: a new database is UTF-8 unless the caller asks otherwise, and the choice is reported
+    benchmark:
+      product: pgserver
+      does: a contributor asked for utf8 as the default encoding (issue #2), because Windows defaults to its own encoding
+      source: docs/research/sources/src-issues-pgserver.md
+    edge: the encoding is explicit in the create call and tested with non-ASCII data
+    outcome: get correct rows and types back
+    action: act
+    checks: [C-SRV-36]
   # -------------------------------------------------------------------- data
   - id: J-DAT-01
     domain: data
@@ -639,7 +658,6 @@ jobs:
     kind: improve
     outcome: prove a backup restores
     action: recommend
-    provisional: [A3]
     who: operator
     job: take a backup I can prove restores
     trigger: before a risky change
@@ -655,7 +673,6 @@ jobs:
     kind: gap
     outcome: recover to a point in time
     action: recommend
-    provisional: [A3]
     who: operator on Windows
     job: restore to a point in time on Windows
     trigger: a bad change happened on a Windows install
@@ -744,7 +761,6 @@ jobs:
     kind: improve
     outcome: minimise the chance of corrupting a data directory
     action: report
-    provisional: [A3]
     who: operator after an unclean shutdown
     job: prove the data files are checksum-clean before trusting them
     trigger: a crash or a hardware suspicion
@@ -763,7 +779,6 @@ jobs:
     kind: improve
     outcome: minimise the chance of corrupting a data directory
     action: report
-    provisional: [A3]
     who: operator suspecting index corruption
     job: verify index and heap consistency while the server runs
     trigger: a query returns wrong rows or a crash happened
@@ -836,15 +851,14 @@ jobs:
     kind: new
     outcome: know the disk budget before it fills
     action: report
-    provisional: [A3]
     who: operator
     job: know which tables are bloating and what to do
     trigger: disk usage grows without data growth
     done: a report lists dead tuples, last autovacuum, wraparound risk and the recommended action per table
     benchmark:
-      product: pg_repack
-      does: removes bloat online once you know where it is
-      source: docs/research/sources/src-tool-pgrepack.md
+      product: pgstattuple
+      does: reports the dead-tuple fraction and free space, which the user must query per table
+      source: docs/research/sources/src-pg-pgstattuple.md
     edge: ranks by cost-recovery, names the action (vacuum, analyze, reindex) and explains it (distinct from J-DAT-29 - 14 ranks bloat, 29 finds the transaction blocking its reclamation)
     sota:
       method: transaction and multixact IDs need aging management, storage cleanup and wraparound protection.
@@ -891,7 +905,6 @@ jobs:
     kind: new
     outcome: know the disk budget before it fills
     action: recommend
-    provisional: [A3]
     who: operator with logical consumers
     job: manage replication slots so WAL does not grow without bound
     trigger: a logical consumer exists
@@ -910,7 +923,6 @@ jobs:
     kind: new
     outcome: know the disk budget before it fills
     action: recommend
-    provisional: [A3]
     who: operator with growing time-series data
     job: keep the database small by dropping old data cheaply
     trigger: data older than a retention window exists
@@ -965,7 +977,6 @@ jobs:
     kind: new
     outcome: prove a backup restores
     action: recommend
-    provisional: [A3]
     who: operator with a backup history
     job: keep only the useful backups without breaking the chains that still restore
     trigger: the archive grows
@@ -1088,7 +1099,6 @@ jobs:
     kind: new
     outcome: turn on what I need and know it works
     action: recommend
-    provisional: [A3]
     who: operator after a wheel upgrade
     job: upgrade every enabled extension to the new scripts and know which cannot
     trigger: the wheel changed
@@ -1107,7 +1117,6 @@ jobs:
     kind: new
     outcome: know the disk budget before it fills
     action: report
-    provisional: [A3]
     who: operator
     job: know which extension costs me disk
     trigger: the install is large
@@ -1306,7 +1315,6 @@ jobs:
     kind: new
     outcome: turn on what I need and know it works
     action: report
-    provisional: [A3]
     who: operator with scheduled jobs
     job: see whether my cron jobs ran, failed or overlapped
     trigger: a job is late or wrong
@@ -1325,7 +1333,6 @@ jobs:
     kind: new
     outcome: turn on what I need and know it works
     action: recommend
-    provisional: [A3]
     who: operator scheduling a long job
     job: stop a cron job from running twice at once
     trigger: a job outlives its interval
@@ -1417,7 +1424,6 @@ jobs:
     kind: new
     outcome: keep extensions working across upgrades
     action: report
-    provisional: [A3]
     who: operator of the wheel
     job: know which extension upgrade paths this wheel's prune mode removed
     trigger: a PRUNE_MODE is chosen at build time
@@ -1774,7 +1780,6 @@ jobs:
     kind: new
     outcome: prove a backup restores
     action: report
-    provisional: [A3]
     who: operator configuring archiving
     job: know my archive_command cannot corrupt the archive before I rely on it
     trigger: archive_to is configured
@@ -1811,7 +1816,6 @@ jobs:
     kind: new
     outcome: recover to a point in time
     action: report
-    provisional: [A3]
     who: operator recovering from a mistake
     job: find the exact recovery target (time or LSN) just before the bad change
     trigger: someone dropped a table an hour ago
@@ -1848,7 +1852,6 @@ jobs:
     kind: new
     outcome: know the disk budget before it fills
     action: report
-    provisional: [A3]
     who: operator whose disk will not shrink
     job: find the transaction that blocks vacuum and space reclamation
     trigger: dead tuples do not go away
@@ -1887,7 +1890,6 @@ jobs:
     kind: new
     outcome: keep performance from regressing
     action: act
-    provisional: [A3]
     who: operator preparing for load
     job: stress the server at a realistic concurrent load and keep the result
     trigger: before a release
@@ -1942,7 +1944,6 @@ jobs:
     kind: improve
     outcome: move between PostgreSQL versions safely
     action: recommend
-    provisional: [A3]
     who: operator
     job: upgrade a major version with my data
     trigger: a new wheel ships a new major
@@ -1958,7 +1959,6 @@ jobs:
     kind: improve
     outcome: minimise the chance of corrupting a data directory
     action: recommend
-    provisional: [A3]
     who: operator
     job: move the data directory to a new path or disk
     trigger: the install or disk changes
@@ -1992,7 +1992,6 @@ jobs:
     kind: new
     outcome: keep running without a babysitter
     action: report
-    provisional: [A3]
     who: operator running many tests
     job: know the plugin does not leak processes, file descriptors or shared memory over a long run
     trigger: hundreds of server start/stop cycles
@@ -2017,9 +2016,9 @@ jobs:
     trigger: an engine is shared or created per test
     done: the pool class is right for the test (NullPool or a rolled-back connection), and a test proves no connection survives
     benchmark:
-      product: pytest-leaks
-      does: detects leaked objects and file descriptors between tests
-      source: docs/research/sources/src-tool-pytest-leaks.md
+      product: SQLAlchemy
+      does: offers pooling choices (QueuePool default, NullPool) whose consequences the user must know
+      source: docs/research/sources/src-sqlalchemy-engine.md
     edge: the choice is asserted by a leak test, not left to the user's memory (distinct from J-TST-04 - 36 isolates connections per test, 04 isolates servers per worker)
     sota:
       method: a non-pooling engine opens and closes per checkout, while a pooled engine keeps connections, so test isolation depends on the pool

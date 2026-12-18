@@ -14,7 +14,7 @@ themselves.
 - A working wheel: PostgreSQL 18.6 with 57 extensions, six platform targets, a Python layer of
   25 first-party files and 5,593 code lines (cloc), 190 tests passing locally (HANDOFF.md).
 - The runtime is one god component: `postgres_server.py`, 2,869 lines, `get_server` alone 157
-  lines, 22 of the repository's 105 commits. Every job passes through it.
+  lines, 22 of the repository's 152 commits. Every job passes through it.
 - The operational surface (backup, PITR, upgrade, supervision, health) is documented and
   code-read, but only partly proven by executed checks; PITR is POSIX-tested only, the upgrade
   test skips without an old bindir, and the xdist contract is an open item.

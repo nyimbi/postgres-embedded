@@ -52,6 +52,7 @@ is worse.
 | src-pg-logical-decoding | 0a28781b9216e429 | 17910 | T1 | regulator | 0.9 | raw/src-pg-logical-decoding.html | src-pg-logical-decoding.md | competitive-landscape |
 | src-pg-monitoring-stats | 41d38c4b0c9e9346 | 319054 | T1 | regulator | 0.9 | raw/src-pg-monitoring-stats.html | src-pg-monitoring-stats.md | competitive-landscape |
 | src-pg-partitioning | f91eafd04131a44a | 71631 | T1 | regulator | 0.9 | raw/src-pg-partitioning.html | src-pg-partitioning.md | competitive-landscape |
+| src-pg-pgstattuple | 97eecc5d741a2e51 | 37377 | T1 | regulator | 0.9 | raw/src-pg-pgstattuple.html | src-pg-pgstattuple.md | competitive-landscape |
 | src-pg-pitr | ba981703004d5823 | 75352 | T1 | regulator | 0.9 | raw/src-pg-pitr.html | src-pg-pitr.md | competitive-landscape |
 | src-pg-replication-slots-view | 31be7f96ab4bc759 | 27679 | T1 | regulator | 0.9 | raw/src-pg-replication-slots-view.html | src-pg-replication-slots-view.md | competitive-landscape |
 | src-pg-restore | a7878d32c9055205 | 60733 | T1 | regulator | 0.9 | raw/src-pg-restore.html | src-pg-restore.md | competitive-landscape |
