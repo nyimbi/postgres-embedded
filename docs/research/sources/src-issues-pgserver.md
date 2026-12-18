@@ -50,6 +50,21 @@
 
 > ### #11 Windows builds are broken
 
+## Passage 9
+- locator: "line containing '### #6 ' selected from the stored markdown"
+
+> ### #6 Failed to start on intel mac running 14.4
+
+## Passage 10
+- locator: "issue header selected from the rendered markdown"
+
+> ### #7 support python 3.13
+
+## Passage 11
+- locator: "issue header selected from the rendered markdown"
+
+> ### #8 Support choosing specific port when running get_server()
+
 ## Claim
 
 pgserver users report start failures on macOS 14 and unprivileged RHEL 9, missing Python 3.13 support, port choice, and a vector extension that does not create; one user thanks the project for circumventing sudo.

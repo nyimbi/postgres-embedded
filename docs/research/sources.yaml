@@ -504,6 +504,24 @@ sources:
   - HNSW builds a hierarchical navigable small-world graph for fast approximate nearest-neighbour search.
   cited_by:
   - J-EXT-06
+- id: src-paper-rrf
+  title: Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods (SIGIR 2009)
+  publisher: Cormack, Clarke, Buettcher
+  url: https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf
+  fetched: '2026-12-18'
+  tier: T1
+  kind: analyst
+  publisher_sells: false
+  credibility: 0.85
+  stale: false
+  archive: docs/research/sources/src-paper-rrf.md
+  raw: docs/research/sources/raw/src-paper-rrf.pdf
+  markdown: docs/research/sources/md/src-paper-rrf.md
+  sha256: 5c1f9f1fe0d80f67d82041bbe151ea17437bc7a7d9a920564cf122d1b09eafb5
+  used_in: []
+  claims:
+  - Reciprocal rank fusion combines ranked lists by summing 1/(k + rank), which outperforms individual
+    rank-learning methods.
 - id: src-pg-advisory-lock
   title: 'PostgreSQL documentation: Explicit Locking'
   publisher: PostgreSQL Global Development Group

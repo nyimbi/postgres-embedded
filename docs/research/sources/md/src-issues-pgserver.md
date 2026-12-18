@@ -70,6 +70,16 @@ initdb: removing contents of data directory "/private/var/folders/bl/7bs4d4z53bl
 
 CC: @orm011
 
+### #7 support python 3.13
+state: open  opened: 2024-12-11T21:53:16Z  by: sarahwooders
+
+Hello! Would it be possible to run pgserver with Python 3.13?
+
+### #8 Support choosing specific port when running get_server()
+state: open  opened: 2025-04-03T10:26:49Z  by: bweisscyberark
+
+
+
 ### #11 Windows builds are broken
 state: closed  opened: 2025-08-24T22:19:57Z  by: adsharma
 

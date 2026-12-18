@@ -33,6 +33,7 @@ is worse.
 | src-paper-annbench | 3c296018b1fb2c62 | 42766 | T1 | analyst | 0.85 | raw/src-paper-annbench.html | src-paper-annbench.md | competitive-landscape |
 | src-paper-crashconsistency | 44dd92938871b09d | 453389 | T1 | analyst | 0.85 | raw/src-paper-crashconsistency.pdf | src-paper-crashconsistency.md | competitive-landscape |
 | src-paper-hnsw | 516f3b519e8617d5 | 43100 | T1 | analyst | 0.85 | raw/src-paper-hnsw.html | src-paper-hnsw.md | competitive-landscape |
+| src-paper-rrf | 5c1f9f1fe0d80f67 | 66196 | T1 | analyst | 0.85 | raw/src-paper-rrf.pdf | src-paper-rrf.md | competitive-landscape |
 | src-pg-advisory-lock | c49b2a8269cd0b24 | 47034 | T1 | regulator | 0.9 | raw/src-pg-advisory-lock.html | src-pg-advisory-lock.md | competitive-landscape |
 | src-pg-alterextension | c9f168ed4487a39b | 24303 | T1 | regulator | 0.9 | raw/src-pg-alterextension.html | src-pg-alterextension.md | competitive-landscape |
 | src-pg-amcheck | f7eaa6fa3bdc1fe3 | 38307 | T1 | regulator | 0.9 | raw/src-pg-amcheck.html | src-pg-amcheck.md | competitive-landscape |

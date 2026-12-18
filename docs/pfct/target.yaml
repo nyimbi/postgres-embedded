@@ -269,8 +269,8 @@ jobs:
     trigger: two servers start, or a process dies leaving a socket dir
     done: each server has its own socket directory; orphaned directories from dead servers are identified and removable
     benchmark:
-      product: pg_ctl
-      does: one socket directory per server is configured by hand, and orphans are deleted by hand
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: unix_socket_directories is set by hand and orphans are deleted by hand
       source: docs/research/sources/src-pg-runtime-config.md
     edge: a path-length-safe per-server directory plus ownership detection, which PostgreSQL itself does not do (distinct from J-SRV-18 - 16 allocates an isolated socket dir, 18 diagnoses a collision)
     sota:
@@ -324,8 +324,8 @@ jobs:
     trigger: reconfigure is called
     done: the pre-change config is snapshotted, the setting is applied, the effective value is read back, and a failure restores the snapshot
     benchmark:
-      product: pg_ctl
-      does: restart applies a hand-edited config, with no read-back or rollback
+      product: psql
+      does: SET and SHOW change and read one setting, and ALTER SYSTEM plus a restart persists it
       source: docs/research/sources/src-pg-config-setting.md
     edge: read-back verification of the effective value and automatic rollback, neither of which ALTER SYSTEM gives
     sota:
@@ -1217,8 +1217,8 @@ jobs:
       source: docs/research/sources/src-pg-trgm.md
     edge: the fusion rule is explicit (RRF vs weighted) and the weights are derived from measured contribution (distinct from J-EXT-19 - 10 tunes hybrid ranking weights, 19 diffs statement statistics)
     sota:
-      method: ranked results from the keyword and the vector search are merged
-      source: docs/research/sources/src-vec-pgvector.md
+      method: reciprocal rank fusion combines ranked lists by summing 1/(k + rank), outperforming individual rank-learning methods
+      source: docs/research/sources/src-paper-rrf.md
     checks: [C-EXT-10]
   - id: J-EXT-11
     domain: extensions
@@ -1341,9 +1341,9 @@ jobs:
       product: pg_cron
       does: pg_try_advisory_lock at the start of the job body makes a second invocation skip
       source: docs/research/sources/src-cron-pgcron.md
-    edge: a lock helper around the scheduled SQL, with the skip recorded where the operator sees it (distinct from J-EXT-16 - 17 locks a job against overlap, 16 reports what ran)
+    edge: a lock helper around the scheduled SQL, with the skip recorded where the operator sees it (distinct from J-EXT-16 - 17 locks a job against overlap, 16 reports what ran; an advisory lock inside the job body is this run's addition)
     sota:
-      method: pg_cron schedules jobs in a queue, so a long job delays the next run instead of overlapping it.
+      method: pg_cron schedules jobs, and a long job delays the next run instead of overlapping it
       source: docs/research/sources/src-cron-pgcron.md
     checks: [C-EXT-17]
   - id: J-EXT-18
