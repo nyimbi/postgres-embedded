@@ -1,0 +1,30 @@
+measures:
+  J-DAT-01: rows returned as dicts (target 100%); tracebacks for unsupported types (target 0)
+  J-DAT-02: restored row counts equal to source (target 100% of tables)
+  J-DAT-03: verification pass rate (target 100%); consistency query answers after restore (target 1)
+  J-DAT-04: 'Windows coverage: executed or an unexecuted entry naming the harness (target: no silent claim)'
+  J-DAT-22: writes to the copy visible in the original (target 0); clone time in seconds
+  J-DAT-30: post-upgrade row counts equal to pre-upgrade (target 100%); or an unexecuted entry naming
+    PG_OLD_BINDIR
+  J-DAT-31: content hash before = after (target 100%); paths it cannot rewrite named (target 0 silent)
+  J-EXT-01: extensions listed (target 57); create+verify success rate (target 100% of enabled)
+  J-EXT-02: recall@10 vs exact search; ANN index used in the plan (target yes)
+  J-EXT-14: 'labels, edge labels and property keys with counts (target: all discovered)'
+  J-EXT-15: injection attempt treated as data (target 100%); executed fragments (target 0)
+  J-EXT-16: jobs with run history; overlaps flagged (target 100% of overlapping intervals)
+  J-EXT-17: delayed run reported (target 1); concurrent runs observed (target 0, pg_cron serializes)
+  J-SRV-01: p95 seconds from call to a connectable URI; postmasters after stop = 0
+  J-SRV-02: postmasters while two processes hold handles = 1; after the last release = 0
+  J-SRV-03: share of injected failure classes whose error names phase, cause and next action (target 100%)
+  J-SRV-05: scrape-parseable metric families exposed (target >= 6)
+  J-SRV-08: unsafe facts reported per unsafe fixture (target 100%)
+  J-SRV-19: effective value after apply = requested; rollback restores the snapshot byte-identically
+  J-SRV-23: restarts after kills; seconds for the stop command to end the supervisor (target <= 5)
+  J-SRV-27: role connections succeeding (target 1); hba lines matched (target 1)
+  J-TST-01: seconds to a first test database; setup failures (target 0)
+  J-TST-03: clean-machine install success (target 1); app starts its server (target 1)
+  J-TST-04: workers running concurrently at -n 4; cross-worker collisions (target 0); orphan servers after
+    (target 0)
+note: Per-job measures for jobs represented through an as-is catalog row (no J- row in the jobs table).
+  The jobs table's Measure column is authoritative for the rest.
+schema_version: 1

@@ -823,6 +823,23 @@ sources:
   - EXPLAIN ANALYZE executes a query and reports actual row counts and timings against estimates.
   cited_by:
   - J-DAT-15
+- id: src-pg-functions-datetime
+  title: 'PostgreSQL documentation: Date/Time Functions and Operators'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/functions-datetime.html
+  fetched: '2026-12-18'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-functions-datetime.md
+  raw: docs/research/sources/raw/src-pg-functions-datetime.html
+  markdown: docs/research/sources/md/src-pg-functions-datetime.md
+  sha256: d47374583ea4ae3080f841a5daaed4d0469c6aaf92f69f9a84e57d623acbf89b
+  used_in: []
+  claims:
+  - now() is the transaction start time and transaction_timestamp() is its explicit synonym.
 - id: src-pg-hba
   title: 'PostgreSQL documentation: pg_hba.conf'
   publisher: PostgreSQL Global Development Group

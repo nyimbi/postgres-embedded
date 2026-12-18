@@ -88,7 +88,7 @@ jobs:
       product: Chaos Toolkit
       does: runs declarative chaos experiments with steady-state probes
       source: docs/research/sources/src-tool-chaostoolkit.md
-    edge: named injection points tied to the lifecycle (not random kills), a steady-state assertion around each, and a recorded recovery verdict (distinct from J-SRV-24 - 04 injects a failure on purpose, 25 reconstructs one after the fact)
+    edge: named injection points tied to the lifecycle (not random kills), a steady-state assertion around each, and a recorded recovery verdict (distinct from J-SRV-24 - 04 injects a failure on purpose, J-SRV-24 reconstructs one after the fact)
     sota:
       method: chaos experiments are defined as steady-state hypotheses, with real-world-style events prioritized by impact or frequency
       source: docs/research/sources/src-chaos-principles.md
@@ -269,7 +269,7 @@ jobs:
       product: PostgreSQL 18.6
       does: unix_socket_directories is set by hand and orphans are deleted by hand
       source: docs/research/sources/src-pg-runtime-config.md
-    edge: a path-length-safe per-server directory plus ownership detection, which PostgreSQL itself does not do (distinct from J-SRV-18 - 16 allocates an isolated socket dir, 18 diagnoses a collision)
+    edge: a path-length-safe per-server directory plus ownership detection (both this run's design on top of the documented setting) (distinct from J-SRV-18 - 16 allocates an isolated socket dir, 18 diagnoses a collision)
     sota:
       method: unix_socket_directories is a server setting, so a wrapper can give each server its own short directory and record ownership
       source: docs/research/sources/src-pg-runtime-config.md
@@ -431,7 +431,7 @@ jobs:
     done: rotation and retention are configured, old segments are pruned, and the last N days are readable
     benchmark:
       product: PostgreSQL 18.6
-      does: write the log (logging_collector, log_rotation_size), with rotation left to the operator
+      does: configure log rotation and naming, with retention left to the operator
       source: docs/research/sources/src-pg-logging.md
     edge: a retention policy enforced by the wrapper, with the readable window stated (distinct from J-DAT-16 - 25 bounds the log's disk use, 16 ranks what the log says)
     sota:
@@ -534,7 +534,7 @@ jobs:
       product: pg_ctl
       does: fails at the first problem it meets, leaving the rest undiscovered
       source: docs/research/sources/src-pg-ctl.md
-    edge: one aggregated preflight instead of a fail-fast sequence, so a fix cycle is one round (distinct from J-SRV-03 - 31 checks the environment before initdb, 03 explains a failure after it)
+    edge: one aggregated preflight instead of a fail-fast sequence, so a fix cycle is one round (the aggregation is this run's design) (distinct from J-SRV-03 - 31 checks the environment before initdb, 03 explains a failure after it)
     outcome: minimise time to a ready server
     action: report
     sota:
@@ -1333,7 +1333,7 @@ jobs:
     who: operator scheduling a long job
     job: stop a cron job from running twice at once
     trigger: a job outlives its interval
-    done: the second run skips with a recorded reason, or the job uses a lock the first holds
+    done: a delayed run is reported with its reason, and an optional advisory lock guards the job body
     benchmark:
       product: pg_cron
       does: pg_try_advisory_lock at the start of the job body makes a second invocation skip
@@ -1834,15 +1834,15 @@ jobs:
     who: developer testing time-dependent data
     job: pin the clock so now() and timestamps are reproducible
     trigger: a test depends on the current time
-    done: the server's and the client's notion of now are frozen for the test, and the same assertions pass tomorrow
+    done: the Python clock is frozen and the timestamp injected into SQL is fixed, so the same assertions pass tomorrow
     benchmark:
       product: freezegun
       does: freeze_time freezes the clock in Python, leaving the SQL session's clock to the user
       source: docs/research/sources/src-freezegun.md
     edge: both clocks (Python and the SQL session's) are pinned consistently (distinct from J-TST-33 - 28 pins time, 33 interleaves two connections)
     sota:
-      method: freeze_time freezes the Python clock; a SQL session's now() is transaction time, so the test must inject a fixed timestamp rather than expect the client clock to change it
-      source: docs/research/sources/src-freezegun.md
+      method: now() is the transaction start time and transaction_timestamp() is its explicit synonym, so SQL time is set by the transaction and the test must inject a fixed value
+      source: docs/research/sources/src-pg-functions-datetime.md
     checks: [C-TST-28]
   - id: J-DAT-29
     domain: data

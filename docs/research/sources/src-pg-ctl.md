@@ -85,16 +85,40 @@
 - locator: "evidence-supporting line selected from the stored markdown"
 - locator: "evidence-supporting line selected from the stored markdown"
 - locator: "line containing 'postmaster.opts' selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "selected from the stored markdown"
+- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "evidence-supporting line selected from the stored markdown"
 
 ## Passage 1
 - locator: "selected from the stored markdown"
 
-> pg_ctl is a utility for initializing a PostgreSQL database cluster, starting, stopping, or restarting the PostgreSQL database server (postgres), or displaying the status of a running server. Although the server can be started manually, pg_ctl encapsulates tasks such as redirecting log output and properly detaching from the terminal and process group. It also provides convenient options for controlled shutdown.
+> [pg_ctl]{.application} is a utility for initializing a [PostgreSQL]{.productname} database cluster, starting, stopping, or restarting the [PostgreSQL]{.productname} database server ([[[postgres]{.application}]{.refentrytitle}](app-postgres.html "postgres"){.xref}), or displaying the status of a running server. Although the server can be started manually, [pg_ctl]{.application} encapsulates tasks such as redirecting log output and properly detaching from the terminal and process group. It also provides convenient options for controlled shutdown.
 
 ## Passage 2
 - locator: "selected from the stored markdown"
 
-> mode checks whether a server is running in the specified data directory. If it is, the server's PID and the command line options that were used to invoke it are displayed. If the server is not running, pg_ctl returns an exit status of 3. If an accessible data directory is not specified, pg_ctl returns an exit status of 4.
+> `status`{.option} mode checks whether a server is running in the specified data directory. If it is, the server\'s PID and the command line options that were used to invoke it are displayed. If the server is not running, [pg_ctl]{.application} returns an exit status of 3. If an accessible data directory is not specified, [pg_ctl]{.application} returns an exit status of 4.
 
 ## Passage 3
 - locator: "selected from the stored markdown"
@@ -104,32 +128,32 @@
 ## Passage 4
 - locator: "selected from the stored markdown"
 
-> option. “Smart” mode disallows new connections, then waits for all existing clients to disconnect. If the server is in hot standby, recovery and streaming replication will be terminated once all clients have disconnected. “Fast” mode (the default) does not wait for clients to disconnect. All active transactions are rolled back and clients are forcibly disconnected, then the server is shut down. “Immediate” mode will abort all server processes immediately, without a clean shutdown. This choice will lead to a crash-recovery cycle during the next server start.
+> `stop`{.option} mode shuts down the server that is running in the specified data directory. Three different shutdown methods can be selected with the `-m`{.option} option. ["[Smart]{.quote}"]{.quote} mode disallows new connections, then waits for all existing clients to disconnect. If the server is in hot standby, recovery and streaming replication will be terminated once all clients have disconnected. ["[Fast]{.quote}"]{.quote} mode (the default) does not wait for clients to disconnect. All active transactions are rolled back and clients are forcibly disconnected, then the server is shut down. ["[Immediate]{.quote}"]{.quote} mode will abort all server processes immediately, without a clean shutdown. This choice will lead to a crash-recovery cycle during the next server start.
 
 ## Passage 5
 - locator: "selected from the stored markdown"
 
-> on Windows). On Unix-like systems, by default, the server's standard output and standard error are sent to pg_ctl's standard output (not standard error). The standard output of pg_ctl should then be redirected to a file or piped to another process such as a log rotating program like rotatelogs; otherwise `postgres`
+> `start`{.option} mode launches a new server. The server is started in the background, and its standard input is attached to `/dev/null`{.filename} (or `nul`{.literal} on Windows). On Unix-like systems, by default, the server\'s standard output and standard error are sent to [pg_ctl]{.application}\'s standard output (not standard error). The standard output of [pg_ctl]{.application} should then be redirected to a file or piped to another process such as a log rotating program like [rotatelogs]{.application}; otherwise `postgres`{.command} will write its output to the controlling terminal (from the background) and will not leave the shell\'s process group. On Windows, by default the server\'s standard output and standard error are sent to the terminal. These default behaviors can be changed by using `-l`{.option} to append the server\'s output to a log file. Use of either `-l`{.option} or output redirection is recommended.
 
 ## Passage 6
 - locator: "selected from the stored markdown"
 
-> . Note that this only controls messages sent from pg_ctl itself; once started, the server will use the event source specified by its event_source parameter. Should the server fail very early in startup, before that parameter has been set, it might also log using the default event source name `PostgreSQL`
+> : Name of the event source for [pg_ctl]{.application} to use for logging to the event log when running as a Windows service. The default is `PostgreSQL`{.literal}. Note that this only controls messages sent from [pg_ctl]{.application} itself; once started, the server will use the event source specified by its [event_source](runtime-config-logging.html#GUC-EVENT-SOURCE){.xref} parameter. Should the server fail very early in startup, before that parameter has been set, it might also log using the default event source name `PostgreSQL`{.literal}.
 
 ## Passage 7
 - locator: "selected from the stored markdown"
 
-> repeatedly checks the server's PID file, sleeping for a short amount of time between checks. Startup is considered complete when the PID file indicates that the server is ready to accept connections. Shutdown is considered complete when the server removes the PID file. `pg_ctl`
+>   When waiting, `pg_ctl`{.command} repeatedly checks the server\'s PID file, sleeping for a short amount of time between checks. Startup is considered complete when the PID file indicates that the server is ready to accept connections. Shutdown is considered complete when the server removes the PID file. `pg_ctl`{.command} returns an exit code based on the success of the startup or shutdown.
 
 ## Passage 8
 - locator: "selected from the stored markdown"
 
-> pg_ctl examines this file in the data directory to determine whether the server is currently running.
+> : [pg_ctl]{.application} examines this file in the data directory to determine whether the server is currently running.
 
 ## Passage 9
 - locator: "selected from the stored markdown"
 
-> might fail unless pg_ctl is executed in the same current directory as it was during server start.
+> `restart`{.option} mode effectively executes a stop followed by a start. This allows changing the `postgres`{.command} command-line options, or changing configuration-file options that cannot be changed without restarting the server. If relative paths were used on the command line during server start, `restart`{.option} might fail unless [pg_ctl]{.application} is executed in the same current directory as it was during server start.
 
 ## Passage 10
 - locator: "selected from the stored markdown"
@@ -139,7 +163,7 @@
 ## Passage 11
 - locator: "selected from the stored markdown"
 
-> will write its output to the controlling terminal (from the background) and will not leave the shell's process group. On Windows, by default the server's standard output and standard error are sent to the terminal. These default behaviors can be changed by using `-l`
+> `start`{.option} mode launches a new server. The server is started in the background, and its standard input is attached to `/dev/null`{.filename} (or `nul`{.literal} on Windows). On Unix-like systems, by default, the server\'s standard output and standard error are sent to [pg_ctl]{.application}\'s standard output (not standard error). The standard output of [pg_ctl]{.application} should then be redirected to a file or piped to another process such as a log rotating program like [rotatelogs]{.application}; otherwise `postgres`{.command} will write its output to the controlling terminal (from the background) and will not leave the shell\'s process group. On Windows, by default the server\'s standard output and standard error are sent to the terminal. These default behaviors can be changed by using `-l`{.option} to append the server\'s output to a log file. Use of either `-l`{.option} or output redirection is recommended.
 
 ## Passage 12
 - locator: "selected from the stored markdown"
@@ -159,17 +183,17 @@
 ## Passage 15
 - locator: "selected from the stored markdown"
 
-> Append the server log output to * filename*. If the file does not exist, it is created. By default, only the cluster owner can access the log file. If group access is enabled in the cluster, users in the same group as the cluster owner can also read it.
+> : Append the server log output to *`filename`*. If the file does not exist, it is created. By default, only the cluster owner can access the log file. If group access is enabled in the cluster, users in the same group as the cluster owner can also read it.
 
 ## Passage 16
 - locator: "selected from the stored markdown"
 
-> mode creates a new PostgreSQL database cluster, that is, a collection of databases that will be managed by a single server instance. This mode invokes the `initdb`
+> The `init`{.option} or `initdb`{.option} mode creates a new [PostgreSQL]{.productname} database cluster, that is, a collection of databases that will be managed by a single server instance. This mode invokes the `initdb`{.command} command. See [[[initdb]{.application}]{.refentrytitle}](app-initdb.html "initdb"){.xref} for details.
 
 ## Passage 17
 - locator: "selected from the stored markdown"
 
-> `pg_ctl: server is running (PID: 13718) /usr/local/pgsql/bin/postgres "-D" "/usr/local/pgsql/data" "-p" "5433" "-B" "128"`
+> [pg_ctl]{.application} is a utility for initializing a [PostgreSQL]{.productname} database cluster, starting, stopping, or restarting the [PostgreSQL]{.productname} database server ([[[postgres]{.application}]{.refentrytitle}](app-postgres.html "postgres"){.xref}), or displaying the status of a running server. Although the server can be started manually, [pg_ctl]{.application} encapsulates tasks such as redirecting log output and properly detaching from the terminal and process group. It also provides convenient options for controlled shutdown.
 
 ## Passage 18
 - locator: "selected from the stored markdown"
@@ -184,12 +208,12 @@
 ## Passage 20
 - locator: "selected from the stored markdown"
 
-> pg_ctl — initialize, start, stop, or control a PostgreSQL server
+> pg_ctl --- initialize, start, stop, or control a [PostgreSQL]{.productname} server
 
 ## Passage 21
 - locator: "selected from the stored markdown"
 
-> If this file exists in the data directory, pg_ctl (in `restart`
+> : If this file exists in the data directory, [pg_ctl]{.application} (in `restart`{.option} mode) will pass the contents of the file as options to [postgres]{.application}, unless overridden by the `-o`{.option} option. The contents of this file are also displayed in `status`{.option} mode.
 
 ## Passage 22
 - locator: "selected from the stored markdown"
@@ -197,14 +221,19 @@
 > `postmaster.opts`
 
 ## Passage 23
-- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > saves and reuses the command line options that were passed to the previously-running instance. To restart the server using the same options as before, use:
 
 ## Passage 24
-- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "selected from the stored markdown"
 
 > , etc.). This allows changing configuration-file options that do not require a full server restart to take effect.
+
+## Passage 25
+- locator: "selected from the stored markdown"
+
+> [`postmaster.pid`{.filename}]{.term}
 
 ## Claim
 

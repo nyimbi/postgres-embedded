@@ -48,6 +48,7 @@ is worse.
 | src-pg-declare | 7bff7a6700512102 | 28123 | T1 | regulator | 0.9 | raw/src-pg-declare.html | src-pg-declare.md | competitive-landscape |
 | src-pg-dump | e32c6017852df68d | 89829 | T1 | regulator | 0.9 | raw/src-pg-dump.html | src-pg-dump.md | competitive-landscape |
 | src-pg-explain | 91fddc2a96d73094 | 72722 | T1 | regulator | 0.9 | raw/src-pg-explain.html | src-pg-explain.md | competitive-landscape |
+| src-pg-functions-datetime | d47374583ea4ae30 | 111244 | T1 | regulator | 0.9 | raw/src-pg-functions-datetime.html | src-pg-functions-datetime.md | competitive-landscape |
 | src-pg-hba | 8d296254a9e48505 | 52737 | T1 | regulator | 0.9 | raw/src-pg-hba.html | src-pg-hba.md | competitive-landscape |
 | src-pg-locks-view | b61e48c7877c09eb | 30579 | T1 | regulator | 0.9 | raw/src-pg-locks-view.html | src-pg-locks-view.md | competitive-landscape |
 | src-pg-logging | 95e4b9b775cec8d4 | 102541 | T1 | regulator | 0.9 | raw/src-pg-logging.html | src-pg-logging.md | competitive-landscape |
