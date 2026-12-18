@@ -412,6 +412,18 @@ app starts `get_server()` in its lifespan. Run the recipe tests with
 `uv run --extra test pytest tests/test_recipes.py -k sqlalchemy` (or `alembic`,
 `django`, `fastapi`).
 
+
+### Extension recipes
+
+Each of the 57 bundled extensions has its own short recipe, a real task with
+assertions on the result: fuzzy search with `pg_trgm`, no-overlap bookings with
+`btree_gist`, nearest-neighbour search with `vector`, routing with `pgrouting`,
+scheduled jobs with `pg_cron`, and so on. They live in
+[`examples/recipes/extensions`](https://github.com/nyimbi/postgres-embedded/tree/main/examples/recipes/extensions),
+one file per extension, and `tests/test_extension_recipes.py` runs every one and
+fails if a bundled extension has none. The Read the Docs site lists them all
+under "Extension recipes".
+
 ## pytest fixtures
 
 Installing the package registers a pytest plugin. There is nothing to import

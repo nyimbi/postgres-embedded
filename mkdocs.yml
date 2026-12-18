@@ -32,6 +32,7 @@ nav:
       - Command line: guides/cli.md
       - Extensions: guides/extensions.md
       - Framework recipes: guides/recipes.md
+      - Extension recipes: guides/extension-recipes.md
       - Vector search, documents and graphs: guides/vector-search.md
       - Vector search with pgvector: vector-search.md
       - Running for a long time: guides/production.md

@@ -27,6 +27,7 @@ All notable changes to this project. The format follows
 - psql line editing and history on Linux and macOS.
 - `restore(single_transaction=, no_owner=)`.
 - Framework recipes for SQLAlchemy, Alembic, Django and FastAPI in `examples/recipes/`.
+- A tested recipe for each of the 57 bundled extensions in `examples/recipes/extensions/`, with a test that fails when an extension has none.
 - Documentation site built with MkDocs and published on Read the Docs.
 
 ### Fixed
