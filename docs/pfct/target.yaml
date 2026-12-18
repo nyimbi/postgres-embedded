@@ -194,9 +194,9 @@ jobs:
     trigger: a text column must match regardless of case
     done: a nondeterministic collation exists in the database and a query using it matches across case
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: a nondeterministic collation (ICU, deterministic = false) gives case/accent-insensitive comparison at the collation layer
-      source: docs/research/sources/src-pg-collation.md
+      product: psycopg 3
+      does: provides cursors and a connection API for PostgreSQL, without the wrapper's helpers
+      source: docs/research/sources/src-tool-psycopg.md
     edge: a managed nondeterministic collation with the equality semantics stated, so a user knows when 'a' = 'A' (distinct from J-SRV-09 - 10 enables case-insensitive matching, 09 detects when collation changes break indexes)
     sota:
       method: a nondeterministic collation (ICU, deterministic = false) gives case/accent-insensitive comparison at the collation layer
@@ -573,9 +573,9 @@ jobs:
     trigger: a query returns agtype or a custom type
     done: the value comes back typed (text or binary decoded), or a named UnsupportedTypeError says which type and what to use instead
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: read column type OIDs from the cursor description and fetch those columns through COPY (text or binary), which carries every type the server can output
-      source: docs/research/sources/src-pg-copy.md
+      product: psycopg 3
+      does: provides cursors and a connection API for PostgreSQL, without the wrapper's helpers
+      source: docs/research/sources/src-tool-psycopg.md
     edge: a typed fallback path chosen from the cursor description, not a global switch (distinct from J-DAT-23 - 05 reads result types, 23 writes an export format)
     sota:
       method: read column type OIDs from the cursor description and fetch those columns through COPY (text or binary), which carries every type the server can output
@@ -591,9 +591,9 @@ jobs:
     trigger: the result is larger than RAM
     done: rows arrive in bounded chunks and memory stays flat
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: a server-side cursor declared with DECLARE and fetched in bounded batches
-      source: docs/research/sources/src-pg-declare.md
+      product: psycopg 3
+      does: provides cursors and a connection API for PostgreSQL, without the wrapper's helpers
+      source: docs/research/sources/src-tool-psycopg.md
     edge: a chunked iterator on the Server API with the cursor closed on error (distinct from J-DAT-05 - 06 streams a large result, 05 types a result)
     sota:
       method: a server-side cursor declared with DECLARE and fetched in bounded batches
@@ -683,9 +683,9 @@ jobs:
     trigger: the server aborts a transaction with a serialization failure
     done: the transaction is retried with backoff up to a bound, and the final outcome is reported
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: SSI aborts on a serialization failure, and the client must retry the whole transaction; retrying is the documented protocol
-      source: docs/research/sources/src-pg-transaction-iso.md
+      product: psycopg 3
+      does: provides cursors and a connection API for PostgreSQL, without the wrapper's helpers
+      source: docs/research/sources/src-tool-psycopg.md
     edge: retries only the documented serialization SQLSTATE, never general errors, with a bounded attempt count (distinct from J-DAT-24 - 11 retries a serialization failure, 24 rolls back part of one transaction)
     sota:
       method: SSI aborts on a serialization failure, and the client must retry the whole transaction; retrying is the documented protocol
@@ -701,9 +701,9 @@ jobs:
     trigger: two workers must not run a job twice
     done: a named advisory lock is held for the transaction or session and released on exit
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: pg_advisory_xact_lock for transaction scope, pg_advisory_lock for session scope
-      source: docs/research/sources/src-pg-advisory-lock.md
+      product: psycopg 3
+      does: provides cursors and a connection API for PostgreSQL, without the wrapper's helpers
+      source: docs/research/sources/src-tool-psycopg.md
     edge: context-manager scoping with the key namespace documented, and the lock level (shared/exclusive, session/transaction) chosen explicitly (distinct from J-DAT-13 - 12 takes a named lock, 13 filters rows by role)
     sota:
       method: pg_advisory_xact_lock for transaction scope, pg_advisory_lock for session scope
@@ -921,9 +921,9 @@ jobs:
     trigger: part of a transaction may fail without aborting all of it
     done: a savepoint rolls back the inner part and the outer transaction commits
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: SAVEPOINT, ROLLBACK TO SAVEPOINT and RELEASE inside a transaction
-      source: docs/research/sources/src-pg-transaction-iso.md
+      product: psycopg 3
+      does: provides cursors and a connection API for PostgreSQL, without the wrapper's helpers
+      source: docs/research/sources/src-tool-psycopg.md
     edge: a context manager that emits SAVEPOINT / ROLLBACK TO / RELEASE and keeps the outer transaction alive (distinct from J-DAT-11 - 24 nests inside a transaction, 11 retries a whole one)
     sota:
       method: SAVEPOINT, ROLLBACK TO SAVEPOINT and RELEASE inside a transaction
@@ -1825,9 +1825,9 @@ jobs:
     trigger: a counter or a booking must be safe under concurrency
     done: two sessions interleave at a controlled point, and exactly one of the conflicting outcomes happens
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: two connections with explicit transactions and a synchronization barrier, asserting the isolation outcome (serializable aborts, lock waits)
-      source: docs/research/sources/src-pg-transaction-iso.md
+      product: psycopg 3
+      does: provides cursors and a connection API for PostgreSQL, without the wrapper's helpers
+      source: docs/research/sources/src-tool-psycopg.md
     edge: a barrier between the two sessions, not a sleep, and the interleaving is stated in the test
     sota:
       method: two connections with explicit transactions and a synchronization barrier, asserting the isolation outcome (serializable aborts, lock waits)
