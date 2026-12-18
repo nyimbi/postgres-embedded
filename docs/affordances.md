@@ -1,7 +1,7 @@
 # Affordances: what to add, and why
 
 **Status:** proposal, 2026-12-16.
-**Context:** `postgres-embedded` 18.6.3 — PostgreSQL 18.6, 57 bundled
+**Context:** `postgres-embedded` 18.6.3, PostgreSQL 18.6, 57 bundled
 extensions, six wheel targets, build matrix green, nothing tagged yet.
 
 This is a plan, not a spec. Each item names the user job it serves, the
@@ -17,13 +17,13 @@ Added for the "runs for a decade" case, which reorders the priorities:
 
 | Item | Surface |
 |---|---|
-| D1, D2 | `upgrade(pgdata, old_bindir=…)`, `upgrade_check(…)` — copy mode, refuses live clusters, same major and a missing old bindir |
+| D1, D2 | `upgrade(pgdata, old_bindir=…)`, `upgrade_check(…)`, copy mode, refuses live clusters, same major and a missing old bindir |
 | D4 | `pg.backup(directory, retention=…)` (per-database dumps + globals + manifest), `pg.verify_backup(path)` that restores into a throwaway cluster, `pg.amcheck()` |
-| F1 (partial) | `pg.health()` — liveness, uptime, connections, disk free/used percent, log size |
+| F1 (partial) | `pg.health()`, liveness, uptime, connections, disk free/used percent, log size |
 | A1 | `profile='durable'`: log rotation, explicit fsync, `restart_after_crash`, checksums, `locale='C'` |
 | A1 | `checksums` is now tri-state; PostgreSQL 18 enables checksums by default, so `False` is the opt-out |
 | G4 | the package version is stamped into `pgdata`, and a mismatch warns on the next start |
-| — | `prune_install.py --mode {minimal,upgradable,full}`; the default is now `upgradable`, which keeps every path into the shipped version |
+|, | `prune_install.py --mode {minimal,upgradable,full}`; the default is now `upgradable`, which keeps every path into the shipped version |
 
 Two things this pass corrected in the plan:
 
@@ -232,9 +232,9 @@ creation. Fixed, and the rest of B1/B2 landed with it:
 
 | Item | Surface |
 |---|---|
-| A1 | `get_server(auth=…, password=…)` — `--pwfile`, never the command line; ValueError instead of an initdb failure |
-| B1 | `pg.create_user(name, password=…, superuser=…, createdb=…)`, `pg.set_password(name, pw)` — password as a psql variable, so quoting is PostgreSQL's |
-| B2 | `pg.add_hba_entry(...)`, `pg.hba_lines()` — appends and reloads, rejects multi-line injection |
+| A1 | `get_server(auth=…, password=…)`, `--pwfile`, never the command line; ValueError instead of an initdb failure |
+| B1 | `pg.create_user(name, password=…, superuser=…, createdb=…)`, `pg.set_password(name, pw)`, password as a psql variable, so quoting is PostgreSQL's |
+| B2 | `pg.add_hba_entry(...)`, `pg.hba_lines()`, appends and reloads, rejects multi-line injection |
 | B3 (partial) | listening beyond loopback with `auth=trust` logs the consequence: plaintext, no TLS, superuser for anyone who connects |
 | E2 | `get_uri`/`get_dsn`/`env` carry the password, so drivers and shell tools work after scram is on |
 
@@ -247,7 +247,7 @@ Landed, tested:
 
 | Item | Surface |
 |---|---|
-| A1 (params only) | `get_server(locale=, encoding=, checksums=, auth=)` — defaults unchanged, so the *decision* about a deterministic default locale is still open |
+| A1 (params only) | `get_server(locale=, encoding=, checksums=, auth=)`, defaults unchanged, so the *decision* about a deterministic default locale is still open |
 | A3 | `get_server(preload=['pg_cron'])` |
 | A4 | `pg.create_extensions([...])` |
 | A5 | `get_server(port=, host=)` with range and bind-conflict checks |
@@ -259,24 +259,24 @@ Landed, tested:
 | D7 | `postgres_embedded.list_servers()` |
 | E1 | `pg_config(name)`, `pgxs_env()` + README recipe |
 | E2, E3 | `pg.get_dsn()`, `pg.env()`, `__main__ --env` |
-| E4–E6 | `pg.installed_extensions()`, `build_info()`, `pg.info()` |
+| E4-E6 | `pg.installed_extensions()`, `build_info()`, `pg.info()` |
 | F4 | `pg.log_path` |
 
-Already satisfied before this pass — recorded as gaps in the first draft by
+Already satisfied before this pass, recorded as gaps in the first draft by
 mistake: **C1** transactional isolation (`pg_conn` already rolls back per test)
 and **C2**'s primitive (`new_database(template=)` exists; only the plugin hook is
 missing).
 
 Still open, with the reason:
 
-- **B1–B4** roles, HBA, listen guard — they change the trust posture, which is a
+- **B1-B4** roles, HBA, listen guard, they change the trust posture, which is a
   product decision, not an implementation detail.
-- **D1, D2** `upgrade()`, `upgrade_check()` — need two PostgreSQL majors in CI to
+- **D1, D2** `upgrade()`, `upgrade_check()`, need two PostgreSQL majors in CI to
   be testable; shipping them untested would be worse than not shipping them.
-- **D6, F1–F3** orphan reaping, `check()`, exception hierarchy, typed command
+- **D6, F1-F3** orphan reaping, `check()`, exception hierarchy, typed command
   stubs.
 - **C5** dump-on-failure in the pytest plugin. (C2 landed: `--pg-template-extension`.)
-- **G1, G2, async** musllinux, split wheels, async facade — Wave 3 or decisions.
+- **G1, G2, async** musllinux, split wheels, async facade, Wave 3 or decisions.
 
 ---
 
@@ -288,10 +288,10 @@ Not from a wishlist. Each entry below is one of:
    `PostgresServer`, `pytest_plugin`, `__main__`, `utils`) against what people
    actually do with a database in a Python process;
 2. a capability the wheel already ships but never exposes (the binaries in
-   `pginstall/bin` are the richest source — `pg_upgrade`, `pg_dumpall`,
+   `pginstall/bin` are the richest source, `pg_upgrade`, `pg_dumpall`,
    `pg_basebackup`, `pgbench`, `pg_verifybackup`, `pg_amcheck` all ride along
    and are unreachable through the API);
-3. something a competitor does — but only after checking that it *actually
+3. something a competitor does, but only after checking that it *actually
    ships*, since `pgembed`'s README advertises four extension wheels that 404
    on PyPI and a `pg_duckdb` that is absent from its artifact;
 4. a defect observed by running the code during this review (see Findings).
@@ -308,10 +308,10 @@ them were ranked near the top, and the ranking was wrong.
 
 | Draft claim | What the code does | Consequence |
 |---|---|---|
-| "`get_server(port=...)` is the highest-value gap; `config={'port': ...}` half-works and fights port discovery." | `config={'port': '54339'}` pins the port cleanly — `postmaster.pid` reports 54339, the socket is `.s.PGSQL.54339`, the URI is right. | **Downgraded.** A `port=` parameter is ergonomic sugar and fail-fast validation (bind conflict, bad range), not a missing capability. Fix the README first. |
+| "`get_server(port=...)` is the highest-value gap; `config={'port': ...}` half-works and fights port discovery." | `config={'port': '54339'}` pins the port cleanly, `postmaster.pid` reports 54339, the socket is `.s.PGSQL.54339`, the URI is right. | **Downgraded.** A `port=` parameter is ergonomic sugar and fail-fast validation (bind conflict, bad range), not a missing capability. Fix the README first. |
 | "`check()` / doctor is M." | Binaries are cheap to probe; `list_extensions()` already parses the control tree; `pg_config --version` works. | **Upgraded to S.** Most of the diagnostic surface already exists as primitives. |
-| "`pg_config()` makes PGXS builds work." | True, and better than expected — `pg_config` resolves its own location, verified from an extracted wheel. But `pgxs.mk` takes `PG_CONFIG` as a *variable* defaulting to `pg_config` on `PATH`, so a plain `make` picks the **system** PostgreSQL, not the wheel's. | The affordance is real **only** with `PG_CONFIG=<wheel>/pginstall/bin/pg_config` spelled out. Document the recipe, don't just expose a path. |
-| "`dump`/`restore` exist but are 'path-only and format-implicit'." | `dump()` takes `format='custom'\|'plain'\|'tar'\|'directory'`, plus `extra_args`; `restore()` routes `.sql` to psql and everything else to `pg_restore --clean --if-exists`. One round trip is covered by `test_dump_and_restore`. | **Understated.** A working backup utility already ships; the gaps are cluster-wide and physical backups, restore atomicity, and string I/O — not basic capability. |
+| "`pg_config()` makes PGXS builds work." | True, and better than expected, `pg_config` resolves its own location, verified from an extracted wheel. But `pgxs.mk` takes `PG_CONFIG` as a *variable* defaulting to `pg_config` on `PATH`, so a plain `make` picks the **system** PostgreSQL, not the wheel's. | The affordance is real **only** with `PG_CONFIG=<wheel>/pginstall/bin/pg_config` spelled out. Document the recipe, don't just expose a path. |
+| "`dump`/`restore` exist but are 'path-only and format-implicit'." | `dump()` takes `format='custom'\|'plain'\|'tar'\|'directory'`, plus `extra_args`; `restore()` routes `.sql` to psql and everything else to `pg_restore --clean --if-exists`. One round trip is covered by `test_dump_and_restore`. | **Understated.** A working backup utility already ships; the gaps are cluster-wide and physical backups, restore atomicity, and string I/O, not basic capability. |
 
 ---
 
@@ -359,14 +359,14 @@ host    replication  all    127.0.0.1/32        trust
 host    replication  all    ::1/128             trust
 ```
 
-Loopback-only, so it is not an open relay — a widened `listen_addresses` gets
+Loopback-only, so it is not an open relay, a widened `listen_addresses` gets
 no matching HBA line and is refused. But there is no API to add a role with a
 password, no way to move to `scram-sha-256`, and WAL streaming is trusted for
 any local process. For a dev wheel that is defensible; for anyone who reaches
 for `listen_addresses='*'` to test a mobile client it is a foot-gun, and the
 build has **no TLS at all** (`--without-openssl`). Say so out loud.
 
-### Finding 3. `pg_config` is relocatable — the wheel can build third-party extensions
+### Finding 3. `pg_config` is relocatable, the wheel can build third-party extensions
 
 Verified by unzipping the macOS arm64 wheel to a temp directory and running the
 shipped `pg_config`:
@@ -393,8 +393,8 @@ or a venv in a system install.
 
 | Item | Surface | Effort | Notes |
 |---|---|---|---|
-| **A1. `initdb` options** | `get_server(locale=, encoding=, checksums=, auth=)` | S | The highest-value behaviour change: `locale` closes **Finding 1**. `checksums=True` → `--data-checksums` (silent corruption detection, ~2–5% write cost, worth offering). `auth='trust'\|'scram-sha-256'` closes **Finding 2**. Must fail loudly when the pgdata already exists, rather than silently ignoring the request — same contract `config=` already has. |
-| **A2. Deterministic test preset** | `get_server(preset='test')` | XS | `fsync=off`, `full_page_writes=off`, `synchronous_commit=off`, `shared_buffers=64MB`, `max_connections=100`, plus `initdb --no-sync`. Turns "my test suite is slow" into one argument. Must be opt-in and documented as crash-unsafe — it is a throwaway cluster, so that is the point. |
+| **A1. `initdb` options** | `get_server(locale=, encoding=, checksums=, auth=)` | S | The highest-value behaviour change: `locale` closes **Finding 1**. `checksums=True` → `--data-checksums` (silent corruption detection, ~2-5% write cost, worth offering). `auth='trust'\|'scram-sha-256'` closes **Finding 2**. Must fail loudly when the pgdata already exists, rather than silently ignoring the request, same contract `config=` already has. |
+| **A2. Deterministic test preset** | `get_server(preset='test')` | XS | `fsync=off`, `full_page_writes=off`, `synchronous_commit=off`, `shared_buffers=64MB`, `max_connections=100`, plus `initdb --no-sync`. Turns "my test suite is slow" into one argument. Must be opt-in and documented as crash-unsafe, it is a throwaway cluster, so that is the point. |
 | **A3. `preload=[...]`** | `get_server(preload=['pg_cron', 'pg_stat_kcache'])` | XS | Merges into `shared_preload_libraries`, resolving aliases through the same layer `create_extension` uses. Closes the most common extension failure without requiring the user to know the GUC name. |
 | **A4. `create_extensions([...])`** | `{requested: enabled}` | XS | Plural twin of `create_extension`, which now exists. One call to turn a fresh cluster into a working dev database. |
 | **A5. `port=` / `host=` with validation** | parameters on `get_server` | XS | Sugar plus fail-fast: verify the port is free and in range, and say "port 5432 is in use by …" instead of relaying postgres's bind failure. `config={'port': ...}` already works (see Corrections); this is about the error message. |
@@ -404,21 +404,21 @@ or a venv in a system install.
 
 | Item | Surface | Effort | Notes |
 |---|---|---|---|
-| **B1. Role helpers** | `create_user(name, password=None, superuser=False)`, `set_password`, `drop_user` | S | Use `psql` variables with `:'password'` so quoting is PostgreSQL's job, not ours — never string-format a password into SQL. |
+| **B1. Role helpers** | `create_user(name, password=None, superuser=False)`, `set_password`, `drop_user` | S | Use `psql` variables with `:'password'` so quoting is PostgreSQL's job, not ours, never string-format a password into SQL. |
 | **B2. HBA management** | `add_hba_entry(kind, database, user, address, method)`, `hba_lines()` | S | Appends and reloads. Without this, enabling `scram-sha-256` means hand-editing a file the library owns. |
 | **B3. Listen guard** | refuse `listen_addresses` beyond loopback unless `allow_remote=True` | XS | Cheap insurance: the transport is plaintext (**no TLS** in this build) and there is no HBA line for remote hosts. Make the consequence explicit rather than surprising. |
 | **B4. Document the trust posture** | README + `check()` output | XS | One paragraph: trust on loopback, replication included, no TLS, how to change it. |
 
-### C. Testing (the differentiator — `pgembed` ships no plugin at all)
+### C. Testing (the differentiator, `pgembed` ships no plugin at all)
 
 | Item | Surface | Effort | Notes |
 |---|---|---|---|
-| **C1. Transactional isolation** | `pg_conn` wrapped in a savepoint, rolled back per test | S | Standard pattern; 10–100× faster than the current database-per-test, and it makes "one test polluted the next" structurally impossible. Keep `pg_database` for tests that genuinely need DDL isolation. |
-| **C2. Session template** | clone a prepared database per test | S | `new_database(template=...)` already exists; the plugin just never uses it. `CREATE DATABASE … TEMPLATE prepared` is a file copy — the way to give every test a migrated schema without re-running migrations. |
+| **C1. Transactional isolation** | `pg_conn` wrapped in a savepoint, rolled back per test | S | Standard pattern; 10-100× faster than the current database-per-test, and it makes "one test polluted the next" structurally impossible. Keep `pg_database` for tests that genuinely need DDL isolation. |
+| **C2. Session template** | clone a prepared database per test | S | `new_database(template=...)` already exists; the plugin just never uses it. `CREATE DATABASE … TEMPLATE prepared` is a file copy, the way to give every test a migrated schema without re-running migrations. |
 | **C3. `--pg-extension=`** | repeatable option, preloaded and created once per session | XS | Pairs with A3/A4. |
 | **C4. `--pg-port` / `--pg-host`** | options | XS | Paired with A5; lets CI publish a stable DSN. |
 | **C5. `--pg-dump-on-failure`** | `pg_dumpall` + log tail next to the report | S | Nobody asks for it; everybody needs it the first time a test fails only in CI. |
-| **C6. Fixture docs** | README recipe | XS | Document the isolation semantics — the current docstring is good, the README says nothing. |
+| **C6. Fixture docs** | README recipe | XS | Document the isolation semantics, the current docstring is good, the README says nothing. |
 
 ### D. Operation and upgrades
 
@@ -435,7 +435,7 @@ uncovered. The items below are about what it cannot do.
 | **D1. `upgrade(pgdata)`** | runs `pg_upgrade --check`, then `--link` into a new directory, or the `pg_dumpall`/`psql` path | M | The one gap with a hard deadline. `prepare_pgdata` already raises on major mismatch and *tells the user to use `pg_upgrade`* while exposing no way to do it. Because the package version tracks the PostgreSQL major, 18.x → 19.x walls every persistent cluster. Needs old-and-new binaries in CI to be trustworthy. |
 | **D2. `upgrade_check(pgdata)`** | `pg_upgrade --check`, no cluster touched | S | Answers "will this hurt?" before doing it. |
 | **D3. `reconfigure(**settings)` / `restart(config=...)`** | apply new settings to an open cluster | S | Today a different `config=` on an already-open pgdata is refused, so changing `shared_buffers` requires closing every handle. |
-| **D4. Cluster-wide, physical, atomic** | `dumpall(path)`, `basebackup(path)`, `verify(path)`; on restore `single_transaction=`, `no_owner=`, `schema_only=`/`data_only=` | S | `pg_dumpall`, `pg_basebackup` and `pg_verifybackup` ship and are unreachable, so a whole cluster — roles included — cannot be backed up at all today. `dump()` is per-database and path-only. Restore is not atomic: a failure mid-`--clean` leaves the target half-wiped, which `--single-transaction` fixes. `--no-owner --no-privileges` is needed whenever the dump came from a different owner name, which is common because this package always connects as `postgres`. |
+| **D4. Cluster-wide, physical, atomic** | `dumpall(path)`, `basebackup(path)`, `verify(path)`; on restore `single_transaction=`, `no_owner=`, `schema_only=`/`data_only=` | S | `pg_dumpall`, `pg_basebackup` and `pg_verifybackup` ship and are unreachable, so a whole cluster, roles included, cannot be backed up at all today. `dump()` is per-database and path-only. Restore is not atomic: a failure mid-`--clean` leaves the target half-wiped, which `--single-transaction` fixes. `--no-owner --no-privileges` is needed whenever the dump came from a different owner name, which is common because this package always connects as `postgres`. |
 | **D5. `dump_sql()` / `load_sql()`** | string in/out | XS | Makes "just recreate it" a one-liner and unblocks tests that compare schema dumps. |
 | **D6. Orphan handling** | `stale_servers()`, `reap()` | S | The machinery exists privately (`DiskList` of pids, stale `postmaster.pid` recovery). After a `SIGKILL`ed test run, users are left with a live postmaster and no sanctioned way to see or stop it. |
 | **D7. `list_servers()`** | handles open in this process | XS | `PostgresServer._instances` is already there; making it public is nearly free. |
@@ -457,7 +457,7 @@ uncovered. The items below are about what it cannot do.
 
 | Item | Surface | Effort | Notes |
 |---|---|---|---|
-| **F1. `check()` / `--doctor`** | probes binaries, shared libraries, tzdata, socket length, control files, port | S | Every failure it checks is a bug already shipped in 18.6.0–18.6.3: a missing `libwinpthread-1.dll`, a missing timezone database, a too-long socket path, DLL resolution from a bare `PATH`. A doctor makes the *next* one a one-command report. |
+| **F1. `check()` / `--doctor`** | probes binaries, shared libraries, tzdata, socket length, control files, port | S | Every failure it checks is a bug already shipped in 18.6.0-18.6.3: a missing `libwinpthread-1.dll`, a missing timezone database, a too-long socket path, DLL resolution from a bare `PATH`. A doctor makes the *next* one a one-command report. |
 | **F2. Exception hierarchy** | `EmbeddedPostgresError` base; `NotBuiltError`, `UpgradeRequiredError`, `ExtensionNotBundledError`, `AlreadyRunningError` | S | Callers currently catch `ValueError`/`RuntimeError`/`CalledProcessError` and parse messages. Subclass the existing builtins so nothing breaks. |
 | **F3. Typed command surface** | `.pyi` or `TYPE_CHECKING` overloads for the ~45 generated commands | S | `_commands` builds callables at import time, so `py.typed` ships but checkers see nothing. This repo's own workflow (`pyrefly check`) is the first victim. |
 | **F4. Log affordances** | `log_path` property, `log_tail(lines)` already exists | XS | Add the path; scripts want to `tail -f` it. |
@@ -475,30 +475,30 @@ uncovered. The items below are about what it cannot do.
 
 ## Priority
 
-**Wave 1 — this week, cheap and behaviour-defining**
+**Wave 1, this week, cheap and behaviour-defining**
 
 1. A1 `initdb` options, with `locale` defaulting to a deterministic builtin
-   locale (**Finding 1**) — the only item here that changes results on existing
+   locale (**Finding 1**), the only item here that changes results on existing
    machines, so it wants a minor bump and a changelog line.
-2. A3 `preload=`, A4 `create_extensions()`, C3 `--pg-extension` — one coherent
+2. A3 `preload=`, A4 `create_extensions()`, C3 `--pg-extension`, one coherent
    story about extensions, finishing what `create_extension` started.
-3. C1 transactional isolation, C2 session template — makes the test story
+3. C1 transactional isolation, C2 session template, makes the test story
    strictly better than any competitor's, not merely present.
-4. E1 `pg_config()`/`pgxs_env()` + the recipe — free capability already in the
+4. E1 `pg_config()`/`pgxs_env()` + the recipe, free capability already in the
    wheel (**Finding 3**).
 
-**Wave 2 — the operational surface**
+**Wave 2, the operational surface**
 
-5. D1/D2 `upgrade()` and `upgrade_check()` — longest shadow; not urgent today,
+5. D1/D2 `upgrade()` and `upgrade_check()`, longest shadow; not urgent today,
    urgent the day PostgreSQL 19 lands.
 6. B1/B2 role and HBA helpers, B3 listen guard (**Finding 2**).
 7. F1 `check()`, F2 exception hierarchy.
 8. E2/E3 `env()` and `--env`.
 
-**Wave 3 — polish and reach**
+**Wave 3, polish and reach**
 
-9. D3–D7 reconfigure, backup breadth, orphans.
-10. E4–E8 introspection, files, framework recipes.
+9. D3-D7 reconfigure, backup breadth, orphans.
+10. E4-E8 introspection, files, framework recipes.
 11. F3 typed surface, G1/G2 distribution decisions.
 
 ---
@@ -529,7 +529,7 @@ Recorded so they do not creep back in as "obviously useful":
 ## Decisions needed
 
 1. **Change the default locale?** Deterministic builtin locale is correct for a
-   test-focused wheel but alters sort order for existing users — minor version
+   test-focused wheel but alters sort order for existing users, minor version
    bump, or opt-in parameter only?
 2. **Authentication default:** keep `trust` and document, or default to
    `scram-sha-256` with a generated password and break every existing
@@ -550,7 +550,7 @@ Commands run during this review, so the claims above are checkable:
 | collation inherited from environment | started a server, `select datcollate, datctype, datlocprovider from pg_database where datname='postgres'` → `en_US.UTF-8 \| en_US.UTF-8 \| c`; host `LANG=en_US.UTF-8`; `initdb` call has no `--locale` |
 | trust auth incl. replication | printed non-comment lines of the generated `pgdata/pg_hba.conf` |
 | `config={'port': ...}` works | `get_server(config={'port': '54339'})` → `postmaster.pid` port 54339, URI on the matching socket |
-| `pg_config` is relocatable | unzipped the published macOS arm64 wheel to `/tmp`, ran `pg_config --bindir --pkglibdir --includedir-server --pgxs` — all under the extraction point |
+| `pg_config` is relocatable | unzipped the published macOS arm64 wheel to `/tmp`, ran `pg_config --bindir --pkglibdir --includedir-server --pgxs`, all under the extraction point |
 | `pgxs.mk` needs `PG_CONFIG` | `grep PG_CONFIG pgxs.mk` → `PG_CONFIG = pg_config` default (line 13) |
 | no ICU, no readline, no OpenSSL | `pg_config --configure` |
 | upgrade binaries ship but are unexposed | `ls pginstall/bin` → `pg_upgrade`, `pg_dumpall`, `pg_basebackup`, `pg_rewind`, `pg_checksums`, `pg_verifybackup`, `pg_combinebackup`, `pg_createsubscriber`, `pgbench`, `pg_amcheck`; none appear in `PostgresServer` or `__init__` |
