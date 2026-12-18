@@ -87,13 +87,38 @@ exist:
 - `[test]` adds pytest, pytest-timeout, psycopg2, SQLAlchemy and
   sqlalchemy-utils, for this repository's own suite.
 
-### Why `pip install git+https://...` is not enough
+### Installing from git
 
-The binaries live in `src/postgres_embedded/pginstall/`, a build artifact that
-is not committed (about 89 MB, and different per platform). Installing from git
-gives you the 276 KB Python layer alone, and `get_server()` then raises
-`NotBuiltError: PostgreSQL binaries are missing`. Use a release wheel, or build
-from source as described in [Building and developing](#building-and-developing).
+Installing from git works:
+
+```bash
+pip install "git+https://github.com/nyimbi/postgres-embedded@main"
+```
+
+The binaries (`src/postgres_embedded/pginstall/`, about 90 MB and different per
+platform) are a build artifact that git does not hold. When pip builds the
+package from a tree without them, the build downloads the release wheel for your
+platform from GitHub Releases, checks every file against that wheel's `RECORD`,
+and unpacks `pginstall` into the install. It takes a few seconds on a normal
+connection. The version in `pyproject.toml` names the release whose binaries are
+fetched. When that release does not exist yet (a branch ahead of the last
+release), the newest release is used if its PostgreSQL version (for example
+18.6) matches, and the build fails otherwise. Tags from 18.6.5 on can be pinned
+(`@v18.6.5`); older tags predate this and still install the Python layer alone.
+
+Two environment variables change this:
+
+- `POSTGRES_EMBEDDED_BINARIES_URL` names the wheel to take the binaries from: an
+  `https://` URL, a `file://` URL or a path. Use it for a mirror or an offline
+  install.
+- `POSTGRES_EMBEDDED_NO_FETCH=1` builds the Python layer alone. `get_server()`
+  then raises `NotBuiltError` until you run `make` in `pgbuild/` (see
+  [Building and developing](#building-and-developing)).
+
+There are prebuilt binaries for the six platforms in the table above. Anywhere
+else the build stops with a message that names both variables, rather than
+installing a package that cannot start a server.
+
 
 ## Quick start
 

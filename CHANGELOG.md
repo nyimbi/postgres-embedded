@@ -12,6 +12,7 @@ All notable changes to this project. The format follows
 - The durable profile no longer forces `locale='C'`.
 
 ### Added
+- `pip install git+https://...` now works: the build downloads the release wheel for the platform, verifies it against its RECORD and unpacks the binaries. `POSTGRES_EMBEDDED_BINARIES_URL` and `POSTGRES_EMBEDDED_NO_FETCH=1` control it.
 
 - Incremental base backups: `basebackup(incremental=...)`, `combine_backups()`, `verify_basebackup()`, `BackupVerificationError`.
 - `move_pgdata()` moves a stopped cluster (rename, or a verified copy across filesystems).
