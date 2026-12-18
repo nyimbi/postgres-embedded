@@ -4,6 +4,79 @@ Every job the product supports, through which affordances (this product is a lib
 
 Status today is read from the product's own documentation and code, not yet from executed checks: the check column names the check this run will write in step 3. A `works` here means "documented and code-read", not "proven".
 
+## Positioning
+
+For Python developers and data engineers who need a real PostgreSQL inside their own process or machine, against the alternatives of a system install or a Docker container: postgres-embedded is the one embedded PostgreSQL that carries the full extension stack (57 extensions, PostGIS/AGE/pgvector/h3/pg_cron) **and** the operational lifecycle (backup that restores, PITR, major upgrade, supervision). The reason to believe it: the wheel contains the actual server binaries, and every operational claim is meant to be proven by executing it, not by listing it.
+
+## North star and metric tree
+
+**North star:** database-backed jobs completed by a user inside their own process, with no external server and no container runtime.
+
+Inputs that drive it (each feature's success metric moves one):
+
+- `time_to_ready`: seconds from `import` to a connectable URI.
+- `extensions_enabled`: extensions actually created and used per session.
+- `restores_verified`: backups whose restore was executed before it was needed.
+- `test_sessions_without_setup`: pytest sessions using the fixtures with no server installed.
+- `setup_failures_per_1000_starts`: starts that end in an error (the negative input).
+
+## Business model
+
+Open source, Apache-2.0, no pricing evidence archived. The plausible models (paid support, a hosted CI database, sponsored platform builds) are recorded as unvalidated: no source prices this market, and the landscape note says so. Nothing here commits the product to one.
+
+## Assumptions to test
+
+| # | Assumption | Evidence today | How it is tested | If wrong |
+|---|---|---|---|---|
+| A1 | Users value a no-Docker, no-install route | pgserver users report unprivileged-start failures; Testcontainers documents the Docker requirement | usage of the pytest fixtures on CI runners without Docker | the container route is the real benchmark and the extension set is the only edge |
+| A2 | The extension breadth differentiates | pgserver ships only pgvector, embedded-postgres contrib+pgvector | which extensions users actually enable (needs telemetry, absent) | extension work drops in priority |
+| A3 | Operators of long-running servers are the same buyer as test-suite developers | no evidence yet | whether backup/upgrade/supervise jobs are used at all | the operations surface is over-built for the buyer |
+| A4 | pip-only distribution is enough | PyPI publication pending (HANDOFF) | installs after publication | packaging/delivery becomes a plan item |
+
+## Segments
+
+| Segment | Who | Job in one line | Decides to buy? |
+|---|---|---|---|
+| Test-suite developers | Python devs writing pytest suites | use real PostgreSQL in tests with no setup | they choose the dependency |
+| App packagers | devs shipping a desktop/CLI app | ship the database inside the app | they choose the dependency |
+| Notebook / RAG users | data people | vector, text and graph in one process | they choose the dependency |
+| Small single-node operators | dev/ops running one service | a real server with backups and supervision | often the same person |
+| CI maintainers | teams running pipelines | a database on a runner with no Docker | they choose the runner image |
+| AI agents (future) | agents acting for a user | discover and use the database safely (J-SRV-11) | no, the user does |
+
+## Outcome table (importance and satisfaction)
+
+Importance (1-10) and satisfaction with today's alternatives (1-10) are **inferred** from the archived research and this repository's docs; no survey exists. An outcome is an opportunity when importance is high and satisfaction low.
+
+| Domain | Outcome | Imp | Sat | Opportunity |
+|---|---|---|---|---|
+| server | minimise time to a ready server | 9 | 4 | high |
+| server | minimise the chance of corrupting a data directory | 10 | 5 | high |
+| server | know why a start failed and what to do | 8 | 1 | highest |
+| server | keep running without a babysitter | 6 | 3 | medium |
+| server | know the disk budget before it fills | 8 | 2 | high |
+| data | get correct rows and types back | 10 | 8 | low |
+| data | prove a backup restores | 10 | 3 | highest |
+| data | recover to a point in time | 9 | 2 | highest |
+| data | move data in and out safely | 8 | 6 | medium |
+| data | find the blocking query | 7 | 1 | high |
+| extensions | turn on what I need and know it works | 9 | 5 | high |
+| extensions | use vectors, graphs and text | 7 | 4 | medium |
+| extensions | keep extensions working across upgrades | 8 | 1 | highest |
+| testing | use PostgreSQL in pytest with no setup | 9 | 5 | high |
+| testing | run tests in parallel safely | 7 | 1 | high |
+| testing | ship an app carrying its database | 8 | 4 | high |
+
+## Non-goals
+
+- A TLS-enabled build (the current wheel is `--without-openssl`; a build project with its own review).
+- musllinux wheels (a second toolchain for GEOS/PROJ/AGE).
+- Split extension wheels (deferred until size complaints exist).
+- A web UI or hosted service: this is a library and CLI.
+- Multi-node clustering or replication management beyond a local warm standby.
+- An async facade (no user has asked).
+- PyPI publication itself: an owner action, reported not done.
+
 ## Jobs
 
 | ID | Domain | Actor | Job | Trigger | Done | Status | Affordances | Check | Priority |

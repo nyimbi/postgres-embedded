@@ -1695,3 +1695,17 @@ architecture:
     - every new server-domain capability lands as a small module or a named section of postgres_server, never as another 157-line function
     - no dependency cycles between modules
     - the full test suite must run with the bundled binaries and no Docker
+    - no new module exceeds 800 lines; postgres_server.py keeps lifecycle only, and each new capability area gets its own module or a named section under 200 lines
+  new_capability_owners:
+    fault injection: src/postgres_embedded/server_faults.py
+    metrics export: src/postgres_embedded/server_metrics.py
+    WAL and disk budget: src/postgres_embedded/server_disk.py
+    authentication and hba hardening: src/postgres_embedded/server_auth.py
+    collation and locale safety: src/postgres_embedded/server_locale.py
+    lock, connection and start-failure forensics: src/postgres_embedded/server_diagnostics.py
+    log incident timeline: src/postgres_embedded/server_diagnostics.py
+    backup, PITR drill, archive integrity, incremental chains: src/postgres_embedded/server_backup.py
+    multi-version clusters: src/postgres_embedded/server_versions.py
+    config snapshot and rollback, read-only mode: src/postgres_embedded/server_config.py
+    agent tool surface (MCP): src/postgres_embedded/mcp_server.py
+    graceful drain and partial-init recovery: src/postgres_embedded/postgres_server.py (named sections, lifecycle-owned)

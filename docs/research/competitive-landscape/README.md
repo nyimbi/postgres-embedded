@@ -154,6 +154,7 @@ Class breakdown: five classes (regulator 1, oss 4, repo 4, vendor_blog 2, press 
 - **Ranked by the four axes rather than by popularity**, because no adoption figure was archived. Evidence that would reverse it: download statistics or user surveys showing a different ranking.
 - **Treated C-02 as a competitor even though it is the target's ancestor.** Rejected alternative: excluding the lineage as "not a competitor". The buyer chooses between them, so they compete; the lineage is recorded, not hidden.
 - **Recorded `?` instead of guessing** in the matrix. Rejected alternative: filling cells from memory of these projects.
+- **`used_in` stays empty in the source registry.** It is defined as lane numbers from the previous brief's lane pipeline, which this run does not have. Usage is recorded instead as source-id citations in `target.yaml` and in this note's Sources table; a lane number would be a false reference.
 
 ## Rejected options
 

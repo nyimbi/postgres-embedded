@@ -1,13 +1,69 @@
-# Aim: how a reviewer starts this product and acts as each kind of user
+# Aim
 
-## What this product is
+## The aim
 
-`postgres-embedded` is a pip-installable PostgreSQL 18.6 server (57 extensions) plus a
-Python layer that initialises, starts, stops, backs up, upgrades and supervises it. It is a
-library first, a pytest plugin second and a CLI third. There is no web UI and no hosted
-service, so "signing in" means opening a database connection, not a login page.
+Make postgres-embedded the default way a Python application carries PostgreSQL: a real server,
+the full extension stack, and an operational lifecycle a user can trust, installed with one
+`pip install` on any machine without root or Docker. The run aims past parity with pgserver or
+Testcontainers: it aims at the point where the database is a dependable part of the application,
+with backups that have been proven to restore, upgrades that keep data, failures that explain
+themselves, and an agent-facing surface that an AI assistant can use safely.
 
-## Getting it running for a review
+## Where it stands today
+
+- A working wheel: PostgreSQL 18.6 with 57 extensions, six platform targets, a Python layer of
+  25 first-party files and 5,593 code lines (cloc), 190 tests passing locally (HANDOFF.md).
+- The runtime is one god component: `postgres_server.py`, 2,869 lines, `get_server` alone 157
+  lines, 22 of the repository's 105 commits. Every job passes through it.
+- The operational surface (backup, PITR, upgrade, supervision, health) is documented and
+  code-read, but only partly proven by executed checks; PITR is POSIX-tested only, the upgrade
+  test skips without an old bindir, and the xdist contract is an open item.
+- Unreleased: PyPI publication is an owner action still pending.
+- The competitive picture (archived in `docs/research/competitive-landscape/`): pgserver and
+  embedded-postgres ship a server in a wheel with a thin management layer; pytest-postgresql
+  and Testcontainers serve the testing job over an external server or Docker; PGlite serves the
+  in-process idea in the JS ecosystem with a single connection. No competitor documents
+  backup-with-restore, PITR, upgrade or supervision.
+
+## The edge we are building
+
+1. **The stack in one process.** The extension set (PostGIS, AGE, pgvector, h3, pg_cron, ...) is
+   something no competitor carries in the same wheel.
+2. **Operations, proven.** A backup is only a backup once its restore has run; the aim is that
+   every operational claim is demonstrated by an executed check, not a docstring.
+3. **Failure that explains itself.** A start failure should name its cause and its fix, which
+   no embedded product does today.
+4. **Safe for agents.** A bounded tool surface for an agent acting for a user, with authority
+   visible per tool.
+
+## What "better" means
+
+North star: database-backed jobs completed inside the user's own process, with no external
+server and no container runtime. The inputs that move it: time to a ready server, extensions
+enabled and used, restores verified, test sessions with no setup, and its negative, setup
+failures per thousand starts. The north star rises only when a user gets the value the product
+exists for; download counts or people "using" it do not move it.
+
+The opportunity ranking (importance vs satisfaction, inferred, in `catalog.md`): the highest
+opportunities are proving a backup restores, recovering to a point in time, knowing why a start
+failed, and keeping extensions working across upgrades.
+
+## Assumptions and how they are tested
+
+See `catalog.md` A1-A4: no-Docker value, extension breadth as differentiator, operator and
+tester as the same buyer, and pip-only distribution. Each has a test in the table and a
+consequence if wrong. None is settled by this run's evidence alone.
+
+## What this run will not do
+
+Documented in `catalog.md` Non-goals: TLS build, musllinux, split wheels, a web UI or hosted
+service, multi-node clustering, an async facade, and PyPI publication itself (an owner action).
+
+---
+
+## For reviewers: getting it running and acting as each kind of user
+
+### Getting it running
 
 From the repository root:
 
@@ -29,7 +85,7 @@ with postgres_embedded.get_server() as pg:
 The server listens on a Unix socket by default and uses trust authentication for the local
 user. `pg.get_uri()` prints the connection string a reviewer (or their tooling) can use.
 
-## Each kind of user, and how to act as them
+### Acting as each kind of user
 
 | Actor | How to act as them | What they can do today |
 |---|---|---|
@@ -41,24 +97,20 @@ user. `pg.get_uri()` prints the connection string a reviewer (or their tooling) 
 | Application shipped with its database | `pip install postgres-embedded` in the app's environment | the app starts its own server; no system PostgreSQL needed |
 
 There is no "sign in as an admin" flow to fake: role-based behaviour is tested by creating a
-role and connecting with it:
+role and connecting with it (`pg.create_user("app", password=...)`, then a DSN or URI with that
+role).
 
-```python
-pg.create_user("app", password="...")
-pg.get_dsn(user="app")   # or build a URI with that role
-```
-
-## Ground rules for a reviewer
+### Ground rules for a reviewer
 
 - Use the bundled server from this checkout; do not install PostgreSQL or start a container.
 - Treat the repository as read-only except for the PFCT artifact roots (`docs/pfct/`,
   `docs/plans/pfct/`, `docs/research/`).
 - Do not use any production database; the local server this package starts is the substrate.
-- Measure by doing the job (run the command, open the connection, read the result), never
-  from the README alone.
+- Measure by doing the job (run the command, open the connection, read the result), never from
+  the README alone.
 - Where a job cannot be done, record what you tried and the exact failure, not a summary.
 
-## Where the evidence lives
+### Where the evidence lives
 
 - `docs/pfct/catalog.md`: every job, its actor, its affordances and today's status.
 - `docs/pfct/target.yaml`: what this run commits to, per domain, with benchmarks.
