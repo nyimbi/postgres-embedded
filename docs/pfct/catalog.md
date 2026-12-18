@@ -99,7 +99,7 @@ Rejected candidates, and why:
 
 ### server pool
 
-33 jobs in the target plus the following candidates:
+34 jobs in the target plus the following candidates:
 
 ```
 - MCP agent tool surface | technology push | rejected | no user evidence of the pain; named as cleverness by review
@@ -116,14 +116,14 @@ Rejected candidates, and why:
 
 ### data pool
 
-33 jobs in the target plus the following candidates:
+34 jobs in the target plus the following candidates:
 
 ```
 - Parquet export | analogy | rejected | needs a dependency and a format spec not in the sources
 - logical replication subscriber setup | technology push | rejected | a subscriber is an independent writable cluster with its own lifecycle, unlike a read-only standby of the same lineage
 - foreign data wrappers | analogy | rejected | no user evidence
 - table-level encryption | regulator | rejected | no archived method
-- automatic VACUUM FULL / repack | inversion | rejected | destructive; pgstattuple is the benchmark for the bloat report; pg_repack removes the bloat it finds
+- automatic VACUUM FULL / repack | inversion | rejected | destructive; pg_repack is the benchmark for the bloat action; pgstattuple measures where it is
 - pg_dumpall selective restore | outcome | rejected | pg_restore's list file covers it (kept as J-DAT-08)
 - query result caching | performance | rejected | premature without a measured hot path
 - connection pooler | performance | rejected | PgBouncer is the incumbent and outside the embedded scope
@@ -194,7 +194,7 @@ Rejected candidates, and why:
 - pytest-benchmark style timing | analogy | merged into J-TST-29
 ```
 
-This record is reconstructed from the run's own history (jobs written, merged, reclassified or rejected during the review rounds), not from a contemporaneous list: the research brief asks for a pool of 40 candidates per domain and this is the closest honest reconstruction. Pool sizes by domain: server 43, data 43, extensions 40, testing 59 (target jobs plus listed candidates). The evidence for each kept capability is its source and its distinctness clause in `target.yaml`.
+This record is reconstructed from the run's own history (jobs written, merged, reclassified or rejected during the review rounds), not from a contemporaneous list: the research brief asks for a pool of 40 candidates per domain and this is the closest honest reconstruction. Pool sizes by domain: server 44, data 43, extensions 40, testing 59 (target jobs plus listed candidates). The evidence for each kept capability is its source and its distinctness clause in `target.yaml`.
 
 ## Non-goals
 

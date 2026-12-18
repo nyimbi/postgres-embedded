@@ -516,8 +516,8 @@ jobs:
     trigger: a connection fails with a password set
     done: a scan of the error and the server log finds no credential-shaped value, including the DSN
     benchmark:
-      product: PostgreSQL 18.6
-      does: connection settings can carry a password, and keeping it out of logs is the caller's job
+      product: psql
+      does: manages passwords with CREATE ROLE and ALTER ROLE, so a password can reach the command line
       source: docs/research/sources/src-pg-auth-password.md
     edge: a test with a hostile password that asserts its absence everywhere it could surface (distinct from J-SRV-08 - 32 keeps secrets out of output, 08 audits who may connect)
     outcome: configure access safely
@@ -599,7 +599,7 @@ jobs:
       product: pytest-postgresql
       does: test fixtures that clone a prepared database per test
       source: docs/research/sources/src-pytest-postgresql-pypi.md
-    edge: the template is checksum-verified before reuse and invalidated when the binaries change (distinct from J-SRV-01 - 37 clones a pre-initialised cluster, 01 starts from scratch)
+    edge: the template is checksum-verified before reuse and invalidated when the binaries change (distinct from J-SRV-01 - 37 clones a pre-initialised cluster, 01 starts from scratch) (pytest-postgresql clones a database inside one cluster; this clones an entire pre-initialised cluster)
     outcome: minimise time to a ready server
     action: act
     provisional: [F-LAND-07]
@@ -618,12 +618,12 @@ jobs:
       product: PostgreSQL 18.6
       does: initdb inherits LANG for its locale, so sort order depends on the caller's environment
       source: docs/research/sources/src-pg-initdb.md
-    edge: the locale actually in force is printed and recorded with the cluster, so a later glibc change is detectable
+    edge: the locale actually in force is printed and recorded with the cluster, so a later glibc change is detectable (distinct from J-SRV-09 - 39 chooses and records the default locale, 09 detects a change that would invalidate indexes)
     outcome: minimise the chance of corrupting a data directory
     action: recommend
     sota:
       method: the builtin provider with C.UTF-8 collates by code point, so sort order never changes with libc
-      source: docs/research/sources/src-pg-collation.md
+      source: docs/research/sources/src-pg-locale.md
     checks: [C-SRV-39]
   # -------------------------------------------------------------------- data
   - id: J-DAT-01
