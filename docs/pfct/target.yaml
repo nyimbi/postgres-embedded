@@ -68,7 +68,7 @@ jobs:
     trigger: the app must be tested against database crashes
     done: the server dies at the chosen point (start, mid-query, checkpoint), the app sees the documented error, and recovery succeeds
     benchmark:
-      product: the current workaround
+      product: a shell script around pg_ctl and psql
       does: an ad-hoc kill -9 in a shell script, with no steady-state definition and no reproducibility
       source: docs/research/sources/src-chaos-principles.md
     edge: named injection points tied to the lifecycle (not random kills), a steady-state assertion around each, and a recorded recovery verdict
@@ -84,7 +84,7 @@ jobs:
     trigger: a Prometheus-family collector exists
     done: the server exposes counters and gauges (connections, WAL bytes, disk, uptime, checkpoint pressure) at a scrapeable endpoint
     benchmark:
-      product: the current workaround
+      product: a shell script around pg_ctl and psql
       does: no metrics; a user polls Server.metrics() by hand or reads the log
       source: docs/research/sources/src-pg-monitoring-stats.md
     edge: an OpenMetrics-compatible exposition with the embedded-server fields as first-class metric names, not a generic exporter bolted on
@@ -100,7 +100,7 @@ jobs:
     trigger: a long transaction or a busy load runs
     done: an advisor reports the checkpoint-based WAL ceiling (max_wal_size), current WAL usage, and a warning with the margin left
     benchmark:
-      product: the current workaround
+      product: a shell script around pg_ctl and psql
       does: df by hand after "No space left on device" appears
       source: docs/research/sources/src-pg-wal-config.md
     edge: predicts from the server's own settings (checkpoint_timeout, max_wal_size) and measured WAL rate rather than a static disk check
@@ -116,7 +116,7 @@ jobs:
     trigger: cleanup or stop is requested while sessions are open
     done: new connections are refused, existing sessions finish (bounded by a timeout), then the server stops
     benchmark:
-      product: the current workaround
+      product: a shell script around pg_ctl and psql
       does: stop immediately, or send SIGTERM and hope
       source: docs/research/sources/src-pg-shutdown.md
     edge: the smart-to-fast sequence as one call, with the wait observed and the escalated mode reported
@@ -132,7 +132,7 @@ jobs:
     trigger: the server listens on a non-loopback host
     done: a report names trust-auth exposure, missing password encryption and weak hba rules, with the exact lines
     benchmark:
-      product: the current workaround
+      product: a shell script around pg_ctl and psql
       does: read pg_hba.conf by hand, or find out from a warning line
       source: docs/research/sources/src-pg-hba.md
     edge: parses the actual hba file and listener state and cross-checks them (a trust rule only matters if the address is reachable)
@@ -148,7 +148,7 @@ jobs:
     trigger: a new version or a platform libc upgrade is installed
     done: a check compares the cluster's provider/locale against the current default and names affected indexes before any upgrade
     benchmark:
-      product: the current workaround
+      product: a shell script around pg_ctl and psql
       does: discover corruption later, since sort order changes are silent
       source: docs/research/sources/src-pg-collation.md
     edge: a before-upgrade comparison of the collation actually stored per database against the new default, with EXISTS queries over pg_index using text types
@@ -164,7 +164,7 @@ jobs:
     trigger: a text column must match regardless of case
     done: a nondeterministic collation exists in the database and a query using it matches across case
     benchmark:
-      product: the current workaround
+      product: a shell script around pg_ctl and psql
       does: lower(col) indexes and function wrappers
       source: docs/research/sources/src-pg-collation.md
     edge: a managed nondeterministic collation with the equality semantics stated, so a user knows when 'a' = 'A'
@@ -180,7 +180,7 @@ jobs:
     trigger: an agent is connected to this server
     done: an MCP server exposes bounded tools (query read-only, describe schema, take a backup) with the authority rules visible to the agent
     benchmark:
-      product: the current workaround
+      product: a shell script around pg_ctl and psql
       does: the agent shells out to psql with no discovery or guardrails
       source: docs/research/sources/src-mcp-spec.md
     edge: DB-specific tools with per-tool authority (read-only by default), not a generic shell tool
@@ -196,7 +196,7 @@ jobs:
     trigger: a query hangs
     done: a report shows the blocked pid, its wait event, the blocking pid, the lock, and the SQL of both
     benchmark:
-      product: the current workaround
+      product: a shell script around pg_ctl and psql
       does: paste pg_stat_activity and pg_locks queries from a wiki
       source: docs/research/sources/src-pg-monitoring-stats.md
     edge: one call that walks the wait graph and names the root blocker, with the SQL of each participant
@@ -212,7 +212,7 @@ jobs:
     trigger: archiving is enabled
     done: a check walks the archived segments, reports gaps, unreadable segments and timeline switches
     benchmark:
-      product: the current workaround
+      product: a shell script around pg_ctl and psql
       does: find out at restore time that a segment is missing
       source: docs/research/sources/src-pg-basebackup.md
     edge: a continuity check across timelines, which a plain file listing cannot do
@@ -228,7 +228,7 @@ jobs:
     trigger: a full base backup exists
     done: an incremental backup is taken, the chain is combined, and a restore of the combined backup answers
     benchmark:
-      product: the current workaround
+      product: a shell script around pg_ctl and psql
       does: full backups only, or a hand-written WAL archival scheme
       source: docs/research/sources/src-pg-basebackup.md
     edge: the chain is tracked and verified as a whole (summaries present, checksum state constant), not just each piece
@@ -244,7 +244,7 @@ jobs:
     trigger: two servers start, or a process dies leaving a socket dir
     done: each server has its own socket directory; orphaned directories from dead servers are identified and removable
     benchmark:
-      product: the current workaround
+      product: a shell script around pg_ctl and psql
       does: hit the 108-character socket path limit or "address already in use", then delete directories by hand
       source: docs/research/sources/src-pg-runtime-config.md
     edge: a path-length-safe per-server directory plus ownership detection, which PostgreSQL itself does not do
@@ -260,7 +260,7 @@ jobs:
     trigger: a wheel upgrade or a second major is installed
     done: both versions run from their own binaries, and a planned upgrade path is named with its binaries
     benchmark:
-      product: the current workaround
+      product: a shell script around pg_ctl and psql
       does: one wheel per environment, discovered by ImportError or version mismatch
       source: docs/research/sources/src-pg-upgrade.md
     edge: per-cluster version detection and a refusal to start a cluster with the wrong binaries (PostgreSQL itself only complains late)
@@ -292,7 +292,7 @@ jobs:
     trigger: reconfigure is called
     done: the pre-change config is snapshotted, the setting is applied, the effective value is read back, and a failure restores the snapshot
     benchmark:
-      product: the current workaround
+      product: a shell script around pg_ctl and psql
       does: edit postgresql.conf by hand and restart, with no record of the old value
       source: docs/research/sources/src-pg-config-setting.md
     edge: read-back verification of the effective value and automatic rollback, neither of which ALTER SYSTEM gives
@@ -324,7 +324,7 @@ jobs:
     trigger: the process was restarted or the machine rebooted
     done: the start command, options and data dir are read back from the cluster and replayed, or a refusal explains why they are stale
     benchmark:
-      product: the current workaround
+      product: a shell script around pg_ctl and psql
       does: remember the flags by hand; postmaster.opts is written but never read
       source: docs/research/sources/src-pg-ctl.md
     edge: reads postmaster.opts and validates it against the live cluster before replaying, instead of trusting it blindly
@@ -340,7 +340,7 @@ jobs:
     trigger: a load generator opens more connections than the machine can serve
     done: past a configured cap, new connections fail with a named error and the current count, while existing work continues
     benchmark:
-      product: the current workaround
+      product: a shell script around pg_ctl and psql
       does: the server hits max_connections and everything fails at once, including admin access
       source: docs/research/sources/src-pg-monitoring-stats.md
     edge: reserves a slot for the wrapper's own administration connection, which a plain max_connections cannot
@@ -356,7 +356,7 @@ jobs:
     trigger: the embedding process dies
     done: a detached supervisor keeps restarting the postmaster, and a stop command ends it cleanly
     benchmark:
-      product: the current workaround
+      product: a shell script around pg_ctl and psql
       does: supervise() is a loop inside the caller's process, so it dies with it
       source: docs/research/sources/src-pg-ctl.md
     edge: a detached mode with a stop command and a status file, not an in-process loop
@@ -373,7 +373,7 @@ jobs:
     trigger: the process was killed or the machine crashed
     done: the server starts, recovery is reported (whether it ran, the last checkpoint, the outcome), and a query answers
     benchmark:
-      product: the current workaround
+      product: a shell script around pg_ctl and psql
       does: start it and hope; the recovery messages scroll past in the log
       source: docs/research/sources/src-pg-ctl.md
     edge: a recovery verdict read from the log and the server state, not a raw log dump
@@ -389,7 +389,7 @@ jobs:
     trigger: something went wrong earlier and the log is long
     done: a chronological report groups log lines into events with times, and names the first error
     benchmark:
-      product: the current workaround
+      product: a shell script around pg_ctl and psql
       does: tail the log and scroll
       source: docs/research/sources/src-pg-logging.md
     edge: parses the server's own log_line_prefix format instead of guessing, and separates lifecycle events from query noise
@@ -405,7 +405,7 @@ jobs:
     trigger: a dump from somewhere else must be inspected
     done: the session rejects writes with the server's own error, while selects work
     benchmark:
-      product: the current workaround
+      product: a shell script around pg_ctl and psql
       does: be careful, or set default_transaction_read_only by hand
       source: docs/research/sources/src-pg-config-setting.md
     edge: the mode is enforced at start (default_transaction_read_only) and reported by the server, not a client-side convention
@@ -476,7 +476,7 @@ jobs:
     trigger: a query returns agtype or a custom type
     done: the value comes back typed (text or binary decoded), or a named UnsupportedTypeError says which type and what to use instead
     benchmark:
-      product: the current workaround
+      product: psql and the PostgreSQL tools run by hand
       does: rows() fails on agtype, documented; the user falls back to psql text output
       source: docs/research/sources/src-pg-copy.md
     edge: a typed fallback path chosen from the cursor description, not a global switch
@@ -492,7 +492,7 @@ jobs:
     trigger: the result is larger than RAM
     done: rows arrive in bounded chunks and memory stays flat
     benchmark:
-      product: the current workaround
+      product: psql and the PostgreSQL tools run by hand
       does: fetchall() and hope, or hand-written psycopg named cursors
       source: docs/research/sources/src-pg-declare.md
     edge: a chunked iterator on the Server API with the cursor closed on error
@@ -508,7 +508,7 @@ jobs:
     trigger: a dump takes minutes
     done: the dump runs with N jobs in directory format and restores with N jobs
     benchmark:
-      product: the current workaround
+      product: psql and the PostgreSQL tools run by hand
       does: single-threaded dump_sql / load_sql
       source: docs/research/sources/src-pg-dump.md
     edge: format and job flags chosen together (parallel dump requires directory format), refusing impossible combinations
@@ -524,7 +524,7 @@ jobs:
     trigger: a partial recovery is needed
     done: a list file selects objects, and the restore creates exactly them
     benchmark:
-      product: the current workaround
+      product: psql and the PostgreSQL tools run by hand
       does: restore everything into a scratch DB and copy by hand
       source: docs/research/sources/src-pg-restore.md
     edge: a generated list file from table names, with the exact-object assertion
@@ -540,7 +540,7 @@ jobs:
     trigger: a crash or a hardware suspicion
     done: a checksum verification over the stopped cluster reports ok or the bad blocks
     benchmark:
-      product: the current workaround
+      product: psql and the PostgreSQL tools run by hand
       does: discover corruption at query time
       source: docs/research/sources/src-pg-checksums.md
     edge: the check is exposed as a lifecycle step (stop, verify, restart) with the result recorded
@@ -556,7 +556,7 @@ jobs:
     trigger: a query returns wrong rows or a crash happened
     done: amcheck reports ok or names the failing relation and block
     benchmark:
-      product: the current workaround
+      product: psql and the PostgreSQL tools run by hand
       does: REINDEX everything and hope
       source: docs/research/sources/src-pg-amcheck.md
     edge: a structured verdict per relation, not a boolean, and no rebuild before the verdict
@@ -572,7 +572,7 @@ jobs:
     trigger: the server aborts a transaction with a serialization failure
     done: the transaction is retried with backoff up to a bound, and the final outcome is reported
     benchmark:
-      product: the current workaround
+      product: psql and the PostgreSQL tools run by hand
       does: catch Exception broadly, or not at all
       source: docs/research/sources/src-pg-transaction-iso.md
     edge: retries only the documented serialization SQLSTATE, never general errors, with a bounded attempt count
@@ -588,7 +588,7 @@ jobs:
     trigger: two workers must not run a job twice
     done: a named advisory lock is held for the transaction or session and released on exit
     benchmark:
-      product: the current workaround
+      product: psql and the PostgreSQL tools run by hand
       does: a lock row in a table, leaked on crash
       source: docs/research/sources/src-pg-advisory-lock.md
     edge: context-manager scoping with the key namespace documented, and the lock level (shared/exclusive, session/transaction) chosen explicitly
@@ -604,7 +604,7 @@ jobs:
     trigger: more than one principal reads a table
     done: RLS is enabled with policies for select/insert/update/delete and a test per role proves the filter
     benchmark:
-      product: the current workaround
+      product: psql and the PostgreSQL tools run by hand
       does: WHERE owner = ... in every query, forgotten once and leaked
       source: docs/research/sources/src-pg-rls.md
     edge: a helper that enables RLS and creates a policy per verb, with a matrix test showing each role sees exactly its rows
@@ -620,7 +620,7 @@ jobs:
     trigger: disk usage grows without data growth
     done: a report lists dead tuples, last autovacuum, wraparound risk and the recommended action per table
     benchmark:
-      product: the current workaround
+      product: psql and the PostgreSQL tools run by hand
       does: pg_stat_user_tables by hand, or nothing until a wraparound warning
       source: docs/research/sources/src-pg-vacuum.md
     edge: ranks by cost-recovery, names the action (vacuum, analyze, reindex) and explains it
@@ -636,7 +636,7 @@ jobs:
     trigger: a new version or a new index
     done: plans for a saved query set are captured before and after, and a changed plan is reported with both plans
     benchmark:
-      product: the current workaround
+      product: psql and the PostgreSQL tools run by hand
       does: notice latency later
       source: docs/research/sources/src-pg-explain.md
     edge: a stored plan fingerprint per query, diffed across versions, with the row-estimate error named
@@ -652,7 +652,7 @@ jobs:
     trigger: log_min_duration_statement has collected entries
     done: a report ranks statements by total time, groups them by normalized form, and names the worst
     benchmark:
-      product: the current workaround
+      product: psql and the PostgreSQL tools run by hand
       does: grep the log and guess
       source: docs/research/sources/src-pg-logging.md
     edge: parses the actual log format the server emits, normalizes parameters, and separates count from duration
@@ -668,7 +668,7 @@ jobs:
     trigger: a logical consumer exists
     done: a report lists slots with retained WAL, lag and active state, and can drop an abandoned slot after confirming it
     benchmark:
-      product: the current workaround
+      product: psql and the PostgreSQL tools run by hand
       does: the disk fills because a slot retains WAL
       source: docs/research/sources/src-pg-logical-decoding.md
     edge: names the slot responsible for retained WAL before the disk fills, with the safe-drop confirmation
@@ -684,7 +684,7 @@ jobs:
     trigger: data older than a retention window exists
     done: old partitions are dropped in one statement and the space is really freed
     benchmark:
-      product: the current workaround
+      product: psql and the PostgreSQL tools run by hand
       does: DELETE ... where ts < ... and VACUUM, which leaves bloat
       source: docs/research/sources/src-pg-partitioning.md
     edge: a retention helper that requires a partitioned table and refuses a plain DELETE path, with space measured after
@@ -700,7 +700,7 @@ jobs:
     trigger: a dump loaded into a new database
     done: per-table row counts and checksums match the source, and a mismatch names the table
     benchmark:
-      product: the current workaround
+      product: psql and the PostgreSQL tools run by hand
       does: SELECT count(*) by hand for a few tables
       source: docs/research/sources/src-pg-dump.md
     edge: a full comparison (count plus per-table checksum) that names every differing table, not a spot check
@@ -716,7 +716,7 @@ jobs:
     trigger: a CSV must become a table
     done: a CREATE TABLE with inferred types and a COPY that loads it, with a preview before the load
     benchmark:
-      product: the current workaround
+      product: psql and the PostgreSQL tools run by hand
       does: write CREATE TABLE by hand, guess types, fix errors after the load
       source: docs/research/sources/src-pg-copy.md
     edge: inference limited to a closed type set with a preview and a refusal to coerce ambiguous columns silently
@@ -732,7 +732,7 @@ jobs:
     trigger: the archive grows
     done: old backups beyond a policy are removed only when no retained incremental depends on them
     benchmark:
-      product: the current workaround
+      product: psql and the PostgreSQL tools run by hand
       does: delete by date and discover the broken chain later
       source: docs/research/sources/src-pg-basebackup.md
     edge: dependency-aware retention over the chain, refusing to delete an anchor that a kept incremental needs
@@ -748,7 +748,7 @@ jobs:
     trigger: two states must coexist
     done: an independent copy exists and changes to it do not touch the original
     benchmark:
-      product: the current workaround
+      product: psql and the PostgreSQL tools run by hand
       does: dump and restore, minutes for a big database
       source: docs/research/sources/src-pg-restore.md
     edge: the copy path is chosen by size (template clone when idle, dump/restore otherwise) and the isolation is tested
@@ -764,7 +764,7 @@ jobs:
     trigger: analysis moves to another tool
     done: a CSV file with a header, correct quoting, and NULLs distinguishable from empty strings
     benchmark:
-      product: the current workaround
+      product: psql and the PostgreSQL tools run by hand
       does: psql \copy by hand
       source: docs/research/sources/src-pg-copy.md
     edge: NULL versus empty-string kept distinct in the output, which a naive CSV export loses
@@ -780,7 +780,7 @@ jobs:
     trigger: part of a transaction may fail without aborting all of it
     done: a savepoint rolls back the inner part and the outer transaction commits
     benchmark:
-      product: the current workaround
+      product: psql and the PostgreSQL tools run by hand
       does: a failed inner statement aborts the whole transaction, and the developer re-runs everything
       source: docs/research/sources/src-pg-transaction-iso.md
     edge: a context manager that emits SAVEPOINT / ROLLBACK TO / RELEASE and keeps the outer transaction alive
@@ -824,7 +824,7 @@ jobs:
     trigger: CREATE EXTENSION fails on a dependency
     done: the missing prerequisites are named and CASCADE resolves them, with the resulting set reported
     benchmark:
-      product: the current workaround
+      product: psql plus each extension's documentation
       does: read the error, guess the dependency, retry
       source: docs/research/sources/src-pg-createextension.md
     edge: a pre-flight dependency report before the attempt, and the final set listed after
@@ -840,7 +840,7 @@ jobs:
     trigger: the wheel changed
     done: each enabled extension is at its target version or named as un-upgradable with the reason
     benchmark:
-      product: the current workaround
+      product: psql plus each extension's documentation
       does: ALTER EXTENSION ... UPDATE one by one, or never
       source: docs/research/sources/src-pg-createextension.md
     edge: a matrix of enabled vs available versions across every database, not just the default one
@@ -856,7 +856,7 @@ jobs:
     trigger: the install is large
     done: a report lists the bytes per extension (library and share files)
     benchmark:
-      product: the current workaround
+      product: psql plus each extension's documentation
       does: du on the whole pginstall
       source: docs/research/sources/src-pg-createextension.md
     edge: attribution per extension from its control file's files, not a directory guess
@@ -872,7 +872,7 @@ jobs:
     trigger: the table grows past exact-search speed
     done: a recommendation (HNSW vs IVFFlat, parameters) with the reasoning and a measured recall/latency comparison
     benchmark:
-      product: the current workaround
+      product: psql plus each extension's documentation
       does: copy a tutorial's HNSW setting
       source: docs/research/sources/src-vec-pgvector.md
     edge: measures recall against exact search on the user's own data before recommending
@@ -888,7 +888,7 @@ jobs:
     trigger: CREATE INDEX ... USING hnsw runs long
     done: progress (phase, rows done) is reported or a reason it cannot be is given
     benchmark:
-      product: the current workaround
+      product: psql plus each extension's documentation
       does: wait, then notice it is still running
       source: docs/research/sources/src-vec-pgvector.md
     edge: separates "building" from "waiting on a lock" from "idle" using server state
@@ -904,7 +904,7 @@ jobs:
     trigger: the new model outputs a different size
     done: the column is altered with a plan that states the downtime, or a new column is filled beside the old one
     benchmark:
-      product: the current workaround
+      product: psql plus each extension's documentation
       does: ALTER COLUMN TYPE and wait, or rebuild the table
       source: docs/research/sources/src-vec-pgvector.md
     edge: a staged plan (new column, backfill, index, swap) with the index rebuild cost measured
@@ -920,7 +920,7 @@ jobs:
     trigger: the vector table dominates disk
     done: a quantization choice (halfvec, bit) is offered with its measured recall loss
     benchmark:
-      product: the current workaround
+      product: psql plus each extension's documentation
       does: store float4 and run out of disk
       source: docs/research/sources/src-vec-pgvector.md
     edge: the recall loss is measured on the user's data before the storage win is taken
@@ -936,7 +936,7 @@ jobs:
     trigger: hybrid results feel wrong
     done: a report shows each side's rank contribution and a blended ranking with a stated fusion rule
     benchmark:
-      product: the current workaround
+      product: psql plus each extension's documentation
       does: fixed 50/50 weights, never revisited
       source: docs/research/sources/src-vec-pgvector.md
     edge: the fusion rule is explicit (RRF vs weighted) and the weights are derived from measured contribution
@@ -952,7 +952,7 @@ jobs:
     trigger: geometry queries get slow
     done: a GiST index exists and EXPLAIN shows it used for the query
     benchmark:
-      product: the current workaround
+      product: psql plus each extension's documentation
       does: add an index and never check
       source: docs/research/sources/src-geo-postgis.md
     edge: checks index usage in the actual plan, not only its existence
@@ -968,7 +968,7 @@ jobs:
     trigger: data arrives from a file
     done: invalid rows are listed with the validity reason and can be repaired explicitly
     benchmark:
-      product: the current workaround
+      product: psql plus each extension's documentation
       does: the query errors on the first bad geometry
       source: docs/research/sources/src-geo-postgis.md
     edge: a full-table audit with per-row reasons and an explicit repair list, not an auto-fix
@@ -984,7 +984,7 @@ jobs:
     trigger: a distance query returns a strange small number
     done: the query uses geography or a projected CRS and the units are stated
     benchmark:
-      product: the current workaround
+      product: psql plus each extension's documentation
       does: ST_Distance on SRID 4326 and mistakes degrees for metres
       source: docs/research/sources/src-geo-postgis.md
     edge: a check that flags degree-based distance on a geographic CRS and suggests the right operator
@@ -1000,7 +1000,7 @@ jobs:
     trigger: an AGE graph exists
     done: labels, edge labels and property keys are listed with counts
     benchmark:
-      product: the current workaround
+      product: psql plus each extension's documentation
       does: read ag_catalog tables by hand
       source: docs/research/sources/src-age-docs.md
     edge: a discovery call over the graph's own catalogue rather than a written-down schema
@@ -1016,7 +1016,7 @@ jobs:
     trigger: a user supplies a value
     done: the value is a bound parameter, and a test with a quote and a comment proves it is data
     benchmark:
-      product: the current workaround
+      product: psql plus each extension's documentation
       does: f-string interpolation into cypher
       source: docs/research/sources/src-age-docs.md
     edge: a parameterized cypher helper with an injection regression test, which the AGE examples do not show
@@ -1032,7 +1032,7 @@ jobs:
     trigger: a job is late or wrong
     done: a report lists each job with its last runs, outcomes and duration, and flags overlaps
     benchmark:
-      product: the current workaround
+      product: psql plus each extension's documentation
       does: SELECT from cron.job_run_details by hand, noticing overlaps only when data doubles
       source: docs/research/sources/src-cron-pgcron.md
     edge: overlap detection by comparing run intervals per job, which the history view alone does not name
@@ -1048,7 +1048,7 @@ jobs:
     trigger: a job outlives its interval
     done: the second run skips with a recorded reason, or the job uses a lock the first holds
     benchmark:
-      product: the current workaround
+      product: psql plus each extension's documentation
       does: two copies run and corrupt the result
       source: docs/research/sources/src-cron-pgcron.md
     edge: a lock helper around the scheduled SQL, with the skip recorded where the operator sees it
@@ -1064,7 +1064,7 @@ jobs:
     trigger: a user mistypes a name
     done: fuzzy matches are returned ranked by similarity, with a threshold named
     benchmark:
-      product: the current workaround
+      product: psql plus each extension's documentation
       does: LIKE '%...%' which misses typos and cannot use an index
       source: docs/research/sources/src-pg-trgm.md
     edge: a ranked similarity with a GIN index able to serve the operator, not a full scan
@@ -1080,7 +1080,7 @@ jobs:
     trigger: an optimisation is attempted
     done: a snapshot of pg_stat_statements is taken, the change applied, another snapshot taken, and the top movers reported
     benchmark:
-      product: the current workaround
+      product: psql plus each extension's documentation
       does: read the view by hand and forget the old numbers
       source: docs/research/sources/src-pg-stat-statements.md
     edge: a normalized diff (calls, total time, rows) that survives server restarts and parameter changes
@@ -1096,7 +1096,7 @@ jobs:
     trigger: a map has too many points
     done: points are assigned an h3 cell at a chosen resolution and aggregated per cell
     benchmark:
-      product: the current workaround
+      product: psql plus each extension's documentation
       does: round lat/long to two decimals, which distorts cell shape and size
       source: docs/research/sources/src-h3-pg.md
     edge: a resolution advisor from the expected points-per-cell, and an index on the h3 column
@@ -1112,7 +1112,7 @@ jobs:
     trigger: a colleague or CI must match my database
     done: a manifest of enabled extensions and versions is exported, and applying it elsewhere reproduces the set or names the impossible ones
     benchmark:
-      product: the current workaround
+      product: psql plus each extension's documentation
       does: a README list of extension names, versions drifting silently
       source: docs/research/sources/src-pg-createextension.md
     edge: versions are pinned per database and the apply step reports mismatches instead of failing midway
@@ -1129,7 +1129,7 @@ jobs:
     trigger: a PRUNE_MODE is chosen at build time
     done: a report lists, per extension, the update scripts present and the target versions unreachable because of pruning
     benchmark:
-      product: the current workaround
+      product: psql plus each extension's documentation
       does: find out when ALTER EXTENSION ... UPDATE has no path
       source: docs/research/sources/src-pg-createextension.md
     edge: the report is generated from the shipped script files, so it describes this wheel exactly, not a generic upstream
@@ -1173,7 +1173,7 @@ jobs:
     trigger: pytest -n auto
     done: N workers run concurrently, each with its own data dir and sockets, and no cross-worker interference
     benchmark:
-      product: the current workaround
+      product: a hand-written conftest.py
       does: workers share one server and flake on template collisions
       source: docs/research/sources/src-pytest-xdist.md
     edge: isolation derived from the worker id, with orphan cleanup after a worker dies
@@ -1189,7 +1189,7 @@ jobs:
     trigger: each test opens a transaction
     done: the test's writes disappear afterwards while the schema and seeded data remain
     benchmark:
-      product: the current workaround
+      product: a hand-written conftest.py
       does: truncate tables between tests, slow and order-dependent
       source: docs/research/sources/src-pg-transaction-iso.md
     edge: savepoint-based nesting, so a test that commits inside still rolls back to the outer savepoint
@@ -1205,7 +1205,7 @@ jobs:
     trigger: pytest-django or manage.py test runs
     done: DATABASES carries the embedded URI and the suite runs with no external PostgreSQL
     benchmark:
-      product: the current workaround
+      product: a hand-written conftest.py
       does: run a system PostgreSQL for the test database
       source: docs/research/sources/src-django-testing.md
     edge: the settings injection respects Django's own test-database creation (test_<name>) instead of bypassing it
@@ -1221,7 +1221,7 @@ jobs:
     trigger: an ORM test needs a connection
     done: create_engine(pg_uri) yields a working engine, a session fixture commits and rolls back
     benchmark:
-      product: the current workaround
+      product: a hand-written conftest.py
       does: hard-code a localhost URL and hope a server runs there
       source: docs/research/sources/src-sqlalchemy-engine.md
     edge: the URL comes from the running server, and pool settings are chosen for tests (NullPool or rollback)
@@ -1237,7 +1237,7 @@ jobs:
     trigger: a test asserts migrated behaviour
     done: alembic upgrade head runs, the test runs, downgrade returns to base
     benchmark:
-      product: the current workaround
+      product: a hand-written conftest.py
       does: test against create_all(), which can differ from the migration
       source: docs/research/sources/src-alembic.md
     edge: each migration's downgrade is exercised, which create_all() never does
@@ -1253,7 +1253,7 @@ jobs:
     trigger: TestClient runs against the app
     done: app.dependency_overrides uses the embedded session, and the override is cleared afterwards
     benchmark:
-      product: the current workaround
+      product: a hand-written conftest.py
       does: hit a real dev database, or mock the session away
       source: docs/research/sources/src-fastapi-testing.md
     edge: a real database behind the override (not a mock), cleaned per test
@@ -1269,7 +1269,7 @@ jobs:
     trigger: the suite slows as connections pile up
     done: after each test, the connection delta is recorded and the leaking test is named
     benchmark:
-      product: the current workaround
+      product: a hand-written conftest.py
       does: notice "too many clients already" at the end
       source: docs/research/sources/src-pg-monitoring-stats.md
     edge: per-test attribution rather than a global count
@@ -1285,7 +1285,7 @@ jobs:
     trigger: a test exceeds its time budget
     done: the budget is per test, and the slowest statement is named from the server log
     benchmark:
-      product: the current workaround
+      product: a hand-written conftest.py
       does: a global timeout with no explanation
       source: docs/research/sources/src-pg-logging.md
     edge: the statement that consumed the time, not only the test name
@@ -1301,7 +1301,7 @@ jobs:
     trigger: CI has a service-container option
     done: the workflow declares a matrix and each leg states whether it used the embedded server or the service container
     benchmark:
-      product: the current workaround
+      product: a hand-written conftest.py
       does: one CI path, so the embedded path is never compared with a real server
       source: docs/research/sources/src-gha-services.md
     edge: the matrix proves the embedded server is equivalent to a stock server on the same suite, a differential test
@@ -1317,7 +1317,7 @@ jobs:
     trigger: cibuildwheel builds a wheel
     done: the wheel installs into a clean environment and a smoke test starts a server
     benchmark:
-      product: the current workaround
+      product: a hand-written conftest.py
       does: test the source tree only, and discover packaging breaks at release
       source: docs/research/sources/src-cibuildwheel.md
     edge: the smoke test runs inside the built wheel's environment (CIBW_TEST), catching pginstall path bugs
@@ -1333,7 +1333,7 @@ jobs:
     trigger: parallel runs finish unevenly
     done: a shard map from recorded durations balances the workers within a stated tolerance
     benchmark:
-      product: the current workaround
+      product: a hand-written conftest.py
       does: -n auto and one worker takes all the slow tests
       source: docs/research/sources/src-pytest-xdist.md
     edge: durations recorded from this suite, re-balanced on request, with the makespan reported before and after
@@ -1349,7 +1349,7 @@ jobs:
     trigger: a test fails and passes on re-run
     done: the test is marked, its history recorded, and its database state reset between attempts
     benchmark:
-      product: the current workaround
+      product: a hand-written conftest.py
       does: rerun blindly with pytest-rerunfailures and forget
       source: docs/research/sources/src-pytest-fixtures.md
     edge: the quarantine list carries evidence (attempts, failure texts) and expires
@@ -1365,7 +1365,7 @@ jobs:
     trigger: a query or schema changes
     done: the result is snapshotted and a diff shows exactly what changed, to be accepted or rejected
     benchmark:
-      product: the current workaround
+      product: a hand-written conftest.py
       does: assert a few columns and miss the rest
       source: docs/research/sources/src-pytest-fixtures.md
     edge: deterministic normalization (ordered rows, stable types) so the snapshot diff is meaningful
@@ -1381,7 +1381,7 @@ jobs:
     trigger: conftest changes
     done: a graph of fixture dependencies is validated (no cycles, no unused fixtures, no missing ones)
     benchmark:
-      product: the current workaround
+      product: a hand-written conftest.py
       does: discover a broken fixture in the middle of the suite
       source: docs/research/sources/src-pytest-fixtures.md
     edge: a static check at collection time, naming the unused fixture (dead code) as well as the broken one
@@ -1397,7 +1397,7 @@ jobs:
     trigger: a test runs offline or must not call out
     done: any socket to a non-local address raises with the test name and destination
     benchmark:
-      product: the current workaround
+      product: a hand-written conftest.py
       does: tests pass on a developer laptop and fail in an air-gapped CI
       source: docs/research/sources/src-pytest-fixtures.md
     edge: an opt-in fixture that blocks egress but allows loopback (the database socket), so the database still works
@@ -1413,7 +1413,7 @@ jobs:
     trigger: a test names extensions
     done: a fixture creates them in the test database (or a template) and the test sees them installed
     benchmark:
-      product: the current workaround
+      product: a hand-written conftest.py
       does: create extensions by hand in one shared database and depend on ordering
       source: docs/research/sources/src-pg-createextension.md
     edge: a per-test extension set on top of a template, not a global one
@@ -1429,7 +1429,7 @@ jobs:
     trigger: a test claims only to read
     done: a schema and data fingerprint before and after is compared, and any difference is named
     benchmark:
-      product: the current workaround
+      product: a hand-written conftest.py
       does: trust the test
       source: docs/research/sources/src-pg-dump.md
     edge: a cheap fingerprint (schema dump plus table checksums) that names the table that changed
@@ -1445,7 +1445,7 @@ jobs:
     trigger: another service must react to rows changing
     done: a logical slot streams inserts/updates/deletes, the consumer acknowledges them, and the slot's retained WAL stays bounded
     benchmark:
-      product: the current workaround
+      product: psql and the PostgreSQL tools run by hand
       does: poll a timestamp column and miss deletes
       source: docs/research/sources/src-pg-logical-decoding.md
     edge: acknowledgement and retained-WAL accounting are visible, so an abandoned consumer cannot fill the disk silently
@@ -1461,7 +1461,7 @@ jobs:
     trigger: readers should not compete with writers
     done: a standby from a base backup streams WAL, stays current, and serves read-only queries
     benchmark:
-      product: the current workaround
+      product: psql and the PostgreSQL tools run by hand
       does: dump and restore a copy now and then
       source: docs/research/sources/src-pg-pitr.md
     edge: the standby is managed through the same lifecycle (start, stop, catch-up reported)
@@ -1477,7 +1477,7 @@ jobs:
     trigger: archive_to is configured
     done: the command is checked for overwrite refusal and for a nonzero exit on failure, and a test simulates both
     benchmark:
-      product: the current workaround
+      product: psql and the PostgreSQL tools run by hand
       does: discover an overwriting or always-zero command at restore time
       source: docs/research/sources/src-pg-pitr.md
     edge: a behavioural test (it runs the command against an existing file and a failing copy) rather than a string check
@@ -1493,7 +1493,7 @@ jobs:
     trigger: someone dropped a table an hour ago
     done: candidate targets are shown from WAL/archive contents with what happened around them, and one can be chosen for restore
     benchmark:
-      product: the current workaround
+      product: psql and the PostgreSQL tools run by hand
       does: guess a timestamp and restore, then retry
       source: docs/research/sources/src-pg-pitr.md
     edge: the target is derived from what the WAL actually contains, not from the operator's memory
@@ -1509,7 +1509,7 @@ jobs:
     trigger: dead tuples do not go away
     done: the oldest xmin holder is named with its SQL, age and duration, and the consequence is stated
     benchmark:
-      product: the current workaround
+      product: psql and the PostgreSQL tools run by hand
       does: run VACUUM, see it not reclaim, and blame autovacuum
       source: docs/research/sources/src-pg-monitoring-stats.md
     edge: names the specific backend holding the xmin horizon instead of only reporting bloat
@@ -1527,7 +1527,7 @@ jobs:
     trigger: a query or constraint must be correct for any input
     done: a property test runs generated inputs, and a counterexample is shrunk to a minimal failing row
     benchmark:
-      product: the current workaround
+      product: a hand-written conftest.py
       does: three hand-written rows and hope
       source: docs/research/sources/src-hypothesis.md
     edge: generated values respect the schema's types, and the shrunk counterexample is inserted into the report as SQL
@@ -1543,7 +1543,7 @@ jobs:
     trigger: a database helper is well tested by count
     done: mutations of the helper are killed by the tests, and survivors are listed
     benchmark:
-      product: the current workaround
+      product: a hand-written conftest.py
       does: count coverage and assume it means strength
       source: docs/research/sources/src-mutmut.md
     edge: mutation score per helper, with the surviving mutants shown as concrete missed bugs
@@ -1559,7 +1559,7 @@ jobs:
     trigger: a query builder or migration generates SQL
     done: generated SQL runs against the server, and a disagreement between oracles is reported with the query
     benchmark:
-      product: the current workaround
+      product: a hand-written conftest.py
       does: fixed example queries
       source: docs/research/sources/src-sqlancer.md
     edge: oracles suited to a real server (ternary logic, differential against a simpler model), not random text
@@ -1575,7 +1575,7 @@ jobs:
     trigger: a trigger, constraint or RLS policy must be proven
     done: TAP assertions run in SQL and their results are read by the test runner
     benchmark:
-      product: the current workaround
+      product: a hand-written conftest.py
       does: assert from Python after round-tripping rows
       source: docs/research/sources/src-pgtap.md
     edge: the assertion runs in the same transaction as the behaviour, so it sees what the server sees
@@ -1591,7 +1591,7 @@ jobs:
     trigger: a test depends on the current time
     done: the server's and the client's notion of now are frozen for the test, and the same assertions pass tomorrow
     benchmark:
-      product: the current workaround
+      product: a hand-written conftest.py
       does: sleep or compare ranges
       source: docs/research/sources/src-freezegun.md
     edge: both clocks (Python and the SQL session's) are pinned consistently
@@ -1607,7 +1607,7 @@ jobs:
     trigger: a change touches a hot path
     done: a benchmark runs, statistics are compared with a stored baseline, and a regression beyond the noise fails
     benchmark:
-      product: the current workaround
+      product: a hand-written conftest.py
       does: notice in production
       source: docs/research/sources/src-pytest-benchmark.md
     edge: the baseline is per machine class, so a laptop is not compared with CI
@@ -1623,7 +1623,7 @@ jobs:
     trigger: before a release
     done: pgbench runs a workload at stated clients/duration, and latency and TPS are recorded with the settings
     benchmark:
-      product: the current workaround
+      product: a hand-written conftest.py
       does: a single-threaded timing of one query
       source: docs/research/sources/src-pgbench.md
     edge: the embedded server's settings are recorded with the numbers, so a result can be reproduced
@@ -1639,7 +1639,7 @@ jobs:
     trigger: a demo or a test needs volume
     done: rows are generated per locale and inserted respecting foreign keys, with the seed recorded for reproducibility
     benchmark:
-      product: the current workaround
+      product: a hand-written conftest.py
       does: copy a production dump (a privacy risk) or hand-write rows
       source: docs/research/sources/src-faker.md
     edge: referential integrity is enforced during generation, and the seed reproduces the dataset exactly
@@ -1655,7 +1655,7 @@ jobs:
     trigger: an RLS policy changes
     done: a matrix of role x verb x expected rows is executed, and every cell is asserted
     benchmark:
-      product: the current workaround
+      product: a hand-written conftest.py
       does: one happy-path test as one role
       source: docs/research/sources/src-pg-rls.md
     edge: the full matrix, including roles that should see nothing
@@ -1671,7 +1671,7 @@ jobs:
     trigger: a counter or a booking must be safe under concurrency
     done: two sessions interleave at a controlled point, and exactly one of the conflicting outcomes happens
     benchmark:
-      product: the current workaround
+      product: a hand-written conftest.py
       does: threads and sleep, flaky and slow
       source: docs/research/sources/src-pg-transaction-iso.md
     edge: a barrier between the two sessions, not a sleep, and the interleaving is stated in the test
