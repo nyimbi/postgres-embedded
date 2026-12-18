@@ -378,7 +378,7 @@ jobs:
       product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
       does: pg_stat_activity reports the live backends
       source: docs/research/sources/src-pg-monitoring-stats.md
-    edge: reserves a slot for the wrapper's own administration connection, which a plain server connection limit cannot (distinct from J-SRV-17 - 22 caps connections, 17 moves between versions)
+    edge: reserves a slot for the wrapper's admin connection on top of PostgreSQL's superuser reservation, so a saturated server stays diagnosable (distinct from J-SRV-17 - 22 caps connections, 17 moves between versions)
     sota:
       method: max_connections bounds backends and superuser_reserved_connections keeps slots for superusers.
       source: docs/research/sources/src-pg-runtime-config.md
