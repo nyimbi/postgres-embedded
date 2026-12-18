@@ -86,9 +86,9 @@ jobs:
     trigger: a Prometheus-family collector exists
     done: the server exposes counters and gauges (connections, WAL bytes, disk, uptime, checkpoint pressure) at a scrapeable endpoint
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: the Prometheus exposition format, absolute content type per response, with metric families named by convention
-      source: docs/research/sources/src-pg-monitoring-stats.md
+      product: Prometheus
+      does: scrapes metrics exposed in its exposition format; the target must offer an endpoint in that format
+      source: docs/research/sources/src-prometheus-exposition.md
     edge: an OpenMetrics-compatible exposition with the embedded-server fields as first-class metric names, not a generic exporter bolted on
     sota:
       method: the Prometheus exposition format, absolute content type per response, with metric families named by convention
@@ -329,7 +329,7 @@ jobs:
       product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
       does: pg_stat_activity reports the live backends
       source: docs/research/sources/src-pg-monitoring-stats.md
-    edge: reserves a slot for the wrapper's own administration connection, which a plain max_connections cannot
+    edge: reserves a slot for the wrapper's own administration connection, which a plain server connection limit cannot
     sota:
       method: pg_stat_activity reports the live backends; the connection cap builds on the server's own connection limit, and the reserved admin slot is this run's design
       source: docs/research/sources/src-pg-monitoring-stats.md
@@ -686,10 +686,10 @@ jobs:
       product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
       does: replication slots retain WAL until a consumer advances
       source: docs/research/sources/src-pg-logical-decoding.md
-    edge: names the slot responsible for retained WAL before the disk fills, with the safe-drop confirmation (distinct from J-DAT-25 - this job manages slot retention; J-DAT-25 consumes the change stream) (distinct from J-DAT-25 - this job manages slot retention; J-DAT-25 consumes the change stream)
+    edge: names the slot responsible for retained WAL before the disk fills, with the safe-drop confirmation (distinct from J-DAT-25 - this job manages slot retention; J-DAT-25 consumes the change stream)
     sota:
-      method: replication slots retain WAL until a consumer advances; accounting the retained bytes per slot from restart_lsn and confirmed_flush_lsn is this run's design
-      source: docs/research/sources/src-pg-replication-slots-view.md
+      method: replication slots retain WAL until a consumer advances (logical decoding docs); accounting the retained bytes per slot from the server's view is this run's design
+      source: docs/research/sources/src-pg-logical-decoding.md
     checks: [C-DAT-17]
   - id: J-DAT-18
     domain: data
@@ -1036,7 +1036,7 @@ jobs:
       source: docs/research/sources/src-age-docs.md
     edge: a parameterized cypher helper with an injection regression test, which the AGE examples do not show
     sota:
-      method: cypher supports parameters ($name) bound by the prepared statement, so user values never become code
+      method: cypher runs as a SQL function call (ag_catalog.cypher), so a user value can be passed as a SQL parameter rather than concatenated (the parameterized helper is this run's design)
       source: docs/research/sources/src-age-docs.md
     checks: [C-EXT-15]
   - id: J-EXT-16
@@ -1207,7 +1207,7 @@ jobs:
       product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
       does: a per-test transaction with SAVEPOINT/ROLLBACK TO keeps the seeded state while discarding writes
       source: docs/research/sources/src-pg-transaction-iso.md
-    edge: savepoint-based nesting, so a test that commits inside still rolls back to the outer savepoint (distinct from J-TST-20 - this job prevents a test's writes from persisting; J-TST-20 detects that nothing changed) (distinct from J-TST-20 - this job prevents a test's writes from persisting; J-TST-20 detects that nothing changed)
+    edge: savepoint-based nesting, so a test that commits inside still rolls back to the outer savepoint (distinct from J-TST-20 - this job prevents a test's writes from persisting; J-TST-20 detects that nothing changed)
     sota:
       method: a per-test transaction with SAVEPOINT/ROLLBACK TO keeps the seeded state while discarding writes
       source: docs/research/sources/src-pg-savepoint.md
@@ -1380,9 +1380,9 @@ jobs:
     trigger: a query or schema changes
     done: the result is snapshotted and a diff shows exactly what changed, to be accepted or rejected
     benchmark:
-      product: pytest
+      product: pytest-snapshot
       does: pytest-snapshot compares and accepts snapshots
-      source: docs/research/sources/src-pytest-fixtures.md
+      source: docs/research/sources/src-pytest-snapshot.md
     edge: deterministic normalization (ordered rows, stable types) so the snapshot diff is meaningful
     sota:
       method: pytest-snapshot compares and accepts snapshots; normalizing nondeterminism is this run's design
@@ -1732,7 +1732,7 @@ architecture:
     pytest fixtures and options: src/postgres_embedded/pytest_plugin.py
     test helpers and seeding: tests/conftest.py
   runtime_split_plan:
-    order: [server_config.py, server_diagnostics.py, server_auth.py, server_backup.py, server_disk.py, server_locale.py, server_metrics.py, server_versions.py, server_faults.py, mcp_server.py]
+    order: [server_config.py, server_diagnostics.py, server_auth.py, server_backup.py, server_disk.py, server_locale.py, server_metrics.py, server_versions.py, server_faults.py]
     moves:
       - {from: postgres_server.py, to: server_config.py, content: reconfigure, effective-value read-back, snapshot/rollback, read-only mode}
       - {from: postgres_server.py, to: server_diagnostics.py, content: health, info, metrics, log parsing, lock and connection forensics, start-failure forensics, crash-recovery verdict}
@@ -1743,7 +1743,6 @@ architecture:
       - {from: postgres_server.py, to: server_metrics.py, content: metrics exposition}
       - {from: postgres_server.py, to: server_versions.py, content: per-cluster version detection, multi-version starts}
       - {from: postgres_server.py, to: server_faults.py, content: fault injection}
-      - {from: postgres_server.py, to: mcp_server.py, content: the bounded agent tool surface}
     acceptance: each move is behaviour-preserving; the gate output and the full test suite are identical before and after; one module per commit; postgres_server.py ends at lifecycle only and below 800 lines
   rules:
     - the facade re-exports; it holds no logic
@@ -1764,5 +1763,4 @@ architecture:
     backup, PITR drill, archive integrity, incremental chains: src/postgres_embedded/server_backup.py
     multi-version clusters: src/postgres_embedded/server_versions.py
     config snapshot and rollback, read-only mode: src/postgres_embedded/server_config.py
-    agent tool surface (MCP): src/postgres_embedded/mcp_server.py
     graceful drain and partial-init recovery: src/postgres_embedded/postgres_server.py (named sections, lifecycle-owned)

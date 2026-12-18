@@ -333,6 +333,26 @@ sources:
     testing.
   cited_by:
   - J-TST-24
+- id: src-issues-pgserver
+  title: orm011/pgserver issue tracker (GitHub API)
+  publisher: pgserver users and maintainer
+  url: https://github.com/orm011/pgserver/issues
+  fetched: '2026-12-18'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-issues-pgserver.md
+  raw: docs/research/sources/raw/src-issues-api-pgserver.json
+  markdown: docs/research/sources/md/src-issues-pgserver.md
+  sha256: 1838420655a59e69e373aa1e933113c788f34db9a4d09b23ddecfd936c9e07e0
+  used_in: []
+  claims:
+  - pgserver users report start failures on macOS 14 and unprivileged RHEL 9, missing Python 3.13 support,
+    port choice, and a vector extension that does not create
+  - a pgserver user values not needing sudo
+  cited_by: []
 - id: src-mcp-spec
   title: Model Context Protocol specification 2025-06-18
   publisher: Model Context Protocol project
@@ -350,8 +370,7 @@ sources:
   used_in: []
   claims:
   - 'The Model Context Protocol defines server features for clients: resources, prompts and tools.'
-  cited_by:
-  - J-SRV-11
+  cited_by: []
 - id: src-mutmut
   title: mutmut README
   publisher: mutmut project
@@ -408,6 +427,8 @@ sources:
   claims:
   - ALTER EXTENSION ... UPDATE changes an installed extension to another version, and the target version
     must have an update path from the current one.
+  cited_by:
+  - J-EXT-04
 - id: src-pg-amcheck
   title: 'PostgreSQL documentation: amcheck'
   publisher: PostgreSQL Global Development Group
@@ -595,6 +616,7 @@ sources:
   - pg_ctl starts, stops, restarts and reports the status of a PostgreSQL server, with stop modes and
     a wait option.
   cited_by:
+  - J-DAT-31
   - J-SRV-03
   - J-SRV-18
   - J-SRV-20
@@ -681,6 +703,7 @@ sources:
     method).
   cited_by:
   - J-SRV-08
+  - J-SRV-27
 - id: src-pg-locks-view
   title: 'PostgreSQL documentation: pg_locks'
   publisher: PostgreSQL Global Development Group
@@ -698,6 +721,8 @@ sources:
   used_in: []
   claims:
   - pg_locks shows the locks held and awaited, with pid, lock mode, relation and granted state.
+  cited_by:
+  - J-SRV-12
 - id: src-pg-logging
   title: 'PostgreSQL documentation: Logging Configuration'
   publisher: PostgreSQL Global Development Group
@@ -760,7 +785,6 @@ sources:
     statistics views.
   cited_by:
   - J-DAT-29
-  - J-SRV-05
   - J-SRV-12
   - J-SRV-22
   - J-TST-10
@@ -826,6 +850,8 @@ sources:
   claims:
   - pg_replication_slots shows each slot's active state and the LSNs (restart_lsn, confirmed_flush_lsn)
     that determine retained WAL.
+  cited_by:
+  - J-DAT-17
 - id: src-pg-restore
   title: 'PostgreSQL documentation: pg_restore'
   publisher: PostgreSQL Global Development Group
@@ -905,6 +931,9 @@ sources:
   used_in: []
   claims:
   - SAVEPOINT, ROLLBACK TO SAVEPOINT and RELEASE manage nested transaction state inside an open transaction.
+  cited_by:
+  - J-DAT-24
+  - J-TST-05
 - id: src-pg-shutdown
   title: 'PostgreSQL documentation: Shutting Down the Server'
   publisher: PostgreSQL Global Development Group
@@ -1006,7 +1035,9 @@ sources:
   - pg_upgrade migrates a cluster to a newer major version by running the new binaries against the old
     data directory, with --old-bindir naming the old server.
   cited_by:
+  - J-DAT-30
   - J-SRV-17
+  - J-TST-34
 - id: src-pg-vacuum
   title: 'PostgreSQL documentation: Routine Vacuuming'
   publisher: PostgreSQL Global Development Group
@@ -1065,6 +1096,7 @@ sources:
   - pgbench runs a scripted workload against PostgreSQL (TPC-B-like built-in) for benchmarking and stress.
   cited_by:
   - J-TST-30
+  - J-TST-35
 - id: src-pglite-about
   title: What is PGlite
   publisher: Electric SQL
@@ -1222,11 +1254,7 @@ sources:
   claims:
   - pytest fixtures are dependency-injected setup/teardown functions whose scopes and finalizers define
     when resources start and stop.
-  cited_by:
-  - J-TST-15
-  - J-TST-16
-  - J-TST-17
-  - J-TST-18
+  cited_by: []
 - id: src-pytest-postgresql-github
   title: dbfixtures/pytest-postgresql README
   publisher: dbfixtures
@@ -1321,8 +1349,7 @@ sources:
   used_in: []
   claims:
   - pytest-socket can disable socket access in tests, with allowed hosts as exceptions.
-  cited_by:
-  - J-TST-18
+  cited_by: []
 - id: src-pytest-xdist
   title: pytest-xdist documentation
   publisher: pytest-xdist project
@@ -1380,6 +1407,7 @@ sources:
   - SQLAlchemy engines are created from a URL with pooling options, and are the connection factory for
     the ORM.
   cited_by:
+  - J-SRV-28
   - J-TST-07
 - id: src-sqlancer
   title: SQLancer README

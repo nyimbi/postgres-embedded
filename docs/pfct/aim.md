@@ -7,7 +7,7 @@ the full extension stack, and an operational lifecycle a user can trust, install
 `pip install` on any machine without root or Docker. The run aims past parity with pgserver or
 Testcontainers: it aims at the point where the database is a dependable part of the application,
 with backups that have been proven to restore, upgrades that keep data, failures that explain
-themselves, and an agent-facing surface that an AI assistant can use safely.
+themselves.
 
 ## Where it stands today
 
@@ -33,14 +33,12 @@ themselves, and an agent-facing surface that an AI assistant can use safely.
    every operational claim is demonstrated by an executed check, not a docstring.
 3. **Failure that explains itself.** A start failure should name its cause and its fix, which
    no embedded product does today.
-4. **Safe for agents.** A bounded tool surface for an agent acting for a user, with authority
-   visible per tool.
 
 ## Ideal Final Result
 
 The IFR is the end state where the problem removes itself: the database needs no installation, no configuration, no management and no waiting, because it is simply present in the application, and a failure either cannot happen or explains and repairs itself.
 
-Concretely: `pip install` is the whole setup; `get_server()` returns a ready server in the time it takes to open a file; every extension is available without a build; backups cannot be unusable because a restore runs before they count; an upgrade cannot lose data because it verifies; a crash leaves nothing to clean by hand; and an agent can act through a bounded, audited surface. No competitor approaches this today (no embedded product documents restore-proven backups, PITR, upgrades or supervision), which is why the run aims here rather than at parity.
+Concretely: `pip install` is the whole setup; `get_server()` returns a ready server in the time it takes to open a file; every extension is available without a build; backups cannot be unusable because a restore runs before they count; an upgrade cannot lose data because it verifies; a crash leaves nothing to clean by hand. No competitor approaches this today (no embedded product documents restore-proven backups, PITR, upgrades or supervision), which is why the run aims here rather than at parity.
 
 ## What "better" means
 
@@ -99,7 +97,6 @@ user. `pg.get_uri()` prints the connection string a reviewer (or their tooling) 
 | Test-suite author | install the package, use the `pg`, `pg_uri`, `pg_database`, `pg_conn` fixtures | per-test database access with no server setup; parallel runs are an open item |
 | Operator of a long-running server | `python -m postgres_embedded [pgdata] --check/--json/--ready-file` and `Server.health()/metrics()/supervise()` | health, disk, supervision loop, logs |
 | Administrator | `create_user()`, `set_password()`, `add_hba_entry()`, `hba_lines()` | local roles and hba edits |
-| Agent acting for a user | not available yet (target J-SRV-11: an MCP server) | nothing; an agent today shells out to psql |
 | Application shipped with its database | `pip install postgres-embedded` in the app's environment | the app starts its own server; no system PostgreSQL needed |
 
 There is no "sign in as an admin" flow to fake: role-based behaviour is tested by creating a

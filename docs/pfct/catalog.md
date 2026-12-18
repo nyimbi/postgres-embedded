@@ -42,7 +42,6 @@ Open source, Apache-2.0, no pricing evidence archived. The plausible models (pai
 | Notebook / RAG users | data people | vector, text and graph in one process | they choose the dependency |
 | Small single-node operators | dev/ops running one service | a real server with backups and supervision | often the same person |
 | CI maintainers | teams running pipelines | a database on a runner with no Docker | they choose the runner image |
-| AI agents (future) | agents acting for a user | discover and use the database safely (J-SRV-11) | no, the user does |
 
 ## Outcome table (importance and satisfaction)
 
@@ -99,7 +98,7 @@ Importance (1-10) and satisfaction with today's alternatives (1-10) are **inferr
 | A-EXT-02 | extensions | developer | store and search vectors | embeddings must persist | nearest neighbours come back in order | works (documented) | `vector.py` helpers, `hybrid_search()` | C-EXT-02 | P1 | J-EXT-02 |
 | A-EXT-03 | extensions | developer | model and query a graph | relationships matter | a cypher query returns rows | works (documented) | `create_graph()`, `graph_labels()`, `cypher()` | C-EXT-03 | P2 | J-EXT-14, J-EXT-15 |
 | A-EXT-04 | extensions | developer | schedule SQL inside the database | a recurring task exists | a cron job runs and its history is visible | works (documented) | `schedule()`, `unschedule()`, `scheduled_jobs()` (pg_cron) | C-EXT-04 | P2 | J-EXT-16, J-EXT-17 |
-| A-EXT-05 | extensions | developer | turn documents and pages into text for search | a corpus must be indexed | chunks and text are stored | works (documented) | `chunk_text()`, `html_to_text()`, `fetch_page()`, `fetch_sitemap()` | C-EXT-05 | P2 | J-EXT-24 |
+| A-EXT-05 | extensions | developer | turn documents and pages into text for search | a corpus must be indexed | chunks and text are stored | works (documented) | `chunk_text()`, `html_to_text()`, `fetch_page()`, `fetch_sitemap()` | C-EXT-05 | P2 | not in this run |
 | A-TST-01 | testing | developer | use PostgreSQL in pytest with no setup | a test needs a database | fixtures provide a connection, URI and database | works (documented) | `pg`, `pg_uri`, `pg_database`, `pg_conn`; CLI options | C-TST-01 | P0 | J-TST-01 |
 | A-TST-02 | testing | developer | run tests in parallel without collisions | the suite must be fast | each worker gets its own server or database | missing (xdist contract is an open item in HANDOFF.md) | none | C-TST-02 | P1 | J-TST-04 |
 | A-TST-03 | testing | developer | ship a Postgres-backed app | the app is distributed | the wheel installs and the app starts on a clean machine | works (documented) | `pip install postgres-embedded`, `python -m postgres_embedded` | C-TST-03 | P0 | J-TST-03 |
