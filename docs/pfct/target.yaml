@@ -21,6 +21,11 @@ pain:
   in_their_words: "I'm running into an issue where pgserver fails to start for unprivileged users on RHEL 9. (pgserver user, issue #5; the generalization beyond that platform is this run's inference, not the user's words)"
   evidence: docs/research/sources/src-issues-pgserver.md
 
+domain_rationale:
+  server: "the server process and the operations that keep it alive: lifecycle, configuration, authentication, supervision, diagnosis. Backup continuity checks are data jobs, listed under data."
+  data: "the data and its lifecycle: access, movement, integrity, backup and recovery, upgrades, retention."
+  extensions: "the extension surface and the features it enables: vector, graph, spatial, text, scheduling."
+  testing: "the harness and distribution: pytest fixtures, parallel isolation, CI, the shipped wheel's ergonomics."
 jobs:
 
 
@@ -87,7 +92,7 @@ jobs:
     edge: named injection points tied to the lifecycle (not random kills), a steady-state assertion around each, and a recorded recovery verdict (distinct from J-SRV-25 - 04 injects a failure on purpose, 25 reconstructs one after the fact)
     sota:
       method: chaos experiments defined as steady-state hypotheses, with real-world-style events prioritized by impact or frequency, run against measurable output rather than internal attributes
-      source: docs/research/sources/src-chaos-principles.md
+      source: docs/research/sources/src-jepsen.md
     checks: [C-SRV-04]
   - id: J-SRV-05
     domain: server
@@ -221,7 +226,7 @@ jobs:
       source: docs/research/sources/src-pg-locks-view.md
     checks: [C-SRV-12]
   - id: J-SRV-14
-    domain: server
+    domain: data
     kind: new
     outcome: prove a backup restores
     action: report
@@ -240,7 +245,7 @@ jobs:
       source: docs/research/sources/src-pg-pitr.md
     checks: [C-SRV-14]
   - id: J-SRV-15
-    domain: server
+    domain: data
     kind: new
     outcome: prove a backup restores
     action: recommend
@@ -422,7 +427,7 @@ jobs:
     benchmark:
       product: pg_ctl
       does: reports whether the server is running, leaving recovery judgement to the log
-      source: docs/research/sources/src-pg-ctl.md
+      source: docs/research/sources/src-paper-crashconsistency.md
     edge: a recovery verdict read from the log and the server state, not a raw log dump (distinct from J-SRV-20 - 24 reports recovery after a crash, 20 repairs a partial init)
     sota:
       method: on start after an unclean stop, the server performs crash recovery from the last checkpoint; pg_ctl start and its log are the documented interface
@@ -532,6 +537,42 @@ jobs:
     outcome: minimise time to a ready server
     action: act
     checks: [C-SRV-30]
+  - id: J-SRV-31
+    domain: server
+    kind: new
+    who: developer on a fresh machine
+    job: know before initdb whether this machine can run the server
+    trigger: the first get_server on a new host
+    done: one report covers permissions, disk space, shared memory, port and executable bit, and names each failing item
+    benchmark:
+      product: pg_ctl
+      does: fails at the first problem it meets, leaving the rest undiscovered
+      source: docs/research/sources/src-pg-ctl.md
+    edge: one aggregated preflight instead of a fail-fast sequence, so a fix cycle is one round
+    outcome: minimise time to a ready server
+    action: report
+    sota:
+      method: pg_ctl reports status and start errors per operation; aggregating the environment checks before initdb is this run's design
+      source: docs/research/sources/src-pg-ctl.md
+    checks: [C-SRV-31]
+  - id: J-SRV-32
+    domain: server
+    kind: new
+    who: operator sharing logs and error reports
+    job: be sure no password appears in an error message or log line
+    trigger: a connection fails with a password set
+    done: a scan of the error and the server log finds no credential-shaped value, including the DSN
+    benchmark:
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: psql echoes options in some error messages, which is why credentials must not be in argv
+      source: docs/research/sources/src-pg-ctl.md
+    edge: a test with a hostile password that asserts its absence everywhere it could surface
+    outcome: configure access safely
+    action: report
+    sota:
+      method: pass credentials through the environment or a password file, never argv, and redact known secret shapes from anything logged
+      source: docs/research/sources/src-pg-hba.md
+    checks: [C-SRV-32]
   # -------------------------------------------------------------------- data
   - id: J-DAT-01
     domain: data
@@ -1062,7 +1103,7 @@ jobs:
     benchmark:
       product: pgvectorscale
       does: adds DiskANN indexes for larger vector workloads
-      source: docs/research/sources/src-tool-pgvectorscale.md
+      source: docs/research/sources/src-paper-hnsw.md
     edge: measures recall against exact search on the user's own data before recommending (distinct from J-EXT-07 - 06 chooses an ANN index, 07 watches its build)
     sota:
       method: HNSW for incremental, query-heavy use; IVFFlat for bulk-built, memory-cheap sets, tuned by recall at fixed k measured against exact search

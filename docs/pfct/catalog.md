@@ -112,8 +112,8 @@ Importance (1-10) and satisfaction with today's alternatives (1-10) are **inferr
 | J-SRV-09 | server | operator upgrading a wheel | know whether a locale or collation change will silently invalidate my text indexes | a new version or a platform libc upgrade is installed | a check compares the cluster's provider/locale against the current default and names affected indexes before any upgrade | planned (new capability) | none yet (planned) | C-SRV-09 | P1 | J-SRV-09 | minimise the chance of corrupting a data directory | failed starts that leave a corrupt data directory (must be 0) |
 | J-SRV-10 | server | developer building search over user text | search case- and accent-insensitively without LOWER() indexes everywhere | a text column must match regardless of case | a nondeterministic collation exists in the database and a query using it matches across case | planned (new capability) | none yet (planned) | C-SRV-10 | P3 | J-SRV-10 | get correct rows and types back | type-fidelity checks passing; named errors for unsupported types |
 | J-SRV-12 | server | developer debugging a slow app | find which query is blocking which, and who holds the lock | a query hangs | a report shows the blocked pid, its wait event, the blocking pid, the lock, and the SQL of both | planned (new capability) | none yet (planned) | C-SRV-12 | P1 | J-SRV-12 | find the blocking query | seconds to name the root blocker |
-| J-SRV-14 | server | operator | know my WAL archive is continuous and readable before I need to restore | archiving is enabled | a check walks the archived segments, reports gaps, unreadable segments and timeline switches | planned (new capability) | none yet (planned) | C-SRV-14 | P0 | J-SRV-14 | prove a backup restores | restores executed per backup taken (target 100%) |
-| J-SRV-15 | server | operator with a large database | take an incremental backup and know the chain restores | a full base backup exists | an incremental backup is taken, the chain is combined, and a restore of the combined backup answers | planned (new capability) | none yet (planned) | C-SRV-15 | P0 | J-SRV-15 | prove a backup restores | restores executed per backup taken (target 100%) |
+| J-SRV-14 | data | operator | know my WAL archive is continuous and readable before I need to restore | archiving is enabled | a check walks the archived segments, reports gaps, unreadable segments and timeline switches | planned (new capability) | none yet (planned) | C-SRV-14 | P0 | J-SRV-14 | prove a backup restores | restores executed per backup taken (target 100%) |
+| J-SRV-15 | data | operator with a large database | take an incremental backup and know the chain restores | a full base backup exists | an incremental backup is taken, the chain is combined, and a restore of the combined backup answers | planned (new capability) | none yet (planned) | C-SRV-15 | P0 | J-SRV-15 | prove a backup restores | restores executed per backup taken (target 100%) |
 | J-SRV-16 | server | developer running several servers on one machine | keep each server's sockets apart and clean up the ones nobody owns | two servers start, or a process dies leaving a socket dir | each server has its own socket directory; orphaned directories from dead servers are identified and removable | planned (new capability) | none yet (planned) | C-SRV-16 | P2 | J-SRV-16 | keep running without a babysitter | restarts after a killed postmaster; uptime |
 | J-SRV-17 | server | developer needing two PostgreSQL majors at once | run clusters of different versions side by side and move data between them deliberately | a wheel upgrade or a second major is installed | both versions run from their own binaries, and a planned upgrade path is named with its binaries | planned (new capability) | none yet (planned) | C-SRV-17 | P1 | J-SRV-17 | move between PostgreSQL versions safely | upgrade drill passes; post-upgrade suite green |
 | J-SRV-18 | server | developer whose server will not start | find out which lock, pid or port is blocking me and what to do | start fails | the report names the blocking resource (stale postmaster.pid, live postmaster, port in use, socket in use) and the exact safe action | planned (new capability) | none yet (planned) | C-SRV-18 | P0 | J-SRV-18 | know why a start failed and what to do | share of injected failures whose error names the cause class (target 100%) |
@@ -191,6 +191,8 @@ Importance (1-10) and satisfaction with today's alternatives (1-10) are **inferr
 | J-TST-38 | testing | developer tuning a busy test | notice a test that generates far more WAL than it should | a test does a bulk write | WAL bytes before and after are compared, and a per-test budget fails the offender | planned (new capability) | none yet (planned) | C-TST-38 | P1 | J-TST-38 | know the disk budget before it fills | warned margin in GB before exhaustion; false-warning rate |
 | J-SRV-29 | server | developer without root on a shared machine | start the server when the default runtime directory is not writable | an unprivileged user on a locked-down host | a private runtime dir is chosen (or XDG_RUNTIME_DIR honoured), the server starts, and the reason for the directory choice is reported | planned (improve - documented as existing, not yet checked) | none yet (planned) | C-SRV-29 | P1 | J-SRV-29 | minimise time to a ready server | seconds from import to a connectable URI (p50/p95) |
 | J-SRV-30 | server | developer running several servers | choose the port, or let one be chosen, without collisions | two servers need TCP at once | a free port is chosen (or the requested one used), reported in the URI, and a collision is explained | planned (improve - documented as existing, not yet checked) | none yet (planned) | C-SRV-30 | P1 | J-SRV-30 | minimise time to a ready server | seconds from import to a connectable URI (p50/p95) |
+| J-SRV-31 | server | developer on a fresh machine | know before initdb whether this machine can run the server | the first get_server on a new host | one report covers permissions, disk space, shared memory, port and executable bit, and names each failing item | planned (new capability) | none yet (planned) | C-SRV-31 | P1 | J-SRV-31 | minimise time to a ready server | seconds from import to a connectable URI (p50/p95) |
+| J-SRV-32 | server | operator sharing logs and error reports | be sure no password appears in an error message or log line | a connection fails with a password set | a scan of the error and the server log finds no credential-shaped value, including the DSN | planned (new capability) | none yet (planned) | C-SRV-32 | P1 | J-SRV-32 | configure access safely | hba/role matrix passes; no trust rule reachable off-loopback |
 
 Target-only rows (no A- row above) are the jobs this run commits to that the product does not do yet. Priority there is provisional at domain level (data P0 because restore and loss live there; server, extensions and testing P1); the plan sets per-job priority.
 
@@ -378,7 +380,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` so it 
 
 - **J-SRV-14 know my WAL archive is continuous and readable before I need to restore**
   - What it does: know my WAL archive is continuous and readable before I need to restore
-  - Kind: new (server). Status: missing today. Action class: report.
+  - Kind: new (data). Status: missing today. Action class: report.
   - Serves: prove a backup restores - measure restores executed per backup taken (target 100%).
   - Acceptance: a check walks the archived segments, reports gaps, unreadable segments and timeline switches
   - Edge: a continuity check across timelines, which a plain file listing cannot do (distinct from J-SRV-06 - 14 checks archived WAL for gaps, 06 predicts WAL volume)
@@ -386,7 +388,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml` so it 
 
 - **J-SRV-15 take an incremental backup and know the chain restores**
   - What it does: take an incremental backup and know the chain restores
-  - Kind: new (server). Status: missing today. Action class: recommend.
+  - Kind: new (data). Status: missing today. Action class: recommend.
   - Serves: prove a backup restores - measure restores executed per backup taken (target 100%).
   - Acceptance: an incremental backup is taken, the chain is combined, and a restore of the combined backup answers
   - Edge: the chain is tracked and verified as a whole (summaries present, checksum state constant), not just each piece (distinct from J-SRV-21 - 15 runs two server versions at once, 21 replays one start command)
@@ -1171,6 +1173,22 @@ One entry per target job, grouped by domain. Generated from `target.yaml` so it 
   - Acceptance: WAL bytes before and after are compared, and a per-test budget fails the offender
   - Edge: a per-test WAL budget attributed to the test, not a global server counter (distinct from J-SRV-06 - 38 budgets WAL per test, 6 predicts WAL growth for the server's disk)
   - Check: C-TST-38
+
+- **J-SRV-31 know before initdb whether this machine can run the server**
+  - What it does: know before initdb whether this machine can run the server
+  - Kind: new (server). Status: missing today. Action class: report.
+  - Serves: minimise time to a ready server - measure seconds from import to a connectable URI (p50/p95).
+  - Acceptance: one report covers permissions, disk space, shared memory, port and executable bit, and names each failing item
+  - Edge: one aggregated preflight instead of a fail-fast sequence, so a fix cycle is one round
+  - Check: C-SRV-31
+
+- **J-SRV-32 be sure no password appears in an error message or log line**
+  - What it does: be sure no password appears in an error message or log line
+  - Kind: new (server). Status: missing today. Action class: report.
+  - Serves: configure access safely - measure hba/role matrix passes; no trust rule reachable off-loopback.
+  - Acceptance: a scan of the error and the server log finds no credential-shaped value, including the DSN
+  - Edge: a test with a hostile password that asserts its absence everywhere it could surface
+  - Check: C-SRV-32
 
 ## Out of scope for this run
 

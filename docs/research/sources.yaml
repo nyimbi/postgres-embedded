@@ -58,8 +58,7 @@ sources:
   claims:
   - Chaos engineering focuses on measurable steady-state output, with variables reflecting real-world
     events.
-  cited_by:
-  - J-SRV-04
+  cited_by: []
 - id: src-cibuildwheel
   title: cibuildwheel documentation
   publisher: cibuildwheel project
@@ -370,6 +369,27 @@ sources:
   - a pgserver user values not needing sudo
   cited_by:
   - J-SRV-29
+  - J-SRV-30
+- id: src-jepsen
+  title: Jepsen analyses
+  publisher: the authors
+  url: https://jepsen.io/analyses
+  fetched: '2026-12-18'
+  tier: T1
+  kind: analyst
+  publisher_sells: false
+  credibility: 0.85
+  stale: false
+  archive: docs/research/sources/src-jepsen.md
+  raw: docs/research/sources/raw/src-jepsen.html
+  markdown: docs/research/sources/md/src-jepsen.md
+  sha256: 9996f54b933989c5fa2a281e12624aeaf0004fb598252c0766d507c41679557d
+  used_in: []
+  claims:
+  - Jepsen analyses databases for replica divergence, data loss, stale reads and lock conflicts under
+    faults.
+  cited_by:
+  - J-SRV-04
 - id: src-mcp-spec
   title: Model Context Protocol specification 2025-06-18
   publisher: Model Context Protocol project
@@ -407,6 +427,65 @@ sources:
   - mutmut mutates source and reports which mutations the tests failed to kill, measuring test strength.
   cited_by:
   - J-TST-25
+- id: src-paper-annbench
+  title: 'ANN-Benchmarks: A Benchmarking Tool for Approximate Nearest Neighbor Algorithms (arXiv 1807.05614)'
+  publisher: the authors
+  url: https://arxiv.org/abs/1807.05614
+  fetched: '2026-12-18'
+  tier: T1
+  kind: analyst
+  publisher_sells: false
+  credibility: 0.85
+  stale: false
+  archive: docs/research/sources/src-paper-annbench.md
+  raw: docs/research/sources/raw/src-paper-annbench.html
+  markdown: docs/research/sources/md/src-paper-annbench.md
+  sha256: 3c296018b1fb2c62bcd6fcec882dcca880ffe2d78054fe6ff793edd025288ff3
+  used_in: []
+  claims:
+  - ANN-Benchmarks evaluates approximate nearest-neighbour algorithms on recall against exact search.
+  cited_by: []
+- id: src-paper-crashconsistency
+  title: 'All File Systems Are Not Created Equal: On the Complexity of Crafting Crash-Consistent Applications
+    (OSDI''14)'
+  publisher: the authors
+  url: https://www.usenix.org/system/files/conference/osdi14/osdi14-paper-pillai.pdf
+  fetched: '2026-12-18'
+  tier: T1
+  kind: analyst
+  publisher_sells: false
+  credibility: 0.85
+  stale: false
+  archive: docs/research/sources/src-paper-crashconsistency.md
+  raw: docs/research/sources/raw/src-paper-crashconsistency.pdf
+  markdown: docs/research/sources/md/src-paper-crashconsistency.md
+  sha256: 44dd92938871b09d3233a09ca1234313e920c451863eb85e5cc719b61ccfc18b
+  used_in: []
+  claims:
+  - Applications make assumptions about file-system crash behaviour that are often wrong, so crash consistency
+    must be tested empirically.
+  cited_by:
+  - J-SRV-24
+- id: src-paper-hnsw
+  title: Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World
+    graphs (arXiv 1603.09320)
+  publisher: the authors
+  url: https://arxiv.org/abs/1603.09320
+  fetched: '2026-12-18'
+  tier: T1
+  kind: analyst
+  publisher_sells: false
+  credibility: 0.85
+  stale: false
+  archive: docs/research/sources/src-paper-hnsw.md
+  raw: docs/research/sources/raw/src-paper-hnsw.html
+  markdown: docs/research/sources/md/src-paper-hnsw.md
+  sha256: 516f3b519e8617d52c79c7afb146db4f6393b8280b30acf24a7db1f9c8c83b5c
+  used_in: []
+  claims:
+  - HNSW builds a hierarchical navigable small-world graph for fast approximate nearest-neighbour search.
+  cited_by:
+  - J-EXT-06
 - id: src-pg-advisory-lock
   title: 'PostgreSQL documentation: Explicit Locking'
   publisher: PostgreSQL Global Development Group
@@ -639,6 +718,8 @@ sources:
   - J-SRV-21
   - J-SRV-23
   - J-SRV-24
+  - J-SRV-31
+  - J-SRV-32
 - id: src-pg-declare
   title: 'PostgreSQL documentation: DECLARE'
   publisher: PostgreSQL Global Development Group
@@ -718,6 +799,7 @@ sources:
     method).
   cited_by:
   - J-SRV-27
+  - J-SRV-32
 - id: src-pg-locks-view
   title: 'PostgreSQL documentation: pg_locks'
   publisher: PostgreSQL Global Development Group
@@ -1500,7 +1582,6 @@ sources:
     checks.
   cited_by:
   - J-SRV-04
-  - J-SRV-24
 - id: src-tool-patroni
   title: Patroni README
   publisher: the project's maintainers
@@ -1639,8 +1720,7 @@ sources:
   claims:
   - pgvectorscale adds StreamingDiskANN and statistical binary quantization to pgvector for larger vector
     workloads.
-  cited_by:
-  - J-EXT-06
+  cited_by: []
 - id: src-tool-postgres-exporter
   title: postgres_exporter README
   publisher: the project's maintainers
@@ -1704,6 +1784,7 @@ sources:
   claims:
   - pytest-leaks detects objects, file descriptors and threads that leak between tests.
   cited_by:
+  - J-TST-35
   - J-TST-36
 - id: src-tool-pytest-repeat
   title: pytest-repeat README
@@ -1722,8 +1803,7 @@ sources:
   used_in: []
   claims:
   - pytest-repeat repeats a test or the whole session N times, useful for exposing flakiness.
-  cited_by:
-  - J-TST-35
+  cited_by: []
 - id: src-tool-toxiproxy
   title: Toxiproxy README
   publisher: the project's maintainers
