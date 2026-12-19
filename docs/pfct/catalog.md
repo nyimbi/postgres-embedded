@@ -68,6 +68,10 @@ Importance (1-10) and satisfaction with today's alternatives (1-10) are **inferr
 | server | test my app against database failures | 7 | 1 | high | app error handling exercised at named injection points |
 | server | configure access safely | 9 | 3 | high | hba/role matrix passes; no trust rule reachable off-loopback |
 | server | work comfortably in the client | 6 | 2 | medium | interactive psql has line editing and history (or its absence is stated) |
+| testing | trust my tests | 8 | 3 | high | mutation score and oracle disagreements reported per run |
+| testing | determinism for my tests | 7 | 2 | high | the same assertions pass across a date change and repeated runs |
+| testing | realistic data for my tests | 6 | 3 | medium | foreign-key violations 0; the seed reproduces the dataset |
+| data | coordinate concurrent work | 7 | 2 | high | leaked advisory locks after exit 0; deadlocks attributed |
 | data | move between PostgreSQL versions safely | 8 | 2 | high | upgrade drill passes; post-upgrade suite green |
 | data | keep performance from regressing | 8 | 2 | high | p95 per guarded query against a stored baseline |
 

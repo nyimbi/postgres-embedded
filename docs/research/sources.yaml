@@ -435,6 +435,24 @@ sources:
   - Jepsen analyses databases for replica divergence, data loss, stale reads and lock conflicts under
     faults.
   cited_by: []
+- id: src-man-logrotate
+  title: logrotate manual
+  publisher: the project's maintainers
+  url: https://man7.org/linux/man-pages/man8/logrotate.8.html
+  fetched: '2026-12-19'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-man-logrotate.md
+  raw: docs/research/sources/raw/src-man-logrotate.html
+  markdown: docs/research/sources/md/src-man-logrotate.md
+  sha256: ad0baa0395ec8a08010e40690e93d31652074b7d640db3c9e01bcbda782529e4
+  used_in: []
+  claims:
+  - logrotate rotates, compresses and removes log files according to a configuration, with a count of
+    retained rotations.
 - id: src-mcp-spec
   title: Model Context Protocol specification 2025-06-18
   publisher: Model Context Protocol project
@@ -1937,6 +1955,23 @@ sources:
   - Patroni is a PostgreSQL HA template using a distributed configuration store for leader election and
     failover.
   cited_by: []
+- id: src-tool-pgactivity
+  title: pg_activity README
+  publisher: the project's maintainers
+  url: https://github.com/dalibo/pg_activity
+  fetched: '2026-12-19'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-tool-pgactivity.md
+  raw: docs/research/sources/raw/src-tool-pgactivity.html
+  markdown: docs/research/sources/md/src-tool-pgactivity.md
+  sha256: 92f6cb8d2aa3bd42467e50ae1844fc4b2d568862cdeebb4bab0de779af8502f7
+  used_in: []
+  claims:
+  - pg_activity is a top-like terminal monitor for PostgreSQL activity and locks.
 - id: src-tool-pgbackrest
   title: pgBackRest README
   publisher: the project's maintainers
@@ -2154,6 +2189,23 @@ sources:
   claims:
   - pytest-repeat repeats a test or the whole session N times, useful for exposing flakiness.
   cited_by: []
+- id: src-tool-pytest-split
+  title: pytest-split README
+  publisher: the project's maintainers
+  url: https://github.com/jerry-git/pytest-split
+  fetched: '2026-12-19'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-tool-pytest-split.md
+  raw: docs/research/sources/raw/src-tool-pytest-split.html
+  markdown: docs/research/sources/md/src-tool-pytest-split.md
+  sha256: 0d0585c84fd6ae93bf84652f5fd1b1c49077e0913d4d054b5c522bd5877fc611
+  used_in: []
+  claims:
+  - pytest-split distributes tests across jobs using recorded durations and a group count.
 - id: src-tool-toxiproxy
   title: Toxiproxy README
   publisher: the project's maintainers

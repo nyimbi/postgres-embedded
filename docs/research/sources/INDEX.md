@@ -29,6 +29,7 @@ is worse.
 | src-issues-pgserver | 1838420655a59e69 | 65496 | T2 | repo | 0.3 | raw/src-issues-api-pgserver.json | src-issues-pgserver.md | competitive-landscape |
 | src-issues-pytest-postgresql | 57cf59570f522db4 | 1521948 | T2 | repo | 0.3 | raw/src-issues-api-pytest-postgresql.json | src-issues-pytest-postgresql.md | competitive-landscape |
 | src-jepsen | 9996f54b933989c5 | 12272 | T1 | analyst | 0.85 | raw/src-jepsen.html | src-jepsen.md | competitive-landscape |
+| src-man-logrotate | ad0baa0395ec8a08 | 45213 | T2 | repo | 0.3 | raw/src-man-logrotate.html | src-man-logrotate.md | competitive-landscape |
 | src-mcp-spec | 8a4def88fe734485 | 163831 | T2 | regulator | 0.9 | raw/src-mcp-spec.html | src-mcp-spec.md | competitive-landscape |
 | src-mutmut | f4c891c351e68a15 | 424909 | T2 | repo | 0.3 | raw/src-mutmut.html | src-mutmut.md | competitive-landscape |
 | src-paper-annbench | 3c296018b1fb2c62 | 42766 | T1 | analyst | 0.85 | raw/src-paper-annbench.html | src-paper-annbench.md | competitive-landscape |
@@ -104,6 +105,7 @@ is worse.
 | src-tool-chaostoolkit | 2e9392b70e78cd87 | 275387 | T2 | repo | 0.3 | raw/src-tool-chaostoolkit.html | src-tool-chaostoolkit.md | competitive-landscape |
 | src-tool-debezium | 6cbe80b2eb555c55 | 471149 | T2 | repo | 0.3 | raw/src-tool-debezium.html | src-tool-debezium.md | competitive-landscape |
 | src-tool-patroni | 5d1fcbcbcadc076a | 350467 | T2 | repo | 0.3 | raw/src-tool-patroni.html | src-tool-patroni.md | competitive-landscape |
+| src-tool-pgactivity | 92f6cb8d2aa3bd42 | 328066 | T2 | repo | 0.3 | raw/src-tool-pgactivity.html | src-tool-pgactivity.md | competitive-landscape |
 | src-tool-pgbackrest | 965736461996b8b9 | 319986 | T2 | repo | 0.3 | raw/src-tool-pgbackrest.html | src-tool-pgbackrest.md | competitive-landscape |
 | src-tool-pgbadger | 4f303f3019e80510 | 427290 | T2 | repo | 0.3 | raw/src-tool-pgbadger.html | src-tool-pgbadger.md | competitive-landscape |
 | src-tool-pgloader | 956e1f392edb3f2a | 309043 | T2 | repo | 0.3 | raw/src-tool-pgloader.html | src-tool-pgloader.md | competitive-landscape |
@@ -115,5 +117,6 @@ is worse.
 | src-tool-psycopg | 493440e36be9849f | 250111 | T2 | repo | 0.3 | raw/src-tool-psycopg.html | src-tool-psycopg.md | competitive-landscape |
 | src-tool-pytest-leaks | 1c40b139944770c7 | 258133 | T2 | repo | 0.3 | raw/src-tool-pytest-leaks.html | src-tool-pytest-leaks.md | competitive-landscape |
 | src-tool-pytest-repeat | f0424bc8f8915f40 | 241940 | T2 | repo | 0.3 | raw/src-tool-pytest-repeat.html | src-tool-pytest-repeat.md | competitive-landscape |
+| src-tool-pytest-split | 0d0585c84fd6ae93 | 277954 | T2 | repo | 0.3 | raw/src-tool-pytest-split.html | src-tool-pytest-split.md | competitive-landscape |
 | src-tool-toxiproxy | bb77d65afa1a9849 | 473304 | T2 | repo | 0.3 | raw/src-tool-toxiproxy.html | src-tool-toxiproxy.md | competitive-landscape |
 | src-vec-pgvector | e83fdc5ade4b181b | 675820 | T2 | repo | 0.3 | raw/src-vec-pgvector.html | src-vec-pgvector.md | competitive-landscape |

@@ -212,9 +212,9 @@ jobs:
     trigger: a query hangs
     done: a report shows the blocked pid, its wait event, the blocking pid, the lock, and the SQL of both
     benchmark:
-      product: psql
-      does: the operator queries pg_stat_activity and pg_locks by hand
-      source: docs/research/sources/src-pg-monitoring-stats.md
+      product: pg_activity
+      does: shows a top-like view of activity and locks, leaving the blocking chain to the operator
+      source: docs/research/sources/src-tool-pgactivity.md
     edge: one call that names the root blocker and shows each participant's SQL, which the function alone does not give (distinct from J-SRV-18 - 12 finds the query blocker, 18 a start blocker)
     sota:
       method: pg_blocking_pids(pid) returns the pids blocking a backend, which the documentation recommends over joining pg_locks and pg_stat_activity
@@ -398,9 +398,9 @@ jobs:
     trigger: the log grows without bound
     done: rotation and retention are configured, old segments are pruned, and the last N days are readable
     benchmark:
-      product: PostgreSQL 18.6
-      does: configure log rotation and naming, with retention left to the operator
-      source: docs/research/sources/src-pg-logging.md
+      product: logrotate
+      does: rotates and prunes log files on a schedule, outside the database
+      source: docs/research/sources/src-man-logrotate.md
     edge: a retention policy enforced by the wrapper (it rotates and prunes), with the readable window stated (distinct from J-DAT-16 - 25 bounds the log's disk use, 16 ranks what the log says)
     sota:
       method: logging_collector with log_rotation_size and log_filename configures rotation; retention is a file policy on top
@@ -634,9 +634,9 @@ jobs:
     trigger: a lock wait will not clear
     done: the blocker's pid, user, SQL and age are shown; after confirmation the session ends and the waiting query proceeds or fails
     benchmark:
-      product: PostgreSQL 18.6
-      does: shows the locks held and awaited, leaving the operator to identify and end the blocker
-      source: docs/research/sources/src-pg-locks-view.md
+      product: pg_activity
+      does: shows who is active and what they wait on, without ending anything
+      source: docs/research/sources/src-tool-pgactivity.md
     edge: the pid is resolved by the wait graph and the kill is a recommend-then-confirm action, audited (distinct from J-SRV-12 - 12 diagnoses the blocker, 40 ends it after confirmation)
     outcome: find the blocking query
     action: recommend
@@ -856,7 +856,7 @@ jobs:
   - id: J-DAT-12
     domain: data
     kind: new
-    outcome: get correct rows and types back
+    outcome: coordinate concurrent work
     action: act
     who: developer coordinating two processes
     job: take a named lock that my database releases for me
@@ -1323,7 +1323,7 @@ jobs:
   - id: J-EXT-04
     domain: extensions
     kind: new
-    outcome: turn on what I need and know it works
+    outcome: keep extensions working across upgrades
     action: recommend
     provisional: [F-LAND-08]
     who: operator after a wheel upgrade
@@ -1727,9 +1727,9 @@ jobs:
     trigger: pytest -n auto
     done: N workers run concurrently, each with its own data dir and sockets, and no cross-worker interference
     benchmark:
-      product: pytest-xdist
-      does: xdist runs tests in separate worker processes
-      source: docs/research/sources/src-pytest-xdist.md
+      product: pytest-postgresql
+      does: runs one PostgreSQL per session by default, so xdist workers share it
+      source: docs/research/sources/src-pytest-postgresql-pypi.md
     edge: isolation derived from the worker id, with orphan cleanup after a worker dies (distinct from J-TST-14 - 04 gives each worker its own server, 14 balances which tests each worker runs)
     sota:
       method: xdist runs tests in separate worker processes.
@@ -1871,9 +1871,9 @@ jobs:
     trigger: parallel runs finish unevenly
     done: a shard map from recorded durations balances the workers within a stated tolerance
     benchmark:
-      product: pytest-xdist
-      does: xdist distributes tests across worker processes
-      source: docs/research/sources/src-pytest-xdist.md
+      product: pytest-split
+      does: splits tests across CI jobs by recorded durations, leaving per-worker server isolation to you
+      source: docs/research/sources/src-tool-pytest-split.md
     edge: durations recorded from this suite, re-balanced on request, with the makespan reported before and after (distinct from J-TST-04 - 14 balances tests across workers, 04 isolates their servers)
     sota:
       method: xdist distributes tests across worker processes.
@@ -1936,7 +1936,7 @@ jobs:
   - id: J-TST-24
     domain: testing
     kind: new
-    outcome: use PostgreSQL in pytest with no setup
+    outcome: trust my tests
     action: act
     who: developer testing SQL that must hold for all inputs
     job: generate edge-case data instead of hand-writing three examples
@@ -1954,7 +1954,7 @@ jobs:
   - id: J-TST-25
     domain: testing
     kind: new
-    outcome: use PostgreSQL in pytest with no setup
+    outcome: trust my tests
     action: act
     who: developer trusting a test suite
     job: know whether my tests would catch a bug, not just that they pass
@@ -1972,7 +1972,7 @@ jobs:
   - id: J-TST-26
     domain: testing
     kind: new
-    outcome: use PostgreSQL in pytest with no setup
+    outcome: trust my tests
     action: act
     who: developer hardening SQL generation
     job: find wrong results in my query layer by comparing against an oracle
@@ -1990,7 +1990,7 @@ jobs:
   - id: J-TST-27
     domain: testing
     kind: new
-    outcome: use PostgreSQL in pytest with no setup
+    outcome: trust my tests
     action: act
     who: developer testing triggers and policies
     job: assert database behaviour from inside the database
@@ -2008,7 +2008,7 @@ jobs:
   - id: J-TST-28
     domain: testing
     kind: new
-    outcome: use PostgreSQL in pytest with no setup
+    outcome: determinism for my tests
     action: act
     who: developer testing time-dependent data
     job: pin the clock so now() and timestamps are reproducible
@@ -2062,7 +2062,7 @@ jobs:
   - id: J-TST-31
     domain: testing
     kind: new
-    outcome: use PostgreSQL in pytest with no setup
+    outcome: realistic data for my tests
     action: act
     who: developer needing realistic data
     job: seed a database with plausible, referentially valid data
@@ -2098,7 +2098,7 @@ jobs:
   - id: J-TST-34
     domain: testing
     kind: new
-    outcome: use PostgreSQL in pytest with no setup
+    outcome: move between PostgreSQL versions safely
     action: recommend
     who: maintainer of the wheel
     job: prove an upgrade from the previous wheel keeps a user's data and tests green
@@ -2153,7 +2153,7 @@ jobs:
   - id: J-TST-37
     domain: testing
     kind: new
-    outcome: use PostgreSQL in pytest with no setup
+    outcome: move data in and out safely
     action: recommend
     who: developer needing realistic data
     job: load a real dump into the test database before the suite
