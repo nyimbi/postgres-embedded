@@ -65,3 +65,9 @@ exists for; download counts or people "using" it do not move it.
 
 Risk of the single-domain fallback. It is recorded as a disclosed risk (a reviewer may prefer four domains with an honest shortfall), not as a settled strength.
 
+### New capabilities per north-star input (as measured now; they change with each reclassification)
+
+- extensions_enabled: 4
+- restores_verified: 2
+- setup_failures_per_1000_starts: 12
+- test_sessions_without_setup: 3

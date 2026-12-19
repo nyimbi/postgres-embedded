@@ -1998,6 +1998,8 @@ jobs:
       does: reruns failing tests, keeping no quarantine record and resetting no state
       source: docs/research/sources/src-pytest-rerunfailures.md
     edge: a quarantine list with evidence and an expiry, over the tool's reruns
+    checks: [C-TST-15]
+
   - id: J-TST-16
     domain: product
     kind: gap

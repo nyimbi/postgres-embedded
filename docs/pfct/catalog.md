@@ -516,7 +516,7 @@ One entry per target job. Generated from `target.yaml`, `measures.yaml` and `non
   - Kind: gap; a competitor does it, we do not. Action: act.
   - Serves: keep running without a babysitter - measure restarts after kills; seconds for the stop command to end the supervisor (target <= 5).
   - Acceptance: a detached supervisor keeps restarting the postmaster, and a stop command ends it cleanly
-  - Technical: zero-configuration single node with a stop command and a status file (distinct from J-SRV-07 - 23 keeps the server running detached, 07 drains before a stop) Benchmark systemd (src-systemd-service.md); SOTA src-pg-error-handling.md; check C-SRV-23.
+  - Technical: zero-configuration single node with a stop command and a status file (distinct from J-SRV-07 - 23 keeps the server running detached, 07 drains before a stop) Benchmark systemd (src-systemd-service.md); SOTA src-pg-ctl.md; check C-SRV-23.
   - Does not: does not do what J-SRV-07 does (stop the server without cutting off work in flight)
 
 
@@ -696,7 +696,7 @@ One entry per target job. Generated from `target.yaml`, `measures.yaml` and `non
   - Kind: gap; a competitor does it, we do not. Action: act.
   - Serves: get correct rows and types back - measure generated SQL shown before execution (target 100%); writes attempted under the read-only guard (target 0).
   - Acceptance: a question becomes SQL with the schema grounded, the SQL is shown, and it runs read-only with the rows
-  - Technical: the generated SQL is shown before it runs and executed under a read-only transaction, with the schema it used (distinct from J-DAT-01 - 45 turns a question into SQL, 1 runs SQL the user wrote) Benchmark Vanna (src-tool-vanna.md); SOTA src-paper-xiyansql.md; check C-SRV-45.
+  - Technical: the generated SQL is shown before it runs and executed under a read-only transaction, with the schema it used (distinct from J-DAT-01 - 45 turns a question into SQL, 1 runs SQL the user wrote) (the XiYan method is from the full archived paper) Benchmark Vanna (src-tool-vanna.md); SOTA src-paper-xiyansql.md; check C-SRV-45.
   - Does not: does not do what J-DAT-01 does (run SQL and get rows back with the right types)
 
 
@@ -830,8 +830,8 @@ One entry per target job. Generated from `target.yaml`, `measures.yaml` and `non
   - Actor: operator. Trigger: disk usage grows without data growth.
   - Kind: new; no product does it. Action: act.
   - Serves: know the disk budget before it fills - measure tables ranked with a recommended action; wraparound age margin in millions of XIDs.
-  - Acceptance: a report lists dead tuples, last autovacuum, wraparound risk and the recommended action per table, and can run the action on request
-  - Technical: ranks by cost-recovery, names the action (vacuum, analyze, reindex) and explains it (distinct from J-DAT-29 - 14 ranks bloat, 29 finds the transaction blocking its reclamation), and can run the recommended action on request (pg_repack-style) Benchmark pg_repack (src-tool-pgrepack.md); SOTA src-pg-vacuum.md; check C-DAT-14.
+  - Acceptance: a report lists dead tuples, last autovacuum, wraparound risk and the recommended action per table
+  - Technical: ranks by cost-recovery, names the action (vacuum, analyze, reindex) and explains it (distinct from J-DAT-29 - 14 ranks bloat, 29 finds the transaction blocking its reclamation) Benchmark pgstattuple (src-pg-pgstattuple.md); SOTA src-pg-vacuum.md; check C-DAT-14.
   - Does not: does not do what J-DAT-29 does (find the transaction that blocks vacuum and space reclamation)
 
 
@@ -855,7 +855,7 @@ One entry per target job. Generated from `target.yaml`, `measures.yaml` and `non
 
 - **J-DAT-17 manage replication slots so WAL does not grow without bound**
   - Actor: operator with logical consumers. Trigger: a logical consumer exists.
-  - Kind: new; no product does it. Action: recommend.
+  - Kind: gap; a competitor does it, we do not. Action: recommend.
   - Serves: know the disk budget before it fills - measure retained WAL bytes per slot; abandoned slots dropped after confirmation (target 1).
   - Acceptance: a report lists slots with retained WAL, lag and active state, and can drop an abandoned slot after confirming it
   - Technical: names the slot responsible for retained WAL before the disk fills, with the safe-drop confirmation (distinct from J-DAT-25 - this job manages slot retention; J-DAT-25 consumes the change stream) Benchmark PostgreSQL 18.6 (src-pg-logical-decoding.md); SOTA src-pg-replication-slots-view.md; check C-DAT-17.
@@ -1335,8 +1335,8 @@ One entry per target job. Generated from `target.yaml`, `measures.yaml` and `non
   - Kind: gap; a competitor does it, we do not. Action: recommend.
   - Serves: use PostgreSQL in pytest with no setup - measure quarantined tests with recorded history; expiry date.
   - Acceptance: the test is marked, its history recorded, and its database state reset between attempts
-  - Technical: the quarantine list carries evidence (attempts, failure texts) and expires (distinct from J-TST-35 - 15 marks an individual flaky test, 35 measures resource growth over cycles) Benchmark pytest-rerunfailures (src-pytest-rerunfailures.md); SOTA src-pytest-rerunfailures.md; check C-TST-15.
-  - Does not: does not do what J-TST-35 does (know the plugin does not leak processes, file descriptors or shared memory over a long run)
+  - Technical: a quarantine list with evidence and an expiry, over the tool's reruns Benchmark pytest-rerunfailures (src-pytest-rerunfailures.md); SOTA n/a; check C-TST-15.
+  - Does not: Not an OS service manager, a test framework or a package manager: it provides an embedded PostgreSQL and its fixtures.
 
 
 - **J-TST-16 catch an unintended change in a query's result shape or values**
@@ -1425,7 +1425,7 @@ One entry per target job. Generated from `target.yaml`, `measures.yaml` and `non
   - Kind: gap; a competitor does it, we do not. Action: act.
   - Serves: realistic data for my tests - measure rows per locale generated; FK violations (target 0); seed reproduces the dataset (target exact).
   - Acceptance: rows are generated per locale and inserted respecting foreign keys, with the seed recorded for reproducibility
-  - Technical: referential integrity is enforced during generation, and the seed reproduces the dataset exactly (distinct from J-TST-37 - 31 generates data, 37 loads real data) Benchmark Faker (src-tool-factoryboy.md); SOTA src-faker.md; check C-TST-31.
+  - Technical: referential integrity is enforced during generation, and the seed reproduces the dataset exactly (distinct from J-TST-37 - 31 generates data, 37 loads real data) Benchmark Faker (src-faker.md); SOTA src-tool-factoryboy.md; check C-TST-31.
   - Does not: does not do what J-TST-37 does (load a real dump into the test database before the suite)
 
 
