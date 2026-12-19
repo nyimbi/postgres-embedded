@@ -390,7 +390,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Kind: new (database); no product does it. Action: act.
   - Serves: test my app against database failures - measure injection points that produce the documented error and recover (target 3 of 3).
   - Acceptance: the server dies at the chosen point (start, mid-query, checkpoint), the app sees the documented error, and recovery succeeds
-  - Technical: named injection points tied to the lifecycle (not random kills), a steady-state assertion around each, and a recorded recovery verdict (distinct from J-SRV-24 - 04 injects a failure on purpose, J-SRV-24 reconstructs one after the fact) Benchmark Chaos Toolkit (src-tool-chaostoolkit.md); SOTA src-chaos-principles.md; check C-SRV-04.
+  - Technical: named injection points tied to the lifecycle (not random kills), a steady-state assertion around each, and a recorded recovery verdict (distinct from J-SRV-24 - 04 injects a failure on purpose, J-SRV-24 reconstructs one after the fact) Benchmark Jepsen (src-jepsen.md); SOTA src-chaos-principles.md; check C-SRV-04.
   - Does not: does not do what J-SRV-24 does (know the server recovered safely before I trust it again)
 
 
@@ -534,7 +534,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Kind: new (database); no product does it. Action: report.
   - Serves: minimise the chance of corrupting a data directory - measure crash cases with recovery reported and the checkpoint named (target 3 of 3).
   - Acceptance: the server starts, recovery is reported (whether it ran, the last checkpoint, the outcome), and a query answers
-  - Technical: a recovery verdict read from the log and the server state, not a raw log dump (distinct from J-SRV-20 - 24 reports recovery after a crash, 20 repairs a partial init) Benchmark pg_ctl (src-pg-ctl.md); SOTA src-paper-crashconsistency.md check C-SRV-24.
+  - Technical: a recovery verdict read from the log and the server state, not a raw log dump (distinct from J-SRV-20 - 24 reports recovery after a crash, 20 repairs a partial init) Benchmark pg_ctl (src-pg-ctl.md); SOTA src-paper-crashconsistency.md; check C-SRV-24.
   - Does not: does not repair corruption; it reports what recovery did
 
 
@@ -597,7 +597,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Kind: improve (database); exists today (documented, not yet checked). Action: report.
   - Serves: minimise time to a ready server - measure preflight items checked (target 5); failing items named (target 100%).
   - Acceptance: one report covers permissions, disk space, shared memory, port and executable bit, and names each failing item
-  - Technical: one aggregated report instead of per-error discovery, so a fix cycle is one round (distinct from J-SRV-03 - 31 checks the environment before initdb, 03 explains a failure after it) Benchmark initdb (PostgreSQL 18.6) (src-pg-initdb.md); SOTA src-pg-initdb.md; check C-SRV-31.
+  - Technical: one aggregated report instead of per-error discovery, so a fix cycle is one round (distinct from J-SRV-03 - 31 checks the environment before initdb, 03 explains a failure after it) Benchmark initdb (src-pg-initdb.md); SOTA src-pg-initdb.md; check C-SRV-31.
   - Does not: does not do what J-SRV-03 does (know why the server did not start, from the error, without reading logs)
 
 
@@ -687,7 +687,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Kind: new (database); no product does it. Action: report.
   - Serves: minimise the chance of corrupting a data directory - measure wrong-directory starts refused (target 100%).
   - Acceptance: an identity tag written at init is checked on start, and a mismatch is refused with both identities named
-  - Technical: the tag survives copies and is not the path (so a moved cluster still starts) (distinct from J-SRV-20 - 43 refuses the wrong cluster, 20 repairs a half-initialised one) (the identity tag itself is this run's design) Benchmark pg_ctl (src-pg-ctl.md); SOTA src-pg-controldata.md check C-SRV-43.
+  - Technical: the tag survives copies and is not the path (so a moved cluster still starts) (distinct from J-SRV-20 - 43 refuses the wrong cluster, 20 repairs a half-initialised one) (the identity tag itself is this run's design) Benchmark pg_ctl (src-pg-ctl.md); SOTA src-pg-controldata.md; check C-SRV-43.
   - Does not: does not do what J-SRV-20 does (recover from a half-initialised data directory instead of a confusing failure)
 
 

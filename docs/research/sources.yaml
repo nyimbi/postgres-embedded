@@ -452,7 +452,8 @@ sources:
   claims:
   - Jepsen analyses databases for replica divergence, data loss, stale reads and lock conflicts under
     faults.
-  cited_by: []
+  cited_by:
+  - J-SRV-04
 - id: src-man-logrotate
   title: logrotate manual
   publisher: the project's maintainers
@@ -1960,8 +1961,7 @@ sources:
   claims:
   - Chaos Toolkit runs chaos experiments described as declarative JSON/YAML with probes and steady-state
     checks.
-  cited_by:
-  - J-SRV-04
+  cited_by: []
 - id: src-tool-debezium
   title: Debezium README
   publisher: Debezium project

@@ -83,9 +83,9 @@ jobs:
     trigger: the app must be tested against database crashes
     done: the server dies at the chosen point (start, mid-query, checkpoint), the app sees the documented error, and recovery succeeds
     benchmark:
-      product: Chaos Toolkit
-      does: runs declarative chaos experiments with steady-state probes
-      source: docs/research/sources/src-tool-chaostoolkit.md
+      product: Jepsen
+      does: checks a database's consistency under injected faults with a recorded history
+      source: docs/research/sources/src-jepsen.md
     edge: named injection points tied to the lifecycle (not random kills), a steady-state assertion around each, and a recorded recovery verdict (distinct from J-SRV-24 - 04 injects a failure on purpose, J-SRV-24 reconstructs one after the fact)
     sota:
       method: chaos experiments are defined as steady-state hypotheses, with real-world-style events prioritized by impact or frequency
@@ -291,7 +291,7 @@ jobs:
       source: docs/research/sources/src-pg-config-setting.md
     edge: a stored snapshot and automatic rollback on failure (SHOW read-back is PostgreSQL's own), which ALTER SYSTEM does not give
     sota:
-      method: transactional configuration change - snapshot, ALTER SYSTEM, SHOW read-back, automatic rollback
+      method: ALTER SYSTEM writes parameter changes to postgresql.auto.conf, and pg_reload_conf or a restart applies them; SHOW reads the effective value
       source: docs/research/sources/src-pg-config-setting.md
     checks: [C-SRV-19]
   - id: J-SRV-20
@@ -328,7 +328,7 @@ jobs:
       source: docs/research/sources/src-pg-ctl.md
     edge: reads postmaster.opts and validates it against the live cluster before replaying, instead of trusting it blindly (distinct from J-DAT-34 - 21 replays the last start, J-DAT-34 verifies a backup chain)
     sota:
-      method: command-line replay from postmaster.opts after validating it against the live cluster
+      method: postmaster.opts records the command line options used to invoke the server
       source: docs/research/sources/src-pg-ctl.md
     checks: [C-SRV-21]
   - id: J-SRV-22
@@ -420,7 +420,7 @@ jobs:
       source: docs/research/sources/src-pg-config-setting.md
     edge: the mode is enforced at start (default_transaction_read_only) and reported by the server, not a client-side convention (distinct from J-SRV-08 - 26 enforces read-only exploration, 08 audits authentication)
     sota:
-      method: read-only transactions through default_transaction_read_only
+      method: SET at session or server scope changes a setting, and SHOW reads the effective value
       source: docs/research/sources/src-pg-config-setting.md
     checks: [C-SRV-26]
   - id: J-SRV-27
@@ -505,7 +505,7 @@ jobs:
     outcome: minimise time to a ready server
     action: report
     sota:
-      method: environment preflight validation before initdb
+      method: initdb creates the cluster and fails when the data directory's parent permissions forbid it
       source: docs/research/sources/src-pg-initdb.md
     checks: [C-SRV-31]
   - id: J-SRV-32
@@ -1049,7 +1049,7 @@ jobs:
       source: docs/research/sources/src-tool-pgloader.md
     edge: inference limited to a closed type set with a preview and a refusal to coerce ambiguous columns silently (distinct from J-DAT-23 - 20 imports a CSV, 23 exports one)
     sota:
-      method: bulk load through COPY CSV preceded by sampled type inference
+      method: COPY ... CSV with a header loads a file into a table
       source: docs/research/sources/src-pg-copy.md
     checks: [C-DAT-20]
   - id: J-DAT-21
@@ -1625,7 +1625,7 @@ jobs:
       source: docs/research/sources/src-pg-trgm.md
     edge: a ranked similarity with a GIN index able to serve the operator, not a full scan (distinct from J-EXT-10 - 18 fuzzy text search, 10 fuses vector and keyword rankings)
     sota:
-      method: pg_trgm similarity with a GIN trigram index, threshold chosen from the score distribution
+      method: pg_trgm similarity with a GIN trigram index
       source: docs/research/sources/src-pg-trgm.md
     checks: [C-EXT-18]
   - id: J-EXT-19
@@ -1661,7 +1661,7 @@ jobs:
       source: docs/research/sources/src-h3-api.md
     edge: a resolution advisor from the expected points-per-cell, and an index on the h3 column (distinct from J-EXT-11 - 20 buckets points hexagonally, 11 advises the spatial index)
     sota:
-      method: hexagonal spatial indexing with the H3 core functions
+      method: h3_latlng_to_cell assigns a hexagonal cell
       source: docs/research/sources/src-h3-api.md
     checks: [C-EXT-20]
   - id: J-EXT-22
