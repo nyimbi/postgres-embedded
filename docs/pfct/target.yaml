@@ -2180,7 +2180,7 @@ jobs:
     edge: referential integrity is enforced during generation, and the seed reproduces the dataset exactly (distinct from J-TST-37 - 31 generates data, 37 loads real data)
     sota:
       method: factory_boy builds objects from factories, with SubFactory for related rows and sequences
-      source: docs/research/sources/src-faker.md
+      source: docs/research/sources/src-tool-factoryboy.md
     checks: [C-TST-31]
   - id: J-TST-33
     domain: product

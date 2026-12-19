@@ -36,7 +36,7 @@ findings:
     strength: inferred
     status: supported
   - id: F-LAND-08
-    statement: user evidence is thin - two issue trackers (pgserver, pytest-postgresql) and one GitHub search corpus, while most target jobs cite vendor documentation
+    statement: user evidence is thin - 7 of 129 jobs cite a user source (two issue trackers and one GitHub search corpus); 31 jobs carry the F-LAND-08 provisional marker across 14 outcomes
     sources: [src-issues-pgserver, src-issues-pytest-postgresql]
     strength: inferred
     status: unresolved
