@@ -345,3 +345,16 @@ Companion to `specifications.md`; merged into it after the next foundation revie
 - **Non-goals.** Does not change any setting.
 - **Technical design.** `SELECT name, setting, source FROM pg_settings WHERE setting <> boot_val`, written to the runtime dir keyed by run id.
 - **Open questions.** Should the record be attached to the failure report (J-TST-39)?
+
+---
+
+## J-SRV-45 Ask the database a question in my own words
+
+- **Problem and evidence.** Writing SQL requires remembering the schema; a model can translate a question into SQL (DIN-SQL, CHASE-SQL, XiYan-SQL are the current line of work) but a raw chat has no schema grounding, runs anything, and shows no provenance.
+- **User and moment.** A developer exploring an unfamiliar database, or an analyst who knows the question but not the table names.
+- **Experience.** `pg.ask("which orders shipped late last month?")` returns `SQLQuery(sql, explanation, tables_used, confidence)` after grounding the prompt on the schema (tables, columns, types, comments, a few sample rows), and `pg.ask(..., run=True)` executes it inside a read-only transaction, returning rows plus the SQL it ran. `pg.explain_sql(sql)` shows the plan before running. Edge cases: an ambiguous question (returns two candidates with what each assumes), SQL that would write (refused by the read-only guard with the statement named), a hallucinated table (the validator rejects it, naming it), no model configured (a clear error naming the setting).
+- **Acceptance.** A question becomes SQL with the schema grounded, the SQL is shown, and it runs read-only with the rows.
+- **Metric and target.** Generated SQL shown before execution: 100%; writes attempted under the guard: 0; execution accuracy on a small labelled set: measured and reported.
+- **Non-goals.** Does not run writes and does not replace a human reviewing the SQL (the SQL is always shown).
+- **Technical design.** A schema prompt from information_schema plus pg_description; the model client configured by the environment (no endpoint baked in); a SQL parser/validator that checks the tables exist and the statement is a SELECT; execution under `default_transaction_read_only`.
+- **Open questions.** Which model can the wheel assume is configured, and how is a local one selected?
