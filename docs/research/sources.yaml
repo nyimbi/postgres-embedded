@@ -770,6 +770,7 @@ sources:
   cited_by:
   - J-SRV-19
   - J-SRV-26
+  - J-TST-42
 - id: src-pg-copy
   title: 'PostgreSQL documentation: COPY'
   publisher: PostgreSQL Global Development Group
@@ -1042,7 +1043,6 @@ sources:
   - J-SRV-25
   - J-SRV-32
   - J-SRV-42
-  - J-TST-41
 - id: src-pg-logical-decoding
   title: 'PostgreSQL documentation: Logical Decoding'
   publisher: PostgreSQL Global Development Group
@@ -2082,7 +2082,8 @@ sources:
   used_in: []
   claims:
   - pgMustard analyses EXPLAIN plans and points at the slow parts with tuning tips.
-  cited_by: []
+  cited_by:
+  - J-DAT-15
 - id: src-tool-pgpartman
   title: pg_partman README
   publisher: pg_partman project

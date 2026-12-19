@@ -161,7 +161,7 @@ Companion to `catalog.md`. Each specification covers one target job with: the pr
 - **Acceptance criteria.** A report lists, per extension, the update scripts present and the target versions unreachable because of pruning.
 - **The metric and target.** Unreachable targets named: 100% of those whose script is missing.
 - **Non-goals.** Does not rebuild the missing scripts and does not change the wheel.
-- **Technical design.** Scan `pginstall/share/postgresql/extension/*--*.sql`, parse `name--old--new`, build a directed graph per extension, compare with the extension's target version.
+- **Technical design.** Scan `pginstall/share/extension/*--*.sql`, parse `name--old--new`, build a directed graph per extension, compare with the extension's target version.
 - **Open questions.** Should the build record the prune mode in an installed metadata file so the report need not guess?
 
 ---

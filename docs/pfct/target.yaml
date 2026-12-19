@@ -436,7 +436,7 @@ jobs:
     done: the role exists, a password is set, an hba line matches its address, and a real connection as that role succeeds
     benchmark:
       product: PostgreSQL's own tools (createuser, psql ALTER ROLE, hand-edited pg_hba.conf)
-      does: manages roles with CREATE ROLE and ALTER ROLE, with authentication configured separately
+      does: manages roles with CREATE ROLE and ALTER ROLE
       source: docs/research/sources/src-pg-auth-password.md
     edge: the wrapper writes the hba line and proves it by connecting as the role
     checks: [C-SRV-27]
@@ -974,7 +974,7 @@ jobs:
     benchmark:
       product: pgMustard
       does: analyses EXPLAIN plans and points at the slow parts
-      source: docs/research/sources/src-pg-explain.md
+      source: docs/research/sources/src-tool-pgmustard.md
     edge: a stored plan fingerprint per query, diffed across versions, with the row-estimate error named (distinct from J-DAT-16 - 15 compares query plans across versions, 16 ranks statements from the log)
     sota:
       method: EXPLAIN (ANALYZE, BUFFERS) with estimated versus actual rows; the plan structure, not just time, is the regression signal
@@ -2277,24 +2277,24 @@ jobs:
       method: a backup is only proven by restoring it, which the test suite can do against a scratch database
       source: docs/research/sources/src-pg-pitr.md
     checks: [C-TST-40]
-  - id: J-TST-41
+  - id: J-TST-42
     domain: testing
     kind: new
-    who: developer reading a failure
-    job: see the server's log around a failed test without hunting for the file
-    trigger: a test fails
-    done: the last N log lines are attached to the failure report with their path
+    who: developer reproducing a run
+    job: know the server settings in force for each test run
+    trigger: a test result must be reproduced elsewhere
+    done: the effective settings (SHOW) are recorded per run with the server version and locale, and a difference from the last run is listed
     benchmark:
       product: PostgreSQL 18.6
-      does: writes the server log to a file, which the developer must find and read
-      source: docs/research/sources/src-pg-logging.md
-    edge: the window is the test's own start and end, not the whole log
+      does: SHOW prints one setting at a time, which the developer reads by hand
+      source: docs/research/sources/src-pg-config-setting.md
+    edge: a diff against the previous run's record, not a dump
     outcome: trust my tests
     action: act
     sota:
-      method: the server writes structured lines to its log file (log_line_prefix), so a time window selects the test's lines
-      source: docs/research/sources/src-pg-logging.md
-    checks: [C-TST-41]
+      method: SHOW reads the effective value of a parameter, so a recorded set is a snapshot of the server's configuration
+      source: docs/research/sources/src-pg-config-setting.md
+    checks: [C-TST-42]
 
 architecture:
   layers: [facade (__init__), runtime (postgres_server), shared kernel (_commands, errors, utils), feature modules (extensions, vector, graph, text, web, doctor, build), planned runtime modules (server_config, server_diagnostics, server_auth, server_data, server_backup, server_recovery, server_upgrade, server_cdc, server_disk, server_locale, server_metrics, server_versions, server_faults, server_runtime), interfaces (__main__, pytest_plugin)]

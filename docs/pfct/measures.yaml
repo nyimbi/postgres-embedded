@@ -138,6 +138,7 @@ measures:
   J-TST-38: WAL bytes per test vs budget; offenders named (target all over budget)
   J-TST-39: a dump exists for every failed test (target 100%), filtered to touched tables where knowable
   J-TST-40: restore-proof tests passing (target 1); row-count probe equal (target exact)
+  J-TST-42: settings recorded per run (target 1); differences from the last run listed (target all)
 note: Per-job measures for every target job; the single source the catalog index reads. Each restates
   its job's done-state as a quantity with a unit or target.
 schema_version: 1

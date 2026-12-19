@@ -2,156 +2,122 @@
 # Verdicts are judgements, so each carries its reasoning.
 
 foundation:
-  reviewer: fresh foundation reviewer (SubQ Savant 1.4 Free), independent of the author; judged from target.yaml, catalog.md, aim.md, specifications.md, gap-audit.md, measures.yaml, docs/research and the repository, without an earlier round's list
+  reviewer: fresh foundation reviewer (SubQ Savant 1.4 Free), independent of the author; judged from target.yaml, catalog.md, aim.md, specifications.md, gap-audit.md, measures.yaml, docs/research and the repository at HEAD cf0ad7a, without an earlier round's list
   date: 2026-12-19
   verdict: not yet
   why: |
-    What holds. target.yaml parses to 126 jobs (39 server, 34 data, 23
-    extensions, 30 testing) with unique ids and exactly one check id each,
-    C-<DOMAIN>-<nn>; required fields are present on every job; kinds are 83 new,
-    41 improve, 2 gap; the new-capability floor is met per domain (server 20,
-    data 22, extensions 21, testing 20) and every new job carries `sota` and a
-    "(distinct from ...)" clause. job/done/edge/trigger texts are all distinct,
-    and the 25 distinct outcomes are exactly the 25 rows of catalog.md's
-    outcome table. measures.yaml now has exactly the 126 job ids as keys, and
-    every one of the catalog's 126 `Serves:` lines reproduces its measure
-    verbatim - the templated-metric defect from the last round is gone. The
-    catalog index has 126 entries, and every `Does not:` line agrees with
-    non_goals.yaml (126 of 126). gap-audit.md has 126 unique rows covering
-    exactly the target ids, and its Counts table (28 done / 30 partial / 68
-    missing) matches its own rows arithmetically. The 93 distinct benchmark and
-    sota sources all exist and are all registered; the 114 registered sources
-    all have archives whose sha256 matches the archived raw file. aim.md's
-    figures reproduce (14 modules, 5,411 lines, postgres_server.py 2,984 lines,
-    get_server 157 lines), and pginstall carries the 57 `.control` files it
-    claims. The competitive synthesis labels its inferences and treats vendor
-    claims as claims; F-LAND-07 and F-LAND-08 are provisional with their ids
-    named, and all 15 jobs under the four highest-opportunity outcomes carry
-    F-LAND-08.
+    What holds. target.yaml has 127 jobs (39 server, 34 data, 23 extensions,
+    31 testing) with unique ids, exactly one check each (C-<DOMAIN>-<nn>),
+    every required field, and kinds 83 new / 42 improve / 2 gap. The 20-new
+    floor is met per domain (server 20, data 22, extensions 21, testing 20).
+    There are 25 distinct outcomes, exactly the 25 rows of catalog.md's
+    outcome table. Every benchmark and sota source exists, and all 92 are
+    registered. The 114 registered sources all have archives whose sha256
+    matches the raw file, and cited_by agrees with target.yaml for all 114
+    (92 populated). gap-audit.md has 127 rows for the 127 ids and its Counts
+    table (28 done / 31 partial / 68 missing) is arithmetically right. The
+    catalog index has 127 entries. aim.md's figures reproduce: 14 modules,
+    5,411 lines, postgres_server.py 2,984 lines, get_server 157 lines, and
+    pginstall's 57 `.control` files. The research labels inferences and vendor
+    claims, F-LAND-07 and F-LAND-08 are provisional with their ids named, and
+    all 15 jobs under the four highest-opportunity outcomes carry F-LAND-08.
+    The pgserver issue tracker maps onto real jobs (J-SRV-29/30/33/34/35/36).
+    The aim is the right one: the extension stack and a proven operations
+    lifecycle are the documented differentiators, and the north star
+    (database-backed jobs completed in-process) measures user value.
 
     What must change.
 
-    1. J-TST-39 is not missing. The failure-dump hook exists and is tested:
-       `--pg-dump-on-failure` at src/postgres_embedded/pytest_plugin.py:82,
-       the `pytest_runtest_makereport` wrapper at :177-199 that writes
-       `pg_dumpall` output and the log tail, README.md:485, and
-       tests/test_embedded_postgres.py:1216. I ran
-       `test_pytest_plugin_writes_a_dump_on_failure` at HEAD: 1 passed in
-       1.53s. gap-audit.md:131 says missing with "no failure-dump hook (grep)",
-       and catalog.md:1488-1494 says "missing today". The honest status is
-       partial: the dump and log exist, while filtering to the tables the test
-       touched and printing the path do not. Reclassify target.yaml:2243-2260
-       from `new` to `improve`, or narrow its `done` to the unbuilt parts.
-       Consequence: testing moves to 8 done / 4 partial / 18 missing (all 28 /
-       31 / 67) - and testing's new count is exactly 20, so a reclassification
-       needs one backfilled new capability, or J-TST-39 stays new only with a
-       `done` the existing hook does not meet.
+    1. J-TST-41 is under-specified. It has no measures.yaml entry, so
+       catalog.md:1509 reads "Serves: trust my tests - measure trust my
+       tests." (a tautology), and measures.yaml's note "Per-job measures for
+       every target job" is false at 126 of 127. Its edge has no
+       "(distinct from ...)" clause, which aim.md's lesson-1 mitigation
+       promises for every new job, and it overlaps J-TST-39: same trigger
+       ("a test fails"), same pytest_runtest_makereport hook, which already
+       writes the log tail (pytest_plugin.py:198 writes
+       server.log_text()[-200_000:]); only the test-scoped window and
+       attaching the path to the report are unbuilt. Add the measure, state
+       distinctness from J-TST-39 (or merge it), and give it a job-specific
+       non-goal (catalog.md:1512 is the generic "Not a test framework").
 
-    2. J-SRV-41's evidence is false. gap-audit.md:129 and :3 say the wheel's
-       psql is built `--without-readline` citing pgbuild/Makefile:132, but that
-       line is inside `ifeq ($(IS_MSYS),1)` (Windows); macOS uses
-       `--with-libedit-preferred` (:139) and Linux links libedit (:135). I read
-       the bundled psql's Mach-O load commands and it links
-       /usr/lib/libedit.3.dylib, so line editing exists on this platform. The
-       test fails only because `otool` needs an Xcode SDK this host lacks
-       (confirmed: otool exits with "SDK ... cannot be located"). The Windows
-       wheel does lack libedit and README.md:1048 says so. Re-derive the status
-       (done for macOS/Linux with the Windows limitation stated, or partial for
-       Windows only), drop the build-flag claim from the row and the header, and
-       remove it from the ranked build list (gap-audit.md:184) if it is done.
-       Record the otool-blocked test in manual-checks.md.
+    2. J-SRV-41 and the gap-audit header still assert a false build flag.
+       gap-audit.md:3 and :129 say the wheel's psql is built
+       `--without-readline` citing pgbuild/Makefile:132, but that line is
+       inside `ifeq ($(IS_MSYS),1)` (Windows); macOS uses
+       `--with-libedit-preferred` (Makefile:139) and Linux libedit (:135).
+       I checked the bundled binary: it contains /usr/lib/libedit.3.dylib
+       (`grep -a`), and coverage-debt.md already records this. The otool test
+       fails only because no Xcode SDK is present (otool: "SDK ... cannot be
+       located"). Re-derive the status (done for macOS/Linux with the Windows
+       limitation stated, or partial for Windows only), correct the row and
+       the header, drop it from the ranked build list (gap-audit.md:186), and
+       record the otool-blocked test in manual-checks.md.
 
-    3. The other `missing` rows need the same re-derivation. Two of the rows I
-       spot-checked were wrong (J-TST-39; J-SRV-41's evidence), which is a high
-       error rate for the table the plan is built from. Derive each status from
-       the affordance in the job's `done` text and its synonyms, not a single
-       keyword, and state the greps in the row.
+    3. J-DAT-29's sota outruns its source. target.yaml:1235-1237 claims "the
+       xmin horizon is held by the oldest active transaction; pg_stat_activity's
+       xact_start and backend_xmin identify it" from src-pg-monitoring-stats.md,
+       whose passages only list the field names ("| xact_start ... |",
+       "| backend_xmin ... |"); the benchmark source src-pg-vacuum.md never
+       mentions pg_stat_activity either. Point at a source that states the
+       horizon relationship, or label it as this run's inference (owner
+       lesson 5).
 
-    4. J-DAT-29's sota is not in its source. target.yaml:1235 claims "the xmin
-       horizon is held by the oldest active transaction; pg_stat_activity's
-       xact_start and backend_xmin identify it", sourced to
-       src-pg-monitoring-stats.md. That extract's passages 9-10 show only the
-       field names ("| xact_start timestamp with time zone |",
-       "| backend_xmin xid |"), not the horizon relationship. Re-point to a
-       source that states it (the vacuum or monitoring docs) or label the
-       relationship as this run's inference, per the owner's lesson 5.
+    4. J-DAT-15's benchmark has no doing in its extract. target.yaml:974-977
+       names pgMustard with `does: analyses EXPLAIN plans and points at the
+       slow parts`, sourced to src-pg-explain.md, which never mentions
+       pgMustard. Re-extract a real passage from the archived pgmustard
+       source, or name a plan-diff tool whose documentation shows the
+       comparison (owner lesson 4).
 
-    5. J-DAT-15's benchmark is not demonstrated. src-tool-pgmustard.md contains
-       only a YouTube/examples line and a free-trial line, not the product
-       analysing a plan, so the benchmark claim "analyses EXPLAIN plans and
-       points at the slow parts" has no doing in its extract (lesson 4).
-       Re-extract a passage from the archived raw that shows the analysis, and
-       reconsider whether pgMustard (single-plan advice) is the strongest for a
-       plan-regression job at all, or whether a plan-diff tool should be named.
+    5. J-SRV-27's benchmark names tools its source does not contain.
+       target.yaml:437-440 names `createuser` and a `hand-edited
+       pg_hba.conf`, but src-pg-auth-password.md contains neither (it shows
+       CREATE ROLE / ALTER ROLE and the psql command). Cite src-pg-hba.md for
+       the hba half, or narrow `does` to role and password.
 
-    6. J-SRV-27's benchmark still outruns its source. target.yaml:436-439 now
-       cites src-pg-auth-password.md, which shows CREATE ROLE/ALTER ROLE and
-       the psql command - but the benchmark text still names `createuser` and a
-       `hand-edited pg_hba.conf`, and the `does` line says the hba line is
-       verified by trying. Neither tool nor hba editing is in that extract.
-       Cite src-pg-hba.md for the hba half (src-pg-app-psql.md for psql) or
-       narrow `does` to role and password.
+    6. aim.md:18 is stale. It says "225 commits" and "29 of the repository's
+       225 commits" for postgres_server.py, but `git rev-list --count HEAD` is
+       227 and postgres_server.py appears in 25 commits; the date range ends
+       2026-12-18 while HEAD is 2026-12-19. Update it or date the figure.
 
-    7. J-DAT-14's benchmark covers only the measurement half. The job's `done`
-       promises it "can run the action on request", but the benchmark is
-       pgstattuple, which only measures. pg_repack is archived
-       (src-tool-pgrepack.md) and is the strongest at online bloat
-       reclamation; name it for the action half, or drop the action from
-       `done`.
+    7. specifications.md:164 (J-EXT-23) says to scan
+       `pginstall/share/postgresql/extension/*--*.sql`; that directory does
+       not exist. The scripts live in `pginstall/share/extension` (230
+       `--*.sql`, 57 `.control`).
 
-    8. J-TST-37's distinctness names the wrong sibling. Its `done` (a
-       custom-format archive restores and row counts match) restates J-DAT-02's
-       verified restore, but target.yaml:2220 distinguishes it from J-DAT-22
-       (a clone). Sharpen `done` to the fixture-specific step (the session
-       hook, the template, the per-suite lifecycle) and name J-DAT-02 as the
-       nearest sibling, or merge it.
+    8. sources.yaml's `used_in` is empty for all 114 sources while
+       `cited_by` is correct for 92. Fill it or remove the field.
 
-    9. F-LAND-07 is not propagated by its own rule. Its provisional entry
-       (target.yaml:5-7) says it affects "any job whose edge rests on
-       competitor absence", but only four jobs carry it. J-SRV-20:310 says a
-       half-initialised directory "is cleaned up by hand (inference)" - an
-       absence claim - and carries none. Propagate the pillar to every job
-       whose benchmark or edge contains a "not checked by any tool" inference,
-       or narrow the `affects` wording to match the four.
+    9. Extract headers repeat one `- locator:` line per passage instead of
+       once (130 stray lines in src-pg-ctl.md, 52 in src-pg-pitr.md, 40 in
+       src-pg-monitoring-stats.md). The passages are readable; the repeated
+       header is conversion noise.
 
-    10. aim.md:18's commit count has already moved. It says 224;
-       `git rev-list --count HEAD` is 225 today (the last commit, 2e14a00, is
-       this catalog fix itself). Date the figure ("224 through 2026-12-18") or
-       update it.
+    10. gap-audit.md:131, :133-136 and :138 sit outside the table (blank
+        lines split it), and J-TST-39's "what is missing" still lists
+        "keeping the log window", which is now J-TST-41's job. Re-join the
+        rows and cross-reference.
 
-    11. Artifact hygiene. measures.yaml:141-142's note describes the file as
-       measures for jobs "represented through an as-is catalog row (no J- row
-       in the jobs table)", but all 126 entries are J- rows - correct or drop
-       it. Extract headers repeat stray `- locator:` lines that belong to no
-       passage (24 in src-pg-monitoring-stats.md, 34 in src-pg-pitr.md, 7 in
-       src-pg-locks-view.md, one per passage elsewhere), a conversion defect
-       even where the passages are fine. sources.yaml's `used_in` is empty for
-       all 114 sources while `cited_by` is populated for 88; fill it or remove
-       the field.
+    Scope note. I read target.yaml end to end, catalog.md, aim.md,
+    specifications.md, gap-audit.md, measures.yaml, findings.yaml, the
+    competitive synthesis, sources.yaml and review.yaml, and checked the
+    target mechanically (ids, check ids, required fields, duplicate texts,
+    kinds, per-domain new counts, new-job sota and distinctness, measure keys,
+    catalog-measure equality, outcome-table coverage, non-goal agreement,
+    gap-audit row coverage and arithmetic, source existence and registration,
+    archive hashes, cited_by). I opened the extracts behind J-SRV-27,
+    J-DAT-15, J-DAT-29, J-SRV-41 (Makefile and psql linkage) and pg_repack,
+    and checked the bundled psql's linkage directly, rather than trusting any
+    earlier round. I did not re-open all 114 extracts, so another benchmark or
+    sota sentence may still claim more than its passage contains; CI-only
+    claims (the Windows lane, the macOS upgrade lane) were not verifiable
+    here.
 
-    Scope note. I read target.yaml, catalog.md, aim.md, specifications.md,
-    gap-audit.md, measures.yaml, non_goals.yaml, review.yaml, findings.yaml,
-    the competitive synthesis and sources.yaml, and checked the target
-    mechanically (ids, check ids, required fields, duplicate texts, kinds,
-    domain counts, new-job sota and distinctness, measure coverage and
-    equality with the catalog, non-goal agreement, gap-audit row coverage,
-    source existence and registration, archive hashes, outcome-table
-    coverage). I opened the extracts behind the claims I doubted
-    (pg_activity, pg_hba, auth-password, monitoring-stats, locks-view,
-    wal-config, shutdown, collation, pgMustard, Chaos Toolkit, pgBackRest,
-    pgvector, h3, AGE, pytest-split, pytest-leaks, pgloader, pgBadger) rather
-    than all 114, so another benchmark or sota sentence may still claim more
-    than its passage contains. I could not verify CI-only claims (the Windows
-    lane, the macOS upgrade lane) or anything needing a wheel build; pginstall
-    is present in this checkout, so the 57 extensions were countable.
-
-    Verdict: not yet. The aim is right and the structure is strong - the jobs
-    follow from the pgserver evidence where user words exist, the extension
-    stack and the operations surface are the real differentiators, the domains
-    are the right four, the capabilities are distinct, and the architecture
-    would make them buildable. But the gap audit, which is the plan's evidence
-    base, carries at least two factually wrong rows (J-TST-39, J-SRV-41) after
-    being recomputed, and a plan built on it would re-implement what exists and
-    rank what is done. Correcting those rows, the benchmark/sota extracts, and
-    the small registry defects would flip this to sound; none of them changes
-    the aim.
+    Verdict: not yet. The aim, the four domains, the job set and the
+    architecture are right, and most of the earlier defects are fixed. But
+    three benchmark/sota claims still outrun their archived sources
+    (J-DAT-15, J-DAT-29, J-SRV-27), the gap audit still carries the false psql
+    build-flag claim (J-SRV-41) after coverage-debt.md was corrected, and
+    J-TST-41 has neither a measure nor a distinctness clause. These are
+    corrections, not a re-aim: fix them and this target is sound.

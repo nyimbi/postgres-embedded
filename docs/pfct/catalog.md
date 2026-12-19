@@ -845,7 +845,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Kind: new (data); missing today. Action: act.
   - Serves: keep performance from regressing - measure plan changes reported with both plans; estimate error factor per changed query.
   - Acceptance: plans for a saved query set are captured before and after, and a changed plan is reported with both plans
-  - Technical: a stored plan fingerprint per query, diffed across versions, with the row-estimate error named (distinct from J-DAT-16 - 15 compares query plans across versions, 16 ranks statements from the log) Benchmark pgMustard (src-pg-explain.md); SOTA src-pg-explain.md; check C-DAT-15.
+  - Technical: a stored plan fingerprint per query, diffed across versions, with the row-estimate error named (distinct from J-DAT-16 - 15 compares query plans across versions, 16 ranks statements from the log) Benchmark pgMustard (src-tool-pgmustard.md); SOTA src-pg-explain.md; check C-DAT-15.
   - Does not: does not do what J-DAT-16 does (turn the slow-query log into a ranked list of what to fix)
 
 
@@ -1503,12 +1503,12 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Does not: does not do what J-DAT-03 does (take a backup I can prove restores)
 
 
-- **J-TST-41 see the server's log around a failed test without hunting for the file**
-  - Actor: developer reading a failure. Trigger: a test fails.
+- **J-TST-42 know the server settings in force for each test run**
+  - Actor: developer reproducing a run. Trigger: a test result must be reproduced elsewhere.
   - Kind: new (testing); missing today. Action: act.
-  - Serves: trust my tests - measure trust my tests.
-  - Acceptance: the last N log lines are attached to the failure report with their path
-  - Technical: the window is the test's own start and end, not the whole log Benchmark PostgreSQL 18.6 (src-pg-logging.md); SOTA src-pg-logging.md; check C-TST-41.
+  - Serves: trust my tests - measure settings recorded per run (target 1); differences from the last run listed (target all).
+  - Acceptance: the effective settings (SHOW) are recorded per run with the server version and locale, and a difference from the last run is listed
+  - Technical: a diff against the previous run's record, not a dump Benchmark PostgreSQL 18.6 (src-pg-config-setting.md); SOTA src-pg-config-setting.md; check C-TST-42.
   - Does not: Not a test framework: it provides the database and fixtures, not assertions or runners.
 
 ## Full specifications (highest-opportunity capabilities)

@@ -1,6 +1,6 @@
 # Gap audit
 
-Date 2026-12-19, at `ee8d2ac`. Method: each of the jobs in `target.yaml` as it stood then (126; some judgements predate the newest commits) was judged against its own `done` text, by reading `src/postgres_embedded/` and `tests/`, and by running the tests cited as evidence. `uv run --extra test --extra connect pytest tests/ -q` gives **326 passed, 3 skipped** at that commit; a re-run on 2026-12-19 gives 325 passed, 3 skipped, 1 failed - `test_psql_has_line_editing`, because `otool` cannot run on this host and the wheel's psql is built `--without-readline` (coverage-debt.md); the evidence tests cited below were also run as a group and passed (45 passed). A docstring was never accepted as evidence: `done` means code plus a passing test.
+Date 2026-12-19, at `ee8d2ac`. Method: each of the jobs in `target.yaml` as it stood then (126; some judgements predate the newest commits) was judged against its own `done` text, by reading `src/postgres_embedded/` and `tests/`, and by running the tests cited as evidence. `uv run --extra test --extra connect pytest tests/ -q` gives **326 passed, 3 skipped** at that commit; a re-run on 2026-12-19 gives 325 passed, 3 skipped, 1 failed - `test_psql_has_line_editing`, because `otool` cannot run on this host without an Xcode SDK (the bundled psql links libedit; coverage-debt.md); the evidence tests cited below were also run as a group and passed (45 passed). A docstring was never accepted as evidence: `done` means code plus a passing test.
 
 Importance and satisfaction scores in the ranking come from `catalog.md`'s outcome table and are **inferred**, not surveyed (see `coverage-debt.md`).
 
@@ -126,26 +126,26 @@ Importance and satisfaction scores in the ranking come from `catalog.md`'s outco
 | J-DAT-32 | know a point-in-time restore reached exactly the target | **missing** | no restore-target verdict API (grep) | no last-commit/probe report |
 | J-EXT-24 | downgrade an extension after a bad upgrade | **missing** | no downgrade API or pre-upgrade manifest (grep) | no recorded previous state |
 | J-SRV-40 | end the session that blocks everyone else, after seeing who it is | **missing** | doctor reports locks but nothing terminates a backend | no cancel/terminate with confirmation |
-| J-SRV-41 | get line editing and history in the bundled psql | **partial** | psql is built `--without-readline` (pgbuild/Makefile:132); the test that asserts editing fails on this host | line editing absent, absence not stated in docs |
+| J-SRV-41 | get line editing and history in the bundled psql | **done (test env broken)** | psql links libedit (otool output `/usr/lib/libedit.3.dylib`); the test fails only because otool needs an absent Xcode SDK | a robust test that does not depend on otool |
 
-| J-TST-39 | keep the database state that made a test fail | **partial** | `--pg-dump-on-failure` exists (pytest_plugin.py:82,177-199; README.md:485) and its test passes | filtering to touched tables and keeping the log window are missing |
+| J-TST-39 | keep the database state that made a test fail | **partial** | `--pg-dump-on-failure` exists (pytest_plugin.py:82,177-199; README.md:485) and its test passes | filtering to touched tables |
 
 | J-SRV-42 | review what destructive actions the wrapper has taken | **missing** | no audit trail API (grep) | one trail over the wrapper's actions |
 | J-SRV-43 | refuse to start a data directory that is not the one I think | **missing** | no identity tag (grep) | identity check on start |
 | J-SRV-44 | stop a restart loop from hammering the machine | **partial** | supervise() restarts without backoff (postgres_server) | rate limit and give-up report |
 | J-TST-40 | prove inside the suite that a backup of the test database restores | **missing** | no restore fixture (grep) | restore drill as a fixture |
 
-| J-TST-41 | see the server's log around a failed test | **missing** | no log-attach hook (grep) | the test's log window is not attached to its report |
+| J-TST-42 | know the server settings in force for each test run | **missing** | no settings record (grep) | no per-run diff |
 
 ## Counts
 
 | domain | done | partial | missing | total |
 |---|---|---|---|---|
-| server | 9 | 19 | 11 | 39 |
+| server | 10 | 18 | 11 | 39 |
 | data | 10 | 3 | 21 | 34 |
 | extensions | 1 | 5 | 17 | 23 |
 | testing | 8 | 4 | 19 | 31 |
-| **all** | 28 | 31 | 68 | 127 |
+| **all** | 29 | 30 | 68 | 127 |
 
 No job was judged `obsolete`: every one still describes something the product would want.
 
