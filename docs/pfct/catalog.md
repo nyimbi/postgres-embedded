@@ -836,7 +836,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Kind: new (data); missing today. Action: act.
   - Serves: know the disk budget before it fills - measure tables ranked with a recommended action; wraparound age margin in millions of XIDs.
   - Acceptance: a report lists dead tuples, last autovacuum, wraparound risk and the recommended action per table, and can run the action on request
-  - Technical: ranks by cost-recovery, names the action (vacuum, analyze, reindex) and explains it (distinct from J-DAT-29 - 14 ranks bloat, 29 finds the transaction blocking its reclamation), and can run the recommended action on request (pg_repack-style) Benchmark pgstattuple (src-pg-pgstattuple.md); SOTA src-pg-vacuum.md; check C-DAT-14.
+  - Technical: ranks by cost-recovery, names the action (vacuum, analyze, reindex) and explains it (distinct from J-DAT-29 - 14 ranks bloat, 29 finds the transaction blocking its reclamation), and can run the recommended action on request (pg_repack-style) Benchmark pg_repack (src-tool-pgrepack.md); SOTA src-pg-vacuum.md; check C-DAT-14.
   - Does not: does not do what J-DAT-29 does (find the transaction that blocks vacuum and space reclamation)
 
 
@@ -845,7 +845,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Kind: new (data); missing today. Action: act.
   - Serves: keep performance from regressing - measure plan changes reported with both plans; estimate error factor per changed query.
   - Acceptance: plans for a saved query set are captured before and after, and a changed plan is reported with both plans
-  - Technical: a stored plan fingerprint per query, diffed across versions, with the row-estimate error named (distinct from J-DAT-16 - 15 compares query plans across versions, 16 ranks statements from the log) Benchmark pgMustard (src-tool-pgmustard.md); SOTA src-pg-explain.md; check C-DAT-15.
+  - Technical: a stored plan fingerprint per query, diffed across versions, with the row-estimate error named (distinct from J-DAT-16 - 15 compares query plans across versions, 16 ranks statements from the log) Benchmark pgMustard (src-pg-explain.md); SOTA src-pg-explain.md; check C-DAT-15.
   - Does not: does not do what J-DAT-16 does (turn the slow-query log into a ranked list of what to fix)
 
 
@@ -971,7 +971,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Kind: new (data); missing today. Action: report.
   - Serves: know the disk budget before it fills - measure xmin holders named (target 100%); blocking age in seconds.
   - Acceptance: the oldest xmin holder is named with its SQL, age and duration, and the consequence is stated
-  - Technical: names the specific backend holding the xmin horizon instead of only reporting bloat (distinct from J-DAT-14 - 29 names who blocks vacuum, 14 reports what is bloated) Benchmark pg_stat_activity (PostgreSQL 18.6) (src-pg-monitoring-stats.md); SOTA src-pg-monitoring-stats.md; check C-DAT-29.
+  - Technical: names the specific backend holding the xmin horizon instead of only reporting bloat (distinct from J-DAT-14 - 29 names who blocks vacuum, 14 reports what is bloated) Benchmark pg_stat_activity (PostgreSQL 18.6) (src-pg-vacuum.md); SOTA src-pg-monitoring-stats.md; check C-DAT-29.
   - Does not: does not do what J-DAT-14 does (know which tables are bloating and what to do)
 
 
@@ -1472,8 +1472,8 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Kind: new (testing); missing today. Action: recommend.
   - Serves: move data in and out safely - measure restored row counts vs the archive (target 100%); restore time.
   - Acceptance: a custom-format archive restores into the test database and the row counts match the archive's
-  - Technical: the wrapper verifies the restored counts against the archive instead of trusting the exit code (distinct from J-DAT-22 - 37 loads a realistic dump for tests, 22 clones a database for an experiment) Benchmark pg_restore (src-pg-restore.md); SOTA src-pg-restore.md; check C-TST-37.
-  - Does not: does not do what J-DAT-22 does (clone a database quickly for an experiment or a test)
+  - Technical: the wrapper verifies the restored counts against the archive instead of trusting the exit code (distinct from J-DAT-02 - 37 loads a realistic dump for tests, 2 is the general dump/restore) Benchmark pg_restore (src-pg-restore.md); SOTA src-pg-restore.md; check C-TST-37.
+  - Does not: does not do what J-DAT-02 does (dump and restore a database without surprises)
 
 
 - **J-TST-38 notice a test that generates far more WAL than it should**
@@ -1487,7 +1487,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-TST-39 get the database state that made a test fail, without re-running it**
   - Actor: developer debugging a failed test. Trigger: a test fails.
-  - Kind: new (testing); missing today. Action: act.
+  - Kind: improve (testing); exists today (documented, not yet checked). Action: act.
   - Serves: trust my tests - measure a dump exists for every failed test (target 100%), filtered to touched tables where knowable.
   - Acceptance: a dump of the test database (schema and relevant rows) is kept beside the failure report, and its path is printed
   - Technical: the dump is taken automatically at failure, filtered to the tables the test touched (the tables in its SQL, or all user tables when the SQL cannot be parsed) (distinct from J-TST-37 - 39 keeps a failed test's state, 37 loads a fixture) Benchmark pg_dump (src-pg-dump.md); SOTA src-pg-dump.md; check C-TST-39.
@@ -1501,6 +1501,15 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Acceptance: the suite takes a backup, restores it into a scratch database and compares a row-count probe
   - Technical: the restore is a test fixture, so a broken backup fails the suite rather than a drill later (distinct from J-DAT-03 - 40 is a suite fixture, 03 is an operator's drill) Benchmark pgBackRest (src-tool-pgbackrest.md); SOTA src-pg-pitr.md; check C-TST-40.
   - Does not: does not do what J-DAT-03 does (take a backup I can prove restores)
+
+
+- **J-TST-41 see the server's log around a failed test without hunting for the file**
+  - Actor: developer reading a failure. Trigger: a test fails.
+  - Kind: new (testing); missing today. Action: act.
+  - Serves: trust my tests - measure trust my tests.
+  - Acceptance: the last N log lines are attached to the failure report with their path
+  - Technical: the window is the test's own start and end, not the whole log Benchmark PostgreSQL 18.6 (src-pg-logging.md); SOTA src-pg-logging.md; check C-TST-41.
+  - Does not: Not a test framework: it provides the database and fixtures, not assertions or runners.
 
 ## Full specifications (highest-opportunity capabilities)
 

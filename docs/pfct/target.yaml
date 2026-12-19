@@ -301,6 +301,7 @@ jobs:
     kind: new
     outcome: minimise the chance of corrupting a data directory
     action: recommend
+    provisional: [F-LAND-07]
     who: developer after a crash during first start
     job: recover from a half-initialised data directory instead of a confusing failure
     trigger: a process dies during initdb
@@ -435,7 +436,7 @@ jobs:
     done: the role exists, a password is set, an hba line matches its address, and a real connection as that role succeeds
     benchmark:
       product: PostgreSQL's own tools (createuser, psql ALTER ROLE, hand-edited pg_hba.conf)
-      does: manage roles and authentication by hand, with the hba line verified only by trying
+      does: manages roles with CREATE ROLE and ALTER ROLE, with authentication configured separately
       source: docs/research/sources/src-pg-auth-password.md
     edge: the wrapper writes the hba line and proves it by connecting as the role
     checks: [C-SRV-27]
@@ -953,9 +954,9 @@ jobs:
     trigger: disk usage grows without data growth
     done: a report lists dead tuples, last autovacuum, wraparound risk and the recommended action per table, and can run the action on request
     benchmark:
-      product: pgstattuple
-      does: reports the dead-tuple fraction and free space, which the user must query per table
-      source: docs/research/sources/src-pg-pgstattuple.md
+      product: pg_repack
+      does: removes table and index bloat online, leaving the choice of what to repack to the operator
+      source: docs/research/sources/src-tool-pgrepack.md
     edge: ranks by cost-recovery, names the action (vacuum, analyze, reindex) and explains it (distinct from J-DAT-29 - 14 ranks bloat, 29 finds the transaction blocking its reclamation), and can run the recommended action on request (pg_repack-style)
     sota:
       method: transaction and multixact IDs need aging management, storage cleanup and wraparound protection.
@@ -973,7 +974,7 @@ jobs:
     benchmark:
       product: pgMustard
       does: analyses EXPLAIN plans and points at the slow parts
-      source: docs/research/sources/src-tool-pgmustard.md
+      source: docs/research/sources/src-pg-explain.md
     edge: a stored plan fingerprint per query, diffed across versions, with the row-estimate error named (distinct from J-DAT-16 - 15 compares query plans across versions, 16 ranks statements from the log)
     sota:
       method: EXPLAIN (ANALYZE, BUFFERS) with estimated versus actual rows; the plan structure, not just time, is the regression signal
@@ -1229,7 +1230,7 @@ jobs:
     benchmark:
       product: pg_stat_activity (PostgreSQL 18.6)
       does: pg_stat_activity shows transactions, and the operator infers who blocks vacuum
-      source: docs/research/sources/src-pg-monitoring-stats.md
+      source: docs/research/sources/src-pg-vacuum.md
     edge: names the specific backend holding the xmin horizon instead of only reporting bloat (distinct from J-DAT-14 - 29 names who blocks vacuum, 14 reports what is bloated)
     sota:
       method: the xmin horizon is held by the oldest active transaction; pg_stat_activity's xact_start and backend_xmin identify it
@@ -2217,7 +2218,7 @@ jobs:
       product: pg_restore
       does: restores an archive with -j and selection flags
       source: docs/research/sources/src-pg-restore.md
-    edge: the wrapper verifies the restored counts against the archive instead of trusting the exit code (distinct from J-DAT-22 - 37 loads a realistic dump for tests, 22 clones a database for an experiment)
+    edge: the wrapper verifies the restored counts against the archive instead of trusting the exit code (distinct from J-DAT-02 - 37 loads a realistic dump for tests, 2 is the general dump/restore)
     sota:
       method: pg_restore restores a custom archive into a database, with -j to parallelize
       source: docs/research/sources/src-pg-restore.md
@@ -2242,7 +2243,7 @@ jobs:
     checks: [C-TST-38]
   - id: J-TST-39
     domain: testing
-    kind: new
+    kind: improve
     who: developer debugging a failed test
     job: get the database state that made a test fail, without re-running it
     trigger: a test fails
@@ -2276,6 +2277,24 @@ jobs:
       method: a backup is only proven by restoring it, which the test suite can do against a scratch database
       source: docs/research/sources/src-pg-pitr.md
     checks: [C-TST-40]
+  - id: J-TST-41
+    domain: testing
+    kind: new
+    who: developer reading a failure
+    job: see the server's log around a failed test without hunting for the file
+    trigger: a test fails
+    done: the last N log lines are attached to the failure report with their path
+    benchmark:
+      product: PostgreSQL 18.6
+      does: writes the server log to a file, which the developer must find and read
+      source: docs/research/sources/src-pg-logging.md
+    edge: the window is the test's own start and end, not the whole log
+    outcome: trust my tests
+    action: act
+    sota:
+      method: the server writes structured lines to its log file (log_line_prefix), so a time window selects the test's lines
+      source: docs/research/sources/src-pg-logging.md
+    checks: [C-TST-41]
 
 architecture:
   layers: [facade (__init__), runtime (postgres_server), shared kernel (_commands, errors, utils), feature modules (extensions, vector, graph, text, web, doctor, build), planned runtime modules (server_config, server_diagnostics, server_auth, server_data, server_backup, server_recovery, server_upgrade, server_cdc, server_disk, server_locale, server_metrics, server_versions, server_faults, server_runtime), interfaces (__main__, pytest_plugin)]

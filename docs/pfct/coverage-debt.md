@@ -15,4 +15,4 @@ Sources of entries:
 - a technique precondition failure (for example, no SSH for lane 15; TECHNIQUES.md)
 - production evidence unavailable for a lane (Phase 2 degradation; VERIFY.md)
 -->
-| baseline | client ergonomics | standard | `test_psql_has_line_editing` fails: the wheel's psql is built `--without-readline` (pgbuild/Makefile:132) and `otool` cannot run on this host | enable readline in the build, or assert the absence with a documented reason; a plan item |
+| baseline | client ergonomics | standard | `test_psql_has_line_editing` cannot run on this host: `otool` needs an Xcode SDK that is absent; the macOS psql links libedit (the `--without-readline` at pgbuild/Makefile:132 is the Windows/MSYS branch) | make the test robust (fall back to a strings check when otool is unavailable); a plan item |

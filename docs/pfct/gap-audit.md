@@ -128,12 +128,14 @@ Importance and satisfaction scores in the ranking come from `catalog.md`'s outco
 | J-SRV-40 | end the session that blocks everyone else, after seeing who it is | **missing** | doctor reports locks but nothing terminates a backend | no cancel/terminate with confirmation |
 | J-SRV-41 | get line editing and history in the bundled psql | **partial** | psql is built `--without-readline` (pgbuild/Makefile:132); the test that asserts editing fails on this host | line editing absent, absence not stated in docs |
 
-| J-TST-39 | keep the database state that made a test fail | **missing** | no failure-dump hook (grep) | no automatic dump on failure |
+| J-TST-39 | keep the database state that made a test fail | **partial** | `--pg-dump-on-failure` exists (pytest_plugin.py:82,177-199; README.md:485) and its test passes | filtering to touched tables and keeping the log window are missing |
 
 | J-SRV-42 | review what destructive actions the wrapper has taken | **missing** | no audit trail API (grep) | one trail over the wrapper's actions |
 | J-SRV-43 | refuse to start a data directory that is not the one I think | **missing** | no identity tag (grep) | identity check on start |
 | J-SRV-44 | stop a restart loop from hammering the machine | **partial** | supervise() restarts without backoff (postgres_server) | rate limit and give-up report |
 | J-TST-40 | prove inside the suite that a backup of the test database restores | **missing** | no restore fixture (grep) | restore drill as a fixture |
+
+| J-TST-41 | see the server's log around a failed test | **missing** | no log-attach hook (grep) | the test's log window is not attached to its report |
 
 ## Counts
 
@@ -142,8 +144,8 @@ Importance and satisfaction scores in the ranking come from `catalog.md`'s outco
 | server | 9 | 19 | 11 | 39 |
 | data | 10 | 3 | 21 | 34 |
 | extensions | 1 | 5 | 17 | 23 |
-| testing | 8 | 3 | 19 | 30 |
-| **all** | 28 | 30 | 68 | 126 |
+| testing | 8 | 4 | 19 | 31 |
+| **all** | 28 | 31 | 68 | 127 |
 
 No job was judged `obsolete`: every one still describes something the product would want.
 

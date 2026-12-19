@@ -453,6 +453,8 @@ sources:
   claims:
   - logrotate rotates, compresses and removes log files according to a configuration, with a count of
     retained rotations.
+  cited_by:
+  - J-SRV-25
 - id: src-mcp-spec
   title: Model Context Protocol specification 2025-06-18
   publisher: Model Context Protocol project
@@ -666,7 +668,8 @@ sources:
   claims:
   - PostgreSQL supports SCRAM-SHA-256 password authentication, a challenge-response scheme that resists
     password sniffing and stores hashed passwords.
-  cited_by: []
+  cited_by:
+  - J-SRV-27
 - id: src-pg-basebackup
   title: 'PostgreSQL documentation: pg_basebackup'
   publisher: PostgreSQL Global Development Group
@@ -838,6 +841,7 @@ sources:
   - J-SRV-20
   - J-SRV-21
   - J-SRV-24
+  - J-SRV-43
 - id: src-pg-declare
   title: 'PostgreSQL documentation: DECLARE'
   publisher: PostgreSQL Global Development Group
@@ -878,6 +882,7 @@ sources:
   - J-DAT-02
   - J-DAT-07
   - J-DAT-19
+  - J-TST-39
 - id: src-pg-error-handling
   title: 'PostgreSQL documentation: Error Handling'
   publisher: PostgreSQL Global Development Group
@@ -955,7 +960,6 @@ sources:
     method).
   cited_by:
   - J-SRV-08
-  - J-SRV-27
 - id: src-pg-initdb
   title: 'PostgreSQL documentation: initdb'
   publisher: PostgreSQL Global Development Group
@@ -1037,6 +1041,8 @@ sources:
   - J-DAT-16
   - J-SRV-25
   - J-SRV-32
+  - J-SRV-42
+  - J-TST-41
 - id: src-pg-logical-decoding
   title: 'PostgreSQL documentation: Logical Decoding'
   publisher: PostgreSQL Global Development Group
@@ -1078,7 +1084,6 @@ sources:
     statistics views.
   cited_by:
   - J-DAT-29
-  - J-SRV-12
 - id: src-pg-partitioning
   title: 'PostgreSQL documentation: Table Partitioning'
   publisher: PostgreSQL Global Development Group
@@ -1117,8 +1122,7 @@ sources:
   claims:
   - pgstattuple reports the fraction of dead tuples and free space in a table, the measurement a bloat
     report needs.
-  cited_by:
-  - J-DAT-14
+  cited_by: []
 - id: src-pg-pitr
   title: 'PostgreSQL documentation: Continuous Archiving and Point-In-Time Recovery'
   publisher: PostgreSQL Global Development Group
@@ -1144,6 +1148,7 @@ sources:
   - J-DAT-28
   - J-DAT-32
   - J-DAT-33
+  - J-TST-40
 - id: src-pg-progress-reporting
   title: 'PostgreSQL documentation: Progress Reporting'
   publisher: PostgreSQL Global Development Group
@@ -1365,7 +1370,6 @@ sources:
   - pg_trgm measures text similarity by trigrams and supports GIN/GiST indexes for fast similarity and
     LIKE search.
   cited_by:
-  - J-EXT-10
   - J-EXT-18
 - id: src-pg-upgrade
   title: 'PostgreSQL documentation: pg_upgrade'
@@ -1409,6 +1413,7 @@ sources:
   - Autovacuum reclaims dead tuples and prevents transaction-ID wraparound; bloat is its visible cost.
   cited_by:
   - J-DAT-14
+  - J-DAT-29
 - id: src-pg-wal-config
   title: 'PostgreSQL documentation: WAL Configuration'
   publisher: PostgreSQL Global Development Group
@@ -1704,6 +1709,7 @@ sources:
   cited_by:
   - J-SRV-37
   - J-TST-01
+  - J-TST-04
 - id: src-pytest-rerunfailures
   title: pytest-rerunfailures README
   publisher: pytest-rerunfailures project
@@ -1779,7 +1785,6 @@ sources:
   - pytest-xdist distributes tests across worker processes, so shared resources must be per-worker.
   cited_by:
   - J-TST-04
-  - J-TST-14
 - id: src-simon-pglite
   title: PGlite (Simon Willison's Weblog)
   publisher: Simon Willison
@@ -1859,6 +1864,7 @@ sources:
   - Restart= makes systemd restart a service when it exits.
   cited_by:
   - J-SRV-23
+  - J-SRV-44
 - id: src-testcontainers-docs
   title: Testcontainers PostgreSQL module
   publisher: Testcontainers / AtomicJar
@@ -1953,6 +1959,8 @@ sources:
   used_in: []
   claims:
   - ParadeDB offers full-text and hybrid search inside PostgreSQL through pg_search.
+  cited_by:
+  - J-EXT-10
 - id: src-tool-patroni
   title: Patroni README
   publisher: the project's maintainers
@@ -1989,6 +1997,9 @@ sources:
   used_in: []
   claims:
   - pg_activity is a top-like terminal monitor for PostgreSQL activity and locks.
+  cited_by:
+  - J-SRV-12
+  - J-SRV-40
 - id: src-tool-pgbackrest
   title: pgBackRest README
   publisher: the project's maintainers
@@ -2015,6 +2026,7 @@ sources:
   - J-DAT-32
   - J-DAT-33
   - J-DAT-34
+  - J-TST-40
 - id: src-tool-pgbadger
   title: pgBadger README
   publisher: the project's maintainers
@@ -2070,8 +2082,7 @@ sources:
   used_in: []
   claims:
   - pgMustard analyses EXPLAIN plans and points at the slow parts with tuning tips.
-  cited_by:
-  - J-DAT-15
+  cited_by: []
 - id: src-tool-pgpartman
   title: pg_partman README
   publisher: pg_partman project
@@ -2108,7 +2119,8 @@ sources:
   used_in: []
   claims:
   - pg_repack removes table and index bloat online, without holding an exclusive lock for the duration.
-  cited_by: []
+  cited_by:
+  - J-DAT-14
 - id: src-tool-pgvectorscale
   title: pgvectorscale README
   publisher: the project's maintainers
@@ -2223,6 +2235,8 @@ sources:
   used_in: []
   claims:
   - pytest-split distributes tests across jobs using recorded durations and a group count.
+  cited_by:
+  - J-TST-14
 - id: src-tool-toxiproxy
   title: Toxiproxy README
   publisher: the project's maintainers
