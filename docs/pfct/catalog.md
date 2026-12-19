@@ -384,7 +384,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Serves: know why a start failed and what to do - measure share of injected failure classes whose error names phase, cause and next action (target 100%).
   - Acceptance: the error names the phase (initdb, start, readiness), the cause class (permissions, port, stale pid, missing binaries) and the next action
   - Technical: a structured cause taxonomy over the log and process state, proven by injecting each failure (distinct from J-SRV-18 - this job diagnoses a broken install (permissions, missing binaries); J-SRV-18 identifies a blocking resource (lock, pid, port)) Benchmark pg_ctl (src-pg-ctl.md); SOTA n/a; check C-SRV-03.
-  - Does not: does not do what J-SRV-18 does (find out which lock, pid or port is blocking me and what to do)
+  - Does not: does not repair the failure (except where PostgreSQL recovers), and does not hide the raw log
 
 
 - **J-SRV-04 make the database fail on purpose at a chosen moment and prove the app survives it**
@@ -483,7 +483,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Serves: know why a start failed and what to do - measure blocked-resource classes named correctly across 4 injected cases (target 100%).
   - Acceptance: the report names the blocking resource (stale postmaster.pid, live postmaster, port in use, socket in use) and the exact safe action
   - Technical: distinguishes a stale pid from a live one by probing the process, and a port from a socket, with a decision per case (distinct from J-SRV-12 - 18 explains why a start failed, 12 why a query waits) Benchmark pg_ctl (src-pg-ctl.md); SOTA src-pg-ctl.md; check C-SRV-18.
-  - Does not: does not do what J-SRV-12 does (find which query is blocking which, and who holds the lock)
+  - Does not: does not kill an arbitrary process or delete a live data directory
 
 
 - **J-SRV-19 change a setting, prove it took effect, and undo it if it did not**
@@ -537,7 +537,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Serves: minimise the chance of corrupting a data directory - measure crash cases with recovery reported and the checkpoint named (target 3 of 3).
   - Acceptance: the server starts, recovery is reported (whether it ran, the last checkpoint, the outcome), and a query answers
   - Technical: a recovery verdict read from the log and the server state, not a raw log dump (distinct from J-SRV-20 - 24 reports recovery after a crash, 20 repairs a partial init) Benchmark pg_ctl (src-pg-ctl.md); SOTA src-pg-ctl.md; check C-SRV-24.
-  - Does not: does not do what J-SRV-20 does (recover from a half-initialised data directory instead of a confusing failure)
+  - Does not: does not repair corruption; it reports what recovery did
 
 
 - **J-SRV-25 keep the server log from filling the disk, without losing the window I need for diagnosis**
@@ -562,7 +562,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Actor: administrator. Trigger: access must be restricted to a role.
   - Kind: improve (server); exists today (documented, not yet checked). Action: act.
   - Serves: configure access safely - measure role connections succeeding (target 1); hba lines matched (target 1).
-  - Acceptance: the role exists, a password is set, an hba line matches its address, and a real connection as that role succeeds
+  - Acceptance: the role exists, a password is set, and a real connection as that role succeeds
   - Technical: the wrapper writes the hba line and proves it by connecting as the role Benchmark PostgreSQL 18.6 (src-pg-auth-password.md); SOTA n/a; check C-SRV-27.
   - Does not: does not manage a directory service or external IdP (local roles only)
 
@@ -698,7 +698,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Kind: new (server); missing today. Action: report.
   - Serves: minimise the chance of corrupting a data directory - measure wrong-directory starts refused (target 100%).
   - Acceptance: an identity tag written at init is checked on start, and a mismatch is refused with both identities named
-  - Technical: the tag survives copies and is not the path (so a moved cluster still starts) (distinct from J-SRV-20 - 43 refuses the wrong cluster, 20 repairs a half-initialised one) Benchmark pg_ctl (src-pg-ctl.md); SOTA src-pg-ctl.md; check C-SRV-43.
+  - Technical: the tag survives copies and is not the path (so a moved cluster still starts) (distinct from J-SRV-20 - 43 refuses the wrong cluster, 20 repairs a half-initialised one) (the identity tag itself is this run's design) Benchmark pg_ctl (src-pg-ctl.md); SOTA src-pg-ctl.md; check C-SRV-43.
   - Does not: does not do what J-SRV-20 does (recover from a half-initialised data directory instead of a confusing failure)
 
 
@@ -818,7 +818,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Kind: new (data); missing today. Action: act.
   - Serves: coordinate concurrent work - measure locks released at exit (target 100%); leaked locks after a crash (measured).
   - Acceptance: a named advisory lock is held for the transaction or session and released on exit
-  - Technical: context-manager scoping with the key namespace documented, and the lock level (shared/exclusive, session/transaction) chosen explicitly (distinct from J-DAT-13 - 12 takes a named lock, 13 filters rows by role) Benchmark psql (src-pg-advisory-lock.md); SOTA src-pg-advisory-lock.md; check C-DAT-12.
+  - Technical: context-manager scoping with the key namespace documented, and the lock level (shared/exclusive, session/transaction) chosen explicitly (distinct from J-DAT-13 - 12 takes a named lock, 13 filters rows by role) Benchmark PostgreSQL 18.6 (src-pg-advisory-lock.md); SOTA src-pg-advisory-lock.md; check C-DAT-12.
   - Does not: does not do what J-DAT-13 does (restrict rows by role without hand-writing every WHERE clause)
 
 
@@ -917,7 +917,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Kind: improve (data); exists today (documented, not yet checked). Action: act.
   - Serves: move data in and out safely - measure NULL versus empty string distinguishable (target 100%); round-trip rows equal.
   - Acceptance: a CSV file with a header, correct quoting, and NULLs distinguishable from empty strings
-  - Technical: NULL versus empty-string kept distinct in the output, which a naive CSV export loses Benchmark psql (src-pg-copy.md); SOTA src-pg-copy.md; check C-DAT-23.
+  - Technical: NULL versus empty-string kept distinct in the output, which a naive CSV export loses Benchmark PostgreSQL 18.6 (src-pg-copy.md); SOTA src-pg-copy.md; check C-DAT-23.
   - Does not: does not export other formats (Parquet, JSON) in this job
 
 
@@ -963,7 +963,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Serves: recover to a point in time - measure candidate targets around the bad transaction (reported); restore to the chosen one (target 1).
   - Acceptance: candidate targets are shown from WAL/archive contents with what happened around them, and one can be chosen for restore
   - Technical: the target is derived from what the WAL actually contains, not from the operator's memory (distinct from J-DAT-27 - 28 finds a target, 27 proves the archive is whole) Benchmark pgBackRest (src-tool-pgbackrest.md); SOTA src-pg-pitr.md; check C-DAT-28.
-  - Does not: does not do what J-DAT-27 does (know my archive_command cannot corrupt the archive before I rely on it)
+  - Does not: does not restore - it only finds the target
 
 
 - **J-DAT-29 find the transaction that blocks vacuum and space reclamation**
@@ -999,7 +999,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Serves: recover to a point in time - measure restored last commit at or before the target (target 100%); bad-change probe absent (target 1).
   - Acceptance: the restored cluster's last commit is at or before the target and a probe shows the bad change is absent
   - Technical: a before/after probe of the bad change, not only a timeline number (distinct from J-DAT-28 - 28 finds the target, 32 proves the restore reached exactly it) Benchmark pgBackRest (src-tool-pgbackrest.md); SOTA src-pg-pitr.md; check C-DAT-32.
-  - Does not: does not do what J-DAT-28 does (find the exact recovery target (time or LSN) just before the bad change)
+  - Does not: does not keep the restored cluster
 
 
 - **J-DAT-33 know my WAL archive is continuous and readable before I need to restore**
@@ -1008,7 +1008,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Serves: prove a backup restores - measure archive gaps reported (target 0 unexplained); timeline switches listed.
   - Acceptance: a check walks the archived segments, reports gaps, unreadable segments and timeline switches
   - Technical: a continuity check across timelines, which a plain file listing cannot do (distinct from J-SRV-06 - J-DAT-33 checks archived WAL for gaps, J-SRV-06 predicts WAL volume) Benchmark pgBackRest (src-tool-pgbackrest.md); SOTA src-pg-pitr.md; check C-DAT-33.
-  - Does not: does not do what J-SRV-06 does (know before the disk fills whether WAL growth will exhaust it)
+  - Does not: does not repair the archive
 
 
 - **J-DAT-34 take an incremental backup and know the chain restores**
@@ -1056,7 +1056,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Serves: keep extensions working across upgrades - measure enabled extensions at target version (target 100%) or named un-upgradable with a reason.
   - Acceptance: each enabled extension is at its target version or named as un-upgradable with the reason
   - Technical: a matrix of enabled vs available versions across every database, not just the default one (distinct from J-EXT-23 - 04 upgrades enabled extensions, 23 audits which update paths pruning removed) Benchmark ALTER EXTENSION UPDATE (src-pg-alterextension.md); SOTA src-pg-alterextension.md; check C-EXT-04.
-  - Does not: does not do what J-EXT-23 does (know which extension upgrade paths this wheel's prune mode removed)
+  - Does not: does not downgrade (J-EXT-24) or install extensions the wheel lacks
 
 
 - **J-EXT-05 know which extension costs me disk**
@@ -1117,7 +1117,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Actor: developer storing locations. Trigger: geometry queries get slow.
   - Kind: new (extensions); missing today. Action: act.
   - Serves: use vectors, graphs and text - measure GiST index used in the plan for the target query (target yes); seq scans (target 0).
-  - Acceptance: a GiST index exists and EXPLAIN shows it used for the query
+  - Acceptance: a GiST index exists, EXPLAIN shows it used for the query, and the operator class matches the operator
   - Technical: checks index usage in the actual plan, not only its existence (distinct from J-EXT-13 - 11 picks the spatial index, 13 gets the units right) Benchmark PostGIS (src-geo-dbmanagement.md); SOTA src-geo-dbmanagement.md; check C-EXT-11.
   - Does not: does not do what J-EXT-13 does (get distances in the units I mean, not degrees)
 
@@ -1135,7 +1135,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Actor: developer measuring distances. Trigger: a distance query returns a strange small number.
   - Kind: new (extensions); missing today. Action: act.
   - Serves: use vectors, graphs and text - measure distance units stated; degree-based distances flagged (target 0).
-  - Acceptance: the query uses geography or a projected CRS and the units are stated
+  - Acceptance: the query uses geography or a projected CRS, the units are stated in the result, and a degree-based distance is flagged
   - Technical: a check that flags degree-based distance on a geographic CRS and suggests the right operator (distinct from J-EXT-12 - 13 measures in the right units, 12 repairs invalid shapes) Benchmark PostGIS (src-geo-dbmanagement.md); SOTA src-geo-dbmanagement.md; check C-EXT-13.
   - Does not: does not do what J-EXT-12 does (find invalid geometries before they break spatial queries)
 
@@ -1198,7 +1198,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Actor: developer bucketing points on a map. Trigger: a map has too many points.
   - Kind: new (extensions); missing today. Action: act.
   - Serves: use vectors, graphs and text - measure points per cell at the chosen resolution; h3 index used (target yes).
-  - Acceptance: points are assigned an h3 cell at a chosen resolution and aggregated per cell
+  - Acceptance: points are assigned an h3 cell at a chosen resolution, aggregated per cell, and the h3 index is used by the query
   - Technical: a resolution advisor from the expected points-per-cell, and an index on the h3 column (distinct from J-EXT-11 - 20 buckets points hexagonally, 11 advises the spatial index) Benchmark h3-pg (src-h3-api.md); SOTA src-h3-api.md; check C-EXT-20.
   - Does not: does not do what J-EXT-11 does (know which spatial index to build and whether it is being used)
 
@@ -1208,7 +1208,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Kind: new (extensions); missing today. Action: act.
   - Serves: turn on what I need and know it works - measure extensions reproduced elsewhere / manifest entries (target 100%); impossible ones named (target all).
   - Acceptance: a manifest of enabled extensions and versions is exported, and applying it elsewhere reproduces the set or names the impossible ones
-  - Technical: versions are pinned per database and the apply step reports mismatches instead of failing midway (distinct from J-EXT-03 - 22 reproduces a set, 03 resolves what creating it needs) Benchmark psql (src-pg-createextension.md); SOTA src-pg-createextension.md; check C-EXT-22.
+  - Technical: versions are pinned per database and the apply step reports mismatches instead of failing midway (distinct from J-EXT-03 - 22 reproduces a set, 03 resolves what creating it needs) Benchmark PostgreSQL 18.6 (src-pg-createextension.md); SOTA src-pg-createextension.md; check C-EXT-22.
   - Does not: does not do what J-EXT-03 does (enable an extension whose dependencies are missing, and understand the failure)
 
 
@@ -1218,7 +1218,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Serves: keep extensions working across upgrades - measure update targets unreachable due to pruning (listed per extension).
   - Acceptance: a report lists, per extension, the update scripts present and the target versions unreachable because of pruning
   - Technical: the report is generated from the shipped script files, so it describes this wheel exactly, not a generic upstream (distinct from J-EXT-04 - 23 audits pruned update paths, 04 upgrades what is enabled) Benchmark PostgreSQL 18.6 (src-pg-alterextension.md); SOTA src-pg-alterextension.md; check C-EXT-23.
-  - Does not: does not do what J-EXT-04 does (upgrade every enabled extension to the new scripts and know which cannot)
+  - Does not: does not rebuild the missing scripts
 
 
 - **J-EXT-24 go back to the previous extension version when the new one breaks**
@@ -1227,7 +1227,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Serves: keep extensions working across upgrades - measure downgrade works again afterwards (target 1); downgrade paths found / needed.
   - Acceptance: the downgrade target is named, its path exists, and the extension works again afterwards
   - Technical: the previous version and its script path are recorded before the upgrade so a downgrade is possible (distinct from J-EXT-04 - 04 upgrades enabled extensions, 24 goes back after a bad upgrade) Benchmark PostgreSQL 18.6 (src-pg-alterextension.md); SOTA src-pg-alterextension.md; check C-EXT-24.
-  - Does not: does not do what J-EXT-04 does (upgrade every enabled extension to the new scripts and know which cannot)
+  - Does not: does not fabricate a downward script nor restore a whole database
 
 
 ### testing
@@ -1436,7 +1436,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Kind: new (testing); missing today. Action: act.
   - Serves: test my app against database failures - measure interleavings run; conflicting outcomes observed (target exactly 1 per case).
   - Acceptance: two sessions interleave at a controlled point, and exactly one of the conflicting outcomes happens
-  - Technical: a barrier between the two sessions, not a sleep, and the interleaving is stated in the test (distinct from J-TST-28 - 33 interleaves two connections, 28 pins the clock) Benchmark psql (src-pg-transaction-iso.md); SOTA src-pg-transaction-iso.md; check C-TST-33.
+  - Technical: a barrier between the two sessions, not a sleep, and the interleaving is stated in the test (distinct from J-TST-28 - 33 interleaves two connections, 28 pins the clock) Benchmark PostgreSQL 18.6 (src-pg-transaction-iso.md); SOTA src-pg-transaction-iso.md; check C-TST-33.
   - Does not: does not do what J-TST-28 does (pin the clock so now() and timestamps are reproducible)
 
 
@@ -1446,7 +1446,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Serves: move between PostgreSQL versions safely - measure old-wheel cluster upgraded (target 1); suite pass rate after (target 100%); data comparison (target exact).
   - Acceptance: a cluster created by the old version is upgraded, the suite runs against it, and the data matches
   - Technical: the old wheel is installed from a release, not from the source tree, so the test exercises the real upgrade path (distinct from J-DAT-30 - 34 tests the upgrade path from the previous wheel, 30 performs an upgrade) Benchmark pg_upgrade (src-pg-upgrade.md); SOTA src-pg-upgrade.md; check C-TST-34.
-  - Does not: does not do what J-DAT-30 does (upgrade a major version with my data)
+  - Does not: does not publish the wheel; it proves the path
 
 
 - **J-TST-35 know the plugin does not leak processes, file descriptors or shared memory over a long run**

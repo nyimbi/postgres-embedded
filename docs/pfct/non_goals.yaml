@@ -3,14 +3,24 @@ non_goals:
   J-DAT-04: does not add TLS or a Windows service wrapper
   J-DAT-10: does not repair a corrupt index (it reports)
   J-DAT-23: does not export other formats (Parquet, JSON) in this job
+  J-DAT-28: does not restore - it only finds the target
   J-DAT-31: does not change the cluster's version or content
+  J-DAT-32: does not keep the restored cluster
+  J-DAT-33: does not repair the archive
   J-EXT-01: does not build extensions the wheel lacks
+  J-EXT-04: does not downgrade (J-EXT-24) or install extensions the wheel lacks
+  J-EXT-23: does not rebuild the missing scripts
+  J-EXT-24: does not fabricate a downward script nor restore a whole database
   J-SRV-01: does not manage a remote server or a system PostgreSQL; it runs only the bundled one in this
     process
   J-SRV-02: does not coordinate servers across machines (local processes only)
+  J-SRV-03: does not repair the failure (except where PostgreSQL recovers), and does not hide the raw
+    log
   J-SRV-05: does not replace Prometheus or Grafana; it exposes the metrics
+  J-SRV-18: does not kill an arbitrary process or delete a live data directory
   J-SRV-19: does not choose or tune the setting values
   J-SRV-22: does not provide admission control for other services
+  J-SRV-24: does not repair corruption; it reports what recovery did
   J-SRV-27: does not manage a directory service or external IdP (local roles only)
   J-SRV-33: does not pin a Python version; it declares the range it tests
   J-SRV-34: does not emulate a platform it cannot run on
@@ -24,6 +34,7 @@ non_goals:
   J-TST-08: does not write migrations
   J-TST-09: does not mock the database (it uses a real one)
   J-TST-19: does not install extensions the wheel lacks
+  J-TST-34: does not publish the wheel; it proves the path
   J-TST-42: does not capture the data or the log, only the effective server settings
 note: Hand-written per-job non-goals (the rest derive from the nearest sibling or the domain).
 schema_version: 1

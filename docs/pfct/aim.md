@@ -15,7 +15,7 @@ themselves.
   14 modules at 5,411 physical lines (`wc -l src/postgres_embedded/*.py`), plus tests and build scripts. The suite today is 325 passed, 3 skipped, 1 failed
   (recorded in RUN-LOG.md; HANDOFF.md's 190/2 figure predates it).
 - The runtime is one god component: `postgres_server.py`, 2,984 lines, `get_server` alone 157
-  lines, 25 of the repository's 230 commits. Every job passes through it.
+  lines, 25 of the repository's 231 commits. Every job passes through it.
 - The operational surface (backup, PITR, upgrade, supervision, health) is documented and
   code-read, but only partly proven by executed checks; PITR is POSIX-tested only, the upgrade
   test skips without an old bindir, and the xdist contract is an open item.
@@ -41,6 +41,8 @@ themselves.
 The IFR is the end state where the problem removes itself: the database needs no installation, no configuration, no management and no waiting, because it is simply present in the application, and a failure either cannot happen or is explained with its cause and next action (and repaired automatically only where PostgreSQL itself allows it, such as crash recovery).
 
 Concretely: `pip install` is the whole setup; `get_server()` returns a ready server in the time it takes to open a file; every extension is available without a build; backups cannot be unusable because a restore runs before they count; an upgrade cannot lose data because it verifies; a crash leaves nothing to clean by hand. No competitor approaches this today (no embedded product documents restore-proven backups, PITR, upgrades or supervision), which is why the run aims here rather than at parity. That claim rests on F-LAND-07, supported within the archived sources: the competitors' documentation and the pgserver issue tracker were read, and none describes these operations. It is an absence of documentation, not proof of absence.
+
+A `new` job counts when the capability is absent; the gap audit's `partial` means some of it exists, which is why the target's floors count jobs, not entirely-absent capabilities.
 
 ## What "better" means
 

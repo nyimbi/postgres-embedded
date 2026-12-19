@@ -386,7 +386,7 @@ jobs:
       source: docs/research/sources/src-pg-ctl.md
     edge: a recovery verdict read from the log and the server state, not a raw log dump (distinct from J-SRV-20 - 24 reports recovery after a crash, 20 repairs a partial init)
     sota:
-      method: on start after an unclean stop, the server performs crash recovery from the last checkpoint; pg_ctl start and its log are the documented interface
+      method: after an unclean stop, the server performs crash recovery at start; pg_ctl starts it and reports its status
       source: docs/research/sources/src-pg-ctl.md
     checks: [C-SRV-24]
   - id: J-SRV-25
@@ -433,7 +433,7 @@ jobs:
     who: administrator
     job: create a role, set its password and let it connect
     trigger: access must be restricted to a role
-    done: the role exists, a password is set, an hba line matches its address, and a real connection as that role succeeds
+    done: the role exists, a password is set, and a real connection as that role succeeds
     benchmark:
       product: PostgreSQL 18.6
       does: manages roles with CREATE ROLE and ALTER ROLE
@@ -696,7 +696,7 @@ jobs:
     outcome: minimise the chance of corrupting a data directory
     action: report
     sota:
-      method: pg_ctl starts, stops and reports the status of a server in a data directory
+      method: pg_ctl starts, stops and reports the status of a server in a data directory (this run's design)
       source: docs/research/sources/src-pg-ctl.md
     checks: [C-SRV-43]
   - id: J-SRV-44
@@ -918,7 +918,7 @@ jobs:
     trigger: two workers must not run a job twice
     done: a named advisory lock is held for the transaction or session and released on exit
     benchmark:
-      product: psql
+      product: PostgreSQL 18.6
       does: advisory locks are taken with SQL by hand
       source: docs/research/sources/src-pg-advisory-lock.md
     edge: context-manager scoping with the key namespace documented, and the lock level (shared/exclusive, session/transaction) chosen explicitly (distinct from J-DAT-13 - 12 takes a named lock, 13 filters rows by role)
@@ -1117,7 +1117,7 @@ jobs:
     trigger: analysis moves to another tool
     done: a CSV file with a header, correct quoting, and NULLs distinguishable from empty strings
     benchmark:
-      product: psql
+      product: PostgreSQL 18.6
       does: COPY ... TO with CSV format
       source: docs/research/sources/src-pg-copy.md
     edge: NULL versus empty-string kept distinct in the output, which a naive CSV export loses
@@ -1264,7 +1264,7 @@ jobs:
     done: the cluster runs from the new path with identical content, or a refusal names the stored path it cannot rewrite
     benchmark:
       product: PostgreSQL 18.6
-      does: the server reads postmaster.opts and tablespace links from the data dir, so a move must rewrite them by hand
+      does: the server reads its configuration and tablespace links from the data directory at start
       source: docs/research/sources/src-pg-ctl.md
     edge: a pre-move inventory of stored absolute paths and a checked move with a content comparison
     checks: [C-DAT-31]
@@ -1692,7 +1692,7 @@ jobs:
     trigger: a colleague or CI must match my database
     done: a manifest of enabled extensions and versions is exported, and applying it elsewhere reproduces the set or names the impossible ones
     benchmark:
-      product: psql
+      product: PostgreSQL 18.6
       does: recreates each extension by hand from CREATE EXTENSION's syntax
       source: docs/research/sources/src-pg-createextension.md
     edge: versions are pinned per database and the apply step reports mismatches instead of failing midway (distinct from J-EXT-03 - 22 reproduces a set, 03 resolves what creating it needs)
@@ -1909,7 +1909,7 @@ jobs:
     done: the wheel installs into a clean environment and a smoke test starts a server
     benchmark:
       product: cibuildwheel
-      does: tests the built wheel per platform when CIBW_TEST is configured
+      does: builds wheels per platform, running the configured test command against each
       source: docs/research/sources/src-cibuildwheel.md
     edge: the smoke test runs inside the built wheel's environment (CIBW_TEST), catching pginstall path bugs (distinct from J-TST-12 - 13 proves the wheel, 12 proves server equivalence)
     sota:
@@ -2142,12 +2142,12 @@ jobs:
     trigger: a counter or a booking must be safe under concurrency
     done: two sessions interleave at a controlled point, and exactly one of the conflicting outcomes happens
     benchmark:
-      product: psql
+      product: PostgreSQL 18.6
       does: several sessions are opened by hand
       source: docs/research/sources/src-pg-transaction-iso.md
     edge: a barrier between the two sessions, not a sleep, and the interleaving is stated in the test (distinct from J-TST-28 - 33 interleaves two connections, 28 pins the clock)
     sota:
-      method: two connections with explicit transactions and a synchronization barrier, asserting the isolation outcome (serializable aborts, lock waits)
+      method: two concurrent transactions, one waiting on the other's lock, expose the isolation outcome (the interleaving harness is this run's design)
       source: docs/research/sources/src-pg-transaction-iso.md
     checks: [C-TST-33]
   - id: J-TST-34
