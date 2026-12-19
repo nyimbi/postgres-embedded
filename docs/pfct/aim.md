@@ -43,7 +43,7 @@ The IFR is the end state where the problem removes itself: the database needs no
 
 Concretely: `pip install` is the whole setup; `get_server()` returns a ready server in the time it takes to open a file; every extension is available without a build; backups cannot be unusable because a restore runs before they count; an upgrade cannot lose data because it verifies; a crash leaves nothing to clean by hand. No competitor approaches this today (no embedded product documents restore-proven backups, PITR, upgrades or supervision), which is why the run aims here rather than at parity. That claim rests on F-LAND-07, supported within the archived sources: the competitors' documentation and the pgserver issue tracker were read, and none describes these operations. It is an absence of documentation, not proof of absence.
 
-A `new` job counts when no product does it (the kit's definition), whatever our own partial state: the gap audit's `partial` describes how much of it this product has, not what the market has. `gap` is what a competitor does and we do not; `improve` is what we do and must do better. After the 2026-12-19 reclassifications the target has 33 `new` jobs in one domain.
+A `new` job counts when no product does it (the kit's definition), whatever our own partial state: the gap audit's `partial` describes how much of it this product has, not what the market has. `gap` is what a competitor does and we do not; `improve` is what we do and must do better. After the 2026-12-19 reclassifications the target's `new` count is in `target.yaml` in one domain.
 
 ## What "better" means
 

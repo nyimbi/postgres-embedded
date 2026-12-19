@@ -29,4 +29,5 @@ XiYan-SQL ensembles multiple SQL generators to improve text-to-SQL accuracy.
 
 ## Stop
 
-Abstract only.
+The full paper is archived; only the passages above were selected.
+

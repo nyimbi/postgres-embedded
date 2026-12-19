@@ -1241,7 +1241,8 @@ sources:
   claims:
   - pgstattuple reports the fraction of dead tuples and free space in a table, the measurement a bloat
     report needs.
-  cited_by: []
+  cited_by:
+  - J-DAT-14
 - id: src-pg-pitr
   title: 'PostgreSQL documentation: Continuous Archiving and Point-In-Time Recovery'
   publisher: PostgreSQL Global Development Group
@@ -2096,8 +2097,7 @@ sources:
   used_in: []
   claims:
   - factory_boy builds test objects with factories, SubFactory for related objects and sequences.
-  cited_by:
-  - J-TST-31
+  cited_by: []
 - id: src-tool-paradedb
   title: ParadeDB README
   publisher: ParadeDB
@@ -2277,8 +2277,7 @@ sources:
   used_in: []
   claims:
   - pg_repack removes table and index bloat online, without holding an exclusive lock for the duration.
-  cited_by:
-  - J-DAT-14
+  cited_by: []
 - id: src-tool-pgvectorscale
   title: pgvectorscale README
   publisher: the project's maintainers

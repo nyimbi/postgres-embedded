@@ -714,7 +714,7 @@ jobs:
       product: Vanna
       does: generates SQL from natural language over a database's schema and can run it
       source: docs/research/sources/src-tool-vanna.md
-    edge: the generated SQL is shown before it runs and executed under a read-only transaction, with the schema it used (distinct from J-DAT-01 - 45 turns a question into SQL, 1 runs SQL the user wrote)
+    edge: the generated SQL is shown before it runs and executed under a read-only transaction, with the schema it used (distinct from J-DAT-01 - 45 turns a question into SQL, 1 runs SQL the user wrote) (the XiYan method is from the full archived paper)
     outcome: get correct rows and types back
     action: act
     sota:
@@ -979,9 +979,9 @@ jobs:
     trigger: disk usage grows without data growth
     done: a report lists dead tuples, last autovacuum, wraparound risk and the recommended action per table, and can run the action on request
     benchmark:
-      product: pg_repack
-      does: removes table and index bloat online, leaving the choice of what to repack to the operator
-      source: docs/research/sources/src-tool-pgrepack.md
+      product: pgstattuple
+      does: reports dead-tuple and free-space statistics per table, leaving ranking and action to the user
+      source: docs/research/sources/src-pg-pgstattuple.md
     edge: ranks by cost-recovery, names the action (vacuum, analyze, reindex) and explains it (distinct from J-DAT-29 - 14 ranks bloat, 29 finds the transaction blocking its reclamation), and can run the recommended action on request (pg_repack-style)
     sota:
       method: transaction and multixact IDs need aging management, storage cleanup and wraparound protection.
@@ -1997,7 +1997,7 @@ jobs:
       product: pytest-rerunfailures
       does: reruns failing tests, keeping no quarantine record and resetting no state
       source: docs/research/sources/src-pytest-rerunfailures.md
-    edge: the quarantine list carries evidence (attempts, failure texts) and expires (distinct from J-TST-35 - 15 marks an individual flaky test, 35 measures resource growth over cycles)
+    edge: a quarantine list with evidence and an expiry, over the tool's reruns
     sota:
       method: pytest-rerunfailures reruns failing tests
       source: docs/research/sources/src-pytest-rerunfailures.md
@@ -2176,7 +2176,7 @@ jobs:
     benchmark:
       product: Faker
       does: generates fake field values, leaving foreign keys to the user
-      source: docs/research/sources/src-tool-factoryboy.md
+      source: docs/research/sources/src-faker.md
     edge: referential integrity is enforced during generation, and the seed reproduces the dataset exactly (distinct from J-TST-37 - 31 generates data, 37 loads real data)
     sota:
       method: factory_boy builds objects from factories, with SubFactory for related rows and sequences
@@ -2350,7 +2350,7 @@ jobs:
     checks: [C-TST-42]
 
 architecture:
-  layers: [facade (__init__), runtime (postgres_server), shared kernel (_commands, errors, utils), feature modules (extensions, vector, graph, text, web, doctor, build), planned runtime modules (server_config, server_diagnostics, server_auth, server_data, server_backup, server_recovery, server_upgrade, server_cdc, server_disk, server_locale, server_metrics, server_versions, server_faults, server_runtime, server_health, server_locks, server_logs, server_start, server_paths, server_supervisor), interfaces (__main__, pytest_plugin)]
+  layers: ["facade (__init__)", "runtime (postgres_server, lifecycle only)", "shared kernel (_commands, errors, utils)", "feature modules (extensions, vector, graph, text, web, doctor, build)", "planned runtime modules (server_config, server_diagnostics, server_health, server_locks, server_logs, server_start, server_auth, server_data, server_paths, server_supervisor, server_runtime, server_backup, server_recovery, server_upgrade, server_cdc, server_disk, server_locale, server_metrics, server_versions, server_faults)", "interfaces (__main__, pytest_plugin)"]
   owners:
     lifecycle and server process: src/postgres_embedded/postgres_server.py
     bundled binary resolution: src/postgres_embedded/_commands.py
