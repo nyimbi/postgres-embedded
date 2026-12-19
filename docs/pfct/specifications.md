@@ -255,3 +255,49 @@ Companion to `catalog.md`. Each specification covers one target job with: the pr
 - **Non-goals.** Does not replace example-based tests and does not generate data for production.
 - **Technical design.** Hypothesis strategies derived from `information_schema` types; a fixture that wraps each example in a savepoint (J-TST-05).
 - **Open questions.** Which strategies are safe for every column type (e.g. money, ranges, arrays)?
+
+---
+
+## J-EXT-01 Know which extensions this build carries and turn one on
+
+- **The problem, with evidence.** A wheel carries 57 extensions (57 `.control` files counted in `pginstall`), but the user sees only what they guess, and a failed `CREATE EXTENSION` gives one error at a time.
+- **The user and the moment.** A developer who wants PostGIS or pgvector and does not know whether this build has it.
+- **The experience.** `pg.list_extensions()` returns dicts `{name, version, installed, enabled_in_this_db, description}`; `pg.create_extension("postgis")` creates it in the current database and verifies it by reading `pg_extension`, returning the version; `pg.installed_extensions()` lists what this database has. Edge cases: an extension present in the tree but failing to load (the error names the library), an extension needing a shared-library preload (reported with the setting to add), two databases with different sets (the report is per database and says which), an extension already enabled (idempotent, with the version).
+- **Acceptance criteria.** The extension is listed, created, and reported installed with its version.
+- **The metric and target.** Extensions listed: 57; create-and-verify success: 100% of enabled.
+- **Non-goals.** Does not build extensions the wheel lacks and does not upgrade them (J-EXT-04).
+- **Technical design.** `pg_available_extensions` joined with `pg_extension` and the control files on disk; `CREATE EXTENSION IF NOT EXISTS` then a read-back.
+- **Open questions.** Should `create_extension` accept a version and a schema?
+
+## J-TST-01 Use PostgreSQL in pytest with no setup
+
+- **The problem, with evidence.** A test suite that needs a database usually asks the developer to install PostgreSQL, start it, and set an environment variable; pytest-postgresql, the incumbent, needs an installed server or a Docker one.
+- **The user and the moment.** `pip install` then the first `pytest` with a `pg` fixture in the signature.
+- **The experience.** The plugin registers `pg` (a Server), `pg_uri`, `pg_database` (a fresh database per test, cloned from a template) and `pg_conn` (a DBAPI connection), with CLI options for the data directory, cleanup mode, extensions, port and host. Edge cases: no writable temp dir (a named error), a test that leaves a transaction open (rolled back at teardown with a warning), a crash of the server mid-test (the next test gets a fresh one and the log path is reported), `-p no:postgres_embedded` (the fixtures are absent, stated by pytest itself).
+- **Acceptance criteria.** Fixtures hand the test a connection, a URI and a database, and options configure the server.
+- **The metric and target.** Seconds to a first test database: measured and bounded; setup failures: 0 on a clean machine.
+- **Non-goals.** Does not assert application behaviour and does not replace pytest-django's settings management (J-TST-06 wires it).
+- **Technical design.** A session-scoped process fixture, a function-scoped database fixture cloning a template (J-DAT-22), and the refcounted server from the runtime.
+- **Open questions.** What default cleanup mode should tests get (auto) versus interactive use?
+
+## J-SRV-16 Keep each server's sockets apart and clean up orphans
+
+- **The problem, with evidence.** The Unix socket path has a length limit (~104-108 chars on macOS/Linux); a long tmp path fails with "socket path too long", and two servers can collide on one socket directory. The server setting is documented (`unix_socket_directories`).
+- **The user and the moment.** A developer running two test workers or two apps, or a machine where `/tmp` is deeply nested.
+- **The experience.** Each server gets a short socket directory under the runtime dir (or `/tmp/pg-<hash>` when that path would be too long), with an owner file recording pid, data dir and start time. `pg.socket_dirs()` lists them with their owners; `pg.clean_socket_dirs(confirm=True)` removes only directories whose owner is dead. Edge cases: a dead owner with a live postmaster of another server (reported, not removed), a directory without an owner file (reported as unknown, removed only with a flag), Windows (TCP only, stated).
+- **Acceptance criteria.** Each server has its own socket directory, and orphaned directories from dead servers are identified and removable.
+- **The metric and target.** Orphan directories found after a kill: 1 of 1; socket collisions: 0.
+- **Non-goals.** Does not change the server's port choice (J-SRV-30) and does not delete a live server's directory.
+- **Technical design.** `unix_socket_directories` per server; a hash of the data dir as the short name; an owner file.
+- **Open questions.** Where on Windows should the equivalent runtime state live?
+
+## J-DAT-06 Stream a huge result without holding it in memory
+
+- **The problem, with evidence.** `rows()` materialises the whole result; a million-row export is a memory spike or an OOM. PostgreSQL's DECLARE cursor fetches in batches (archived DECLARE page), and psycopg exposes server-side cursors.
+- **The user and the moment.** A developer exporting a large table or processing rows one by one.
+- **The experience.** `for row in pg.stream(sql, batch=1000):` yields dicts in bounded batches inside a transaction (the server closes the cursor on error), with `stream.columns` available before the first row. Edge cases: a query error mid-stream (the exception carries the rows already delivered), the consumer stopping early (the cursor is closed, the transaction rolled back), a write inside the loop (a second connection is needed - explained), `batch` too large (memory measured and reported).
+- **Acceptance criteria.** Rows arrive in bounded chunks and memory stays flat.
+- **The metric and target.** Peak RSS while streaming M rows: flat within 10% of the batch size's expectation.
+- **Non-goals.** Does not parallelize a query and does not cache rows.
+- **Technical design.** `DECLARE ... CURSOR` plus `FETCH FORWARD n` (or psycopg's named cursor), inside a transaction, with a context manager that closes on exit.
+- **Open questions.** Should the default batch be sized from the row width?
