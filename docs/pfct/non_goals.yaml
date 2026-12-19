@@ -16,6 +16,7 @@ non_goals:
   J-SRV-34: does not emulate a platform it cannot run on
   J-SRV-35: does not provide a Windows service wrapper
   J-SRV-36: does not change the encoding of existing databases
+  J-SRV-41: does not provide a Windows service wrapper; it only makes the bundled psql's ergonomics honest
   J-TST-01: does not assert application behaviour
   J-TST-03: does not handle PyPI publication or a store's review
   J-TST-06: does not replace pytest-django's settings management

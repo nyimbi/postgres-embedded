@@ -213,7 +213,7 @@ jobs:
     done: a report shows the blocked pid, its wait event, the blocking pid, the lock, and the SQL of both
     benchmark:
       product: pg_activity
-      does: shows a top-like view of activity and locks
+      does: shows a terminal view of activity
       source: docs/research/sources/src-tool-pgactivity.md
     edge: one call that names the root blocker and shows each participant's SQL, which the function alone does not give (distinct from J-SRV-18 - 12 finds the query blocker, 18 a start blocker)
     sota:
@@ -635,7 +635,7 @@ jobs:
     done: the blocker's pid, user, SQL and age are shown; after confirmation the session ends and the waiting query proceeds or fails
     benchmark:
       product: pg_activity
-      does: shows activity and locks in a terminal
+      does: shows a terminal view of activity; ending a session is a separate manual step
       source: docs/research/sources/src-tool-pgactivity.md
     edge: the pid is resolved by the wait graph and the kill is a recommend-then-confirm action, audited (distinct from J-SRV-12 - 12 diagnoses the blocker, 40 ends it after confirmation)
     outcome: find the blocking query
@@ -673,7 +673,7 @@ jobs:
       product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
       does: logs statements and errors, leaving the wrapper's own actions to separate files
       source: docs/research/sources/src-pg-logging.md
-    edge: one trail over the wrapper's actions (not the server's SQL), readable without the log format
+    edge: one trail over the wrapper's actions (not the server's SQL), readable without the log format (distinct from J-SRV-32 - 42 reviews what happened, 32 prevents a secret from being written)
     outcome: minimise the chance of corrupting a data directory
     action: report
     sota:
@@ -691,7 +691,7 @@ jobs:
       product: pg_ctl
       does: starts whatever directory it is given, without an identity check
       source: docs/research/sources/src-pg-ctl.md
-    edge: the tag survives copies and is not the path (so a moved cluster still starts)
+    edge: the tag survives copies and is not the path (so a moved cluster still starts) (distinct from J-SRV-20 - 43 refuses the wrong cluster, 20 repairs a half-initialised one)
     outcome: minimise the chance of corrupting a data directory
     action: report
     sota:
@@ -709,7 +709,7 @@ jobs:
       product: systemd
       does: offers Restart= and start limits, which the user must configure outside the product
       source: docs/research/sources/src-systemd-service.md
-    edge: the backoff and the giving-up decision live inside the supervisor, with the last error reported
+    edge: the backoff and the giving-up decision live inside the supervisor, with the last error reported (distinct from J-SRV-23 - 44 stops a failing loop, 23 keeps a healthy server running)
     outcome: keep running without a babysitter
     action: act
     sota:
@@ -2269,7 +2269,7 @@ jobs:
       product: pgBackRest
       does: takes and restores backups, outside the suite
       source: docs/research/sources/src-tool-pgbackrest.md
-    edge: the restore is a test fixture, so a broken backup fails the suite rather than a drill later
+    edge: the restore is a test fixture, so a broken backup fails the suite rather than a drill later (distinct from J-DAT-03 - 40 is a suite fixture, 03 is an operator's drill)
     outcome: trust my tests
     action: act
     sota:
@@ -2381,6 +2381,9 @@ architecture:
     postmaster.opts replay and partial-init detection: src/postgres_embedded/server_runtime.py
     detached supervision: src/postgres_embedded/server_runtime.py
     log rotation and retention: src/postgres_embedded/server_diagnostics.py
+    destructive-action trail and cluster identity: src/postgres_embedded/server_runtime.py
+    restart-loop backoff: src/postgres_embedded/server_runtime.py
+    restore-drill test fixture: tests/conftest.py
     driver-correct DSN forms: src/postgres_embedded/server_config.py
     aggregated startup preflight: src/postgres_embedded/server_runtime.py
     pre-initialised cluster template: src/postgres_embedded/server_runtime.py

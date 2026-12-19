@@ -72,7 +72,7 @@
 
 ## Claim
 
-pgserver users report start failures on macOS 14 and unprivileged RHEL 9, missing Python 3.13 support, port choice, and a vector extension that does not create; one user thanks the project for circumventing sudo.
+pgserver users report start failures on macOS 14 and unprivileged RHEL 9, missing Python 3.13 support and port choice; one user thanks the project for circumventing sudo.
 
 ## Stop
 

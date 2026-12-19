@@ -19,7 +19,7 @@
 
 ## Claim
 
-pg_activity is a top-like terminal monitor for PostgreSQL activity and locks.
+pg_activity is a terminal monitor for PostgreSQL activity.
 
 ## Stop
 

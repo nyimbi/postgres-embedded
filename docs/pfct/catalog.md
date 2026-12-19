@@ -388,10 +388,10 @@ This record is reconstructed from the run's own history (jobs written, merged, r
 | J-EXT-24 | extensions | operator after a bad extension upgrade | go back to the previous extension version when the new one breaks | an ALTER EXTENSION UPDATE made something fail | the downgrade target is named, its path exists, and the extension works again afterwards | planned (new - missing today) | none yet (planned) | C-EXT-24 | P1 | J-EXT-24 | keep extensions working across upgrades | downgrade works again afterwards (target 1); downgrade paths found / needed |
 | J-SRV-41 | server | developer using psql interactively | get line editing and history in the bundled psql | an interactive psql session | arrow keys edit, history persists across sessions, or the wheel states plainly that line editing is not included | planned (improve - exists today (documented, not yet checked)) | none yet (planned) | C-SRV-41 | P1 | J-SRV-41 | work comfortably in the client | interactive psql has line editing and history (target 1), or its absence is stated |
 | J-TST-39 | testing | developer debugging a failed test | get the database state that made a test fail, without re-running it | a test fails | a dump of the test database (schema and relevant rows) is kept beside the failure report, and its path is printed | planned (new - missing today) | none yet (planned) | C-TST-39 | P1 | J-TST-39 | trust my tests | a dump exists for every failed test (target 100%), filtered to touched tables where knowable |
-| J-SRV-42 | server | operator after something was deleted | review what destructive actions the wrapper has taken | a data directory or backup disappeared | a chronological trail lists every destructive action with time, actor, command, confirmation and before/after summary | planned (new capability) | none yet (planned) | C-SRV-42 | P1 | J-SRV-42 | minimise the chance of corrupting a data directory | check C-SRV-42 passes |
-| J-SRV-43 | server | developer with several data directories | refuse to start a data directory that is not the one I think | a stale path or a copied directory | an identity tag written at init is checked on start, and a mismatch is refused with both identities named | planned (new capability) | none yet (planned) | C-SRV-43 | P1 | J-SRV-43 | minimise the chance of corrupting a data directory | check C-SRV-43 passes |
-| J-SRV-44 | server | operator of a server that keeps dying | stop a restart loop from hammering the machine | the postmaster dies repeatedly | restarts are rate-limited with backoff, and the loop is reported with the last error instead of retrying forever | planned (new capability) | none yet (planned) | C-SRV-44 | P1 | J-SRV-44 | keep running without a babysitter | check C-SRV-44 passes |
-| J-TST-40 | testing | developer trusting the test database | prove inside the suite that a backup of the test database restores | a test depends on backup/restore | the suite takes a backup, restores it into a scratch database and compares a row-count probe | planned (new capability) | none yet (planned) | C-TST-40 | P1 | J-TST-40 | trust my tests | check C-TST-40 passes |
+| J-SRV-42 | server | operator after something was deleted | review what destructive actions the wrapper has taken | a data directory or backup disappeared | a chronological trail lists every destructive action with time, actor, command, confirmation and before/after summary | planned (new capability) | none yet (planned) | C-SRV-42 | P1 | J-SRV-42 | minimise the chance of corrupting a data directory | destructive actions present in the trail / actions taken (target 100%) |
+| J-SRV-43 | server | developer with several data directories | refuse to start a data directory that is not the one I think | a stale path or a copied directory | an identity tag written at init is checked on start, and a mismatch is refused with both identities named | planned (new capability) | none yet (planned) | C-SRV-43 | P1 | J-SRV-43 | minimise the chance of corrupting a data directory | wrong-directory starts refused (target 100%) |
+| J-SRV-44 | server | operator of a server that keeps dying | stop a restart loop from hammering the machine | the postmaster dies repeatedly | restarts are rate-limited with backoff, and the loop is reported with the last error instead of retrying forever | planned (new capability) | none yet (planned) | C-SRV-44 | P1 | J-SRV-44 | keep running without a babysitter | restarts in a loop before giving up (bounded); give-up reported (target 1) |
+| J-TST-40 | testing | developer trusting the test database | prove inside the suite that a backup of the test database restores | a test depends on backup/restore | the suite takes a backup, restores it into a scratch database and compares a row-count probe | planned (new capability) | none yet (planned) | C-TST-40 | P1 | J-TST-40 | trust my tests | restore-proof tests passing (target 1); row-count probe equal (target exact) |
 
 Target-only rows (no A- row above) are the jobs this run commits to that the product does not do yet. Priority there is provisional at domain level (data P0 because restore and loss live there; server, extensions and testing P1); the plan sets per-job priority.
 
@@ -483,7 +483,7 @@ Orphan affordances: none found in the documented surface. The CLI's `--follow-lo
 
 ## Job index (generated)
 
-One row per target job, grouped by domain: what it is, what proves it, and where its full specification is. This is an index; the entries are the specifications (`specifications.md` and the four in this file), and per-job non-goals are in `non_goals.yaml`.
+One row per target job, grouped by domain. Generated from `target.yaml`, the jobs table, `measures.yaml` and `non_goals.yaml`.
 
 
 ### server
@@ -586,7 +586,7 @@ One row per target job, grouped by domain: what it is, what proves it, and where
 
 
 - **J-SRV-17 run clusters of different versions side by side and move data between them deliberately**
-  - Kind: new (server); missing today. Action: recommend.
+  - Kind: improve (server); exists today (documented, not yet checked). Action: recommend.
   - Serves: move between PostgreSQL versions safely - measure versions serving simultaneously (target 2); wrong-binary starts refused (target 100%).
   - Acceptance: both versions run from their own binaries, and a planned upgrade path is named with its binaries
   - Technical: per-cluster version detection and a refusal to start a cluster with the wrong binaries (PostgreSQL itself only complains late) (distinct from J-SRV-22 - 17 makes a version move deliberate, 22 bounds connections) Benchmark pg_upgrade (src-pg-upgrade.md); SOTA src-pg-upgrade.md; check C-SRV-17.
@@ -698,7 +698,7 @@ One row per target job, grouped by domain: what it is, what proves it, and where
 
 
 - **J-SRV-31 know before initdb whether this machine can run the server**
-  - Kind: new (server); missing today. Action: report.
+  - Kind: improve (server); exists today (documented, not yet checked). Action: report.
   - Serves: minimise time to a ready server - measure preflight items checked (target 5); failing items named (target 100%).
   - Acceptance: one report covers permissions, disk space, shared memory, port and executable bit, and names each failing item
   - Technical: one aggregated report instead of per-error discovery, so a fix cycle is one round (distinct from J-SRV-03 - 31 checks the environment before initdb, 03 explains a failure after it) Benchmark initdb (PostgreSQL 18.6) (src-pg-initdb.md); SOTA src-pg-initdb.md; check C-SRV-31.
@@ -706,7 +706,7 @@ One row per target job, grouped by domain: what it is, what proves it, and where
 
 
 - **J-SRV-32 be sure no password appears in an error message or log line**
-  - Kind: new (server); missing today. Action: report.
+  - Kind: improve (server); exists today (documented, not yet checked). Action: report.
   - Serves: configure access safely - measure credential-shaped strings in error and log for a hostile password (target 0).
   - Acceptance: a scan of the error and the server log finds no credential-shaped value, including the DSN
   - Technical: a test with a hostile password that asserts its absence everywhere it could surface (distinct from J-SRV-08 - 32 keeps secrets out of output, 08 audits who may connect) Benchmark PostgreSQL 18.6 (src-pg-logging.md); SOTA src-pg-logging.md; check C-SRV-32.
@@ -746,7 +746,7 @@ One row per target job, grouped by domain: what it is, what proves it, and where
 
 
 - **J-SRV-37 start a server in milliseconds by cloning a pre-initialised cluster**
-  - Kind: new (server); missing today. Action: act.
+  - Kind: improve (server); exists today (documented, not yet checked). Action: act.
   - Serves: minimise time to a ready server - measure warm start p95 in milliseconds versus a cold initdb start in seconds.
   - Acceptance: a cached cluster template is initialised once, cloned per start, and the clone is independent (a write does not leak)
   - Technical: the template is checksum-verified before reuse and invalidated when the binaries change (distinct from J-SRV-01 - 37 clones a pre-initialised cluster, 01 starts from scratch) (pytest-postgresql clones a database inside one cluster; this clones an entire pre-initialised cluster) Benchmark pytest-postgresql (src-pytest-postgresql-pypi.md); SOTA src-pg-templatedbs.md; check C-SRV-37.
@@ -774,7 +774,31 @@ One row per target job, grouped by domain: what it is, what proves it, and where
   - Serves: work comfortably in the client - measure interactive psql has line editing and history (target 1), or its absence is stated.
   - Acceptance: arrow keys edit, history persists across sessions, or the wheel states plainly that line editing is not included
   - Technical: the build flag and the test agree - either readline is enabled or the absence is asserted with a reason Benchmark psql from a system PostgreSQL (src-pg-app-psql.md); SOTA src-pg-app-psql.md; check C-SRV-41.
-  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: does not provide a Windows service wrapper; it only makes the bundled psql's ergonomics honest
+
+
+- **J-SRV-42 review what destructive actions the wrapper has taken**
+  - Kind: new (server); missing today. Action: report.
+  - Serves: minimise the chance of corrupting a data directory - measure destructive actions present in the trail / actions taken (target 100%).
+  - Acceptance: a chronological trail lists every destructive action with time, actor, command, confirmation and before/after summary
+  - Technical: one trail over the wrapper's actions (not the server's SQL), readable without the log format (distinct from J-SRV-32 - 42 reviews what happened, 32 prevents a secret from being written) Benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-logging.md); SOTA src-pg-logging.md; check C-SRV-42.
+  - Does not: does not do what J-SRV-32 does (be sure no password appears in an error message or log line)
+
+
+- **J-SRV-43 refuse to start a data directory that is not the one I think**
+  - Kind: new (server); missing today. Action: report.
+  - Serves: minimise the chance of corrupting a data directory - measure wrong-directory starts refused (target 100%).
+  - Acceptance: an identity tag written at init is checked on start, and a mismatch is refused with both identities named
+  - Technical: the tag survives copies and is not the path (so a moved cluster still starts) (distinct from J-SRV-20 - 43 refuses the wrong cluster, 20 repairs a half-initialised one) Benchmark pg_ctl (src-pg-ctl.md); SOTA src-pg-ctl.md; check C-SRV-43.
+  - Does not: does not do what J-SRV-20 does (recover from a half-initialised data directory instead of a confusing failure)
+
+
+- **J-SRV-44 stop a restart loop from hammering the machine**
+  - Kind: new (server); missing today. Action: act.
+  - Serves: keep running without a babysitter - measure restarts in a loop before giving up (bounded); give-up reported (target 1).
+  - Acceptance: restarts are rate-limited with backoff, and the loop is reported with the last error instead of retrying forever
+  - Technical: the backoff and the giving-up decision live inside the supervisor, with the last error reported (distinct from J-SRV-23 - 44 stops a failing loop, 23 keeps a healthy server running) Benchmark systemd (src-systemd-service.md); SOTA src-systemd-service.md; check C-SRV-44.
+  - Does not: does not do what J-SRV-23 does (keep the server supervised even when my Python process exits)
 
 
 ### data
@@ -1045,7 +1069,7 @@ One row per target job, grouped by domain: what it is, what proves it, and where
 
 
 - **J-DAT-34 take an incremental backup and know the chain restores**
-  - Kind: new (data); missing today. Action: recommend.
+  - Kind: improve (data); exists today (documented, not yet checked). Action: recommend.
   - Serves: prove a backup restores - measure combined restore answers after N incrementals (target 1 chain); restore time in seconds.
   - Acceptance: an incremental backup is taken, the chain is combined, and a restore of the combined backup answers
   - Technical: the chain is tracked and verified as a whole (summaries present, checksum state constant), not just each piece (distinct from J-SRV-21 - J-DAT-34 verifies a backup chain, J-SRV-21 replays a start command) Benchmark pgBackRest (src-tool-pgbackrest.md); SOTA src-pg-basebackup.md; check C-DAT-34.
@@ -1315,7 +1339,7 @@ One row per target job, grouped by domain: what it is, what proves it, and where
 
 
 - **J-TST-13 prove the built wheel works after install, not just the source checkout**
-  - Kind: new (testing); missing today. Action: act.
+  - Kind: improve (testing); exists today (documented, not yet checked). Action: act.
   - Serves: ship an app carrying its database - measure wheel smoke pass rate per platform (target 100%); source-tree-only runs (target 0).
   - Acceptance: the wheel installs into a clean environment and a smoke test starts a server
   - Technical: the smoke test runs inside the built wheel's environment (CIBW_TEST), catching pginstall path bugs (distinct from J-TST-12 - 13 proves the wheel, 12 proves server equivalence) Benchmark cibuildwheel (src-cibuildwheel.md); SOTA src-cibuildwheel.md; check C-TST-13.
@@ -1472,6 +1496,14 @@ One row per target job, grouped by domain: what it is, what proves it, and where
   - Acceptance: a dump of the test database (schema and relevant rows) is kept beside the failure report, and its path is printed
   - Technical: the dump is taken automatically at failure, filtered to the tables the test touched (the tables in its SQL, or all user tables when the SQL cannot be parsed) (distinct from J-TST-37 - 39 keeps a failed test's state, 37 loads a fixture) Benchmark pg_dump (src-pg-dump.md); SOTA src-pg-dump.md; check C-TST-39.
   - Does not: does not do what J-TST-37 does (load a real dump into the test database before the suite)
+
+
+- **J-TST-40 prove inside the suite that a backup of the test database restores**
+  - Kind: new (testing); missing today. Action: act.
+  - Serves: trust my tests - measure restore-proof tests passing (target 1); row-count probe equal (target exact).
+  - Acceptance: the suite takes a backup, restores it into a scratch database and compares a row-count probe
+  - Technical: the restore is a test fixture, so a broken backup fails the suite rather than a drill later (distinct from J-DAT-03 - 40 is a suite fixture, 03 is an operator's drill) Benchmark pgBackRest (src-tool-pgbackrest.md); SOTA src-pg-pitr.md; check C-TST-40.
+  - Does not: does not do what J-DAT-03 does (take a backup I can prove restores)
 
 ## Full specifications (highest-opportunity capabilities)
 

@@ -19,7 +19,7 @@
 
 ## Claim
 
-The pytest-postgresql tracker shows platform gaps (Windows pg_ctl discovery) and connection-parameter requests beside heavy maintenance traffic.
+The pytest-postgresql tracker records a Windows pg_ctl discovery fix and a request for extra connect kwargs.
 
 ## Stop
 
