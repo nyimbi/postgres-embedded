@@ -52,6 +52,8 @@ enabled and used, restores verified, test sessions with no setup, and its negati
 failures per thousand starts. The north star rises only when a user gets the value the product
 exists for; download counts or people "using" it do not move it.
 
+**Domain cut.** Two domains after the 2026-12-19 reclassification: `database` (the server process and its operations plus the data and its lifecycle) and `toolkit` (extensions plus testing and shipping ergonomics). They were four; the foundation-review analysis in `new-vs-market.md` showed 18 `new` jobs whose benchmarks already do the job, and reclassifying them left three of four domains under the 20-new floor. The brief's remedy for a too-small domain is to merge it, so `database` now holds 33 new capabilities and `toolkit` 32.
+
 Why the job counts are uneven: the pytest-no-setup outcome carries the most jobs because it is the largest documented user segment (every Python test suite) and the place where one integration multiplies into many small jobs (Django, SQLAlchemy, Alembic, FastAPI, xdist, ...). The highest-opportunity outcomes carry fewer, larger jobs, and are weighted by priority (P0) instead of count. That is a deliberate choice, not an accident: a backup-restore drill is one job with a long acceptance line where a framework recipe is short and cheap. If user evidence later says the operations buyer dominates, the weight moves.
 
 The opportunity ranking (importance vs satisfaction, inferred, in `catalog.md`): the highest
