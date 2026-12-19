@@ -7,10 +7,8 @@ provisional:
   - {id: F-LAND-08, reason: "user evidence is thin: one product issue tracker and one comment corpus; most jobs cite vendor documentation", affects: "every job under the four highest-opportunity outcomes (marked in the jobs)"}
 
 domains:  # product domains from the catalog, mapped from the code dissection
-  - {id: server, name: server lifecycle and operations}
-  - {id: data, name: data access, integrity and recovery}
-  - {id: extensions, name: extensions and their feature surface}
-  - {id: testing, name: testing and shipping ergonomics}
+  - {id: database, name: the PostgreSQL server and the data it manages}
+  - {id: toolkit, name: extensions, testing and shipping ergonomics}
 ui: false       # a library, CLI and pytest plugin: no screen
 landing: false  # distributed through PyPI/GitHub, not sold through a page
 
@@ -22,14 +20,14 @@ pain:
   evidence: docs/research/sources/src-issues-pgserver.md
 
 domain_rationale:
-  server: "the server process and the operations that keep it alive: lifecycle, configuration, authentication, supervision, diagnosis. Backup continuity checks are data jobs, listed under data."
-  data: "the data and its lifecycle: access, movement, integrity, backup and recovery, upgrades, retention."
-  extensions: "the extension surface and the features it enables: vector, graph, spatial, text, scheduling."
-  testing: "the harness and distribution: pytest fixtures, parallel isolation, CI, the shipped wheel's ergonomics."
+  database: "the server process and its operations plus the data and its lifecycle (merged: neither half could honestly carry 20 brand-new capabilities alone)"
+
+  toolkit: "the extension surface plus testing and distribution ergonomics (merged for the same reason)"
+
 jobs:
   # -------------------------------------------------------------------- server
   - id: J-SRV-01
-    domain: server
+    domain: database
     kind: improve
     outcome: minimise time to a ready server
     action: act
@@ -44,7 +42,7 @@ jobs:
     edge: the 57-extension set, backup/PITR/upgrade/supervision beyond the ancestor, and a measured readiness contract instead of a documented one
     checks: [C-SRV-01]
   - id: J-SRV-02
-    domain: server
+    domain: database
     kind: improve
     outcome: minimise the chance of corrupting a data directory
     action: act
@@ -59,7 +57,7 @@ jobs:
     edge: an executed two-process test, stale-handle reaping and shared-memory reaping after the count reaches zero
     checks: [C-SRV-02]
   - id: J-SRV-03
-    domain: server
+    domain: database
     kind: improve
     outcome: know why a start failed and what to do
     action: report
@@ -76,7 +74,7 @@ jobs:
     checks: [C-SRV-03]
 
   - id: J-SRV-04
-    domain: server
+    domain: database
     kind: new
     outcome: test my app against database failures
     action: act
@@ -94,7 +92,7 @@ jobs:
       source: docs/research/sources/src-chaos-principles.md
     checks: [C-SRV-04]
   - id: J-SRV-05
-    domain: server
+    domain: database
     kind: improve
     outcome: keep running without a babysitter
     action: report
@@ -112,7 +110,7 @@ jobs:
       source: docs/research/sources/src-prometheus-exposition.md
     checks: [C-SRV-05]
   - id: J-SRV-06
-    domain: server
+    domain: database
     kind: new
     outcome: know the disk budget before it fills
     action: report
@@ -130,8 +128,8 @@ jobs:
       source: docs/research/sources/src-pg-wal-config.md
     checks: [C-SRV-06]
   - id: J-SRV-07
-    domain: server
-    kind: new
+    domain: database
+    kind: improve
     outcome: keep running without a babysitter
     action: act
     who: operator stopping a production-ish local server
@@ -148,7 +146,7 @@ jobs:
       source: docs/research/sources/src-pg-shutdown.md
     checks: [C-SRV-07]
   - id: J-SRV-08
-    domain: server
+    domain: database
     kind: new
     outcome: configure access safely
     action: report
@@ -166,7 +164,7 @@ jobs:
       source: docs/research/sources/src-pg-hba.md
     checks: [C-SRV-08]
   - id: J-SRV-09
-    domain: server
+    domain: database
     kind: new
     outcome: minimise the chance of corrupting a data directory
     action: recommend
@@ -185,8 +183,8 @@ jobs:
       source: docs/research/sources/src-pg-collation.md
     checks: [C-SRV-09]
   - id: J-SRV-10
-    domain: server
-    kind: new
+    domain: database
+    kind: improve
     outcome: get correct rows and types back
     action: act
     who: developer building search over user text
@@ -203,7 +201,7 @@ jobs:
       source: docs/research/sources/src-pg-collation.md
     checks: [C-SRV-10]
   - id: J-SRV-12
-    domain: server
+    domain: database
     kind: new
     outcome: find the blocking query
     action: report
@@ -221,7 +219,7 @@ jobs:
       source: docs/research/sources/src-pg-locks-view.md
     checks: [C-SRV-12]
   - id: J-SRV-16
-    domain: server
+    domain: database
     kind: new
     outcome: keep running without a babysitter
     action: act
@@ -241,7 +239,7 @@ jobs:
       source: docs/research/sources/src-pg-runtime-config.md
     checks: [C-SRV-16]
   - id: J-SRV-17
-    domain: server
+    domain: database
     kind: improve
     outcome: move between PostgreSQL versions safely
     action: recommend
@@ -260,7 +258,7 @@ jobs:
       source: docs/research/sources/src-pg-upgrade.md
     checks: [C-SRV-17]
   - id: J-SRV-18
-    domain: server
+    domain: database
     kind: new
     outcome: know why a start failed and what to do
     action: recommend
@@ -279,7 +277,7 @@ jobs:
       source: docs/research/sources/src-pg-ctl.md
     checks: [C-SRV-18]
   - id: J-SRV-19
-    domain: server
+    domain: database
     kind: improve
     outcome: keep running without a babysitter
     action: recommend
@@ -297,7 +295,7 @@ jobs:
       source: docs/research/sources/src-pg-config-setting.md
     checks: [C-SRV-19]
   - id: J-SRV-20
-    domain: server
+    domain: database
     kind: new
     outcome: minimise the chance of corrupting a data directory
     action: recommend
@@ -316,7 +314,7 @@ jobs:
       source: docs/research/sources/src-paper-crashconsistency.md
     checks: [C-SRV-20]
   - id: J-SRV-21
-    domain: server
+    domain: database
     kind: new
     outcome: minimise time to a ready server
     action: act
@@ -334,7 +332,7 @@ jobs:
       source: docs/research/sources/src-pg-ctl.md
     checks: [C-SRV-21]
   - id: J-SRV-22
-    domain: server
+    domain: database
     kind: improve
     outcome: keep running without a babysitter
     action: act
@@ -352,8 +350,8 @@ jobs:
       source: docs/research/sources/src-pg-runtime-config.md
     checks: [C-SRV-22]
   - id: J-SRV-23
-    domain: server
-    kind: new
+    domain: database
+    kind: improve
     outcome: keep running without a babysitter
     action: act
     provisional: [F-LAND-07]
@@ -372,7 +370,7 @@ jobs:
     checks: [C-SRV-23]
 
   - id: J-SRV-24
-    domain: server
+    domain: database
     kind: new
     outcome: minimise the chance of corrupting a data directory
     action: report
@@ -390,8 +388,8 @@ jobs:
       source: docs/research/sources/src-pg-ctl.md
     checks: [C-SRV-24]
   - id: J-SRV-25
-    domain: server
-    kind: new
+    domain: database
+    kind: improve
     outcome: know the disk budget before it fills
     action: recommend
     who: operator of a long-running local server
@@ -408,8 +406,8 @@ jobs:
       source: docs/research/sources/src-pg-logging.md
     checks: [C-SRV-25]
   - id: J-SRV-26
-    domain: server
-    kind: new
+    domain: database
+    kind: improve
     outcome: configure access safely
     action: act
     who: developer exploring an untrusted database copy
@@ -426,7 +424,7 @@ jobs:
       source: docs/research/sources/src-pg-config-setting.md
     checks: [C-SRV-26]
   - id: J-SRV-27
-    domain: server
+    domain: database
     kind: improve
     outcome: configure access safely
     action: act
@@ -442,7 +440,7 @@ jobs:
     checks: [C-SRV-27]
 
   - id: J-SRV-28
-    domain: server
+    domain: database
     kind: new
     outcome: minimise time to a ready server
     action: report
@@ -460,7 +458,7 @@ jobs:
       source: docs/research/sources/src-sqlalchemy-engine.md
     checks: [C-SRV-28]
   - id: J-SRV-29
-    domain: server
+    domain: database
     kind: improve
     who: developer without root on a shared machine
     job: start the server when the default runtime directory is not writable
@@ -478,7 +476,7 @@ jobs:
     action: act
     checks: [C-SRV-29]
   - id: J-SRV-30
-    domain: server
+    domain: database
     kind: improve
     who: developer running several servers
     job: choose the port, or let one be chosen, without collisions
@@ -493,7 +491,7 @@ jobs:
     action: act
     checks: [C-SRV-30]
   - id: J-SRV-31
-    domain: server
+    domain: database
     kind: improve
     who: developer on a fresh machine
     job: know before initdb whether this machine can run the server
@@ -511,7 +509,7 @@ jobs:
       source: docs/research/sources/src-pg-initdb.md
     checks: [C-SRV-31]
   - id: J-SRV-32
-    domain: server
+    domain: database
     kind: improve
     who: operator sharing logs and error reports
     job: be sure no password appears in an error message or log line
@@ -529,7 +527,7 @@ jobs:
       source: docs/research/sources/src-pg-logging.md
     checks: [C-SRV-32]
   - id: J-SRV-33
-    domain: server
+    domain: database
     kind: improve
     who: developer on a newer Python
     job: run on the Python versions my app supports
@@ -544,7 +542,7 @@ jobs:
     action: report
     checks: [C-SRV-33]
   - id: J-SRV-34
-    domain: server
+    domain: database
     kind: improve
     who: developer on macOS 14 Intel
     job: start the server on my platform, or get a clear unsupported-platform error
@@ -560,7 +558,7 @@ jobs:
     provisional: [F-LAND-08]
     checks: [C-SRV-34]
   - id: J-SRV-35
-    domain: server
+    domain: database
     kind: improve
     who: developer on Windows
     job: get a working server on Windows, or a clear statement that it is unsupported
@@ -576,7 +574,7 @@ jobs:
     provisional: [F-LAND-08]
     checks: [C-SRV-35]
   - id: J-SRV-36
-    domain: server
+    domain: database
     kind: improve
     who: developer creating a database
     job: get UTF-8 for a new database by default instead of the platform encoding
@@ -591,7 +589,7 @@ jobs:
     action: act
     checks: [C-SRV-36]
   - id: J-SRV-37
-    domain: server
+    domain: database
     kind: improve
     who: developer starting many servers
     job: start a server in milliseconds by cloning a pre-initialised cluster
@@ -610,7 +608,7 @@ jobs:
       source: docs/research/sources/src-pg-templatedbs.md
     checks: [C-SRV-37]
   - id: J-SRV-39
-    domain: server
+    domain: database
     kind: improve
     who: developer relying on text ordering
     job: get a stable default locale so sort order cannot change under me
@@ -628,8 +626,8 @@ jobs:
       source: docs/research/sources/src-pg-locale.md
     checks: [C-SRV-39]
   - id: J-SRV-40
-    domain: server
-    kind: new
+    domain: database
+    kind: improve
     who: developer with a stuck query
     job: end the session that blocks everyone else, after seeing who it is
     trigger: a lock wait will not clear
@@ -646,7 +644,7 @@ jobs:
       source: docs/research/sources/src-pg-locks-view.md
     checks: [C-SRV-40]
   - id: J-SRV-41
-    domain: server
+    domain: database
     kind: improve
     who: developer using psql interactively
     job: get line editing and history in the bundled psql
@@ -664,7 +662,7 @@ jobs:
       source: docs/research/sources/src-pg-app-psql.md
     checks: [C-SRV-41]
   - id: J-SRV-42
-    domain: server
+    domain: database
     kind: new
     who: operator after something was deleted
     job: review what destructive actions the wrapper has taken
@@ -682,7 +680,7 @@ jobs:
       source: docs/research/sources/src-pg-logging.md
     checks: [C-SRV-42]
   - id: J-SRV-43
-    domain: server
+    domain: database
     kind: new
     who: developer with several data directories
     job: refuse to start a data directory that is not the one I think
@@ -700,8 +698,8 @@ jobs:
       source: docs/research/sources/src-pg-ctl.md
     checks: [C-SRV-43]
   - id: J-SRV-44
-    domain: server
-    kind: new
+    domain: database
+    kind: improve
     who: operator of a server that keeps dying
     job: stop a restart loop from hammering the machine
     trigger: the postmaster dies repeatedly
@@ -720,7 +718,7 @@ jobs:
   # -------------------------------------------------------------------- data
   # -------------------------------------------------------------------- data
   - id: J-DAT-01
-    domain: data
+    domain: database
     kind: improve
     outcome: get correct rows and types back
     action: act
@@ -735,7 +733,7 @@ jobs:
     edge: rows() returns structured dicts via json_agg, with a typed fallback for types JSON cannot carry (distinct from J-DAT-05 - 01 is the ordinary row path, 05 is the typed fallback for unsupported column types)
     checks: [C-DAT-01]
   - id: J-DAT-02
-    domain: data
+    domain: database
     kind: improve
     outcome: move data in and out safely
     action: recommend
@@ -750,7 +748,7 @@ jobs:
     edge: the wrapper pairs the right format with the right parallelism and verifies the restored row counts (distinct from J-DAT-07 - 02 is the general dump/restore, 07 parallelizes it and 19 verifies it)
     checks: [C-DAT-02]
   - id: J-DAT-03
-    domain: data
+    domain: database
     kind: improve
     outcome: prove a backup restores
     action: recommend
@@ -766,7 +764,7 @@ jobs:
     edge: the wrapper runs the restore drill, not only the manifest check
     checks: [C-DAT-03]
   - id: J-DAT-04
-    domain: data
+    domain: database
     kind: gap
     outcome: recover to a point in time
     action: recommend
@@ -783,7 +781,7 @@ jobs:
     checks: [C-DAT-04]
 
   - id: J-DAT-05
-    domain: data
+    domain: database
     kind: new
     outcome: get correct rows and types back
     action: report
@@ -801,7 +799,7 @@ jobs:
       source: docs/research/sources/src-pg-copy.md
     checks: [C-DAT-05]
   - id: J-DAT-06
-    domain: data
+    domain: database
     kind: new
     outcome: get correct rows and types back
     action: act
@@ -819,7 +817,7 @@ jobs:
       source: docs/research/sources/src-pg-declare.md
     checks: [C-DAT-06]
   - id: J-DAT-07
-    domain: data
+    domain: database
     kind: improve
     outcome: move data in and out safely
     action: recommend
@@ -837,7 +835,7 @@ jobs:
       source: docs/research/sources/src-pg-dump.md
     checks: [C-DAT-07]
   - id: J-DAT-08
-    domain: data
+    domain: database
     kind: new
     outcome: move data in and out safely
     action: recommend
@@ -855,7 +853,7 @@ jobs:
       source: docs/research/sources/src-pg-restore.md
     checks: [C-DAT-08]
   - id: J-DAT-09
-    domain: data
+    domain: database
     kind: improve
     outcome: minimise the chance of corrupting a data directory
     action: report
@@ -873,7 +871,7 @@ jobs:
       source: docs/research/sources/src-pg-checksums.md
     checks: [C-DAT-09]
   - id: J-DAT-10
-    domain: data
+    domain: database
     kind: improve
     outcome: minimise the chance of corrupting a data directory
     action: report
@@ -891,7 +889,7 @@ jobs:
       source: docs/research/sources/src-pg-amcheck.md
     checks: [C-DAT-10]
   - id: J-DAT-11
-    domain: data
+    domain: database
     kind: new
     outcome: get correct rows and types back
     action: recommend
@@ -909,8 +907,8 @@ jobs:
       source: docs/research/sources/src-pg-transaction-iso.md
     checks: [C-DAT-11]
   - id: J-DAT-12
-    domain: data
-    kind: new
+    domain: database
+    kind: improve
     outcome: coordinate concurrent work
     action: act
     who: developer coordinating two processes
@@ -927,7 +925,7 @@ jobs:
       source: docs/research/sources/src-pg-advisory-lock.md
     checks: [C-DAT-12]
   - id: J-DAT-13
-    domain: data
+    domain: database
     kind: new
     outcome: configure access safely
     action: recommend
@@ -945,7 +943,7 @@ jobs:
       source: docs/research/sources/src-pg-rls.md
     checks: [C-DAT-13]
   - id: J-DAT-14
-    domain: data
+    domain: database
     kind: new
     outcome: know the disk budget before it fills
     action: act
@@ -963,7 +961,7 @@ jobs:
       source: docs/research/sources/src-pg-vacuum.md
     checks: [C-DAT-14]
   - id: J-DAT-15
-    domain: data
+    domain: database
     kind: new
     outcome: keep performance from regressing
     action: act
@@ -981,7 +979,7 @@ jobs:
       source: docs/research/sources/src-pg-explain.md
     checks: [C-DAT-15]
   - id: J-DAT-16
-    domain: data
+    domain: database
     kind: new
     outcome: keep performance from regressing
     action: act
@@ -999,7 +997,7 @@ jobs:
       source: docs/research/sources/src-pg-logging.md
     checks: [C-DAT-16]
   - id: J-DAT-17
-    domain: data
+    domain: database
     kind: new
     outcome: know the disk budget before it fills
     action: recommend
@@ -1017,7 +1015,7 @@ jobs:
       source: docs/research/sources/src-pg-replication-slots-view.md
     checks: [C-DAT-17]
   - id: J-DAT-18
-    domain: data
+    domain: database
     kind: new
     outcome: know the disk budget before it fills
     action: recommend
@@ -1035,7 +1033,7 @@ jobs:
       source: docs/research/sources/src-pg-partitioning.md
     checks: [C-DAT-18]
   - id: J-DAT-19
-    domain: data
+    domain: database
     kind: new
     outcome: move data in and out safely
     action: report
@@ -1053,7 +1051,7 @@ jobs:
       source: docs/research/sources/src-pg-dump.md
     checks: [C-DAT-19]
   - id: J-DAT-20
-    domain: data
+    domain: database
     kind: new
     outcome: move data in and out safely
     action: act
@@ -1071,7 +1069,7 @@ jobs:
       source: docs/research/sources/src-pg-copy.md
     checks: [C-DAT-20]
   - id: J-DAT-21
-    domain: data
+    domain: database
     kind: new
     outcome: prove a backup restores
     action: recommend
@@ -1090,7 +1088,7 @@ jobs:
       source: docs/research/sources/src-pg-basebackup.md
     checks: [C-DAT-21]
   - id: J-DAT-22
-    domain: data
+    domain: database
     kind: improve
     outcome: move data in and out safely
     action: act
@@ -1108,7 +1106,7 @@ jobs:
       source: docs/research/sources/src-pg-templatedbs.md
     checks: [C-DAT-22]
   - id: J-DAT-23
-    domain: data
+    domain: database
     kind: improve
     outcome: move data in and out safely
     action: act
@@ -1126,7 +1124,7 @@ jobs:
       source: docs/research/sources/src-pg-copy.md
     checks: [C-DAT-23]
   - id: J-DAT-24
-    domain: data
+    domain: database
     kind: new
     outcome: test my app against database failures
     action: act
@@ -1145,7 +1143,7 @@ jobs:
     checks: [C-DAT-24]
 
   - id: J-DAT-25
-    domain: data
+    domain: database
     kind: new
     outcome: move data in and out safely
     action: recommend
@@ -1163,8 +1161,8 @@ jobs:
       source: docs/research/sources/src-pg-logical-decoding.md
     checks: [C-DAT-25]
   - id: J-DAT-26
-    domain: data
-    kind: new
+    domain: database
+    kind: improve
     outcome: move data in and out safely
     action: act
     who: developer needing a read-only copy that keeps up
@@ -1181,7 +1179,7 @@ jobs:
       source: docs/research/sources/src-pg-pitr.md
     checks: [C-DAT-26]
   - id: J-DAT-27
-    domain: data
+    domain: database
     kind: new
     outcome: prove a backup restores
     action: report
@@ -1200,7 +1198,7 @@ jobs:
       source: docs/research/sources/src-pg-pitr.md
     checks: [C-DAT-27]
   - id: J-DAT-28
-    domain: data
+    domain: database
     kind: new
     outcome: recover to a point in time
     action: report
@@ -1219,7 +1217,7 @@ jobs:
       source: docs/research/sources/src-pg-pitr.md
     checks: [C-DAT-28]
   - id: J-DAT-29
-    domain: data
+    domain: database
     kind: new
     outcome: know the disk budget before it fills
     action: report
@@ -1239,7 +1237,7 @@ jobs:
 
 
   - id: J-DAT-30
-    domain: data
+    domain: database
     kind: improve
     outcome: move between PostgreSQL versions safely
     action: recommend
@@ -1254,7 +1252,7 @@ jobs:
     edge: the wrapper locates both trees, checks the preconditions (checksums, sockets) and verifies the data after (distinct from J-TST-34 - 30 is the upgrade operation itself, 34 tests it from the previous wheel and 17 runs versions side by side)
     checks: [C-DAT-30]
   - id: J-DAT-31
-    domain: data
+    domain: database
     kind: improve
     outcome: minimise the chance of corrupting a data directory
     action: recommend
@@ -1269,7 +1267,7 @@ jobs:
     edge: a pre-move inventory of stored absolute paths and a checked move with a content comparison
     checks: [C-DAT-31]
   - id: J-DAT-32
-    domain: data
+    domain: database
     kind: new
     who: operator recovering from a mistake
     job: know a point-in-time restore reached exactly the target, no more
@@ -1289,7 +1287,7 @@ jobs:
     checks: [C-DAT-32]
   # -------------------------------------------------------------------- extensions
   - id: J-DAT-33
-    domain: data
+    domain: database
     kind: new
     outcome: prove a backup restores
     action: report
@@ -1308,7 +1306,7 @@ jobs:
       source: docs/research/sources/src-pg-pitr.md
     checks: [C-DAT-33]
   - id: J-DAT-34
-    domain: data
+    domain: database
     kind: improve
     outcome: prove a backup restores
     action: recommend
@@ -1328,7 +1326,7 @@ jobs:
     checks: [C-DAT-34]
   # -------------------------------------------------------------------- extensions
   - id: J-EXT-01
-    domain: extensions
+    domain: toolkit
     kind: improve
     outcome: turn on what I need and know it works
     action: act
@@ -1343,7 +1341,7 @@ jobs:
     edge: a full inventory of 57 extensions with versions and a create/verify pair, not one bundled extension
     checks: [C-EXT-01]
   - id: J-EXT-02
-    domain: extensions
+    domain: toolkit
     kind: improve
     outcome: use vectors, graphs and text
     action: act
@@ -1358,7 +1356,7 @@ jobs:
     edge: helpers that choose the index type, monitor the build and tune hybrid weights (distinct from J-EXT-06 - 02 is the vector store at all, 06 chooses its index and 07 watches the build)
     checks: [C-EXT-02]
   - id: J-EXT-03
-    domain: extensions
+    domain: toolkit
     kind: new
     outcome: turn on what I need and know it works
     action: act
@@ -1376,7 +1374,7 @@ jobs:
       source: docs/research/sources/src-pg-createextension.md
     checks: [C-EXT-03]
   - id: J-EXT-04
-    domain: extensions
+    domain: toolkit
     kind: new
     outcome: keep extensions working across upgrades
     action: recommend
@@ -1395,7 +1393,7 @@ jobs:
       source: docs/research/sources/src-pg-alterextension.md
     checks: [C-EXT-04]
   - id: J-EXT-05
-    domain: extensions
+    domain: toolkit
     kind: new
     outcome: know the disk budget before it fills
     action: report
@@ -1413,7 +1411,7 @@ jobs:
       source: docs/research/sources/src-pg-createextension.md
     checks: [C-EXT-05]
   - id: J-EXT-06
-    domain: extensions
+    domain: toolkit
     kind: new
     outcome: use vectors, graphs and text
     action: act
@@ -1431,7 +1429,7 @@ jobs:
       source: docs/research/sources/src-paper-hnsw.md
     checks: [C-EXT-06]
   - id: J-EXT-07
-    domain: extensions
+    domain: toolkit
     kind: new
     outcome: use vectors, graphs and text
     action: report
@@ -1449,7 +1447,7 @@ jobs:
       source: docs/research/sources/src-pg-progress-reporting.md
     checks: [C-EXT-07]
   - id: J-EXT-08
-    domain: extensions
+    domain: toolkit
     kind: new
     outcome: use vectors, graphs and text
     action: act
@@ -1467,7 +1465,7 @@ jobs:
       source: docs/research/sources/src-vec-pgvector.md
     checks: [C-EXT-08]
   - id: J-EXT-09
-    domain: extensions
+    domain: toolkit
     kind: new
     outcome: use vectors, graphs and text
     action: act
@@ -1485,7 +1483,7 @@ jobs:
       source: docs/research/sources/src-vec-pgvector.md
     checks: [C-EXT-09]
   - id: J-EXT-10
-    domain: extensions
+    domain: toolkit
     kind: new
     outcome: use vectors, graphs and text
     action: report
@@ -1503,8 +1501,8 @@ jobs:
       source: docs/research/sources/src-paper-rrf.md
     checks: [C-EXT-10]
   - id: J-EXT-11
-    domain: extensions
-    kind: new
+    domain: toolkit
+    kind: improve
     outcome: use vectors, graphs and text
     action: act
     who: developer storing locations
@@ -1521,7 +1519,7 @@ jobs:
       source: docs/research/sources/src-geo-dbmanagement.md
     checks: [C-EXT-11]
   - id: J-EXT-12
-    domain: extensions
+    domain: toolkit
     kind: new
     outcome: use vectors, graphs and text
     action: report
@@ -1539,7 +1537,7 @@ jobs:
       source: docs/research/sources/src-geo-stisvalid.md
     checks: [C-EXT-12]
   - id: J-EXT-13
-    domain: extensions
+    domain: toolkit
     kind: new
     outcome: use vectors, graphs and text
     action: act
@@ -1557,7 +1555,7 @@ jobs:
       source: docs/research/sources/src-geo-dbmanagement.md
     checks: [C-EXT-13]
   - id: J-EXT-14
-    domain: extensions
+    domain: toolkit
     kind: new
     outcome: use vectors, graphs and text
     action: report
@@ -1575,8 +1573,8 @@ jobs:
       source: docs/research/sources/src-age-docs.md
     checks: [C-EXT-14]
   - id: J-EXT-15
-    domain: extensions
-    kind: new
+    domain: toolkit
+    kind: improve
     outcome: use vectors, graphs and text
     action: recommend
     who: developer building cypher strings
@@ -1593,7 +1591,7 @@ jobs:
       source: docs/research/sources/src-age-docs.md
     checks: [C-EXT-15]
   - id: J-EXT-16
-    domain: extensions
+    domain: toolkit
     kind: new
     outcome: turn on what I need and know it works
     action: report
@@ -1611,7 +1609,7 @@ jobs:
       source: docs/research/sources/src-cron-pgcron.md
     checks: [C-EXT-16]
   - id: J-EXT-17
-    domain: extensions
+    domain: toolkit
     kind: new
     outcome: turn on what I need and know it works
     action: recommend
@@ -1629,8 +1627,8 @@ jobs:
       source: docs/research/sources/src-cron-pgcron.md
     checks: [C-EXT-17]
   - id: J-EXT-18
-    domain: extensions
-    kind: new
+    domain: toolkit
+    kind: improve
     outcome: use vectors, graphs and text
     action: report
     who: developer writing a search box
@@ -1647,7 +1645,7 @@ jobs:
       source: docs/research/sources/src-pg-trgm.md
     checks: [C-EXT-18]
   - id: J-EXT-19
-    domain: extensions
+    domain: toolkit
     kind: new
     outcome: keep performance from regressing
     action: report
@@ -1665,8 +1663,8 @@ jobs:
       source: docs/research/sources/src-pg-stat-statements.md
     checks: [C-EXT-19]
   - id: J-EXT-20
-    domain: extensions
-    kind: new
+    domain: toolkit
+    kind: improve
     outcome: use vectors, graphs and text
     action: act
     who: developer bucketing points on a map
@@ -1683,7 +1681,7 @@ jobs:
       source: docs/research/sources/src-h3-api.md
     checks: [C-EXT-20]
   - id: J-EXT-22
-    domain: extensions
+    domain: toolkit
     kind: new
     outcome: turn on what I need and know it works
     action: act
@@ -1702,7 +1700,7 @@ jobs:
     checks: [C-EXT-22]
 
   - id: J-EXT-23
-    domain: extensions
+    domain: toolkit
     kind: new
     outcome: keep extensions working across upgrades
     action: report
@@ -1722,7 +1720,7 @@ jobs:
     checks: [C-EXT-23]
 
   - id: J-EXT-24
-    domain: extensions
+    domain: toolkit
     kind: new
     who: operator after a bad extension upgrade
     job: go back to the previous extension version when the new one breaks
@@ -1743,7 +1741,7 @@ jobs:
   # ----------------------------------------------------------------- testing
   # -------------------------------------------------------------------- testing
   - id: J-TST-01
-    domain: testing
+    domain: toolkit
     kind: improve
     outcome: use PostgreSQL in pytest with no setup
     action: act
@@ -1758,7 +1756,7 @@ jobs:
     edge: the server comes from the wheel, so no system PostgreSQL and no Docker is needed
     checks: [C-TST-01]
   - id: J-TST-03
-    domain: testing
+    domain: toolkit
     kind: improve
     outcome: ship an app carrying its database
     action: act
@@ -1773,7 +1771,7 @@ jobs:
     edge: a larger extension set and operational features in the same wheel
     checks: [C-TST-03]
   - id: J-TST-04
-    domain: testing
+    domain: toolkit
     kind: new
     outcome: run tests in parallel safely
     action: act
@@ -1791,7 +1789,7 @@ jobs:
       source: docs/research/sources/src-pytest-xdist.md
     checks: [C-TST-04]
   - id: J-TST-05
-    domain: testing
+    domain: toolkit
     kind: improve
     outcome: use PostgreSQL in pytest with no setup
     action: act
@@ -1809,7 +1807,7 @@ jobs:
       source: docs/research/sources/src-pg-savepoint.md
     checks: [C-TST-05]
   - id: J-TST-06
-    domain: testing
+    domain: toolkit
     kind: improve
     outcome: use PostgreSQL in pytest with no setup
     action: act
@@ -1827,7 +1825,7 @@ jobs:
       source: docs/research/sources/src-django-testing.md
     checks: [C-TST-06]
   - id: J-TST-07
-    domain: testing
+    domain: toolkit
     kind: improve
     outcome: use PostgreSQL in pytest with no setup
     action: report
@@ -1845,7 +1843,7 @@ jobs:
       source: docs/research/sources/src-sqlalchemy-engine.md
     checks: [C-TST-07]
   - id: J-TST-08
-    domain: testing
+    domain: toolkit
     kind: improve
     outcome: use PostgreSQL in pytest with no setup
     action: recommend
@@ -1863,7 +1861,7 @@ jobs:
       source: docs/research/sources/src-alembic.md
     checks: [C-TST-08]
   - id: J-TST-09
-    domain: testing
+    domain: toolkit
     kind: improve
     outcome: use PostgreSQL in pytest with no setup
     action: act
@@ -1881,7 +1879,7 @@ jobs:
       source: docs/research/sources/src-fastapi-testing-deps.md
     checks: [C-TST-09]
   - id: J-TST-12
-    domain: testing
+    domain: toolkit
     kind: new
     outcome: use PostgreSQL in pytest with no setup
     action: act
@@ -1899,7 +1897,7 @@ jobs:
       source: docs/research/sources/src-gha-services.md
     checks: [C-TST-12]
   - id: J-TST-13
-    domain: testing
+    domain: toolkit
     kind: improve
     outcome: ship an app carrying its database
     action: act
@@ -1917,7 +1915,7 @@ jobs:
       source: docs/research/sources/src-cibuildwheel.md
     checks: [C-TST-13]
   - id: J-TST-14
-    domain: testing
+    domain: toolkit
     kind: gap
     outcome: run tests in parallel safely
     action: act
@@ -1935,7 +1933,7 @@ jobs:
       source: docs/research/sources/src-tool-pytest-split.md
     checks: [C-TST-14]
   - id: J-TST-15
-    domain: testing
+    domain: toolkit
     kind: new
     outcome: use PostgreSQL in pytest with no setup
     action: recommend
@@ -1953,8 +1951,8 @@ jobs:
       source: docs/research/sources/src-pytest-rerunfailures.md
     checks: [C-TST-15]
   - id: J-TST-16
-    domain: testing
-    kind: new
+    domain: toolkit
+    kind: improve
     outcome: use PostgreSQL in pytest with no setup
     action: act
     who: developer changing SQL output
@@ -1971,7 +1969,7 @@ jobs:
       source: docs/research/sources/src-pytest-snapshot.md
     checks: [C-TST-16]
   - id: J-TST-19
-    domain: testing
+    domain: toolkit
     kind: improve
     outcome: use PostgreSQL in pytest with no setup
     action: act
@@ -1989,7 +1987,7 @@ jobs:
       source: docs/research/sources/src-pg-createextension.md
     checks: [C-TST-19]
   - id: J-TST-24
-    domain: testing
+    domain: toolkit
     kind: new
     outcome: trust my tests
     action: act
@@ -2007,8 +2005,8 @@ jobs:
       source: docs/research/sources/src-hypothesis.md
     checks: [C-TST-24]
   - id: J-TST-25
-    domain: testing
-    kind: new
+    domain: toolkit
+    kind: improve
     outcome: trust my tests
     action: act
     who: developer trusting a test suite
@@ -2025,7 +2023,7 @@ jobs:
       source: docs/research/sources/src-mutmut.md
     checks: [C-TST-25]
   - id: J-TST-26
-    domain: testing
+    domain: toolkit
     kind: new
     outcome: trust my tests
     action: act
@@ -2043,8 +2041,8 @@ jobs:
       source: docs/research/sources/src-sqlancer.md
     checks: [C-TST-26]
   - id: J-TST-27
-    domain: testing
-    kind: new
+    domain: toolkit
+    kind: improve
     outcome: trust my tests
     action: act
     who: developer testing triggers and policies
@@ -2061,7 +2059,7 @@ jobs:
       source: docs/research/sources/src-pgtap.md
     checks: [C-TST-27]
   - id: J-TST-28
-    domain: testing
+    domain: toolkit
     kind: new
     outcome: determinism for my tests
     action: act
@@ -2079,7 +2077,7 @@ jobs:
       source: docs/research/sources/src-pg-functions-datetime.md
     checks: [C-TST-28]
   - id: J-TST-29
-    domain: testing
+    domain: toolkit
     kind: new
     outcome: keep performance from regressing
     action: act
@@ -2097,7 +2095,7 @@ jobs:
       source: docs/research/sources/src-pytest-benchmark.md
     checks: [C-TST-29]
   - id: J-TST-30
-    domain: testing
+    domain: toolkit
     kind: new
     outcome: keep performance from regressing
     action: act
@@ -2115,7 +2113,7 @@ jobs:
       source: docs/research/sources/src-pgbench.md
     checks: [C-TST-30]
   - id: J-TST-31
-    domain: testing
+    domain: toolkit
     kind: new
     outcome: realistic data for my tests
     action: act
@@ -2133,8 +2131,8 @@ jobs:
       source: docs/research/sources/src-faker.md
     checks: [C-TST-31]
   - id: J-TST-33
-    domain: testing
-    kind: new
+    domain: toolkit
+    kind: improve
     outcome: test my app against database failures
     action: act
     who: developer testing concurrency
@@ -2151,7 +2149,7 @@ jobs:
       source: docs/research/sources/src-pg-transaction-iso.md
     checks: [C-TST-33]
   - id: J-TST-34
-    domain: testing
+    domain: toolkit
     kind: new
     outcome: move between PostgreSQL versions safely
     action: recommend
@@ -2169,8 +2167,8 @@ jobs:
       source: docs/research/sources/src-pg-upgrade.md
     checks: [C-TST-34]
   - id: J-TST-35
-    domain: testing
-    kind: new
+    domain: toolkit
+    kind: improve
     outcome: keep running without a babysitter
     action: report
     who: operator running many tests
@@ -2188,7 +2186,7 @@ jobs:
     checks: [C-TST-35]
 
   - id: J-TST-36
-    domain: testing
+    domain: toolkit
     kind: new
     outcome: run tests in parallel safely
     action: act
@@ -2206,7 +2204,7 @@ jobs:
       source: docs/research/sources/src-sqlalchemy-engine.md
     checks: [C-TST-36]
   - id: J-TST-37
-    domain: testing
+    domain: toolkit
     kind: new
     outcome: move data in and out safely
     action: recommend
@@ -2224,7 +2222,7 @@ jobs:
       source: docs/research/sources/src-pg-restore.md
     checks: [C-TST-37]
   - id: J-TST-38
-    domain: testing
+    domain: toolkit
     kind: new
     outcome: know the disk budget before it fills
     action: act
@@ -2242,7 +2240,7 @@ jobs:
       source: docs/research/sources/src-pg-wal-config.md
     checks: [C-TST-38]
   - id: J-TST-39
-    domain: testing
+    domain: toolkit
     kind: improve
     who: developer debugging a failed test
     job: get the database state that made a test fail, without re-running it
@@ -2260,7 +2258,7 @@ jobs:
       source: docs/research/sources/src-pg-dump.md
     checks: [C-TST-39]
   - id: J-TST-40
-    domain: testing
+    domain: toolkit
     kind: new
     who: developer trusting the test database
     job: prove inside the suite that a backup of the test database restores
@@ -2278,7 +2276,7 @@ jobs:
       source: docs/research/sources/src-pg-pitr.md
     checks: [C-TST-40]
   - id: J-TST-42
-    domain: testing
+    domain: toolkit
     kind: new
     who: developer reproducing a run
     job: know the server settings in force for each test run
