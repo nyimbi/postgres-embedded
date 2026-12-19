@@ -363,7 +363,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Kind: improve (database); exists today (documented, not yet checked). Action: act.
   - Serves: minimise time to a ready server - measure p95 seconds from call to a connectable URI; postmasters after stop = 0.
   - Acceptance: a server is running, ready, and its URI is returned; stopping it leaves no process behind
-  - Technical: the 57-extension set, backup/PITR/upgrade/supervision beyond the ancestor, and a measured readiness contract instead of a documented one Benchmark embedded-postgres (src-embedded-postgres-pypi.md); SOTA n/a; check C-SRV-01.
+  - Technical: the 57-extension set, backup/PITR/upgrade/supervision beyond the ancestor, and a measured readiness contract instead of a documented one Benchmark pgserver (src-pgserver-pypi.md); SOTA n/a; check C-SRV-01.
   - Does not: does not manage a remote server or a system PostgreSQL; it runs only the bundled one in this process
 
 
@@ -702,7 +702,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-SRV-45 ask the database a question in my own words and get SQL I can see and run read-only**
   - Actor: developer who knows the question, not the SQL. Trigger: I do not remember the schema or the SQL.
-  - Kind: new (database); no product does it. Action: recommend.
+  - Kind: gap (database); a competitor does it, we do not. Action: recommend.
   - Serves: get correct rows and types back - measure generated SQL shown before execution (target 100%); writes attempted under the read-only guard (target 0).
   - Acceptance: a question becomes SQL with the schema grounded, the SQL is shown, and it runs read-only with the rows
   - Technical: the generated SQL is shown before it runs and executed under a read-only transaction, with the schema it used (distinct from J-DAT-01 - 45 turns a question into SQL, 1 runs SQL the user wrote) Benchmark Vanna (src-tool-vanna.md); SOTA src-paper-xiyansql.md; check C-SRV-45.
@@ -873,7 +873,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-DAT-19 know a migration moved all the data and exactly the data**
   - Actor: developer migrating between environments. Trigger: a dump loaded into a new database.
-  - Kind: gap (database); a competitor does it, we do not. Action: report.
+  - Kind: new (database); no product does it. Action: report.
   - Serves: move data in and out safely - measure tables with matching count and checksum (target 100%); mismatches named (target 0).
   - Acceptance: per-table row counts and checksums match the source, and a mismatch names the table
   - Technical: a full comparison (count plus per-table checksum) that names every differing table, not a spot check (distinct from J-DAT-08 - 19 verifies a whole restore, 8 restores a subset) Benchmark pg_dump (src-pg-dump.md); SOTA src-pg-dump.md; check C-DAT-19.
@@ -945,7 +945,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-DAT-27 know my archive_command cannot corrupt the archive before I rely on it**
   - Actor: operator configuring archiving. Trigger: archive_to is configured.
-  - Kind: new (database); no product does it. Action: report.
+  - Kind: gap (database); a competitor does it, we do not. Action: report.
   - Serves: prove a backup restores - measure unsafe archive commands refused (target 2 of 2 simulated: overwrite, always-zero).
   - Acceptance: the command is checked for overwrite refusal and for a nonzero exit on failure, and a test simulates both
   - Technical: a behavioural test (it runs the command against an existing file and a failing copy) rather than a string check (distinct from J-DAT-28 - 27 checks the archive, 28 finds a recovery target in it) Benchmark pgBackRest (src-tool-pgbackrest.md); SOTA src-pg-pitr.md; check C-DAT-27.
@@ -1008,7 +1008,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-DAT-33 know my WAL archive is continuous and readable before I need to restore**
   - Actor: operator. Trigger: archiving is enabled.
-  - Kind: new (database); no product does it. Action: report.
+  - Kind: gap (database); a competitor does it, we do not. Action: report.
   - Serves: prove a backup restores - measure archive gaps reported (target 0 unexplained); timeline switches listed.
   - Acceptance: a check walks the archived segments, reports gaps, unreadable segments and timeline switches
   - Technical: a continuity check across timelines, which a plain file listing cannot do (distinct from J-SRV-06 - J-DAT-33 checks archived WAL for gaps, J-SRV-06 predicts WAL volume) Benchmark pgBackRest (src-tool-pgbackrest.md); SOTA src-pg-pitr.md; check C-DAT-33.
@@ -1164,7 +1164,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-EXT-16 see whether my cron jobs ran, failed or overlapped**
   - Actor: operator with scheduled jobs. Trigger: a job is late or wrong.
-  - Kind: new (toolkit); no product does it. Action: report.
+  - Kind: gap (toolkit); a competitor does it, we do not. Action: report.
   - Serves: turn on what I need and know it works - measure jobs with run history; overlaps flagged (target 100% of overlapping intervals).
   - Acceptance: a report lists each job with its last runs, outcomes and duration, and flags overlaps
   - Technical: overlap detection by comparing run intervals per job, which the history view alone does not name (distinct from J-EXT-17 - 16 observes cron runs, 17 prevents overlapping runs) Benchmark pg_cron (src-cron-pgcron.md); SOTA src-cron-pgcron.md; check C-EXT-16.
@@ -1470,7 +1470,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-TST-37 load a real dump into the test database before the suite**
   - Actor: developer needing realistic data. Trigger: fixtures must match production shapes.
-  - Kind: new (toolkit); no product does it. Action: recommend.
+  - Kind: gap (toolkit); a competitor does it, we do not. Action: recommend.
   - Serves: move data in and out safely - measure restored row counts vs the archive (target 100%); restore time.
   - Acceptance: a custom-format archive restores into the test database and the row counts match the archive's
   - Technical: the wrapper verifies the restored counts against the archive instead of trusting the exit code (distinct from J-DAT-02 - 37 loads a realistic dump for tests, 2 is the general dump/restore) Benchmark pg_restore (src-pg-restore.md); SOTA src-pg-restore.md; check C-TST-37.

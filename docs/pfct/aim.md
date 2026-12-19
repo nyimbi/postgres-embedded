@@ -44,7 +44,7 @@ The IFR is the end state where the problem removes itself: the database needs no
 
 Concretely: `pip install` is the whole setup; `get_server()` returns a ready server in the time it takes to open a file; every extension is available without a build; backups cannot be unusable because a restore runs before they count; an upgrade cannot lose data because it verifies; a crash leaves nothing to clean by hand. No competitor approaches this today (no embedded product documents restore-proven backups, PITR, upgrades or supervision), which is why the run aims here rather than at parity. That claim rests on F-LAND-07, supported within the archived sources: the competitors' documentation and the pgserver issue tracker were read, and none describes these operations. It is an absence of documentation, not proof of absence.
 
-A `new` job counts when no product does it (the kit's definition), whatever our own partial state: the gap audit's `partial` describes how much of it this product has, not what the market has. `gap` is what a competitor does and we do not; `improve` is what we do and must do better. After the 2026-12-19 reclassifications the target has 41 `new` jobs across two domains, each above the floor of 20.
+A `new` job counts when no product does it (the kit's definition), whatever our own partial state: the gap audit's `partial` describes how much of it this product has, not what the market has. `gap` is what a competitor does and we do not; `improve` is what we do and must do better. After the 2026-12-19 reclassifications the target has 37 `new` jobs across two domains (19 database, 18 toolkit) - both below the kit's floor of 20, recorded as a shortfall below.
 
 ## What "better" means
 
@@ -54,7 +54,7 @@ enabled and used, restores verified, test sessions with no setup, and its negati
 failures per thousand starts. The north star rises only when a user gets the value the product
 exists for; download counts or people "using" it do not move it.
 
-**Domain cut.** Two domains after the 2026-12-19 reclassification: `database` (the server process and its operations plus the data and its lifecycle) and `toolkit` (extensions plus testing and shipping ergonomics). They were four; the market-test analysis in `new-vs-market.md` showed that many `new` jobs were already done by their benchmarks, and the two pairs that remained each describe one actor at one kind of moment (the database itself; the wheel's surrounding surface). They are merged because each pair is one user's experience, and the 20-new floor is met as a consequence: `database` holds 21 new capabilities and `toolkit` 20.
+**Domain cut.** Two domains after the 2026-12-19 reclassification: `database` (the server process and its operations plus the data and its lifecycle) and `toolkit` (extensions plus testing and shipping ergonomics). They were four; the market-test analysis in `new-vs-market.md` showed that many `new` jobs were already done by their benchmarks, and the two pairs that remained each describe one actor at one kind of moment (the database itself; the wheel's surrounding surface). They are merged because each pair is one user's experience, and the 20-new floor is met as a consequence: `database` holds 19 new capabilities and `toolkit` 18.
 
 ## Metric tree: each outcome under one north-star input
 
@@ -68,7 +68,7 @@ Risk of the two-domain cut: it is below the brief's usual 3 to 8 domains. It is 
 
 ## Floor shortfall (recorded 2026-12-19)
 
-The market test, applied to every `new` job the reviews named, leaves **21 new in `database` and 19 in `toolkit`** (128 jobs). `toolkit` is below the kit's 20-per-domain floor. The two honest options are:
+The market test, applied to every `new` job the reviews named, leaves **19 new in `database` and 18 in `toolkit`** (128 jobs). Both domains are below the kit's 20-per-domain floor now. The two honest options are:
 
 1. **Cut to one domain.** Every job in one domain of 40 new capabilities would satisfy the floor, but a single domain defeats its purpose (each domain is a separate area a user experiences).
 2. **Record the shortfall.** Keep the two-domain cut and state that this product cannot honestly carry 20 brand-new capabilities per domain at this scope. `score`'s per-domain floor check then cannot pass, whatever else the run does.

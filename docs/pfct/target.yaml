@@ -36,9 +36,9 @@ jobs:
     trigger: the application needs a database
     done: a server is running, ready, and its URI is returned; stopping it leaves no process behind
     benchmark:
-      product: embedded-postgres
-      does: ships Postgres in a wheel with a get_server lifecycle
-      source: docs/research/sources/src-embedded-postgres-pypi.md
+      product: pgserver
+      does: ships Postgres in a wheel with a get_server lifecycle and cross-process cleanup
+      source: docs/research/sources/src-pgserver-pypi.md
     edge: the 57-extension set, backup/PITR/upgrade/supervision beyond the ancestor, and a measured readiness contract instead of a documented one
     checks: [C-SRV-01]
   - id: J-SRV-02
@@ -701,14 +701,14 @@ jobs:
     checks: [C-SRV-44]
   - id: J-SRV-45
     domain: database
-    kind: new
+    kind: gap
     who: developer who knows the question, not the SQL
     job: ask the database a question in my own words and get SQL I can see and run read-only
     trigger: I do not remember the schema or the SQL
     done: a question becomes SQL with the schema grounded, the SQL is shown, and it runs read-only with the rows
     benchmark:
       product: Vanna
-      does: generates SQL from natural language over a schema, with retrieval over documented context
+      does: generates SQL from natural language over a database's schema and can run it
       source: docs/research/sources/src-tool-vanna.md
     edge: the generated SQL is shown before it runs and executed under a read-only transaction, with the schema it used (distinct from J-DAT-01 - 45 turns a question into SQL, 1 runs SQL the user wrote)
     outcome: get correct rows and types back
@@ -1036,7 +1036,7 @@ jobs:
     checks: [C-DAT-18]
   - id: J-DAT-19
     domain: database
-    kind: gap
+    kind: new
     outcome: move data in and out safely
     action: report
     who: developer migrating between environments
@@ -1182,7 +1182,7 @@ jobs:
     checks: [C-DAT-26]
   - id: J-DAT-27
     domain: database
-    kind: new
+    kind: gap
     outcome: prove a backup restores
     action: report
     provisional: [F-LAND-08]
@@ -1308,7 +1308,7 @@ jobs:
     checks: [C-DAT-35]
   - id: J-DAT-33
     domain: database
-    kind: new
+    kind: gap
     outcome: prove a backup restores
     action: report
     provisional: [F-LAND-08]
@@ -1612,7 +1612,7 @@ jobs:
     checks: [C-EXT-15]
   - id: J-EXT-16
     domain: toolkit
-    kind: new
+    kind: gap
     outcome: turn on what I need and know it works
     action: report
     who: operator with scheduled jobs

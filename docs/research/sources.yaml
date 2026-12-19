@@ -158,7 +158,6 @@ sources:
   - embedded-postgres ships contrib modules alongside pgvector
   - embedded-postgres is built without OpenSSL for localhost or socket use
   cited_by:
-  - J-SRV-01
   - J-TST-03
 - id: src-faker
   title: Faker README
@@ -1630,6 +1629,7 @@ sources:
   - pgserver ships Postgres binaries in Python wheels
   - pgserver handles root-less, container and Colab process management
   cited_by:
+  - J-SRV-01
   - J-SRV-02
 - id: src-pgtap
   title: pgTAP README
