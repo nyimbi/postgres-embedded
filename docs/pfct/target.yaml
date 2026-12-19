@@ -709,13 +709,13 @@ jobs:
     benchmark:
       product: psql
       does: the user writes the SQL by hand
-      source: docs/research/sources/src-pg-copy.md
-    edge: the generated SQL is shown before it runs and executed under a read-only transaction, with the schema it used
+      source: docs/research/sources/src-pg-app-psql.md
+    edge: the generated SQL is shown before it runs and executed under a read-only transaction, with the schema it used (distinct from J-SRV-03 - 45 turns a question into SQL, 3 explains a start failure)
     outcome: get correct rows and types back
     action: recommend
     sota:
-      method: text-to-SQL decomposed into sub-problems with self-correction
-      source: docs/research/sources/src-paper-dinsql.md
+      method: multi-path reasoning generates SQL candidates, and preference-optimized selection picks among them
+      source: docs/research/sources/src-paper-chasesql.md
     checks: [C-SRV-45]
   # -------------------------------------------------------------------- data
   # -------------------------------------------------------------------- data
@@ -1290,7 +1290,7 @@ jobs:
   # -------------------------------------------------------------------- extensions
   - id: J-DAT-35
     domain: database
-    kind: new
+    kind: gap
     who: operator planning a major upgrade
     job: rehearse the upgrade on a copy before touching the real cluster
     trigger: a new wheel ships a new major
@@ -1758,24 +1758,6 @@ jobs:
       method: ALTER EXTENSION ... UPDATE TO moves along an update path; whether a downward path exists depends on the scripts shipped (this run's inference)
       source: docs/research/sources/src-pg-alterextension.md
     checks: [C-EXT-24]
-  - id: J-EXT-25
-    domain: toolkit
-    kind: new
-    who: developer shipping multi-role access
-    job: generate the tests my row policies need, one per role and verb
-    trigger: a policy is written or changed
-    done: a test per role x verb is generated from the policies, run, and a wrong visibility fails it
-    benchmark:
-      product: pgTAP
-      does: assertions are written by hand for each case
-      source: docs/research/sources/src-pgtap.md
-    edge: the cases are derived from the policies themselves, so a new policy gets its tests
-    outcome: trust my tests
-    action: act
-    sota:
-      method: row security applies per-command policies to each role; a matrix over roles and verbs is the test set
-      source: docs/research/sources/src-pg-rls.md
-    checks: [C-EXT-25]
   # ----------------------------------------------------------------- testing
   # -------------------------------------------------------------------- testing
   - id: J-TST-01

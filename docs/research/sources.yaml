@@ -529,6 +529,27 @@ sources:
   claims:
   - ANN-Benchmarks evaluates approximate nearest-neighbour algorithms on recall against exact search.
   cited_by: []
+- id: src-paper-chasesql
+  title: CHASE-SQL - Multi-Path Reasoning and Preference Optimized Candidate Selection in Text-to-SQL
+    (arXiv 2410.01943)
+  publisher: Pourreza et al.
+  url: https://arxiv.org/abs/2410.01943
+  fetched: '2026-12-19'
+  tier: T1
+  kind: analyst
+  publisher_sells: false
+  credibility: 0.85
+  stale: false
+  archive: docs/research/sources/src-paper-chasesql.md
+  raw: docs/research/sources/raw/src-paper-chasesql.html
+  markdown: docs/research/sources/md/src-paper-chasesql.md
+  sha256: c4743e5bbe201f5396e4d41215ebcd2d20eb9cbc66491d9dfe12645706a170c5
+  used_in: []
+  claims:
+  - CHASE-SQL generates multiple SQL candidates and selects among them with preference optimization, improving
+    text-to-SQL accuracy.
+  cited_by:
+  - J-SRV-45
 - id: src-paper-crashconsistency
   title: 'All File Systems Are Not Created Equal: On the Complexity of Crafting Crash-Consistent Applications
     (OSDI''14)'
@@ -569,8 +590,7 @@ sources:
   claims:
   - Text-to-SQL is decomposed into sub-problems with self-correction, improving accuracy over one-shot
     generation.
-  cited_by:
-  - J-SRV-45
+  cited_by: []
 - id: src-paper-hnsw
   title: Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World
     graphs (arXiv 1603.09320)
@@ -690,6 +710,7 @@ sources:
   - psql offers line editing and command history in interactive use.
   cited_by:
   - J-SRV-41
+  - J-SRV-45
 - id: src-pg-auth-password
   title: 'PostgreSQL documentation: Password Authentication'
   publisher: PostgreSQL Global Development Group
@@ -853,7 +874,6 @@ sources:
   - J-DAT-05
   - J-DAT-20
   - J-DAT-23
-  - J-SRV-45
 - id: src-pg-createextension
   title: 'PostgreSQL documentation: CREATE EXTENSION'
   publisher: PostgreSQL Global Development Group
@@ -1291,7 +1311,6 @@ sources:
     are enabled.
   cited_by:
   - J-DAT-13
-  - J-EXT-25
 - id: src-pg-runtime-config
   title: 'PostgreSQL documentation: Connection Settings'
   publisher: PostgreSQL Global Development Group
@@ -1613,7 +1632,6 @@ sources:
   claims:
   - pgTAP provides TAP-emitting assertion functions for testing inside PostgreSQL.
   cited_by:
-  - J-EXT-25
   - J-TST-27
 - id: src-prometheus-exposition
   title: 'Prometheus documentation: Exposition formats'

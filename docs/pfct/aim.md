@@ -15,7 +15,7 @@ themselves.
   14 modules at 5,411 physical lines (`wc -l src/postgres_embedded/*.py`), plus tests and build scripts. The suite today is 325 passed, 3 skipped, 1 failed
   (recorded in RUN-LOG.md; HANDOFF.md's 190/2 figure predates it).
 - The runtime is one god component: `postgres_server.py`, 2,984 lines, `get_server` alone 157
-  lines, 25 of the repository's 248 commits. Every job passes through it.
+  lines, 25 of the repository's 256 commits. Every job passes through it.
 - The operational surface (backup, PITR, upgrade, supervision, health) is documented and
   code-read, but only partly proven by executed checks; PITR is POSIX-tested only, the upgrade
   test skips without an old bindir, and the xdist contract is an open item.
@@ -44,7 +44,7 @@ The IFR is the end state where the problem removes itself: the database needs no
 
 Concretely: `pip install` is the whole setup; `get_server()` returns a ready server in the time it takes to open a file; every extension is available without a build; backups cannot be unusable because a restore runs before they count; an upgrade cannot lose data because it verifies; a crash leaves nothing to clean by hand. No competitor approaches this today (no embedded product documents restore-proven backups, PITR, upgrades or supervision), which is why the run aims here rather than at parity. That claim rests on F-LAND-07, supported within the archived sources: the competitors' documentation and the pgserver issue tracker were read, and none describes these operations. It is an absence of documentation, not proof of absence.
 
-A `new` job counts only when no product does it (the kit's definition); `improve` covers what exists in some form, including the gap audit's `partial`. After the 2026-12-19 reclassification the target has 47 `new` jobs across two domains, each above the floor of 20; `gap` covers what a competitor does and we do not, `improve` what we already do.
+A `new` job counts only when no product does it (the kit's definition); `improve` covers what exists in some form, including the gap audit's `partial`. After the 2026-12-19 reclassification the target has 48 `new` jobs across two domains, each above the floor of 20; `gap` covers what a competitor does and we do not, `improve` what we already do.
 
 ## What "better" means
 
@@ -54,7 +54,7 @@ enabled and used, restores verified, test sessions with no setup, and its negati
 failures per thousand starts. The north star rises only when a user gets the value the product
 exists for; download counts or people "using" it do not move it.
 
-**Domain cut.** Two domains after the 2026-12-19 reclassification: `database` (the server process and its operations plus the data and its lifecycle) and `toolkit` (extensions plus testing and shipping ergonomics). They were four; the market-test analysis in `new-vs-market.md` showed that many `new` jobs were already done by their benchmarks, and the two pairs that remained each describe one actor at one kind of moment (the database itself; the wheel's surrounding surface). They are merged because each pair is one user's experience, and the 20-new floor is met as a consequence: `database` holds 22 new capabilities and `toolkit` 25.
+**Domain cut.** Two domains after the 2026-12-19 reclassification: `database` (the server process and its operations plus the data and its lifecycle) and `toolkit` (extensions plus testing and shipping ergonomics). They were four; the market-test analysis in `new-vs-market.md` showed that many `new` jobs were already done by their benchmarks, and the two pairs that remained each describe one actor at one kind of moment (the database itself; the wheel's surrounding surface). They are merged because each pair is one user's experience, and the 20-new floor is met as a consequence: `database` holds 23 new capabilities and `toolkit` 25.
 
 ## Metric tree: each outcome under one north-star input
 

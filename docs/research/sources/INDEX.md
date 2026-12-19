@@ -34,6 +34,7 @@ is worse.
 | src-mcp-spec | 8a4def88fe734485 | 163831 | T2 | regulator | 0.9 | raw/src-mcp-spec.html | src-mcp-spec.md | competitive-landscape |
 | src-mutmut | f4c891c351e68a15 | 424909 | T2 | repo | 0.3 | raw/src-mutmut.html | src-mutmut.md | competitive-landscape |
 | src-paper-annbench | 3c296018b1fb2c62 | 42766 | T1 | analyst | 0.85 | raw/src-paper-annbench.html | src-paper-annbench.md | competitive-landscape |
+| src-paper-chasesql | c4743e5bbe201f53 | 43947 | T1 | analyst | 0.85 | raw/src-paper-chasesql.html | src-paper-chasesql.md | competitive-landscape |
 | src-paper-crashconsistency | 44dd92938871b09d | 453389 | T1 | analyst | 0.85 | raw/src-paper-crashconsistency.pdf | src-paper-crashconsistency.md | competitive-landscape |
 | src-paper-dinsql | 1e322a6be62bc1a1 | 41588 | T1 | analyst | 0.85 | raw/src-paper-dinsql.html | src-paper-dinsql.md | competitive-landscape |
 | src-paper-hnsw | 516f3b519e8617d5 | 43100 | T1 | analyst | 0.85 | raw/src-paper-hnsw.html | src-paper-hnsw.md | competitive-landscape |
