@@ -361,9 +361,9 @@ jobs:
     trigger: the embedding process dies
     done: a detached supervisor keeps restarting the postmaster, and a stop command ends it cleanly
     benchmark:
-      product: pg_ctl
-      does: starts and stops the server, with restart left to the OS service manager
-      source: docs/research/sources/src-pg-ctl.md
+      product: systemd
+      does: restarts a service when it exits (Restart=), the OS-level supervisor a detached process relies on
+      source: docs/research/sources/src-systemd-service.md
     edge: zero-configuration single node with a stop command and a status file (distinct from J-SRV-07 - 23 keeps the server running detached, 07 drains before a stop)
     sota:
       method: restart_after_crash makes the postmaster restart after a backend crash, which covers crashes inside the process; a supervisor is needed when the postmaster itself exits (this run's inference)
@@ -2101,9 +2101,9 @@ jobs:
     trigger: a test does a bulk write
     done: WAL bytes before and after are compared, and a per-test budget fails the offender
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
-      does: the server exposes its WAL size and checkpoint settings, which the user must query and compare by hand
-      source: docs/research/sources/src-pg-wal-config.md
+      product: pgbench
+      does: generates a write workload and its WAL, with no per-test accounting
+      source: docs/research/sources/src-pgbench.md
     edge: a per-test WAL budget attributed to the test, not a global server counter (distinct from J-SRV-06 - 38 budgets WAL per test, 6 predicts WAL growth for the server's disk)
     sota:
       method: max_wal_size bounds what can accumulate between checkpoints; measuring the WAL position before and after is this run's design

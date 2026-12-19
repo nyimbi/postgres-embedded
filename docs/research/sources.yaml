@@ -1785,6 +1785,23 @@ sources:
     systems.
   cited_by:
   - J-TST-26
+- id: src-systemd-service
+  title: systemd.service manual
+  publisher: systemd project
+  url: https://man7.org/linux/man-pages/man5/systemd.service.5.html
+  fetched: '2026-12-19'
+  tier: T2
+  kind: oss
+  publisher_sells: false
+  credibility: 0.6
+  stale: false
+  archive: docs/research/sources/src-systemd-service.md
+  raw: docs/research/sources/raw/src-systemd-service.html
+  markdown: docs/research/sources/md/src-systemd-service.md
+  sha256: d4508fe2064d8859ed1ea6e332b40e06497106b20b9dc8b2e2c9b5be3f2597eb
+  used_in: []
+  claims:
+  - Restart= makes systemd restart a service when it exits.
 - id: src-testcontainers-docs
   title: Testcontainers PostgreSQL module
   publisher: Testcontainers / AtomicJar

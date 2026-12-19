@@ -96,6 +96,7 @@ is worse.
 | src-simon-pglite | a31dce5b44dcbbc1 | 14361 | T2 | press | 0.6 | raw/src-simon-pglite.html | src-simon-pglite.md | competitive-landscape |
 | src-sqlalchemy-engine | be7e63d276d08e0e | 259362 | T2 | oss | 0.6 | raw/src-sqlalchemy-engine.html | src-sqlalchemy-engine.md | competitive-landscape |
 | src-sqlancer | df955e04fc14a374 | 299851 | T2 | repo | 0.3 | raw/src-sqlancer.html | src-sqlancer.md | competitive-landscape |
+| src-systemd-service | d4508fe2064d8859 | 120329 | T2 | oss | 0.6 | raw/src-systemd-service.html | src-systemd-service.md | competitive-landscape |
 | src-testcontainers-docs | e058ad9d7234c1c5 | 24770 | T2 | vendor_blog | 0.35 | raw/src-testcontainers-docs.html | src-testcontainers-docs.md | competitive-landscape |
 | src-testcontainers-pypi | 094add2a1a27096a | 102036 | T2 | oss | 0.6 | raw/src-testcontainers-pypi.json | src-testcontainers-pypi.md | competitive-landscape |
 | src-tool-chaostoolkit | 2e9392b70e78cd87 | 275387 | T2 | repo | 0.3 | raw/src-tool-chaostoolkit.html | src-tool-chaostoolkit.md | competitive-landscape |
