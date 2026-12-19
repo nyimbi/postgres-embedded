@@ -366,7 +366,7 @@ jobs:
     edge: zero-configuration single node with a stop command and a status file (distinct from J-SRV-07 - 23 keeps the server running detached, 07 drains before a stop)
     sota:
       method: restart_after_crash makes the postmaster restart after a backend crash, which covers crashes inside the process; a supervisor is needed when the postmaster itself exits (this run's inference)
-      source: docs/research/sources/src-pg-error-handling.md
+      source: docs/research/sources/src-pg-ctl.md
     checks: [C-SRV-23]
 
   - id: J-SRV-24
@@ -718,7 +718,7 @@ jobs:
     outcome: get correct rows and types back
     action: act
     sota:
-      method: a multi-generator ensemble produces SQL candidates and a selector picks among them
+      method: a multi-generator ensemble produces SQL candidates and selects among them with preference optimization
       source: docs/research/sources/src-paper-xiyansql.md
     checks: [C-SRV-45]
   - id: J-SRV-46
@@ -982,7 +982,7 @@ jobs:
       product: pgstattuple
       does: reports dead-tuple and free-space statistics per table, leaving ranking and action to the user
       source: docs/research/sources/src-pg-pgstattuple.md
-    edge: ranks by cost-recovery, names the action (vacuum, analyze, reindex) and explains it (distinct from J-DAT-29 - 14 ranks bloat, 29 finds the transaction blocking its reclamation), and can run the recommended action on request (pg_repack-style)
+    edge: ranks by cost-recovery, names the action (vacuum, analyze, reindex) and explains it (distinct from J-DAT-29 - 14 ranks bloat, 29 finds the transaction blocking its reclamation)
     sota:
       method: transaction and multixact IDs need aging management, storage cleanup and wraparound protection.
       source: docs/research/sources/src-pg-vacuum.md
@@ -1025,7 +1025,7 @@ jobs:
     checks: [C-DAT-16]
   - id: J-DAT-17
     domain: product
-    kind: new
+    kind: gap
     outcome: know the disk budget before it fills
     action: recommend
     provisional: [F-LAND-08]
@@ -1998,10 +1998,6 @@ jobs:
       does: reruns failing tests, keeping no quarantine record and resetting no state
       source: docs/research/sources/src-pytest-rerunfailures.md
     edge: a quarantine list with evidence and an expiry, over the tool's reruns
-    sota:
-      method: pytest-rerunfailures reruns failing tests
-      source: docs/research/sources/src-pytest-rerunfailures.md
-    checks: [C-TST-15]
   - id: J-TST-16
     domain: product
     kind: gap
