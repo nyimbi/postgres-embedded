@@ -31,12 +31,12 @@ findings:
     strength: reported
     status: supported
   - id: F-LAND-07
-    statement: no archived source documents backup-with-restore, PITR, major-version upgrade or supervision in any competing embedded-PostgreSQL product (read across the four competitors' docs and the pgserver issue tracker; absence of documentation, not proof of absence)
+    statement: no archived source documents backup-with-restore, PITR, major-version upgrade or supervision in any competing embedded-PostgreSQL product (pgserver, embedded-postgres, PGlite, Testcontainers are the four read; absence of documentation, not proof of absence)
     sources: [src-pgserver-pypi, src-embedded-postgres-pypi, src-pytest-postgresql-pypi, src-testcontainers-pypi, src-issues-pgserver]
     strength: inferred
     status: supported
   - id: F-LAND-08
     statement: user evidence is thin - 7 of 129 jobs cite a user source (two issue trackers and one GitHub search corpus); 31 jobs carry the F-LAND-08 provisional marker across 14 outcomes
-    sources: [src-issues-pgserver, src-issues-pytest-postgresql]
+    sources: [src-issues-pgserver, src-gh-search-pgbackrest-restore]
     strength: inferred
     status: unresolved

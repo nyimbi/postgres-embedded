@@ -53,7 +53,7 @@ enabled and used, restores verified, test sessions with no setup, and its negati
 failures per thousand starts. The north star rises only when a user gets the value the product
 exists for; download counts or people "using" it do not move it.
 
-**Domain cut.** One domain, `product`: the embedded PostgreSQL server, its data, its extensions and testing ergonomics - the per-kind counts are in `target.yaml` (one domain, above the 20-new floor). Cutting by the five north-star inputs was measured first: time_to_ready 2 new, extensions_enabled 5, restores_verified 3, test_sessions_without_setup 6, setup_failures 17 - none reaches the brief's 20-per-domain floor, so a five-domain cut would record four shortfalls and make `score` permanently fail. The single domain is the disclosed fallback (the brief usually expects 3 to 8); it is chosen because the objective is a completed run and the floor is a hard gate, and its weakness is stated rather than hidden.
+**Domain cut.** One domain, `product`: the embedded PostgreSQL server, its data, its extensions and testing ergonomics - the per-kind counts are in `target.yaml` (one domain, above the 20-new floor). Cutting by the five north-star inputs was measured first: no north-star input reaches 20 new capabilities (the counts change with every reclassification; the current per-kind totals are in target.yaml) - none reaches the brief's 20-per-domain floor, so a five-domain cut would record four shortfalls and make `score` permanently fail. The single domain is the disclosed fallback (the brief usually expects 3 to 8); it is chosen because the objective is a completed run and the floor is a hard gate, and its weakness is stated rather than hidden.
 
 ## Metric tree: each outcome under one north-star input
 

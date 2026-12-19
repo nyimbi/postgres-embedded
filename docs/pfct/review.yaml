@@ -8,185 +8,173 @@ foundation:
   why: |
     What holds, re-derived from the tree with scripts rather than assumed.
     target.yaml parses as 129 unique jobs in one `product` domain, 22 new / 43
-    improve / 64 gap; every job carries who, job, trigger, done, edge, benchmark,
-    outcome and action, all 22 new jobs carry a sota block, and the job, done and
-    edge texts are 129 distinct strings (no template duplication). measures.yaml
-    covers 129/129 jobs. catalog.md's generated index has 129 entries, one per job
-    and no extras, and its Serves / Kind / Action lines match target.yaml for
-    every job. gap-audit.md has 129 rows, no job missing, and no `improve`
-    recorded missing or `gap` recorded done. sources.yaml has 123 entries; every
-    `source:` reference in target.yaml resolves to a registered source (98
-    distinct sources referenced), no cited_by entry names a job that does not
-    exist, and every archive, raw and markdown path exists. architecture.layers
-    parses as six quoted strings. The pain is grounded in the pgserver tracker:
-    #5 unprivileged RHEL start and #7 Python 3.13 are quoted verbatim from
+    improve / 64 gap; every job carries who, job, trigger, done, edge,
+    benchmark, outcome and action, all 22 new jobs carry a sota block, and the
+    job, done and edge texts are 129 distinct strings (no template
+    duplication). measures.yaml covers 129/129 jobs. catalog.md's generated
+    index has 129 entries, one per job and no extras, and its Kind, Action and
+    Serves lines match target.yaml for every job. gap-audit.md has 129 rows and
+    respects the kind rules (no `improve` recorded missing, no `gap` recorded
+    done). sources.yaml has 123 entries; every `source:` reference in
+    target.yaml resolves to a registered source, no cited_by entry names a job
+    that does not exist, and every archive, raw and markdown path exists; the
+    factory_boy cited_by is now correct. F-LAND-08's headline numbers now match
+    the tree: 31 jobs carry the F-LAND-08 marker across 14 outcomes, and 7 jobs
+    cite a user source (4 on the pgserver tracker, 3 on the pgbackrest GitHub
+    search). The architecture owners map (target.yaml:2354-2360) now lists only
+    the six modules that actually exist, with the planned ones in
+    runtime_split_plan. The pain is grounded in the pgserver tracker: #5
+    unprivileged RHEL start and #7 Python 3.13 are quoted verbatim from
     src-issues-pgserver.md, and the target covers those plus #2, #6, #8 and #11
     (J-SRV-29, J-SRV-30, J-SRV-33, J-SRV-34, J-SRV-36). The architecture
     direction (lifecycle-only postgres_server.py, named feature modules,
-    per-module budgets) suits these jobs, and the 60 full specifications are of
-    good depth where they exist.
+    per-module budgets) suits these jobs, and J-SRV-45 now has its eight-part
+    specification in specifications-2.md.
 
     What must change before the verdict can be sound.
 
-    1. The domain cut is a floor workaround, and its supporting numbers are
-       stale. All 129 jobs sit in one `product` domain spanning server
+    1. The domain cut is still a floor workaround with stale supporting
+       numbers. All 129 jobs sit in one `product` domain spanning server
        lifecycle, data handling, extensions, testing ergonomics and psql line
-       editing. aim.md:56 calls it a "disclosed fallback" chosen because a
-       five-input cut would leave four shortfalls, and REQUESTS.md:28-31 still
-       records the owner decision as outstanding. The brief expects 3 to 8
-       domains and says a domain whose capabilities share nothing should be
-       split. Worse, the figures used to justify it do not reconcile: aim.md
-       says 2/5/3/6/17 new per input (sum 33), but target.yaml now has 22 new
-       jobs and the same mapping re-derived from target.yaml gives 0/4/2/3/13.
-       Re-cut to the natural areas (server, data, extensions, testing) and
-       record the per-domain shortfalls with their evidence, or keep one domain
-       only under an explicit owner decision, with counts regenerated from
-       target.yaml.
+       editing; the brief expects 3 to 8 domains and says a domain whose
+       capabilities share nothing should be split. aim.md:56 justifies it with
+       "time_to_ready 2 new, extensions_enabled 5, restores_verified 3,
+       test_sessions_without_setup 6, setup_failures 17"; re-deriving the same
+       mapping from target.yaml gives 0/4/2/3/13 (22 new). REQUESTS.md:31
+       repeats the stale 2/5/3/6/17. Either re-cut to the natural areas and
+       record each shortfall honestly, or keep one domain under an explicit
+       owner decision with every count regenerated from target.yaml.
 
-    2. F-LAND-08 is still inconsistent across the documents that carry it.
-       findings.yaml:39 now says "7 of 129 jobs cite a user source (two issue
-       trackers and one GitHub search corpus); 31 jobs carry the F-LAND-08
-       provisional marker across 14 outcomes", but its `sources` list
-       (findings.yaml:40) still omits src-gh-search-pgbackrest-restore, which
-       J-SRV-24, J-DAT-03 and J-DAT-32 cite, and includes
-       src-issues-pytest-postgresql, which no job cites at all. target.yaml:7
-       still says "one product issue tracker and one comment corpus" and
-       `affects` "every job under the four highest-opportunity outcomes", while
-       the 31 markers actually span 14 outcomes. Regenerate both from the tree,
-       and either cite the pytest-postgresql tracker on a job or drop it from
-       the statement.
+    2. F-LAND-08's source list still contradicts its own statement.
+       findings.yaml:39-40 says "two issue trackers and one GitHub search
+       corpus" but lists only [src-issues-pgserver,
+       src-issues-pytest-postgresql]: it omits src-gh-search-pgbackrest-restore
+       (cited by J-SRV-24, J-DAT-03 and J-DAT-32) and includes the
+       pytest-postgresql tracker, which no job cites. Regenerate the list from
+       the tree.
 
-    3. sources.yaml's cited_by is not consistent, contrary to the run's own
-       summary. src-tool-factoryboy has an empty cited_by although J-TST-31
-       cites it at target.yaml:2183. (Every other source's cited_by matches the
-       jobs that reference it, counting user_evidence fields.) Regenerate
-       cited_by.
+    3. F-LAND-07 omits a competitor the research itself counts. It says the
+       claim was "read across the four competitors' docs" but lists only
+       pgserver, embedded-postgres, pytest-postgresql and Testcontainers;
+       PGlite is described as a competitor in the same findings file (F-LAND-05)
+       and in competitive-landscape/SYNTHESIS.md, and its sources are
+       registered. Add PGlite's sources or state why it is out of scope.
 
-    4. catalog.md is stale against target.yaml in exactly two Technical lines.
-       J-TST-31 (catalog.md:1428) still says "Benchmark Faker
-       (src-tool-factoryboy.md); SOTA src-faker.md", the mirror image of the
-       corrected target; J-DAT-14 (catalog.md:834) still says "Benchmark
-       pg_repack (src-tool-pgrepack.md)" where the target now benchmarks
-       pgstattuple. Regenerate the index after fixing 10 and 11.
+    4. The catalog index was not regenerated after the target's benchmark
+       corrections. catalog.md:834 still has J-DAT-14 "Benchmark pg_repack
+       (src-tool-pgrepack.md)" where target.yaml:981 benchmarks pgstattuple.
+       catalog.md:1428 still has J-TST-31 "Benchmark Faker (src-tool-factoryboy.md);
+       SOTA src-faker.md", the exact mirror of the target (Faker from
+       src-faker.md, factory_boy as sota). Regenerate from target.yaml.
 
-    5. J-DAT-19 (target.yaml:1063-1077) is a `gap` whose benchmark, pg_dump,
-       exports a consistent snapshot and compares nothing, and it has no sota
-       at all. The only archived comparator, src-tool-datadiff.md, is still
-       GitHub navigation boilerplate after the 2026-12-19 refetch (its
-       registered claim appears in no passage). Fetch the real data-diff README
-       from raw.githubusercontent, or archive pg_comparator, make it the
-       benchmark and give the job a method source; otherwise the `gap` kind is
-       unsupported.
+    5. gap-audit.md contradicts the code it now cites. Row J-SRV-03 (line 11)
+       names 98b10fc in its evidence but its missing column still says "no
+       cause-class taxonomy ... and no test that asserts it", while errors.py:67
+       ships ServerStartError(phase, cause, action),
+       postgres_server.py:959-970 classifies the cause, and
+       tests/test_embedded_postgres.py:1963 asserts phase, cause and next
+       action. Row J-SRV-32 (line 36) names 119ec2a but still says `_commands`
+       logs the full psql argv and leaks a password, and Notes line 192 repeats
+       "J-SRV-32 is a live defect", while _commands.py:98-123 logs and re-raises
+       only the redacted argv and tests/test_embedded_postgres.py:2024 asserts
+       the secret is absent. Re-derive both rows and the note; a stale audit
+       feeds the plan the wrong gaps.
 
-    6. J-TST-15 (target.yaml:1987-2004) is a `gap` whose benchmark and sota are
+    6. J-DAT-19 (target.yaml:1063-1077) is a `gap` whose benchmark compares
+       nothing and it has no sota. pg_dump exports a database; the job is
+       knowing a migration moved all the data and exactly the data. The only
+       archived comparator, src-tool-datadiff.md, is still GitHub navigation
+       boilerplate (its registered claim appears in no passage). Archive the real
+       data-diff README or pg_comparator, make it the benchmark and give the job
+       a method source; otherwise the kind is unsupported and it is not a gap.
+
+    7. J-TST-15 (target.yaml:1987-2004) is a `gap` whose benchmark and sota are
        both pytest-rerunfailures, which reruns a test and keeps no quarantine
-       record; the edge itself says "a quarantine list with evidence and an
-       expiry, over the tool's reruns". Rerunning is not quarantine: either
-       make the job `new`, or benchmark a tool that keeps history or classifies
-       flakes and re-point the sota to it.
+       record, while the edge is "a quarantine list with evidence and an
+       expiry". Rerunning is not quarantine: make it `new`, or benchmark a tool
+       that classifies or records flakes and re-point the sota to it.
 
-    7. J-SRV-23 (target.yaml:352-370) cites src-pg-error-handling.md for
+    8. J-SRV-23 (target.yaml:352-370) cites src-pg-error-handling.md for
        supervision, but that extract's Stop line says "Nothing about external
-       supervisors" and the method is partly this run's inference. Name a
-       method from a source that states it (the benchmark source,
-       src-systemd-service.md, is the obvious one) or label the entry
-       unverified-provisional with its components and claim ids.
+       supervisors" and the method is partly inference. Name a method from a
+       source that states it (the benchmark source, src-systemd-service.md, is
+       the obvious one), or label the entry unverified-provisional with its
+       components and claim ids.
 
-    8. Several sota entries still name a primitive rather than the method the
-       job uses, and their source states only the primitive: J-EXT-05 (CREATE
-       EXTENSION installs objects; per-extension disk attribution is the job),
-       J-EXT-19 (pg_stat_statements accumulates counters; a normalized diff is
-       the job), J-TST-42 (SHOW reads one value; a recorded per-run diff is the
-       job), J-SRV-42 (server logging; a wrapper audit trail is the job),
-       J-DAT-29 (pg_stat_activity exposes xmin; vacuum-blocker attribution is
-       the job), J-DAT-14 (multixact aging; bloat ranking is the job) and
-       J-SRV-43 (pg_controldata prints identity; refusing a mismatched
-       directory is the job). Each must name a method from a source that
-       states it, or be labelled unverified-provisional.
+    9. J-DAT-17 (target.yaml:1026-1044) is counted `new` against PostgreSQL 18.6,
+       but the stored extract src-pg-replication-slots-view.md omits
+       max_slot_wal_keep_size, safe_wal_size and wal_status, all three present
+       in the archived raw HTML (raw/src-pg-replication-slots-view.html):
+       PostgreSQL already bounds and reports slot-retained WAL. Regenerate the
+       extract and re-test the kind against it.
 
-    9. J-DAT-17's `new` claim rests on an incomplete extract.
-       src-pg-replication-slots-view.md shows only active state and LSNs, but
-       the archived raw HTML (raw/src-pg-replication-slots-view.html) also
-       documents max_slot_wal_keep_size and the safe_wal_size column, i.e.
-       PostgreSQL already bounds and reports slot WAL. Regenerate the extract
-       and re-test the kind against it.
-
-    10. J-SRV-45, the headline natural-language-to-SQL job, still has no
-        eight-part specification among the 60 in specifications.md and
-        specifications-2.md. Its XiYan extract (src-paper-xiyansql.md) is a
+    10. J-SRV-45's sota is not supported by its extract. It names XiYan's
+        "multi-generator ensemble ... selector", but src-paper-xiyansql.md is a
         1.1 KB selection of three fragments with a duplicated locator line and
-        does not state the selector the target's sota names. The archived
-        CHASE-SQL abstract (src-paper-chasesql.md) does state a selection agent
-        and 73.0% execution accuracy on BIRD, and the Vanna extract
-        (src-tool-vanna.md) is a README about user-aware UI, not text-to-SQL
-        quality. Justify XiYan over CHASE-SQL from their contents or switch,
-        regenerate the extract with complete quoted passages, add the
-        specification, and benchmark a text-to-SQL system whose capability is
-        shown in its extract.
+        no passage stating a selector. The archived CHASE-SQL abstract
+        (src-paper-chasesql.md) does state a selection agent and 73.0%
+        execution accuracy on BIRD. Justify XiYan from its contents or switch,
+        and regenerate the extract with complete quoted passages.
 
-    11. J-TST-31's sota is now uncrossed in target.yaml, but its benchmark is
-        still the weaker tool. The job is "seed a database with plausible,
-        referentially valid data"; Faker generates field values and its extract
-        ends "Nothing about referential integrity", while factory_boy builds
-        related rows through SubFactory. Make factory_boy (or another
-        relation-aware generator) the benchmark, keep Faker as the field
-        source, and cite each product to its own page.
+    11. Several sota entries still name a primitive rather than the method the
+        job uses, and their source states only the primitive: J-EXT-05 (CREATE
+        EXTENSION installs objects; per-extension disk attribution is the job),
+        J-EXT-19 (pg_stat_statements accumulates counters; a normalized diff is
+        the job), J-TST-42 (SHOW reads one value; a recorded per-run diff is the
+        job), J-SRV-42 (server logging; a wrapper audit trail is the job),
+        J-DAT-29 (pg_stat_activity exposes xmin; vacuum-blocker attribution is
+        the job), J-DAT-14 (multixact aging; bloat ranking is the job) and
+        J-SRV-43 (pg_controldata prints identity; refusing a mismatched
+        directory is the job). Each must name a method from a source that
+        states it, or be labelled unverified-provisional.
 
-    12. J-DAT-14 is counted `new`, but its own edge says the action is
-        "pg_repack-style" and the catalog benchmarks pg_repack, a product that
-        performs the recommended action. The target's pgstattuple extract
-        measures dead tuples and free space and its Stop line says "Nothing
-        about reclamation". The kind is contradicted by the cited evidence:
-        reclassify, and archive a ranking tool (pg_bloat_check or a maintained
-        equivalent) if a ranking benchmark is wanted.
+    12. J-TST-31 benchmarks the wrong tool for its own done state. The job is
+        "plausible, referentially valid data"; Faker generates field values and
+        its extract ends "Nothing about referential integrity", while factory_boy
+        builds related rows through SubFactory. Make factory_boy (or another
+        relation-aware generator) the benchmark, keep Faker as the field source,
+        and cite each product to its own page (the catalog is still crossed, see
+        4).
 
-    13. Stale prose remains where counts were supposedly de-hardcoded.
-        aim.md:27-29 still ends a sentence at "No competitor documents", and
-        line 29 ends with the orphan fragment "the single-domain fallback."
-        new-vs-market.md:60 still says "product (23 new)" (actual 22), line 61
-        is an orphan fragment ("3 to 8, but the floor is then met honestly"),
-        and line 69 still says "the domains were merged into two (`database`,
+    13. J-DAT-14's kind, done state and benchmark disagree across the three
+        documents. target.yaml:980-985 counts it `new` but its edge says "can
+        run the recommended action on request (pg_repack-style)" and benchmarks
+        pgstattuple, whose extract's Stop line says "Nothing about
+        reclamation"; catalog.md:833-834 gives the acceptance as "can run the
+        action on request" and benchmarks pg_repack, which performs the action.
+        Split the report from the action, or reclassify; align target, catalog
+        and measures on one job.
+
+    14. Two capabilities have two owners. restart-loop backoff is owned by
+        server_runtime.py at target.yaml:2466 but moved to server_supervisor.py
+        at line 2384; aggregated startup preflight is owned by server_runtime.py
+        at line 2469 but moved to server_start.py at line 2368. Resolve each
+        capability to one module.
+
+    15. aim.md still carries broken prose from an earlier edit: line 24 ends a
+        sentence at "No competitor documents", and line 29 ends with the orphan
+        fragment "the single-domain fallback." new-vs-market.md:60 still says
+        "product (23 new)" (actual 22), line 61 is an orphan fragment, and line
+        69 still says the domains "were merged into two (`database`,
         `toolkit`)", contradicting the one-domain cut. Regenerate these
         paragraphs from target.yaml.
 
-    14. The architecture `owners` map (target.yaml:2354-2367) lists six planned
-        modules as owners (server_data.py, server_cdc.py, server_recovery.py,
-        server_diagnostics.py, server_auth.py, server_upgrade.py) beside real
-        ones, although src/postgres_embedded/ holds 14 modules and none of
-        those six exists. It also contradicts runtime_split_plan on two
-        capabilities: restart-loop backoff is owned by server_runtime.py at
-        line 2473 but moved to server_supervisor.py at line 2391, and the
-        aggregated startup preflight is owned by server_runtime.py at line 2476
-        but moved to server_start.py at line 2375. Keep only existing owners,
-        and resolve each capability to one module.
+    16. Several `new` jobs are still close calls that need a market test or a
+        kind change, and new-vs-market.md does not list them: J-EXT-19 (an
+        arithmetic diff over pg_stat_statements counters), J-TST-42 (a
+        pg_settings snapshot plus a diff), J-TST-12 (a GitHub Actions matrix
+        over documented service containers), J-EXT-23 (a listing of shipped
+        script files) and J-SRV-43 (pg_controldata already exposes the cluster's
+        system identifier; the spec's reason for not using it - "not stable
+        across initdb" - is equally true of its own tag). Add them to the
+        close-call list and resolve each with the archived evidence.
 
-    15. gap-audit.md is stale against code the aim itself cites. Row J-SRV-03
-        says "no cause-class taxonomy ... and no test that asserts it", but
-        errors.py ships ServerStartError(phase, cause, action) and
-        tests/test_embedded_postgres.py asserts it (98b10fc). Row J-SRV-32 says
-        `_commands` logs the full argv and leaks a password, but 119ec2a added
-        redact_args and the current _commands.py logs only the redacted argv.
-        Re-derive both rows; a stale audit feeds the plan the wrong gaps.
-
-    16. Close calls still counted `new` against a benchmark that already
-        performs most of the job, and should be re-tested or reclassified:
-        J-DAT-17 (see 9), J-EXT-19 (an arithmetic diff over pg_stat_statements
-        counters, with reset available), J-TST-42 (SHOW plus a diff), J-TST-12
-        (a GitHub Actions matrix over documented service containers) and
-        J-SRV-43 (pg_controldata already exposes the cluster's system
-        identifier). Separately, F-LAND-07 (findings.yaml:34) says "no archived
-        source documents" these operations in any competing embedded product
-        but names only four competitors plus the pgserver tracker, omitting
-        PGlite, which the same file describes as a competitor (F-LAND-05) and
-        whose archived extracts say nothing about backup, upgrade or
-        supervision. Add PGlite's sources to F-LAND-07 or state why it is out
-        of scope.
-
-    Verdict: not yet. The registry, measures, catalog index, gap audit,
-    layer list and most specifications are structurally complete and largely
-    hold up on re-check, but the single domain is still a disclosed floor
-    workaround with unreconciled counts, F-LAND-08 and the aim/new-vs-market
-    prose still carry wrong counts and a stale source list, only 7 of 129 jobs
-    cite a user source, and J-DAT-19, J-DAT-14, J-TST-31, J-TST-15, J-SRV-23,
-    J-SRV-45 and the primitive-only sota entries still name benchmarks or
-    methods their archived sources do not support.
+    Verdict: not yet. The structure is complete and largely re-checks - the
+    registry, measures, catalog index coverage, gap-audit rows, layer list,
+    owners map and most specifications hold up - but the single domain is still
+    a disclosed floor workaround justified by unreconciled counts, F-LAND-08's
+    source list and F-LAND-07's competitor set are still wrong, the catalog and
+    gap audit are stale against the target and the code, only 7 of 129 jobs
+    cite a user source, and J-DAT-19, J-TST-15, J-SRV-23, J-DAT-17, J-SRV-45,
+    J-TST-31 and the primitive-only sota entries still name kinds, benchmarks
+    or methods their archived sources do not support.
