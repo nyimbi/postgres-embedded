@@ -36,7 +36,7 @@ findings:
     strength: inferred
     status: supported
   - id: F-LAND-08
-    statement: user evidence is thin - one product's issue tracker and one comment corpus, while most target jobs cite vendor documentation; the highest-opportunity jobs carry no user source
+    statement: user evidence is thin - two issue trackers (pgserver, pytest-postgresql), one GitHub search corpus and one comment corpus, while most target jobs cite vendor documentation
     sources: [src-issues-pgserver, src-issues-pytest-postgresql]
     strength: inferred
     status: unresolved

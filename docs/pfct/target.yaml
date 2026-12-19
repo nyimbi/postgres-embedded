@@ -442,7 +442,7 @@ jobs:
 
   - id: J-SRV-28
     domain: product
-    kind: new
+    kind: gap
     outcome: minimise time to a ready server
     action: report
     provisional: [F-LAND-08]
@@ -1984,7 +1984,7 @@ jobs:
     checks: [C-TST-14]
   - id: J-TST-15
     domain: product
-    kind: improve
+    kind: gap
     outcome: use PostgreSQL in pytest with no setup
     action: recommend
     who: developer with an intermittently failing test
@@ -2174,10 +2174,10 @@ jobs:
     benchmark:
       product: Faker
       does: generates fake field values, leaving foreign keys to the user
-      source: docs/research/sources/src-faker.md
+      source: docs/research/sources/src-tool-factoryboy.md
     edge: referential integrity is enforced during generation, and the seed reproduces the dataset exactly (distinct from J-TST-37 - 31 generates data, 37 loads real data)
     sota:
-      method: Faker generates provider-based fake values per locale with a fixed seed
+      method: factory_boy builds objects from factories, with SubFactory for related rows and sequences
       source: docs/research/sources/src-faker.md
     checks: [C-TST-31]
   - id: J-TST-33
