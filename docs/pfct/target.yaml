@@ -124,7 +124,7 @@ jobs:
       product: postgres_exporter
       does: exports server and disk metrics for a monitoring system, leaving the budget judgement to the operator
       source: docs/research/sources/src-tool-postgres-exporter.md
-    edge: predicts from the server's own settings (checkpoint_timeout, max_wal_size) and measured WAL rate rather than a static disk check (distinct from J-SRV-14 - 06 predicts WAL growth from settings, 14 proves the archive is continuous)
+    edge: predicts from the server's own settings (checkpoint_timeout, max_wal_size) and measured WAL rate rather than a static disk check (distinct from J-DAT-33 - 06 predicts WAL growth from settings, 14 proves the archive is continuous)
     sota:
       method: the checkpointer bounds WAL between checkpoints (checkpoint_timeout or max_wal_size, whichever comes first), so the derived budget (max_wal_size plus the in-flight rate times the timeout) is this run's design
       source: docs/research/sources/src-pg-wal-config.md
@@ -162,7 +162,7 @@ jobs:
       source: docs/research/sources/src-pg-hba.md
     edge: parses the actual hba file and listener state and cross-checks them (a trust rule only matters if the address is reachable) (distinct from J-SRV-27 - 08 audits authentication exposure, 27 sets up access to begin with)
     sota:
-      method: per-connection records (type, database, user, address, auth method), with SCRAM-SHA-256 as the password method that avoids sniffable exchanges
+      method: per-connection records (type, database, user, address, auth method) decide who may connect
       source: docs/research/sources/src-pg-hba.md
     checks: [C-SRV-08]
   - id: J-SRV-09
@@ -327,7 +327,7 @@ jobs:
       product: pg_ctl
       does: replays postmaster.opts on restart
       source: docs/research/sources/src-pg-ctl.md
-    edge: reads postmaster.opts and validates it against the live cluster before replaying, instead of trusting it blindly (distinct from J-SRV-15 - 21 replays the last start, 15 verifies a backup chain)
+    edge: reads postmaster.opts and validates it against the live cluster before replaying, instead of trusting it blindly (distinct from J-DAT-34 - 21 replays the last start, 15 verifies a backup chain)
     sota:
       method: postmaster.opts records the exact command line of the last start, so replaying it reproduces the configuration
       source: docs/research/sources/src-pg-ctl.md
@@ -623,7 +623,7 @@ jobs:
     outcome: minimise the chance of corrupting a data directory
     action: recommend
     sota:
-      method: the builtin provider with C.UTF-8 collates by code point, so sort order never changes with libc
+      method: the builtin provider uses built-in operations and supports the C, C.UTF-8 and PG_UNICODE_FAST locales
       source: docs/research/sources/src-pg-locale.md
     checks: [C-SRV-39]
   - id: J-SRV-40
@@ -656,7 +656,7 @@ jobs:
       does: offers line editing and history in interactive use
       source: docs/research/sources/src-pg-app-psql.md
     edge: the build flag and the test agree - either readline is enabled or the absence is asserted with a reason
-    outcome: minimise time to a ready server
+    outcome: work comfortably in the client
     action: report
     sota:
       method: psql offers line editing and command history in interactive use
@@ -737,7 +737,7 @@ jobs:
     done: the value comes back typed (text or binary decoded), or a named UnsupportedTypeError says which type and what to use instead
     benchmark:
       product: psycopg 3
-      does: server-side cursors process datasets larger than memory, with no typing helpers
+      does: server-side cursors process datasets larger than memory
       source: docs/research/sources/src-psycopg-cursors.md
     edge: a typed fallback path chosen from the cursor description, not a global switch (distinct from J-DAT-23 - 05 reads result types, 23 writes an export format)
     sota:
@@ -888,7 +888,7 @@ jobs:
       method: ALTER TABLE ... ENABLE ROW LEVEL SECURITY with per-command policies using USING and WITH CHECK; the owner bypasses unless FORCE is set
       source: docs/research/sources/src-pg-rls.md
     checks: [C-DAT-13]
-  - id: J-SRV-14
+  - id: J-DAT-33
     domain: data
     kind: new
     outcome: prove a backup restores
@@ -906,7 +906,7 @@ jobs:
     sota:
       method: timeline history files plus segment naming give the expected sequence; comparing it with the archive directory proves continuity
       source: docs/research/sources/src-pg-pitr.md
-    checks: [C-SRV-14]
+    checks: [C-DAT-33]
   - id: J-DAT-14
     domain: data
     kind: new
@@ -925,7 +925,7 @@ jobs:
       method: transaction and multixact IDs need aging management, storage cleanup and wraparound protection.
       source: docs/research/sources/src-pg-vacuum.md
     checks: [C-DAT-14]
-  - id: J-SRV-15
+  - id: J-DAT-34
     domain: data
     kind: new
     outcome: prove a backup restores
@@ -943,7 +943,7 @@ jobs:
     sota:
       method: pg_basebackup --incremental, pg_combinebackup to rebuild the chain, pg_verifybackup to check it
       source: docs/research/sources/src-pg-basebackup.md
-    checks: [C-SRV-15]
+    checks: [C-DAT-34]
   - id: J-DAT-15
     domain: data
     kind: new
@@ -1348,7 +1348,7 @@ jobs:
     done: a report lists the bytes per extension (library and share files)
     benchmark:
       product: PostgreSQL 18.6
-      does: installs an extension's objects into a database, with no per-extension disk accounting
+      does: installs an extension's objects into a database, with no per-extension accounting
       source: docs/research/sources/src-pg-createextension.md
     edge: attribution per extension from its control file's files, not a directory guess (distinct from J-EXT-09 - 05 reports disk per extension, 09 reduces vector storage)
     sota:
@@ -1636,7 +1636,7 @@ jobs:
     done: a manifest of enabled extensions and versions is exported, and applying it elsewhere reproduces the set or names the impossible ones
     benchmark:
       product: psql
-      does: the operator lists installed extensions by hand and recreates each
+      does: the operator reads pg_extension and recreates each extension by hand
       source: docs/research/sources/src-pg-createextension.md
     edge: versions are pinned per database and the apply step reports mismatches instead of failing midway (distinct from J-EXT-03 - 22 reproduces a set, 03 resolves what creating it needs)
     sota:
@@ -1657,7 +1657,7 @@ jobs:
     benchmark:
       product: PostgreSQL 18.6
       does: an extension's update scripts are the version-to-version SQL files
-      source: docs/research/sources/src-pg-createextension.md
+      source: docs/research/sources/src-pg-alterextension.md
     edge: the report is generated from the shipped script files, so it describes this wheel exactly, not a generic upstream (distinct from J-EXT-04 - 23 audits pruned update paths, 04 upgrades what is enabled)
     sota:
       method: ALTER EXTENSION ... UPDATE needs an update path from the current version to the target
@@ -2121,7 +2121,7 @@ jobs:
     done: fd counts, process counts and SysV segment counts before and after a soak stay flat
     benchmark:
       product: pytest-leaks
-      does: detects leaked objects and descriptors between tests, which a repeated soak amplifies over cycles
+      does: detects memory leaks by comparing reference counts across repeated runs
       source: docs/research/sources/src-tool-pytest-leaks.md
     edge: the resources are counted across cycles, with the postmaster count asserted after each (distinct from J-TST-15 - 35 measures resources over cycles, 15 quarantines one flaky test)
     sota:

@@ -668,7 +668,7 @@ sources:
   - pg_basebackup takes full and incremental base backups, in plain or tar format, with a manifest.
   cited_by:
   - J-DAT-21
-  - J-SRV-15
+  - J-DAT-34
 - id: src-pg-checksums
   title: 'PostgreSQL documentation: pg_checksums'
   publisher: PostgreSQL Global Development Group
@@ -793,7 +793,6 @@ sources:
   - J-EXT-03
   - J-EXT-05
   - J-EXT-22
-  - J-EXT-23
   - J-TST-19
 - id: src-pg-ctl
   title: 'PostgreSQL documentation: pg_ctl'
@@ -1126,7 +1125,7 @@ sources:
   - J-DAT-27
   - J-DAT-28
   - J-DAT-32
-  - J-SRV-14
+  - J-DAT-33
 - id: src-pg-progress-reporting
   title: 'PostgreSQL documentation: Progress Reporting'
   publisher: PostgreSQL Global Development Group
@@ -1944,8 +1943,8 @@ sources:
   - J-DAT-27
   - J-DAT-28
   - J-DAT-32
-  - J-SRV-14
-  - J-SRV-15
+  - J-DAT-33
+  - J-DAT-34
 - id: src-tool-pgbadger
   title: pgBadger README
   publisher: the project's maintainers
