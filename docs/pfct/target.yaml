@@ -675,7 +675,7 @@ jobs:
     benchmark:
       product: psycopg 3
       does: offers client-side cursors for parametrized queries and server-side cursors for large datasets
-      source: docs/research/sources/src-psycopg-cursors.md
+      source: docs/research/sources/src-psycopg-adapt.md
     edge: rows() returns structured dicts via json_agg, with a typed fallback for types JSON cannot carry (distinct from J-DAT-05 - 01 is the ordinary row path, 05 is the typed fallback for unsupported column types)
     checks: [C-DAT-01]
   - id: J-DAT-02
@@ -738,7 +738,7 @@ jobs:
     benchmark:
       product: psycopg 3
       does: server-side cursors process datasets larger than memory
-      source: docs/research/sources/src-psycopg-cursors.md
+      source: docs/research/sources/src-psycopg-adapt.md
     edge: a typed fallback path chosen from the cursor description, not a global switch (distinct from J-DAT-23 - 05 reads result types, 23 writes an export format)
     sota:
       method: COPY in text or binary format carries every type the server can output, so a typed result can be read through it
@@ -855,7 +855,7 @@ jobs:
   - id: J-DAT-12
     domain: data
     kind: new
-    outcome: run tests in parallel safely
+    outcome: get correct rows and types back
     action: act
     who: developer coordinating two processes
     job: take a named lock that my database releases for me
@@ -1352,7 +1352,7 @@ jobs:
       source: docs/research/sources/src-pg-createextension.md
     edge: attribution per extension from its control file's files, not a directory guess (distinct from J-EXT-09 - 05 reports disk per extension, 09 reduces vector storage)
     sota:
-      method: an extension's control file names its SQL script, and CREATE EXTENSION installs that script's objects into a database
+      method: CREATE EXTENSION installs an extension's objects into one database
       source: docs/research/sources/src-pg-createextension.md
     checks: [C-EXT-05]
   - id: J-EXT-06
@@ -1636,7 +1636,7 @@ jobs:
     done: a manifest of enabled extensions and versions is exported, and applying it elsewhere reproduces the set or names the impossible ones
     benchmark:
       product: psql
-      does: the operator reads pg_extension and recreates each extension by hand
+      does: recreates each extension by hand from CREATE EXTENSION's syntax
       source: docs/research/sources/src-pg-createextension.md
     edge: versions are pinned per database and the apply step reports mismatches instead of failing midway (distinct from J-EXT-03 - 22 reproduces a set, 03 resolves what creating it needs)
     sota:
@@ -1656,7 +1656,7 @@ jobs:
     done: a report lists, per extension, the update scripts present and the target versions unreachable because of pruning
     benchmark:
       product: PostgreSQL 18.6
-      does: an extension's update scripts are the version-to-version SQL files
+      does: ALTER EXTENSION ... UPDATE moves to a named version
       source: docs/research/sources/src-pg-alterextension.md
     edge: the report is generated from the shipped script files, so it describes this wheel exactly, not a generic upstream (distinct from J-EXT-04 - 23 audits pruned update paths, 04 upgrades what is enabled)
     sota:
@@ -2118,7 +2118,7 @@ jobs:
     who: operator running many tests
     job: know the plugin does not leak processes, file descriptors or shared memory over a long run
     trigger: hundreds of server start/stop cycles
-    done: fd counts, process counts and SysV segment counts before and after a soak stay flat
+    done: reference-count growth across soak cycles is reported, and fd, process and SysV segment counts are sampled alongside
     benchmark:
       product: pytest-leaks
       does: detects memory leaks by comparing reference counts across repeated runs

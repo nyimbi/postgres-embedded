@@ -1548,6 +1548,26 @@ sources:
     type.
   cited_by:
   - J-SRV-05
+- id: src-psycopg-adapt
+  title: 'psycopg 3 documentation: Adaptation'
+  publisher: psycopg project
+  url: https://www.psycopg.org/psycopg3/docs/basic/adapt.html
+  fetched: '2026-12-19'
+  tier: T2
+  kind: oss
+  publisher_sells: false
+  credibility: 0.6
+  stale: false
+  archive: docs/research/sources/src-psycopg-adapt.md
+  raw: docs/research/sources/raw/src-psycopg-adapt.html
+  markdown: docs/research/sources/md/src-psycopg-adapt.md
+  sha256: ca4c87771b22c02eda61a169698d826224eba3e9020143652e7e30f18b752b92
+  used_in: []
+  claims:
+  - psycopg maps PostgreSQL types to Python objects, choosing the adapter per type.
+  cited_by:
+  - J-DAT-01
+  - J-DAT-05
 - id: src-psycopg-cursors
   title: 'psycopg 3 documentation: Cursors'
   publisher: psycopg project
@@ -1566,8 +1586,6 @@ sources:
   claims:
   - psycopg 3 cursors can be client-side or server-side, and expose result metadata including column types.
   cited_by:
-  - J-DAT-01
-  - J-DAT-05
   - J-DAT-06
 - id: src-psycopg-transactions
   title: 'psycopg 3 documentation: Transactions'

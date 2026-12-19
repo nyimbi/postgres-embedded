@@ -53,9 +53,9 @@ Importance and satisfaction scores in the ranking come from `catalog.md`'s outco
 | J-DAT-11 | retry a serialization failure correctly instead of crashing | **missing** | no serialization-failure retry helper |  |
 | J-DAT-12 | take a named lock that my database releases for me | **missing** | no advisory lock helper |  |
 | J-DAT-13 | restrict rows by role without hand-writing every WHERE clause | **missing** | no RLS helper |  |
-| J-SRV-14 | know my WAL archive is continuous and readable before I need to restore | **missing** | archive_to only; no continuity check | no walk of archived segments reporting gaps, unreadable files or timeline switches |
+| J-DAT-33 | know my WAL archive is continuous and readable before I need to restore | **missing** | archive_to only; no continuity check | no walk of archived segments reporting gaps, unreadable files or timeline switches |
 | J-DAT-14 | know which tables are bloating and what to do | **missing** | no bloat report |  |
-| J-SRV-15 | take an incremental backup and know the chain restores | **done** | incremental backup and combine; tests::test_incremental_backup_chain_combines_and_starts, test_combine_backups_validates_its_inputs |  |
+| J-DAT-34 | take an incremental backup and know the chain restores | **done** | incremental backup and combine; tests::test_incremental_backup_chain_combines_and_starts, test_combine_backups_validates_its_inputs |  |
 | J-DAT-15 | catch a query plan regression before it hurts | **missing** | no plan capture/compare |  |
 | J-DAT-16 | turn the slow-query log into a ranked list of what to fix | **missing** | no slow-query log report |  |
 | J-DAT-17 | manage replication slots so WAL does not grow without bound | **missing** | no replication-slot report |  |
@@ -149,7 +149,7 @@ Ordered by opportunity (importance minus satisfaction, inferred), then effort (X
 | 5 | J-SRV-32 | S | credential redaction; a real leak exists today |
 | 6 | J-DAT-28 | M | find the recovery target |
 | 7 | J-DAT-04 | M | PITR on Windows (the one gap) |
-| 8 | J-SRV-14 | S | archive continuity check |
+| 8 | J-DAT-33 | S | archive continuity check |
 | 9 | J-DAT-27 | S | archive_command safety |
 | 10 | J-DAT-21 | S | chain-aware retention |
 | 11 | J-DAT-08 | M | selective restore |

@@ -142,7 +142,7 @@ Companion to `catalog.md`. Each specification covers one target job with: the pr
 
 ---
 
-## J-SRV-14 Know the WAL archive is continuous and readable before a restore
+## J-DAT-33 Know the WAL archive is continuous and readable before a restore
 
 - **The problem, with evidence.** A restore is only as good as the WAL segments it can replay. The archived PITR page describes the sequence and timeline history files; a missing segment is discovered at restore time, when it is too late.
 - **The user and the moment.** An operator after enabling archiving (or before deleting old backups), wanting to know the safety net is whole.
@@ -177,7 +177,7 @@ Companion to `catalog.md`. Each specification covers one target job with: the pr
 - **Technical design.** `psql --csv`/JSON or the DBAPI connection; type OIDs from the cursor description joined with `pg_type`; a decoder per OID family.
 - **Open questions.** Should the fallback be text always, or binary where available?
 
-## J-SRV-15 Take an incremental backup and know the chain restores
+## J-DAT-34 Take an incremental backup and know the chain restores
 
 - **The problem, with evidence.** `pg_basebackup --incremental` needs WAL summaries covering the earlier backup's start LSN; `pg_combinebackup` rebuilds the chain and `pg_verifybackup` checks it (archived basebackup page). A chain that has never been combined can be broken in ways each piece hides.
 - **The user and the moment.** An operator on a large database where full backups are too slow, deciding whether to trust a chain.
@@ -230,7 +230,7 @@ Companion to `catalog.md`. Each specification covers one target job with: the pr
 - **The experience.** `pg.check_archive_command(cmd)` runs the command twice in a sandbox against the same source file: the first writes, the second must refuse (non-zero or unchanged content); a deliberately failing source must return non-zero. It reports per property: `refuses overwrite`, `nonzero on failure`, `quotes paths`, with the observed exit codes. `archive_to` refuses to enable a command that fails the check unless `force=True` records the risk. Edge cases: the command writes elsewhere (the sandbox path is what is tested), a command that always returns 0 (reported, not trusted), a command needing a shell feature (run through the shell as the server would).
 - **Acceptance criteria.** The command is checked for overwrite refusal and a nonzero exit on failure, and a test simulates both.
 - **The metric and target.** Unsafe commands refused: 2 of 2 simulated (overwrite, always-zero).
-- **Non-goals.** Does not repair an archive already corrupted (J-SRV-14 reports gaps).
+- **Non-goals.** Does not repair an archive already corrupted (J-DAT-33 reports gaps).
 - **Technical design.** A temp directory, a fake `%p`/`%f` expansion, two runs, content hashes before and after.
 - **Open questions.** Should the check also run periodically against the live archive?
 
