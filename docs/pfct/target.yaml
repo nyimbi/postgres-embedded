@@ -235,7 +235,7 @@ jobs:
       source: docs/research/sources/src-pg-runtime-config.md
     edge: a path-length-safe per-server directory plus ownership detection (both this run's design on top of the documented setting) (distinct from J-SRV-18 - 16 allocates an isolated socket dir, 18 diagnoses a collision)
     sota:
-      method: unix_socket_directories is a server setting, so each server can be given its own directory instead of sharing the default
+      method: unix_socket_directories names the directories where the server creates its Unix-domain sockets, so the location is a server setting
       source: docs/research/sources/src-pg-runtime-config.md
     checks: [C-SRV-16]
   - id: J-SRV-17
@@ -273,7 +273,7 @@ jobs:
       source: docs/research/sources/src-pg-ctl.md
     edge: distinguishes a stale pid from a live one by probing the process, and a port from a socket, with a decision per case (distinct from J-SRV-12 - 18 explains why a start failed, 12 why a query waits)
     sota:
-      method: pg_ctl reports the server's status from the data directory
+      method: the postmaster.pid file records the running server's pid and command line, and pg_ctl status reports from it
       source: docs/research/sources/src-pg-ctl.md
     checks: [C-SRV-18]
   - id: J-SRV-19
@@ -328,7 +328,7 @@ jobs:
       source: docs/research/sources/src-pg-ctl.md
     edge: reads postmaster.opts and validates it against the live cluster before replaying, instead of trusting it blindly (distinct from J-DAT-34 - 21 replays the last start, J-DAT-34 verifies a backup chain)
     sota:
-      method: postmaster.opts records the exact command line of the last start, so replaying it reproduces the configuration
+      method: postmaster.opts records the command line options used to invoke the server, and pg_ctl reads the data directory to act on it
       source: docs/research/sources/src-pg-ctl.md
     checks: [C-SRV-21]
   - id: J-SRV-22
@@ -381,10 +381,10 @@ jobs:
     benchmark:
       product: pg_ctl
       does: reports whether the server is running, leaving recovery judgement to the log
-      source: docs/research/sources/src-pg-ctl.md
+      source: docs/research/sources/src-paper-crashconsistency.md
     edge: a recovery verdict read from the log and the server state, not a raw log dump (distinct from J-SRV-20 - 24 reports recovery after a crash, 20 repairs a partial init)
     sota:
-      method: after an unclean stop, the server performs crash recovery at start; pg_ctl starts it and reports its status
+      method: crash consistency is an empirical property - applications assume file-system behaviour that is often wrong - so it must be tested by crashing (OSDI'14)
       source: docs/research/sources/src-pg-ctl.md
     checks: [C-SRV-24]
   - id: J-SRV-25
@@ -678,7 +678,7 @@ jobs:
     outcome: minimise the chance of corrupting a data directory
     action: report
     sota:
-      method: pg_ctl starts, stops and reports the status of a server in a data directory (this run's design)
+      method: pg_ctl starts, stops and reports a server in a named data directory, which is the only identity PostgreSQL documents (the tag is this run's design)
       source: docs/research/sources/src-pg-ctl.md
     checks: [C-SRV-43]
   - id: J-SRV-44
