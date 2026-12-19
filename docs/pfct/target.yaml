@@ -1353,7 +1353,7 @@ jobs:
     edge: measures recall against exact search on the user's own data before recommending (distinct from J-EXT-07 - 06 chooses an ANN index, 07 watches its build)
     sota:
       method: HNSW for incremental, query-heavy use; IVFFlat for bulk-built, memory-cheap sets, tuned by recall at fixed k measured against exact search
-      source: docs/research/sources/src-vec-pgvector.md
+      source: docs/research/sources/src-paper-hnsw.md
     checks: [C-EXT-06]
   - id: J-EXT-07
     domain: extensions
