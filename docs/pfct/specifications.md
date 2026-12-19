@@ -47,3 +47,49 @@ Companion to `catalog.md`. Each specification covers one target job with: the pr
 - **Non-goals.** Does not cancel the build (J-SRV-40-style confirmation is the pattern if added); does not tune index parameters.
 - **Technical design.** `pg_stat_progress_create_index` joined with `pg_locks`/`pg_stat_activity` on the build's pid; a small state machine over two samples to tell slow from stuck.
 - **Open questions.** What sample interval distinguishes slow from stuck without false alarms?
+
+---
+
+## J-SRV-22 Cap connections with a clear error
+
+- **The problem, with evidence.** Under a load generator or a leaked pool, PostgreSQL reaches `max_connections` and every new connection fails with a generic "too many clients", including the administrator's (archived connection-settings page: `max_connections`, `superuser_reserved_connections`, `pg_use_reserved_connections`).
+- **The user and the moment.** An operator of a small single-node service who cannot even connect to diagnose when the service is saturated.
+- **The experience.** `get_server(max_connections=...)` configures the server; `pg.connection_report()` shows current, reserved and configured limits with who holds connections (per role and per database). Past a cap the wrapper raises `ConnectionCapReached(current=N, cap=M, holders=...)` before opening a socket, and the admin connection path always succeeds. Edge cases: one role with `rolconnlimit` lower than the global cap (reported per role), a connection held by a dead client (idle-in-transaction listed with age), the cap reached during a test (the fixture's error names the holders).
+- **Acceptance criteria.** Past a configured cap, new connections fail with a named error and the current count, while existing work continues.
+- **The metric and target.** Named error with the count: 100% of refusals; admin connection succeeds at saturation: 1 of 1.
+- **Non-goals.** Does not kill idle connections automatically; does not reimplement PostgreSQL's limit (it configures it and explains it).
+- **Technical design.** `max_connections`, `superuser_reserved_connections`, `reserved_connections` in the config; the report from `pg_stat_activity` grouped by usename/datname; the error class in the taxonomy.
+- **Open questions.** Should idle-in-transaction sessions be terminated after a timeout by default?
+
+## J-DAT-17 Manage replication slots so WAL does not grow without bound
+
+- **The problem, with evidence.** A logical slot retains WAL until its consumer advances; a dead consumer fills the disk (archived logical-decoding page: slots retain WAL). The slots view documents the state fields.
+- **The user and the moment.** An operator with a CDC consumer or a standby slot, before the disk fills.
+- **The experience.** `pg.slot_report()` lists each slot: name, type, active, owner pid, retained bytes, restart LSN, confirmed flush LSN, and a verdict (`healthy`, `idle but bounded`, `abandoned` when inactive for N days with WAL retained). `pg.drop_slot(name, confirm=True)` refuses without confirmation and refuses an active slot. Edge cases: a slot for a standby that is temporarily down (idle, not abandoned until the threshold), a slot whose consumer never acknowledges (retained grows - the report says by how much per hour), a temporary slot (not reported as abandoned).
+- **Acceptance criteria.** A report lists slots with retained WAL, lag and active state, and can drop an abandoned slot after confirming it.
+- **The metric and target.** Retained WAL attributed per slot: 100%; auto-dropped slots: 0.
+- **Non-goals.** Does not create slots (J-DAT-25's consumer does) and never drops without confirmation.
+- **Technical design.** `pg_replication_slots` plus WAL segment sizes from `pg_ls_waldir`; a threshold for "abandoned" recorded in the report.
+- **Open questions.** What idle threshold is safe for a standby slot on a laptop that sleeps?
+
+## J-TST-04 Give every xdist worker its own isolated server
+
+- **The problem, with evidence.** Under `pytest -n`, workers share one database by default and collide (template creation, ports, sockets); pytest-xdist runs each worker as a separate process with its own id, which the documentation describes.
+- **The user and the moment.** A developer adding `-n auto` to a suite that already uses the `pg` fixtures.
+- **The experience.** The plugin reads `worker_id` (or `master` with `-n0`), gives each worker its own data directory, socket directory and port, and tears it down at worker exit. `--pg-shared` opts back into one server. Edge cases: `-n0` (one server, master), a worker killed mid-test (its server reaped by the next run's stale check), a template database built per worker (each worker's template is its own), a test that asserts the worker id (available as a fixture).
+- **Acceptance criteria.** N workers run concurrently, each with its own data dir and sockets, and no cross-worker interference.
+- **The metric and target.** Cross-worker collisions at -n 4: 0; orphan servers after the run: 0.
+- **Non-goals.** Does not balance test durations (J-TST-14) and does not share fixtures across workers.
+- **Technical design.** Hook `pytest_configure`/`pytest_sessionfinish`; key the server registry by worker id; the same refcount logic as the process-shared case, scoped per worker.
+- **Open questions.** Should the default be isolated or shared for a single-worker run?
+
+## J-EXT-16 See whether cron jobs ran, failed or overlapped
+
+- **The problem, with evidence.** pg_cron stores the schedule in `cron.job` and each run in `cron.job_run_details` (archived README), but reading them requires SQL and noticing overlaps requires comparing interval columns by hand.
+- **The user and the moment.** An operator whose nightly job is late or wrong, asking "did it run, fail, or run twice?".
+- **The experience.** `pg.cron_report(days=7)` lists each job with its schedule, last runs (start, duration, status), failures with the error, and overlaps (two runs of the same job whose intervals intersect). `pg.cron_failing()` returns only failures. Edge cases: a job that has never run (listed as such), a run still in progress (duration unknown), a job removed from the schedule but with history (shown as orphaned history), timezone differences between job times and the report.
+- **Acceptance criteria.** A report lists each job with its last runs, outcomes and duration, and flags overlaps.
+- **The metric and target.** Overlapping intervals flagged: 100%; silent double-runs: 0.
+- **Non-goals.** Does not schedule jobs (J-EXT-17's helper and pg_cron's own API do) and does not delete history automatically.
+- **Technical design.** SQL over `cron.job` and `cron.job_run_details`, interval intersection per job name; the report as rows of dicts.
+- **Open questions.** Should the report enforce a retention policy for `job_run_details`?

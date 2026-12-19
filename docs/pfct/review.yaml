@@ -2,121 +2,92 @@
 # Verdicts are judgements, so each carries its reasoning.
 
 foundation:
-  reviewer: fresh foundation reviewer (SubQ Savant 1.4 Free), independent of the author; judged target.yaml, catalog.md, aim.md, docs/research and the repository afresh
+  reviewer: fresh foundation reviewer (SubQ Savant 1.4 Free), independent of the author; judged target.yaml, catalog.md, aim.md, specifications.md, docs/research and the repository afresh, without the author's reasoning or the previous round's list
   date: 2026-12-19
   verdict: not yet
   why: |
-    I judged the current tree independently, without the author's reasoning, and did not carry
-    the previous round's list forward: I recounted the structure by script and re-opened the
-    archived extract behind every claim I doubted. target.yaml has 120 jobs in four domains
-    (server 35, data 34, extensions 23, testing 28; new per domain 21, 23, 21, 20), unique ids,
-    every required field present, no repeated job/trigger/done/edge/benchmark-does text, a
-    distinctness clause on every new job, and 88 distinct sources, all registered with
-    archive/raw/markdown files present and cited_by matching except one. Web search was
-    unavailable in this session (the search tool returned an API-key error), so I could not
-    establish a competitor stronger than the archive shows and I did not invent one.
+    I re-derived the structure by script and opened the archived extract behind every claim I
+    doubted. target.yaml has 120 jobs across four domains (server 35, data 34, extensions 23,
+    testing 28; new per domain 21, 23, 21, 20), with unique ids, every required field present, no
+    repeated job/trigger/done/edge text, and a distinctness clause on every new job. The four
+    domains are the areas a user of this product actually experiences and each clears the
+    20-new floor. The aim, the IFR and the "what better means" section aim past parity, and the
+    operations surface (backup-with-restore, PITR, upgrade, supervision) is the right ground;
+    F-LAND-07 is honestly marked inferred and provisional. The catalog has segments, an outcome
+    table labelled inferred, a north star with named inputs, assumptions A1-A4 with tests,
+    positioning, and per-job acceptance/measure/non-goal entries; specifications.md carries four
+    full specifications. The architecture gives planned modules owners and line budgets and
+    states a move-acceptance rule. Web search was unavailable in this session (the tool returned
+    an API-key error), so I could not establish a competitor stronger than the archive shows and
+    did not invent one; that is a coverage gap, not a clean bill.
 
-    What holds. The aim, the IFR and "what better means" aim past parity, and the operations
-    surface (backup-with-restore, PITR, upgrade, supervision) is the right ground; F-LAND-07 is
-    honestly marked inferred and provisional. The four domains are areas users experience and
-    each clears the 20-new floor with no duplicate id. All 14 jobs under the four
-    highest-opportunity outcomes carry the F-LAND-08 marker. The catalog's pool headers now
-    match the measured counts (35/34/23/28, previously 34/33/22/28), the extension-pool
-    rationales are distinct, and the savepoint entry is consistent. The catalog has segments, an
-    outcome table labelled inferred, a north star with named inputs, assumptions A1-A4 with
-    tests, positioning, and per-job acceptance, measure, non-goal and technical entries. The
-    architecture gives each planned module an owner and a line budget and states the
-    move-acceptance rule. "Full specifications" now exist for four jobs (J-DAT-03, J-SRV-03,
-    J-EXT-04, J-DAT-04) with problem+evidence, user and moment, experience with edge cases,
-    acceptance, metric, non-goals, technical design and open questions.
+    The most recent round of changes is real but incomplete. J-EXT-06 now cites src-paper-hnsw,
+    whose abstract does contain the hierarchical-navigable-small-world method, and DiskANN now
+    appears in its edge; src-paper-hnsw's cited_by and src-paper-annbench's empty cited_by are
+    consistent. The innovation pools carry no exact duplicate candidate name and their totals
+    (60/61/61/60) equal 120 target jobs plus 122 candidates. But the fixes aimed at the
+    citation and templating defects stopped short:
 
-    What must change before this is sound.
+    1. SOTA methods still not contained in their archived extract (judgement lesson 5). The
+       extract's own Claim line is the researcher's summary, not source text, so it does not
+       discharge this:
+       - J-SRV-39 -> src-pg-locale: the passages quote environment-variable locale and message
+         translations only. The builtin/C.UTF-8 passage exists in the stored markdown
+         (md/src-pg-locale.md:166-184) but was never selected into the extract.
+       - J-DAT-22 -> src-pg-templatedbs: the sota repeats "which is why test harnesses clone a
+         template". The stored markdown says a new database works by copying template1
+         (md/src-pg-templatedbs.md:3), not that harnesses clone templates. J-SRV-37 labels its
+         whole-cluster-extension half as this run's design; J-DAT-22 does not.
+       - J-TST-35 -> src-tool-pytest-leaks: the benchmark "does" and the sota both claim leaked
+         objects, descriptors and threads. The only supporting passage is reference-count
+         comparison across repeated runs; the source says nothing about descriptors or threads.
+       - J-EXT-05 -> src-pg-createextension: the sota's "its footprint is the files its scripts
+         and control file name" is this run's design presented as the method. The extract
+         covers installed SQL objects and schemas, not library/share files or disk attribution.
+       - J-EXT-14 -> src-age-docs: the sota says labels are stored as tables and listed by
+         ag_catalog. The stored markdown has it (md/src-age-docs.md:114-115), the extract does
+         not.
+       - J-DAT-19 -> src-pg-dump: the comparison clause is still in the sota ("comparing it
+         with the target is the caller's step"), and "consistent snapshot" is not in the
+         extract's passages. Drop the comparison and the snapshot wording, or archive a passage
+         that states them.
 
-    1. SOTA citations whose archived extract still does not contain the method (judgement
-       lesson 5). Re-pointing or appending is not enough when the method text stays as it was:
-       - J-SRV-39 -> src-pg-locale: the extract quotes environment-variable locale and message
-         translations only, although the stored markdown contains the builtin section
-         (md/src-pg-locale.md:166-184). Select that passage into the extract.
-       - J-DAT-22 and J-SRV-37 -> src-pg-templatedbs: the extract quotes template1 object
-         copying and dump-restore advice, not the copying passage the stored markdown has
-         (md/src-pg-templatedbs.md:3,65); and "test harnesses clone a template" is not in the
-         source at all, so it must be labelled this run's design.
-       - J-TST-35 -> src-tool-pytest-leaks: the source is reference-count comparison across
-         repeated runs; it says nothing about file descriptors or threads, which appear only in
-         the extract's Claim line. Trim the benchmark and sota to objects/reference counts, or
-         archive evidence for descriptors and threads.
-       - J-EXT-05 -> src-pg-createextension: the appended passages cover privileges, schemas
-         and dependency installs; none maps installed files to an extension, and none mentions
-         library or share files. Label the done state and the sota as this run's design, or
-         archive the installation-layout (pg_config) documentation.
-       - J-EXT-06 -> src-paper-annbench: the source was re-pointed but the method text still says
-         "HNSW builds a hierarchical navigable small-world graph", which ANN-Benchmarks does not
-         contain (no mention of HNSW in the stored markdown). Rewrite the method to the
-         abstract's content (parameter sweeps, quality against exact search) and keep HNSW as
-         the implementation under test.
-       - J-DAT-19 -> src-pg-dump: the sota's second clause, "comparing row counts between
-         source and target verifies a restore", is not in the pg_dump extract (parallel dump,
-         formats, locking). Keep the dump half and drop the comparison from the cited method.
+    2. A benchmark whose "does" text does not show the benchmark doing the job (lesson 4):
+       J-DAT-01 -> src-psycopg-cursors. The job is typed rows; the text now says only that the
+       cursor types fetch differently. The psycopg extract does not contain result metadata or
+       column types either, so either archive psycopg's type-adaptation page or state the typing
+       gap in the does text, as J-DAT-05 does.
 
-    2. Benchmark "does" text that does not show the benchmark doing the job (lesson 4):
-       - J-DAT-01 -> src-psycopg-cursors: "offers client-side and server-side cursors,
-         returning tuples or driver-defined rows" says nothing about row or column typing, which
-         is the job. Archive psycopg's type-adaptation page or state the typing gap in the does
-         text, as J-DAT-05 now does.
-       - J-TST-35 -> src-tool-pytest-leaks: "detects leaked objects and descriptors" - the
-         source supports objects and reference counts, not descriptors.
-
-    3. The research registry is inconsistent for a re-pointed source: src-paper-annbench has
-       cited_by: [] in docs/research/sources.yaml although J-EXT-06 cites it. Every other cited
-       source's cited_by matches.
-
-    4. Catalog feature entries are still templated (judgement lesson 2): 21 of 120 "Does not"
-       lines are one of three identical sentences (10 "OS service manager", 6 "test framework",
-       5 "query engine or ORM"), and all 120 "Technical" lines are the same
+    3. Catalog templating is still the default (judgement lesson 2). non_goals.yaml hand-writes
+       22 of 120 jobs, but 98 of the 120 "Does not" lines remain the generated
+       "does not do what J-X does (job text)" form, and all 120 "Technical" lines are the same
        "benchmark X (src); SOTA Y; check Z" scaffold. State each domain non-goal once in the
-       preamble, keep a per-job line only where a real boundary exists, and make Technical a
-       real note or drop it in favour of target.yaml.
+       preamble, keep a per-job line only for a real boundary, and make Technical a real note
+       or drop it in favour of target.yaml.
 
-    5. J-EXT-06's capability is narrower than its own benchmark: the done state compares only
-       HNSW and IVFFlat, while the benchmark product (pgvectorscale) ships StreamingDiskANN with
-       build- and query-time parameters (src-tool-pgvectorscale). An advisor that claims to
-       choose "the right vector index" and omits the index its benchmark ships is incomplete;
-       add DiskANN or state why it is out of scope.
+    4. A stale measured fact: catalog.md:414 says postgres_server.py is 2,869 lines, while
+       aim.md and the repository say 2,984 (`wc -l` confirms 2,984). Re-derive the figure from
+       the file rather than retyping it.
 
-    6. The innovation record still repeats candidates across pools (Parquet export, foreign data
-       wrappers, table-level encryption, query result caching, connection pooler and savepoint
-       helper appear twice by exact name; postmaster.opts replay and cgroups twice by meaning),
-       and apart from the savepoint merge it records no resolved contradiction or trade-off
-       (speed vs isolation, breadth vs wheel size, realism vs determinism). Dedupe and record the
-       resolutions; the pool-size totals at catalog.md:251 count the duplicates.
+    Lower priority, not blockers. Weight still does not follow the catalog's own opportunity
+    ranking: 18 jobs sit under "use PostgreSQL in pytest with no setup" against 5 for "prove a
+    backup restores", 3 for PITR, 2 for "keep extensions working across upgrades" and 4 for
+    "know why a start failed", though the latter four are rated highest or high; rebalance or
+    state why testing dominates. The baseline suite still has one failing test
+    (test_psql_has_line_editing, tests/test_embedded_postgres.py:1940) that no target job
+    addresses, against an architecture rule that the full suite must run with the bundled
+    binaries. F-LAND-08 remains unresolved: the four highest-opportunity outcomes rest on
+    inferred pain, not a user source, so the operations thesis is a reasoned bet rather than a
+    measured one. "Full specifications" were started on J-DAT-04 (a Windows platform gap)
+    rather than the more central PITR jobs J-DAT-28/J-DAT-32.
 
-    7. Weight still does not follow the catalog's own opportunity ranking: 18 jobs sit under
-       "use PostgreSQL in pytest with no setup" against 5 for "prove a backup restores", 3 for
-       PITR, 2 for "keep extensions working across upgrades" and 4 for "know why a start
-       failed", though the latter four are rated highest or high. Rebalance, or state why
-       testing dominates.
+    Scope note: I checked structure, domain and kind counts, duplicate text, id coverage and the
+    target's own claims against the extracted evidence for the jobs named above, and I read the
+    catalog's analysis sections. I did not open all cited extracts; the remaining risk is another
+    sota or benchmark sentence whose passage I did not open, plus any stronger competitor the
+    unavailable search would have found.
 
-    8. The baseline suite has one failing test (test_psql_has_line_editing,
-       tests/test_embedded_postgres.py:1940) that no target job addresses, while the
-       architecture rule says the full test suite must run with the bundled binaries. Record how
-       the target makes it green (enable libedit or assert its absence) or relax the rule
-       honestly.
-
-    Lower priority, not blockers. F-LAND-08 is still unresolved: the four highest-opportunity
-    outcomes rest on inferred pain, not on a user source, so the operations thesis is a reasoned
-    bet rather than a measured one, and new user evidence would change which jobs matter. "Full
-    specifications" were started on J-DAT-04 (a Windows platform gap) rather than the more
-    central PITR jobs J-DAT-28/J-DAT-32; none of the four is wrong, but that choice is not the
-    highest-opportunity one.
-
-    Scope note. I checked structure, source resolution, citation-index consistency, domain
-    counts and catalog/target id coverage for all 120 jobs, and opened the extract behind every
-    claim named above; I did not open all 88 cited extracts. Web search was unavailable, so the
-    remaining risk is another benchmark or sota sentence whose passage I did not open, plus any
-    stronger competitor I could not establish.
-
-    I would not yet bet the next six months on the target as written. The direction, the domain
-    cut, the capability set, the architecture and the newly written full specifications hold, and
-    none of the repairs changes direction; but several benchmark and sota sentences still claim
-    more than their archived sources show, one re-pointed source kept a method its new source
-    does not contain, and catalog-level templating remains.
+    I would not yet bet the next six months on this target as written. The direction, the domain
+    cut, the capability set, the architecture and the specifications hold, and every repair above
+    is a citation or documentation fix that changes no direction; but several methods still claim
+    more than their archived sources contain, and catalog-level templating remains.

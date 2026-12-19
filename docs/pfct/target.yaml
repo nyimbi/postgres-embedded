@@ -2107,7 +2107,7 @@ jobs:
       source: docs/research/sources/src-tool-pytest-leaks.md
     edge: the resources are counted across cycles, with the postmaster count asserted after each (distinct from J-TST-15 - 35 measures resources over cycles, 15 quarantines one flaky test)
     sota:
-      method: pytest-leaks detects objects, descriptors and threads that survive a test
+      method: pytest-leaks detects objects that survive a test, so a soak over many server cycles can watch their count
       source: docs/research/sources/src-tool-pytest-leaks.md
     checks: [C-TST-35]
 
