@@ -395,6 +395,7 @@ sources:
   - J-SRV-30
   - J-SRV-33
   - J-SRV-34
+  - J-SRV-35
   - J-SRV-36
 - id: src-issues-pytest-postgresql
   title: dbfixtures/pytest-postgresql issue tracker (GitHub API)
@@ -414,8 +415,7 @@ sources:
   claims:
   - The pytest-postgresql tracker shows platform gaps (Windows pg_ctl discovery) and connection-parameter
     requests beside heavy maintenance traffic.
-  cited_by:
-  - J-SRV-35
+  cited_by: []
 - id: src-jepsen
   title: Jepsen analyses
   publisher: the authors
@@ -611,6 +611,25 @@ sources:
   - amcheck verifies the logical and structural integrity of btree indexes and heap-relation consistency.
   cited_by:
   - J-DAT-10
+- id: src-pg-app-psql
+  title: 'PostgreSQL documentation: psql'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/app-psql.html
+  fetched: '2026-12-19'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-app-psql.md
+  raw: docs/research/sources/raw/src-pg-app-psql.html
+  markdown: docs/research/sources/md/src-pg-app-psql.md
+  sha256: 835db7f1bd5c63cc1f93c6f1d6ae022f4a8c1ef990d3b8e30fce2ad2f26018b9
+  used_in: []
+  claims:
+  - psql offers line editing and command history in interactive use.
+  cited_by:
+  - J-SRV-41
 - id: src-pg-auth-password
   title: 'PostgreSQL documentation: Password Authentication'
   publisher: PostgreSQL Global Development Group
@@ -629,8 +648,7 @@ sources:
   claims:
   - PostgreSQL supports SCRAM-SHA-256 password authentication, a challenge-response scheme that resists
     password sniffing and stores hashed passwords.
-  cited_by:
-  - J-SRV-08
+  cited_by: []
 - id: src-pg-basebackup
   title: 'PostgreSQL documentation: pg_basebackup'
   publisher: PostgreSQL Global Development Group

@@ -644,6 +644,24 @@ jobs:
       method: pg_locks shows held and awaited locks with pid and granted state, and pg_blocking_pids names the blockers
       source: docs/research/sources/src-pg-locks-view.md
     checks: [C-SRV-40]
+  - id: J-SRV-41
+    domain: server
+    kind: improve
+    who: developer using psql interactively
+    job: get line editing and history in the bundled psql
+    trigger: an interactive psql session
+    done: arrow keys edit, history persists across sessions, or the wheel states plainly that line editing is not included
+    benchmark:
+      product: psql from a system PostgreSQL
+      does: offers line editing and history in interactive use
+      source: docs/research/sources/src-pg-app-psql.md
+    edge: the build flag and the test agree - either readline is enabled or the absence is asserted with a reason
+    outcome: minimise time to a ready server
+    action: report
+    sota:
+      method: psql offers line editing and command history in interactive use
+      source: docs/research/sources/src-pg-app-psql.md
+    checks: [C-SRV-41]
   # -------------------------------------------------------------------- data
   - id: J-DAT-01
     domain: data
@@ -656,7 +674,7 @@ jobs:
     done: rows come back as dicts; a type without a JSON cast fails with a named error, never a traceback
     benchmark:
       product: psycopg 3
-      does: offers client-side and server-side cursors, which fetch results in different ways
+      does: offers client-side cursors for parametrized queries and server-side cursors for large datasets
       source: docs/research/sources/src-psycopg-cursors.md
     edge: rows() returns structured dicts via json_agg, with a typed fallback for types JSON cannot carry (distinct from J-DAT-05 - 01 is the ordinary row path, 05 is the typed fallback for unsupported column types)
     checks: [C-DAT-01]
@@ -719,7 +737,7 @@ jobs:
     done: the value comes back typed (text or binary decoded), or a named UnsupportedTypeError says which type and what to use instead
     benchmark:
       product: psycopg 3
-      does: server-side cursors process datasets larger than memory
+      does: server-side cursors process datasets larger than memory, with no typing helpers
       source: docs/research/sources/src-psycopg-cursors.md
     edge: a typed fallback path chosen from the cursor description, not a global switch (distinct from J-DAT-23 - 05 reads result types, 23 writes an export format)
     sota:
@@ -1013,7 +1031,7 @@ jobs:
       source: docs/research/sources/src-pg-dump.md
     edge: a full comparison (count plus per-table checksum) that names every differing table, not a spot check (distinct from J-DAT-08 - 19 verifies a whole restore, 8 restores a subset)
     sota:
-      method: pg_dump exports a database as SQL or an archive; comparing source and target is the caller's step
+      method: pg_dump exports a database as SQL or an archive
       source: docs/research/sources/src-pg-dump.md
     checks: [C-DAT-19]
   - id: J-DAT-20
@@ -1334,7 +1352,7 @@ jobs:
       source: docs/research/sources/src-pg-createextension.md
     edge: attribution per extension from its control file's files, not a directory guess (distinct from J-EXT-09 - 05 reports disk per extension, 09 reduces vector storage)
     sota:
-      method: CREATE EXTENSION installs an extension's objects into one database; the files its scripts and control file name are what occupies disk
+      method: an extension's control file names its SQL script, and CREATE EXTENSION installs that script's objects into a database
       source: docs/research/sources/src-pg-createextension.md
     checks: [C-EXT-05]
   - id: J-EXT-06

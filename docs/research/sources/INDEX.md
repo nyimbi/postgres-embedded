@@ -38,6 +38,7 @@ is worse.
 | src-pg-advisory-lock | c49b2a8269cd0b24 | 47034 | T1 | regulator | 0.9 | raw/src-pg-advisory-lock.html | src-pg-advisory-lock.md | competitive-landscape |
 | src-pg-alterextension | c9f168ed4487a39b | 24303 | T1 | regulator | 0.9 | raw/src-pg-alterextension.html | src-pg-alterextension.md | competitive-landscape |
 | src-pg-amcheck | f7eaa6fa3bdc1fe3 | 38307 | T1 | regulator | 0.9 | raw/src-pg-amcheck.html | src-pg-amcheck.md | competitive-landscape |
+| src-pg-app-psql | 835db7f1bd5c63cc | 272011 | T1 | regulator | 0.9 | raw/src-pg-app-psql.html | src-pg-app-psql.md | competitive-landscape |
 | src-pg-auth-password | d119aaaf1f857df1 | 16988 | T1 | regulator | 0.9 | raw/src-pg-auth-password.html | src-pg-auth-password.md | competitive-landscape |
 | src-pg-basebackup | 4d6b0fd5fe913936 | 57367 | T1 | regulator | 0.9 | raw/src-pg-basebackup.html | src-pg-basebackup.md | competitive-landscape |
 | src-pg-checksums | 81b92b536e49254e | 18831 | T1 | regulator | 0.9 | raw/src-pg-checksums.html | src-pg-checksums.md | competitive-landscape |

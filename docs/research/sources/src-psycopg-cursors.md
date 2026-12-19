@@ -19,7 +19,7 @@
 
 ## Claim
 
-psycopg 3 cursors can be client-side or server-side, and expose result metadata including column types.
+psycopg 3 offers client-side cursors for efficient parametrized queries and server-side cursors for datasets larger than memory.
 
 ## Stop
 

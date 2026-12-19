@@ -30,7 +30,7 @@
 
 ## Claim
 
-pytest-leaks detects objects, file descriptors and threads that leak between tests.
+pytest-leaks detects memory leaks by running tests repeatedly and comparing total reference counts.
 
 ## Stop
 
