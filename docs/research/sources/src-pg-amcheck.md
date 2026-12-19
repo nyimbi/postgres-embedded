@@ -5,9 +5,6 @@
 - fetched: 2026-12-18
 - sha256: f7eaa6fa3bdc1fe32d7b09cf9db7189892701fa13e7622c578e27649493c9f31
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting 'test=# SELECT bt_index_check(index => c.' in the stored markdown"
-- locator: "passage starting 'test=# SELECT bt_index_check(index => c.' in the stored markdown"
-- locator: "passage starting 'test=# SELECT bt_index_check(index => c.' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting 'test=# SELECT bt_index_check(index => c.' in the stored markdown"

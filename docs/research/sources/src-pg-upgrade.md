@@ -5,11 +5,6 @@
 - fetched: 2026-12-18
 - sha256: e6a7be4cc0439d38e0f639f07248caedddbb5bc8b8d3de225d74dd69c9a2ede0
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting "pg_upgrade.exe --old-datadir 'C:/Program" in the stored markdown"
-- locator: "passage starting "pg_upgrade.exe --old-datadir 'C:/Program" in the stored markdown"
-- locator: "passage starting "pg_upgrade.exe --old-datadir 'C:/Program" in the stored markdown"
-- locator: "passage starting "pg_upgrade.exe --old-datadir 'C:/Program" in the stored markdown"
-- locator: "passage starting "pg_upgrade.exe --old-datadir 'C:/Program" in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting "pg_upgrade.exe --old-datadir 'C:/Program" in the stored markdown"

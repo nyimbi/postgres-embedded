@@ -5,9 +5,6 @@
 - fetched: 2026-12-18
 - sha256: c4164a2d1d26ddeaed6434e644ef3038d439f28a3bb4d97ca02aed8d215782be
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting 'freeze_time(time_to_freeze: Optional[_Fr' in the stored markdown"
-- locator: "passage starting 'freeze_time(time_to_freeze: Optional[_Fr' in the stored markdown"
-- locator: "passage starting 'freeze_time(time_to_freeze: Optional[_Fr' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting 'freeze_time(time_to_freeze: Optional[_Fr' in the stored markdown"

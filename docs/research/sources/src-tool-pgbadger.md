@@ -5,8 +5,6 @@
 - fetched: 2026-12-18
 - sha256: 4f303f3019e805105738d3892b56ccc27570072882c09c1acede113c3e4f47fa
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting 'With the per-database option ( -E | --ex' in the stored markdown"
-- locator: "passage starting 'With the per-database option ( -E | --ex' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting 'With the per-database option ( -E | --ex' in the stored markdown"

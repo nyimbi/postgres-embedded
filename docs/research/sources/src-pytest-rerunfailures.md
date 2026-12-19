@@ -5,8 +5,6 @@
 - fetched: 2026-12-18
 - sha256: e477bc0dee74bec392e740abe6dab6c1674e107506cb96d3d80b56cd06ff884e
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting 'test_report.py RRF =====================' in the stored markdown"
-- locator: "passage starting 'test_report.py RRF =====================' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting 'test_report.py RRF =====================' in the stored markdown"

@@ -5,15 +5,6 @@
 - fetched: 2026-12-18
 - sha256: c0640e31b910a38ff93a194fd087a1278e30224dd51a08419307a5a8066ef667
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting 'starting vacuum...end. transaction type:' in the stored markdown"
-- locator: "passage starting 'starting vacuum...end. transaction type:' in the stored markdown"
-- locator: "passage starting 'starting vacuum...end. transaction type:' in the stored markdown"
-- locator: "passage starting 'starting vacuum...end. transaction type:' in the stored markdown"
-- locator: "passage starting 'starting vacuum...end. transaction type:' in the stored markdown"
-- locator: "passage starting 'starting vacuum...end. transaction type:' in the stored markdown"
-- locator: "passage starting 'starting vacuum...end. transaction type:' in the stored markdown"
-- locator: "passage starting 'starting vacuum...end. transaction type:' in the stored markdown"
-- locator: "passage starting 'starting vacuum...end. transaction type:' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting 'starting vacuum...end. transaction type:' in the stored markdown"

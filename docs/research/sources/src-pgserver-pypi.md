@@ -5,14 +5,6 @@
 - fetched: 2026-12-18
 - sha256: 77cddd2f11f3f3b822318040850867923576f0f4724c2f67ee2efea09095a61c
 - conversion: PyPI JSON API description field
-- locator: "README, opening paragraph"
-- locator: "README, 'To achieve this' bullet 2"
-- locator: "passage starting '`pgserver` lets you build Postgres-backe' in the stored markdown"
-- locator: "passage starting '`pgserver` lets you build Postgres-backe' in the stored markdown"
-- locator: "passage starting '`pgserver` lets you build Postgres-backe' in the stored markdown"
-- locator: "passage starting '`pgserver` lets you build Postgres-backe' in the stored markdown"
-- locator: "passage starting '`pgserver` lets you build Postgres-backe' in the stored markdown"
-- locator: "passage starting '`pgserver` lets you build Postgres-backe' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting '`pgserver` lets you build Postgres-backe' in the stored markdown"

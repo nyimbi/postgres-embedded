@@ -5,9 +5,6 @@
 - fetched: 2026-12-18
 - sha256: 31be7f96ab4bc7596f92d6bfff573e0fa256dba46acf708f2759ef3d24408076
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting 'True if this is a logical slot that was ' in the stored markdown"
-- locator: "passage starting 'True if this is a logical slot that was ' in the stored markdown"
-- locator: "line containing 'confirmed_flush_lsn' selected from the pandoc conversion"
 
 ## Passage 1
 - locator: "keyword selection from the stored markdown"

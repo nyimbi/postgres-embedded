@@ -5,9 +5,6 @@
 - fetched: 2026-12-18
 - sha256: 57659422eae750b80e440ec3c97cc1fa5e2df22a0bb1d6f9c65e179d9b5d9bbc
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting ': When set to `fsync`{.literal}, which i' in the stored markdown"
-- locator: "passage starting ': When set to `fsync`{.literal}, which i' in the stored markdown"
-- locator: "passage starting ': When set to `fsync`{.literal}, which i' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting ': When set to `fsync`{.literal}, which i' in the stored markdown"

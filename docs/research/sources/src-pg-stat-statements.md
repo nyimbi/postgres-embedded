@@ -5,12 +5,6 @@
 - fetched: 2026-12-18
 - sha256: 3d63d8f479a2ad61687efb993d94c8023c655587c82ecb14f7b8771be2139471
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting 'bench=# SELECT pg_stat_statements_reset(' in the stored markdown"
-- locator: "passage starting 'bench=# SELECT pg_stat_statements_reset(' in the stored markdown"
-- locator: "passage starting 'bench=# SELECT pg_stat_statements_reset(' in the stored markdown"
-- locator: "passage starting 'bench=# SELECT pg_stat_statements_reset(' in the stored markdown"
-- locator: "passage starting 'bench=# SELECT pg_stat_statements_reset(' in the stored markdown"
-- locator: "passage starting 'bench=# SELECT pg_stat_statements_reset(' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting 'bench=# SELECT pg_stat_statements_reset(' in the stored markdown"

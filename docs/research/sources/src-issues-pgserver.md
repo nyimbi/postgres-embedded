@@ -5,10 +5,6 @@
 - fetched: 2026-12-18
 - sha256: 1838420655a59e69e373aa1e933113c788f34db9a4d09b23ddecfd936c9e07e0
 - conversion: GitHub REST API JSON rendered to markdown
-- locator: "issue body, quoted verbatim from the rendered markdown"
-- locator: "issue body, quoted verbatim from the rendered markdown"
-- locator: "issue body, quoted verbatim from the rendered markdown"
-- locator: "issue header selected from the rendered markdown"
 
 ## Passage 1
 - locator: "passage starting 'Thanks for this incredible work on helpi' in the stored markdown"

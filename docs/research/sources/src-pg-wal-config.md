@@ -5,8 +5,6 @@
 - fetched: 2026-12-18
 - sha256: ca67a22f10e37f6527898dd3b526cfb146c4089e64b5fe6a2b19408646460e75
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting 'the second. A restartpoint is triggered ' in the stored markdown"
-- locator: "passage starting 'the second. A restartpoint is triggered ' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting 'the second. A restartpoint is triggered ' in the stored markdown"

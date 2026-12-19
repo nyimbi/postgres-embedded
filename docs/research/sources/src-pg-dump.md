@@ -5,20 +5,6 @@
 - fetched: 2026-12-18
 - sha256: e32c6017852df68d043b4336c1fc4bc5b21aa330495fcfcf12c81e78a6c05bd4
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting 'Requesting exclusive locks on database o' in the stored markdown"
-- locator: "passage starting 'Requesting exclusive locks on database o' in the stored markdown"
-- locator: "passage starting 'Requesting exclusive locks on database o' in the stored markdown"
-- locator: "passage starting 'Requesting exclusive locks on database o' in the stored markdown"
-- locator: "passage starting 'Requesting exclusive locks on database o' in the stored markdown"
-- locator: "passage starting 'Requesting exclusive locks on database o' in the stored markdown"
-- locator: "passage starting 'Requesting exclusive locks on database o' in the stored markdown"
-- locator: "passage starting 'Requesting exclusive locks on database o' in the stored markdown"
-- locator: "passage starting 'Requesting exclusive locks on database o' in the stored markdown"
-- locator: "passage starting 'Requesting exclusive locks on database o' in the stored markdown"
-- locator: "passage starting 'Requesting exclusive locks on database o' in the stored markdown"
-- locator: "passage starting 'Requesting exclusive locks on database o' in the stored markdown"
-- locator: "passage starting 'Requesting exclusive locks on database o' in the stored markdown"
-- locator: "passage starting 'Requesting exclusive locks on database o' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting 'Requesting exclusive locks on database o' in the stored markdown"

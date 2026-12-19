@@ -5,8 +5,6 @@
 - fetched: 2026-12-18
 - sha256: 8a4def88fe7344853f42b98e6b4326f46cfd47e9b70511b1de7c4e588d0120a7
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting 'Servers offer any of the following featu' in the stored markdown"
-- locator: "passage starting 'Servers offer any of the following featu' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting 'Servers offer any of the following featu' in the stored markdown"

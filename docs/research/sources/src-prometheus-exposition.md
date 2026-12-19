@@ -5,8 +5,6 @@
 - fetched: 2026-12-18
 - sha256: b03bce87b634df2661b1df5bb19761932914f5f47306df6d7766cecdd8040a97
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting 'However, the targets should expose metri' in the stored markdown"
-- locator: "passage starting 'However, the targets should expose metri' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting 'However, the targets should expose metri' in the stored markdown"

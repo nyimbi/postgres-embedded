@@ -5,9 +5,6 @@
 - fetched: 2026-12-18
 - sha256: f5a4358df68cc782e3dbb4b67ebee74c8188defab609ad70607b94083d363ac7
 - conversion: PyPI JSON API description field
-- locator: "Description, compatibility note"
-- locator: "Description, fixture types"
-- locator: "Description, template database"
 
 ## Passage 1
 - locator: "passage starting 'Tested on PostgreSQL versions >= 14. See' in the stored markdown"

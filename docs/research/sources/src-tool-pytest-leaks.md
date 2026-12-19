@@ -5,8 +5,6 @@
 - fetched: 2026-12-18
 - sha256: 1c40b139944770c7c24649e9ac66b9bff8779dbaf2207cc0cdd76e9100a7f2b5
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting 'Note that pytest-leaks runs tests severa' in the stored markdown"
-- locator: "passage starting 'Note that pytest-leaks runs tests severa' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting 'Note that pytest-leaks runs tests severa' in the stored markdown"

@@ -5,8 +5,6 @@
 - fetched: 2026-12-18
 - sha256: e11792a293189cbb5b4023a0c45ef448efdcefb6c0cf68817bd022fb6f28de87
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting 'Run following SQL commands only if you u' in the stored markdown"
-- locator: "passage starting 'Run following SQL commands only if you u' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting 'Run following SQL commands only if you u' in the stored markdown"

@@ -5,8 +5,6 @@
 - fetched: 2026-12-18
 - sha256: 071de575bd66dfa73dde579e21b4edbcbfb8df7e436c6c9e73bb85d810b78178
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting '- when set to ‘true’, revision files tha' in the stored markdown"
-- locator: "passage starting '- when set to ‘true’, revision files tha' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting '- when set to ‘true’, revision files tha' in the stored markdown"

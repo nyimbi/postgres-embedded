@@ -5,8 +5,6 @@
 - fetched: 2026-12-18
 - sha256: 81b92b536e49254e2e2bde4fe02d1888cbe6d4402ad30486b996c3902ab10a01
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting 'When using a replication setup with tool' in the stored markdown"
-- locator: "passage starting 'When using a replication setup with tool' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting 'When using a replication setup with tool' in the stored markdown"

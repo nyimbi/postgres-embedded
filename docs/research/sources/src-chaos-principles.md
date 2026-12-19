@@ -5,8 +5,6 @@
 - fetched: 2026-12-18
 - sha256: 06bb2df5d5da7442473850d74d911458dba77e0a289b4ebac73c55c4ded1229b
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting 'Focus on the measurable output of a syst' in the stored markdown"
-- locator: "passage starting 'Focus on the measurable output of a syst' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting 'Focus on the measurable output of a syst' in the stored markdown"

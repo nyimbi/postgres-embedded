@@ -5,14 +5,6 @@
 - fetched: 2026-12-18
 - sha256: 965736461996b8b98a92e5069f50e4f62cebdccf31dce014e41c90fbe7145beb
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting 'The manifest contains checksums for ever' in the stored markdown"
-- locator: "passage starting 'The manifest contains checksums for ever' in the stored markdown"
-- locator: "passage starting 'The manifest contains checksums for ever' in the stored markdown"
-- locator: "passage starting 'The manifest contains checksums for ever' in the stored markdown"
-- locator: "passage starting 'The manifest contains checksums for ever' in the stored markdown"
-- locator: "passage starting 'The manifest contains checksums for ever' in the stored markdown"
-- locator: "passage starting 'The manifest contains checksums for ever' in the stored markdown"
-- locator: "passage starting 'The manifest contains checksums for ever' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting 'The manifest contains checksums for ever' in the stored markdown"

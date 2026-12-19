@@ -5,13 +5,6 @@
 - fetched: 2026-12-18
 - sha256: fd699ddaab7fcd0bb6ed1f14d0a4574813b0239362030faec2193bdd0a749a30
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting 'Consistent use of Serializable transacti' in the stored markdown"
-- locator: "passage starting 'Consistent use of Serializable transacti' in the stored markdown"
-- locator: "passage starting 'Consistent use of Serializable transacti' in the stored markdown"
-- locator: "passage starting 'Consistent use of Serializable transacti' in the stored markdown"
-- locator: "passage starting 'Consistent use of Serializable transacti' in the stored markdown"
-- locator: "passage starting 'Consistent use of Serializable transacti' in the stored markdown"
-- locator: "passage starting 'Consistent use of Serializable transacti' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting 'Consistent use of Serializable transacti' in the stored markdown"

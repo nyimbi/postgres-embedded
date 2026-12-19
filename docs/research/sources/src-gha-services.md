@@ -5,8 +5,6 @@
 - fetched: 2026-12-18
 - sha256: e3b11ae09d82298a61d07bcb9e8d6064c5a5942a9610e2607986e43d44a24c02
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting 'This example creates two services: nginx' in the stored markdown"
-- locator: "passage starting 'This example creates two services: nginx' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting 'This example creates two services: nginx' in the stored markdown"

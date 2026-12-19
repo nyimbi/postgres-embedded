@@ -5,10 +5,6 @@
 - fetched: 2026-12-18
 - sha256: 0c79621de0fb70a91a10f73029093a57b56b2db3bbbbee6e6852026c102a7225
 - conversion: PyPI JSON API description field
-- locator: "README § Status, first paragraph"
-- locator: "README § Status, goals list"
-- locator: "README § How it is built, last paragraph"
-- locator: "passage starting 'Early. This project started on 2026-09-0' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting 'Early. This project started on 2026-09-0' in the stored markdown"

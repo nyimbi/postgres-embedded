@@ -5,8 +5,6 @@
 - fetched: 2026-12-18
 - sha256: 91fddc2a96d73094e4eac366081c1692567e95a336ca56dc49347e54e27cb644
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting 'EXPLAIN ANALYZE SELECT * FROM tenk1 t1, ' in the stored markdown"
-- locator: "passage starting 'EXPLAIN ANALYZE SELECT * FROM tenk1 t1, ' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting 'EXPLAIN ANALYZE SELECT * FROM tenk1 t1, ' in the stored markdown"

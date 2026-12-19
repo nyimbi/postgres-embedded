@@ -5,8 +5,6 @@
 - fetched: 2026-12-18
 - sha256: 414b6c0c0e8c034e636faaa33f9528d4455996c78dfe162e06023ae08fa31b36
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting 'BEGIN; INSERT INTO table1 VALUES (1); SA' in the stored markdown"
-- locator: "passage starting 'BEGIN; INSERT INTO table1 VALUES (1); SA' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting 'BEGIN; INSERT INTO table1 VALUES (1); SA' in the stored markdown"

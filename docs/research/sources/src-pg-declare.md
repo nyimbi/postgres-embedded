@@ -5,8 +5,6 @@
 - fetched: 2026-12-18
 - sha256: 7bff7a6700512102a35c8430bba93c41006cb43e4ffa31f8e2f83e9b36eca27c
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting 'option specifies that the cursor should ' in the stored markdown"
-- locator: "passage starting 'option specifies that the cursor should ' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting 'option specifies that the cursor should ' in the stored markdown"

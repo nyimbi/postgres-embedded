@@ -5,19 +5,6 @@
 - fetched: 2026-12-18
 - sha256: 0dee519cd2d509ed477a918e04d7b220c2e9f962f9c9de7555d211ab01e26a34
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting 'as needed. log_autovacuum_min_duration a' in the stored markdown"
-- locator: "passage starting 'as needed. log_autovacuum_min_duration a' in the stored markdown"
-- locator: "passage starting 'as needed. log_autovacuum_min_duration a' in the stored markdown"
-- locator: "passage starting 'as needed. log_autovacuum_min_duration a' in the stored markdown"
-- locator: "passage starting 'as needed. log_autovacuum_min_duration a' in the stored markdown"
-- locator: "passage starting 'as needed. log_autovacuum_min_duration a' in the stored markdown"
-- locator: "passage starting 'as needed. log_autovacuum_min_duration a' in the stored markdown"
-- locator: "passage starting 'as needed. log_autovacuum_min_duration a' in the stored markdown"
-- locator: "passage starting 'as needed. log_autovacuum_min_duration a' in the stored markdown"
-- locator: "passage starting 'as needed. log_autovacuum_min_duration a' in the stored markdown"
-- locator: "passage starting 'as needed. log_autovacuum_min_duration a' in the stored markdown"
-- locator: "passage starting 'as needed. log_autovacuum_min_duration a' in the stored markdown"
-- locator: "passage starting 'as needed. log_autovacuum_min_duration a' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting 'as needed. log_autovacuum_min_duration a' in the stored markdown"

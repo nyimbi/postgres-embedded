@@ -5,22 +5,6 @@
 - fetched: 2026-12-18
 - sha256: 95e4b9b775cec8d4e2483e7d5adae94229ead36584da9d0eb20b026150e02499
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting ') #Allows sampling the duration of compl' in the stored markdown"
-- locator: "passage starting ') #Allows sampling the duration of compl' in the stored markdown"
-- locator: "passage starting ') #Allows sampling the duration of compl' in the stored markdown"
-- locator: "passage starting ') #Allows sampling the duration of compl' in the stored markdown"
-- locator: "passage starting ') #Allows sampling the duration of compl' in the stored markdown"
-- locator: "passage starting ') #Allows sampling the duration of compl' in the stored markdown"
-- locator: "passage starting ') #Allows sampling the duration of compl' in the stored markdown"
-- locator: "passage starting ') #Allows sampling the duration of compl' in the stored markdown"
-- locator: "passage starting ') #Allows sampling the duration of compl' in the stored markdown"
-- locator: "passage starting ') #Allows sampling the duration of compl' in the stored markdown"
-- locator: "passage starting ') #Allows sampling the duration of compl' in the stored markdown"
-- locator: "passage starting ') #Allows sampling the duration of compl' in the stored markdown"
-- locator: "passage starting ') #Allows sampling the duration of compl' in the stored markdown"
-- locator: "passage starting ') #Allows sampling the duration of compl' in the stored markdown"
-- locator: "passage starting ') #Allows sampling the duration of compl' in the stored markdown"
-- locator: "passage starting ') #Allows sampling the duration of compl' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting ') #Allows sampling the duration of compl' in the stored markdown"

@@ -5,20 +5,6 @@
 - fetched: 2026-12-18
 - sha256: 5a5e4778e3be4bfe6e39d2f699e0b1f0be9efd01035de91ebdb3413da22d50b1
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting 'Loading an extension essentially amounts' in the stored markdown"
-- locator: "passage starting 'Loading an extension essentially amounts' in the stored markdown"
-- locator: "passage starting 'Loading an extension essentially amounts' in the stored markdown"
-- locator: "passage starting 'Loading an extension essentially amounts' in the stored markdown"
-- locator: "passage starting 'Loading an extension essentially amounts' in the stored markdown"
-- locator: "passage starting 'Loading an extension essentially amounts' in the stored markdown"
-- locator: "passage starting 'Loading an extension essentially amounts' in the stored markdown"
-- locator: "passage starting 'Loading an extension essentially amounts' in the stored markdown"
-- locator: "passage starting 'Loading an extension essentially amounts' in the stored markdown"
-- locator: "passage starting 'Loading an extension essentially amounts' in the stored markdown"
-- locator: "passage starting 'Loading an extension essentially amounts' in the stored markdown"
-- locator: "passage starting 'Loading an extension essentially amounts' in the stored markdown"
-- locator: "passage starting 'Loading an extension essentially amounts' in the stored markdown"
-- locator: "passage starting 'Loading an extension essentially amounts' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting 'Loading an extension essentially amounts' in the stored markdown"

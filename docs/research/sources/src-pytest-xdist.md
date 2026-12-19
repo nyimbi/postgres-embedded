@@ -5,8 +5,6 @@
 - fetched: 2026-12-18
 - sha256: dda1e7671170b208d1466576bde30b3279afebecac5d6bc22fd4d3aec13ebade
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting 'With this call, pytest will spawn a numb' in the stored markdown"
-- locator: "passage starting 'With this call, pytest will spawn a numb' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting 'With this call, pytest will spawn a numb' in the stored markdown"

@@ -5,9 +5,6 @@
 - fetched: 2026-12-18
 - sha256: 6435c91a68f3949f0a0aef0b49dbbd5e9c39ed8c6a5fe431e12bd2d68a4edea3
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting 'Contributions are very welcome. Tests ca' in the stored markdown"
-- locator: "passage starting 'Contributions are very welcome. Tests ca' in the stored markdown"
-- locator: "passage starting 'Contributions are very welcome. Tests ca' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting 'Contributions are very welcome. Tests ca' in the stored markdown"

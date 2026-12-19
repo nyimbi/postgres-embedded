@@ -5,8 +5,6 @@
 - fetched: 2026-12-18
 - sha256: 897da1fc71bb2d6e8cae9ec0340bc6ec1f41efc9a0db1f9fa83113e7958e9002
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting '-- Simple passwd-file based example CREA' in the stored markdown"
-- locator: "passage starting '-- Simple passwd-file based example CREA' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting '-- Simple passwd-file based example CREA' in the stored markdown"

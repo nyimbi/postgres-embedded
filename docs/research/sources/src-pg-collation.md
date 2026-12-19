@@ -5,8 +5,6 @@
 - fetched: 2026-12-18
 - sha256: fb7584385b98251f30ab701441004749c8e9e3063feab05ffaed8dcbde81dd72
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting 'A collation is either *deterministic* or' in the stored markdown"
-- locator: "passage starting 'A collation is either *deterministic* or' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting 'A collation is either *deterministic* or' in the stored markdown"

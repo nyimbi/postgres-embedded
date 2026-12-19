@@ -5,8 +5,6 @@
 - fetched: 2026-12-18
 - sha256: 4d6b0fd5fe91393646d05352fda87ff845317d5178b5afef591d0c68aec8302e
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting 'pg_basebackup can take a full or increme' in the stored markdown"
-- locator: "passage starting 'pg_basebackup can take a full or increme' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting 'pg_basebackup can take a full or increme' in the stored markdown"

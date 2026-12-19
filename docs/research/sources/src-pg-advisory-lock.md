@@ -5,8 +5,6 @@
 - fetched: 2026-12-18
 - sha256: c49b2a8269cd0b24d25145eb2d3e7fbd9aaaeb8ff381038009f870d81a5ff67f
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting 'There are two ways to acquire an advisor' in the stored markdown"
-- locator: "passage starting 'There are two ways to acquire an advisor' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting 'There are two ways to acquire an advisor' in the stored markdown"

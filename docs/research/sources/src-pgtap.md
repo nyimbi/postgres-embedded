@@ -5,12 +5,6 @@
 - fetched: 2026-12-18
 - sha256: ed524f6e6765ceffe815e2fb2f84816f5fb65cd6e7c40394595473a1915fd102
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting 'DAVID E. WHEELER SPECIFICALLY DISCLAIMS ' in the stored markdown"
-- locator: "passage starting 'DAVID E. WHEELER SPECIFICALLY DISCLAIMS ' in the stored markdown"
-- locator: "passage starting 'DAVID E. WHEELER SPECIFICALLY DISCLAIMS ' in the stored markdown"
-- locator: "passage starting 'DAVID E. WHEELER SPECIFICALLY DISCLAIMS ' in the stored markdown"
-- locator: "passage starting 'DAVID E. WHEELER SPECIFICALLY DISCLAIMS ' in the stored markdown"
-- locator: "passage starting 'DAVID E. WHEELER SPECIFICALLY DISCLAIMS ' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting 'DAVID E. WHEELER SPECIFICALLY DISCLAIMS ' in the stored markdown"

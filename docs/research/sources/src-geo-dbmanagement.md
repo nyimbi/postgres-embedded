@@ -5,8 +5,6 @@
 - fetched: 2026-12-18
 - sha256: 3f59f886f92fba8f995667bcd16faf9d006862187cb1f2641b85b2201fe73e7d
 - conversion: trafilatura 2.0 (markdown)
-- locator: keyword selection from the stored markdown
-- locator: keyword selection from the stored markdown
 
 ## Passage 1
 - locator: "passage starting 'WITH cases(label, geom, reason_pattern) ' in the stored markdown"

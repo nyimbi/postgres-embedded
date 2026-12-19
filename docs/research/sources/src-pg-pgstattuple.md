@@ -5,8 +5,6 @@
 - fetched: 2026-12-18
 - sha256: 97eecc5d741a2e51711e97b75c77092c68a204448ca79ad2016e9cdc3cc26300
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting 'test=> SELECT * FROM pgstattuple_approx(' in the stored markdown"
-- locator: "passage starting 'test=> SELECT * FROM pgstattuple_approx(' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting 'test=> SELECT * FROM pgstattuple_approx(' in the stored markdown"

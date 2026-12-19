@@ -5,13 +5,6 @@
 - fetched: 2026-12-18
 - sha256: f91eafd04131a44ad64ab760c32f681332febc0fb73a0fb50f7c6a4a2f4a9b50
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting 'Choosing the target number of partitions' in the stored markdown"
-- locator: "passage starting 'Choosing the target number of partitions' in the stored markdown"
-- locator: "passage starting 'Choosing the target number of partitions' in the stored markdown"
-- locator: "passage starting 'Choosing the target number of partitions' in the stored markdown"
-- locator: "passage starting 'Choosing the target number of partitions' in the stored markdown"
-- locator: "passage starting 'Choosing the target number of partitions' in the stored markdown"
-- locator: "passage starting 'Choosing the target number of partitions' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting 'Choosing the target number of partitions' in the stored markdown"

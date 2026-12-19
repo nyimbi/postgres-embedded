@@ -5,20 +5,6 @@
 - fetched: 2026-12-18
 - sha256: 3d7c00411f5630f5974c2d009bdd18acb09161ea0b51d436603aa1117cca751a
 - conversion: trafilatura 2.0 (markdown)
-- locator: "passage starting 'The chance that a state-changing operati' in the stored markdown"
-- locator: "passage starting 'The chance that a state-changing operati' in the stored markdown"
-- locator: "passage starting 'The chance that a state-changing operati' in the stored markdown"
-- locator: "passage starting 'The chance that a state-changing operati' in the stored markdown"
-- locator: "passage starting 'The chance that a state-changing operati' in the stored markdown"
-- locator: "passage starting 'The chance that a state-changing operati' in the stored markdown"
-- locator: "passage starting 'The chance that a state-changing operati' in the stored markdown"
-- locator: "passage starting 'The chance that a state-changing operati' in the stored markdown"
-- locator: "passage starting 'The chance that a state-changing operati' in the stored markdown"
-- locator: "passage starting 'The chance that a state-changing operati' in the stored markdown"
-- locator: "passage starting 'The chance that a state-changing operati' in the stored markdown"
-- locator: "passage starting 'The chance that a state-changing operati' in the stored markdown"
-- locator: "passage starting 'The chance that a state-changing operati' in the stored markdown"
-- locator: "passage starting 'The chance that a state-changing operati' in the stored markdown"
 
 ## Passage 1
 - locator: "passage starting 'The chance that a state-changing operati' in the stored markdown"

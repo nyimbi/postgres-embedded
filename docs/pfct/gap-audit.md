@@ -127,14 +127,11 @@ Importance and satisfaction scores in the ranking come from `catalog.md`'s outco
 | J-EXT-24 | downgrade an extension after a bad upgrade | **missing** | no downgrade API or pre-upgrade manifest (grep) | no recorded previous state |
 | J-SRV-40 | end the session that blocks everyone else, after seeing who it is | **missing** | doctor reports locks but nothing terminates a backend | no cancel/terminate with confirmation |
 | J-SRV-41 | get line editing and history in the bundled psql | **done (test env broken)** | psql links libedit (otool output `/usr/lib/libedit.3.dylib`); the test fails only because otool needs an absent Xcode SDK | a robust test that does not depend on otool |
-
 | J-TST-39 | keep the database state that made a test fail | **partial** | `--pg-dump-on-failure` exists (pytest_plugin.py:82,177-199; README.md:485) and its test passes | filtering to touched tables |
-
 | J-SRV-42 | review what destructive actions the wrapper has taken | **missing** | no audit trail API (grep) | one trail over the wrapper's actions |
 | J-SRV-43 | refuse to start a data directory that is not the one I think | **missing** | no identity tag (grep) | identity check on start |
 | J-SRV-44 | stop a restart loop from hammering the machine | **partial** | supervise() restarts without backoff (postgres_server) | rate limit and give-up report |
 | J-TST-40 | prove inside the suite that a backup of the test database restores | **missing** | no restore fixture (grep) | restore drill as a fixture |
-
 | J-TST-42 | know the server settings in force for each test run | **missing** | no settings record (grep) | no per-run diff |
 
 ## Counts
@@ -179,7 +176,6 @@ Ordered by opportunity (importance minus satisfaction, inferred), then effort (X
 | 20 | J-SRV-22 | S | connection cap with a named error |
 | 21 | J-SRV-08 | M | auth audit |
 | 22 | J-TST-04 | M | xdist isolation |
-
 | 23 | J-DAT-32 | S | PITR target verdict: prove a restore reached exactly its target |
 | 24 | J-SRV-40 | S | end the blocker after confirmation, audited |
 | 25 | J-EXT-24 | M | extension downgrade with a recorded pre-upgrade manifest |
