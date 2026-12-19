@@ -6,7 +6,7 @@ provisional:
   - {id: F-LAND-07, reason: "no competitor documents these operations; inferred from absence of documentation", affects: "the operations edges in aim.md and any job whose edge rests on competitor absence"}
   - {id: F-LAND-08, reason: "user evidence is thin: one product issue tracker and one comment corpus; most jobs cite vendor documentation", affects: "every job under the four highest-opportunity outcomes (marked in the jobs)"}
 
-domains:  # one domain: the honest new set (37) is large enough for one area only
+domains:  # one domain: the honest new set is large enough for one area only
   - {id: product, name: "the PostgreSQL server, its data, extensions and testing ergonomics"}
 ui: false       # a library, CLI and pytest plugin: no screen
 landing: false  # distributed through PyPI/GitHub, not sold through a page
@@ -1065,11 +1065,11 @@ jobs:
     benchmark:
       product: pg_dump
       does: export a consistent snapshot, leaving any comparison to the user
-      source: docs/research/sources/src-tool-datadiff.md
+      source: docs/research/sources/src-pg-dump.md
     edge: a full comparison (count plus per-table checksum) that names every differing table, not a spot check (distinct from J-DAT-08 - 19 verifies a whole restore, 8 restores a subset)
     sota:
       method: compare datasets with data-diff, which reports differing rows and tables across two databases
-      source: docs/research/sources/src-pg-dump.md
+      source: docs/research/sources/src-tool-datadiff.md
     checks: [C-DAT-19]
   - id: J-DAT-20
     domain: product
@@ -1303,7 +1303,7 @@ jobs:
     action: report
     provisional: [F-LAND-08]
     sota:
-      method: recovery stops at the recovery target; verifying that no later transaction is present needs a query against the restored data
+      method: recovery stops at the recovery target; verifying that no later transaction is present needs a query against the restored data (the probe verdict is this run's design)
       source: docs/research/sources/src-pg-pitr.md
     checks: [C-DAT-32]
     user_evidence: docs/research/sources/src-gh-search-pgbackrest-restore.md (users ask for a restore dry-run and report restore failures)
@@ -1524,7 +1524,7 @@ jobs:
     checks: [C-EXT-09]
   - id: J-EXT-10
     domain: product
-    kind: gap
+    kind: new
     outcome: use vectors, graphs and text
     action: report
     who: developer tuning hybrid search
@@ -1974,7 +1974,7 @@ jobs:
     checks: [C-TST-14]
   - id: J-TST-15
     domain: product
-    kind: new
+    kind: improve
     outcome: use PostgreSQL in pytest with no setup
     action: recommend
     who: developer with an intermittently failing test

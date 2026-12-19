@@ -2,139 +2,126 @@
 # Verdicts are judgements, so each carries its reasoning.
 
 foundation:
-  reviewer: fresh foundation reviewer (SubQ Savant 1.4 Free), independent of the author and of every earlier round; judged the current tree on 2026-12-19 from target.yaml, catalog.md, aim.md, specifications.md, specifications-2.md, gap-audit.md, new-vs-market.md, measures.yaml, REQUESTS.md, docs/research (registry, extracts, findings) and the repository
+  reviewer: fresh foundation reviewer (SubQ Savant 1.4 Free), independent of the author and of every earlier round; judged the current tree on 2026-12-19 from target.yaml, catalog.md, aim.md, specifications.md, specifications-2.md, gap-audit.md, new-vs-market.md, measures.yaml, REQUESTS.md, docs/research (122-source registry, extracts, findings) and the repository
   date: 2026-12-19
   verdict: not yet
   why: |
-    What holds, re-measured from the current tree rather than assumed.
-    target.yaml parses with 129 unique jobs in one domain, `product`
-    (33 new / 43 improve / 53 gap, counted by script). Every job has a
-    benchmark, an edge, an outcome and a done state; every `new` job has
-    a sota. measures.yaml has 129 entries, none orphaned and none
-    missing. catalog.md has 129 generated index entries, all resolving
-    to target jobs. All 120 registered sources have archive, raw and
-    markdown files on disk; every source cited by a benchmark or sota
-    resolves in sources.yaml and its cited_by list contains the citing
-    job. gap-audit.md's table has 129 rows, all in target.yaml, and its
-    Counts table is 28 done / 32 partial / 69 missing. The architecture
-    section is right for these jobs: named owners, a runtime split with a
-    per-module line budget, and an action policy that distinguishes act,
-    recommend and report, so I do not ask for it to change. The pain is
-    specific and quoted from real issue text.
+    What holds, re-checked against the current tree with scripts rather than
+    assumed. target.yaml parses with 129 unique jobs in one domain, 32 new /
+    43 improve / 54 gap; every job has a benchmark, edge, done, outcome and
+    action; all 32 new jobs carry a "distinct from" clause; no job, done or
+    edge text is duplicated (one trigger is shared); every benchmark and sota
+    source is registered; and the catalog index (129 entries), measures.yaml
+    (129 entries) and gap-audit.md's 129 rows all resolve to target jobs. The
+    architecture section is right for these jobs (named owners, per-module
+    line budgets, an act/recommend/report policy, one error taxonomy), so I do
+    not ask for it to change. The specifications I read (J-SRV-08, J-SRV-06,
+    J-DAT-25, J-EXT-07, J-SRV-22, J-DAT-17, J-TST-04, J-EXT-16, J-SRV-09,
+    J-DAT-29, J-DAT-32, J-EXT-10) are specific, edge-case-complete and
+    technically credible; for the 71 jobs without a full specification the
+    generated index entry already carries acceptance, a metric, a non-goal and
+    a technical note, so I do not block on depth alone. J-DAT-29's
+    specification now correctly leaves termination to J-SRV-40.
 
     What must change before the verdict can be sound.
 
-    1. No new capability has user evidence. The registry is 120
-       sources: regulator 46, repo 40, oss 21, analyst 8, vendor_blog 4,
-       press 1; the only user/issue sources are the pgserver and
-       pytest-postgresql issue trackers, and none of the 33 `new` jobs
-       cites either. F-LAND-08 is still `unresolved`. The research
-       synthesis itself lists "issue trackers, forum threads and reviews
-       ... to establish pain rather than infer it" as a gap. At least
-       the highest-opportunity new jobs need a user source, or the whole
-       new set remains the least-evidenced part of the target.
+    1. User evidence is still the weakest link. The registry is 122 sources
+       (regulator 46, repo 42, oss 21, analyst 8, vendor_blog 4, press 1); the
+       only user/issue material is src-issues-pgserver,
+       src-issues-pytest-postgresql and src-gh-search-pgbackrest-restore, and
+       exactly three jobs cite any of it as user_evidence (J-SRV-24, J-DAT-03,
+       J-DAT-32). Two of 32 new jobs have user evidence; only 8 of 32 carry the
+       F-LAND-08 provisional marker, so 23 new jobs have neither. F-LAND-08 is
+       still `unresolved`, and its statement is stale: it says "one product's
+       issue tracker and one comment corpus" while three issue sources now
+       exist. src-issues-pytest-postgresql is archived and cited by no job,
+       although its platform and connection-parameter complaints map to
+       J-SRV-34 and J-SRV-28. Cite the trackers that exist on the
+       highest-opportunity new jobs, or resolve F-LAND-08 with the evidence and
+       update its text.
 
-    2. J-DAT-19 (target.yaml:1054) has a sota its source does not
-       contain: the method is "compare row counts and a deterministic
-       table checksum", but src-pg-dump.md has no comparison content and
-       its Stop reads "Nothing about restore-side options beyond what it
-       names". Its benchmark is pg_dump again, which its own does text
-       says leaves "any comparison to the user". Name a data-comparison
-       tool (pg_comparator or equivalent) or state that the corpus has
-       none, and take the method from a source that has it.
+    2. J-DAT-19 (target.yaml:1056) is doubly unsupported. Its sota method is
+       data-diff but the sota source is src-pg-dump.md, which has no comparison
+       content; its benchmark is pg_dump while the benchmark source is
+       src-tool-datadiff.md; and the data-diff extract itself is GitHub
+       navigation boilerplate ("Your source for the latest features...", "You
+       switched accounts on another tab"), so no passage supports "reports
+       differing rows and tables across two databases". The raw HTML (224 KB)
+       is stored, so re-extract the README body, point benchmark and sota at
+       src-tool-datadiff.md (or make pg_dump the benchmark with the pg_dump
+       source), and take the method from the source that contains it.
 
-    3. J-TST-15 (target.yaml:1972) is "quarantine a flaky test without
-       hiding a real bug", but its sota is "pytest-rerunfailures reruns
-       failing tests", and that source's Stop says "Nothing about
-       classifying flaky versus real failures". The benchmark reruns and
-       does not quarantine. Name a quarantine-capable comparator with
-       recorded history (for example the `flaky` plugin's rerun history)
-       and a sota method that classifies rather than merely repeats.
+    3. J-TST-15 (target.yaml:1975) is "quarantine a flaky test without hiding
+       a real bug", but its sota is "pytest-rerunfailures reruns failing
+       tests", and that extract's Stop line reads "Nothing about classifying
+       flaky versus real failures." Rerunning is not quarantine. Name a
+       comparator that keeps history or classifies (the `flaky` plugin's rerun
+       report, pytest-flaky, or Bazel's flaky attribute), archive it, and take
+       the method from it; otherwise narrow the job to what the source
+       supports.
 
-    4. J-TST-31 (target.yaml:2152) is referentially valid seeding, but
-       its sota is Faker's per-locale generation and src-faker.md's Stop
-       says "Nothing about referential integrity". The benchmark now
-       admits it leaves foreign keys to the user, which is honest, but
-       it is not the best at the job. Use factory_boy-style relational
-       fixtures (SubFactory/sequences) as the comparator, or another
-       product that enforces relations.
+    4. J-TST-31 (target.yaml:2155) seeds referentially valid data, but its
+       benchmark and sota are Faker, whose extract ends "Nothing about
+       referential integrity." Faker cannot be the strongest at this job.
+       Archive factory_boy (SubFactory, sequences, SelfAttribute) or another
+       relation-aware generator and use it as the benchmark and sota.
 
-    5. J-DAT-29 still owns J-SRV-40's action. specifications-2.md:217
-       gives it `pg.end_blocker(pid, confirm=True)`, while J-SRV-40
-       (target.yaml:611) is "end the session that blocks everyone else",
-       and J-DAT-29's own job is only to find and name the blocker
-       (`action: report`). Remove the terminate call from J-DAT-29's
-       specification or make it an explicit delegation.
+    5. J-DAT-32 (target.yaml:1305) puts an unlabelled design claim in the
+       sota: "recovery stops at the recovery target" is in src-pg-pitr.md,
+       "verifying that no later transaction is present needs a query against
+       the restored data" is not. The run labels such tails elsewhere (J-SRV-09
+       "this run's check", J-EXT-08 "this run's design"), so label it here too
+       or move it to the edge.
 
-    6. new-vs-market.md:69 still says "the domains were merged into two
-       (`database`, `toolkit`)" under "Decision taken (applied
-       2026-12-19)", while target.yaml has one domain, `product`, and
-       the same page's :38 says one domain. Correct :69 to the
-       single-domain decision, or label it the pre-merge record.
+    6. J-EXT-10 (target.yaml:1525) was reclassified from `new` to `gap`, but
+       the ParadeDB extract does not show ParadeDB does the job: it documents
+       full-text and vector search, and its Stop says "A README: the ranking
+       method's details are elsewhere." The job asks for per-side rank
+       contribution and blend tuning. Either archive evidence that ParadeDB
+       reports contributions or tunes the blend, or keep it `new` with the
+       distinct part stated (the RRF paper remains the right sota).
 
-    7. gap-audit.md:3 still says the target had "126" jobs, while its
-       Counts table (:146-150) is 129 and its table has 129 rows.
-       Regenerate the header against the 129-job target, or say plainly
-       that 126 is the pre-cut snapshot and keep the counts consistent
-       with it.
+    7. J-SRV-33 (target.yaml:529) now benchmarks cibuildwheel, but
+       sources.yaml's cited_by for src-cibuildwheel does not list J-SRV-33, and
+       src-issues-pgserver still lists J-SRV-33 although the target no longer
+       cites it; the same reverse drift exists for src-pytest-postgresql-pypi
+       and J-TST-04. Regenerate the registry after the benchmark corrections.
+       Also, cibuildwheel is a wheel-building tool, not what a developer would
+       choose for "run on the Python versions my app supports": keep the
+       pgserver 3.13 issue (#7) as user evidence and say why cibuildwheel is
+       the comparator.
 
-    8. aim.md:30 calls J-SRV-45 one of the "capabilities no product
-       offers", but target.yaml:701 now labels J-SRV-45 `gap` against
-       Vanna, whose archived README opens "Natural language → SQL →
-       Answers". State the distinct part (schema grounded, SQL shown,
-       read-only execution) instead of "no product offers". The same
-       paragraph ends with a dangling fragment, "the single-domain
-       fallback.", which needs a sentence.
+    8. Counts are stale in four places: aim.md:47 and aim.md:57 say 33 new /
+       53 gap, REQUESTS.md:31 says "33 new", target.yaml:9 says the new set is
+       37. The target is 32 / 43 / 54. Fix all four.
 
-    9. J-SRV-45's sota is XiYan-SQL from an abstract-only extract
-       (src-paper-xiyansql.md, Stop: "Abstract only"). The ensemble and
-       selector are in the abstract, so it is not the empty citation it
-       was, but it is shallow for a headline capability, and J-SRV-45
-       has no eight-part specification (only the catalog index entry).
+    9. new-vs-market.md:69 still records "the domains were merged into two
+       (`database`, `toolkit`)" as the applied 2026-12-19 decision, while
+       target.yaml and the same page at :38 are one domain. Correct it to the
+       single-domain cut or mark that sentence as the pre-merge record.
 
-    10. Depth is still short of the brief. 58 of 129 jobs have a full
-        eight-part specification (54 in specifications.md plus
-        specifications-2.md, 4 at catalog.md:1516-1560); 71 have only
-        the generated index entry, including J-SRV-45, J-DAT-19,
-        J-TST-15 and J-TST-31 above. The brief asks every feature for
-        acceptance criteria, a success metric, non-goals and technical
-        requirements.
+    10. gap-audit.md:3 says the target had 126 jobs, while its table and Counts
+       section are 129. Regenerate the header against 129.
 
-    11. Several benchmarks are not the best at the job they name.
-        J-SRV-33 (target.yaml:528) benchmarks pgserver only from an
-        issue asking for 3.13 support, and "ships wheels for one Python
-        range" is not in src-issues-pgserver.md. J-DAT-28 (target.yaml:1219)
-        benchmarks pgBackRest for *finding* a recovery target, and
-        J-DAT-32 (target.yaml:1288) benchmarks pgBackRest for proving the
-        target exact; pgBackRest restores to a target, it does not choose
-        or verify one. J-TST-04 (target.yaml:1810) rests on "workers share
-        one database by default", but xdist runs each worker as a process
-        with its own session fixtures, so that collision claim needs
-        evidence from the pytest-postgresql extract, not inference.
+    11. aim.md:30 ends with a dangling fragment: "the single-domain fallback."
+       Write the sentence.
 
-    12. J-EXT-10 (target.yaml:1522) is `new`, but its benchmark text says
-        ParadeDB "offers full-text and hybrid search inside PostgreSQL".
-        Either show that ParadeDB does not report the per-side contribution
-        or tune the blend, or reclassify it as improve.
+    12. J-SRV-45 (target.yaml:702) is the headline NL-to-SQL capability: its
+       sota comes from an abstract-only extract (src-paper-xiyansql.md, Stop:
+       "Abstract only"), it has no eight-part specification, and no user
+       source. Archive the paper's full text (or another text-to-SQL method
+       source), add its specification, and give it user evidence before it
+       carries the run.
 
-    13. Seven sotas put "this run's design" under the sota key instead of
-        naming a method from the source: J-SRV-06, J-SRV-09, J-SRV-23,
-        J-SRV-37, J-EXT-08, J-EXT-24, J-TST-38. Lesson 5 of the owner's
-        judgement file asks for novel combinations to be labelled
-        provisional with their components, not dressed as SOTA.
+    13. The one-domain cut is the structural weakness: `product` bundles server
+       operations, data handling, extensions and testing, and passes the floor
+       only because everything is one domain. aim.md:57/67 and REQUESTS.md
+       disclose it and the five-input cut was measured at 2/5/3/6/17, so I do
+       not require a re-cut, but it remains the weakest part of the target and
+       should stay stated once, as the fallback, not as a strength.
 
-    14. The one-domain cut is the weakest structural choice: `product`
-        bundles server operations, data handling, extensions and testing,
-        which the brief treats as four areas (3 to 8 domains expected).
-        It passes the per-domain floor only because everything is one
-        domain, and aim.md:57/67 disclose that. It is acceptable only as
-        the explicitly disclosed fallback, stated once; if the owner
-        prefers a cut that follows the work, the four-way cut with
-        recorded shortfalls is the alternative, and REQUESTS.md:31 should
-        carry the decision either way.
-
-    Verdict: not yet. The registry, the measures, the catalog index and
-    the gap-audit rows are now consistent, and the Vanna opening line is
-    archived, but 33 new capabilities still have no user evidence, J-DAT-19
-    and J-TST-15/31 name sotas their sources do not contain, J-DAT-29 still
-    owns the terminate action, and 71 jobs have no full specification.
+    Verdict: not yet. The architecture, the distinctness discipline and most
+    benchmarks hold up on re-check, but the user-evidence base is still thin,
+    J-DAT-19 / J-TST-15 / J-TST-31 name sotas their sources do not support, the
+    data-diff archive does not support its own claim, J-EXT-10's `gap` is not
+    shown by its source, and the counts and registry citations are stale.

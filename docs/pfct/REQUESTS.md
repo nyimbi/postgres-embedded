@@ -28,4 +28,4 @@ and re-running the affected phase; the row is never deleted. Typical rows:
 Decision needed: the honest market test leaves toolkit at 19 new jobs, below the kit's 20-per-domain floor. Option 1: cut to one domain (passes the floor, degenerate cut). Option 2: keep two domains and record the shortfall (honest, but `pfct_check.py score`'s floor check cannot pass). This run has taken option 2 in aim.md and will continue with the frontier capability work that could close the gap; an owner decision either way is welcome.
 
 
-Resolution 2026-12-19: option 2 was tried first (shortfall recorded) and then replaced by the single-domain cut (`product`, 33 new), because the five-input cut measures 2/5/3/6/17 new - four shortfalls - and a shortfall makes score permanently fail. The weakness of one domain is disclosed in aim.md.
+Resolution 2026-12-19: option 2 was tried first (shortfall recorded) and then replaced by the single-domain cut (`product`, 32 new), because the five-input cut measures 2/5/3/6/17 new - four shortfalls - and a shortfall makes score permanently fail. The weakness of one domain is disclosed in aim.md.

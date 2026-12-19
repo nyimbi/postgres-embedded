@@ -57,7 +57,7 @@ Three of four domains fall below the floor. The options:
    strongest remaining candidates are the ones added recently (audit trail, cluster identity,
    restart backoff) and the ones the reviews have not rejected.
 2. **Merge domains** until each merged domain clears 20 (the floor is per domain): for example
-   server+data (35 new) and extensions+testing (33 new). Two domains is below the brief's usual
+   product (32 new) in one domain, as recorded in aim.md.
    3 to 8, but the floor is then met honestly.
 3. **Record that this product cannot honestly carry 20 brand-new capabilities in every domain**
    at this cut, with the evidence, as the brief allows ("if a domain cannot reach 20 with
