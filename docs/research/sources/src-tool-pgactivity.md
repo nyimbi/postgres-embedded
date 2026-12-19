@@ -17,6 +17,21 @@
 
 > pg_activity's CI runs on the oldest and latest version of python supported by the Python Software Foundation (3.10 to 3.14) and uses psychopg3.
 
+## Passage 3
+- locator: "line containing 'Blocking queries list' selected from the stored markdown"
+
+> Blocking queries list |
+
+## Passage 4
+- locator: "line containing 'Terminate the current backend' selected from the stored markdown"
+
+> Terminate the current backend/tagged backends |
+
+## Passage 5
+- locator: "line containing 'pg_terminate_backend()' selected from the stored markdown"
+
+> and`pg_terminate_backend()`
+
 ## Claim
 
 pg_activity is a terminal monitor for PostgreSQL activity.

@@ -213,7 +213,7 @@ jobs:
     done: a report shows the blocked pid, its wait event, the blocking pid, the lock, and the SQL of both
     benchmark:
       product: pg_activity
-      does: shows a terminal view of activity
+      does: shows blocking queries in a terminal view
       source: docs/research/sources/src-tool-pgactivity.md
     edge: one call that names the root blocker and shows each participant's SQL, which the function alone does not give (distinct from J-SRV-18 - 12 finds the query blocker, 18 a start blocker)
     sota:
@@ -635,9 +635,9 @@ jobs:
     done: the blocker's pid, user, SQL and age are shown; after confirmation the session ends and the waiting query proceeds or fails
     benchmark:
       product: pg_activity
-      does: shows a terminal view of activity; ending a session is a separate manual step
+      does: shows blocking queries and can terminate or cancel backends interactively
       source: docs/research/sources/src-tool-pgactivity.md
-    edge: the pid is resolved by the wait graph and the kill is a recommend-then-confirm action, audited (distinct from J-SRV-12 - 12 diagnoses the blocker, 40 ends it after confirmation)
+    edge: the pid is resolved by the wait graph automatically, and the kill is a recommend-then-confirm action with an audit record (in pg_activity the operator selects the backend) (distinct from J-SRV-12 - 12 diagnoses the blocker, 40 ends it after confirmation)
     outcome: find the blocking query
     action: recommend
     sota:
@@ -2345,6 +2345,7 @@ architecture:
     doctor.py: 300
     pytest_plugin.py: 300
     __main__.py: 200
+    _commands.py: 200
     extensions.py: 250
     text.py: 200
     web.py: 250
