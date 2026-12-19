@@ -1936,6 +1936,23 @@ sources:
   - Debezium captures row-level changes from databases as a log-based change data capture platform.
   cited_by:
   - J-DAT-25
+- id: src-tool-paradedb
+  title: ParadeDB README
+  publisher: ParadeDB
+  url: https://github.com/paradedb/paradedb
+  fetched: '2026-12-19'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-tool-paradedb.md
+  raw: docs/research/sources/raw/src-tool-paradedb.html
+  markdown: docs/research/sources/md/src-tool-paradedb.md
+  sha256: 18be89e534c0452bf0322ee1dbc6e3017f3ce5e675f663f14f41ba2314ab0b0f
+  used_in: []
+  claims:
+  - ParadeDB offers full-text and hybrid search inside PostgreSQL through pg_search.
 - id: src-tool-patroni
   title: Patroni README
   publisher: the project's maintainers

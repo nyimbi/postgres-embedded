@@ -32,7 +32,7 @@ jobs:
     domain: server
     kind: improve
     outcome: minimise time to a ready server
-    action: recommend
+    action: act
     who: developer or CI runner
     job: run a real PostgreSQL with no server install and no container runtime
     trigger: the application needs a database
@@ -47,7 +47,7 @@ jobs:
     domain: server
     kind: improve
     outcome: minimise the chance of corrupting a data directory
-    action: recommend
+    action: act
     who: developer embedding PostgreSQL in two libraries at once
     job: share one server across a process and stop it safely across processes
     trigger: two independent libraries call get_server on the same data directory
@@ -133,7 +133,7 @@ jobs:
     domain: server
     kind: new
     outcome: keep running without a babysitter
-    action: recommend
+    action: act
     who: operator stopping a production-ish local server
     job: stop the server without cutting off work in flight
     trigger: cleanup or stop is requested while sessions are open
@@ -300,7 +300,7 @@ jobs:
     domain: server
     kind: new
     outcome: minimise the chance of corrupting a data directory
-    action: act
+    action: recommend
     who: developer after a crash during first start
     job: recover from a half-initialised data directory instead of a confusing failure
     trigger: a process dies during initdb
@@ -354,7 +354,7 @@ jobs:
     domain: server
     kind: new
     outcome: keep running without a babysitter
-    action: recommend
+    action: act
     provisional: [F-LAND-07]
     who: operator of a long-running single-node service
     job: keep the server supervised even when my Python process exits
@@ -635,7 +635,7 @@ jobs:
     done: the blocker's pid, user, SQL and age are shown; after confirmation the session ends and the waiting query proceeds or fails
     benchmark:
       product: pg_activity
-      does: shows activity and locks; ending a session is a separate manual step
+      does: shows activity and locks in a terminal
       source: docs/research/sources/src-tool-pgactivity.md
     edge: the pid is resolved by the wait graph and the kill is a recommend-then-confirm action, audited (distinct from J-SRV-12 - 12 diagnoses the blocker, 40 ends it after confirmation)
     outcome: find the blocking query
@@ -1439,9 +1439,9 @@ jobs:
     trigger: hybrid results feel wrong
     done: a report shows each side's rank contribution and a blended ranking with a stated fusion rule
     benchmark:
-      product: pg_trgm
-      does: ranks keyword similarity; fusing it with vector ranking is the user's SQL
-      source: docs/research/sources/src-pg-trgm.md
+      product: ParadeDB
+      does: offers full-text and hybrid search inside PostgreSQL through pg_search
+      source: docs/research/sources/src-tool-paradedb.md
     edge: the fusion rule is explicit (RRF vs weighted) and the weights are derived from measured contribution (distinct from J-EXT-19 - 10 tunes hybrid ranking weights, 19 diffs statement statistics)
     sota:
       method: reciprocal rank fusion combines ranked lists by summing 1/(k + rank), outperforming individual rank-learning methods
@@ -1728,7 +1728,7 @@ jobs:
     done: N workers run concurrently, each with its own data dir and sockets, and no cross-worker interference
     benchmark:
       product: pytest-postgresql
-      does: runs one server per session by default, so workers share it unless configured otherwise (inference)
+      does: runs one server per session by default (the extract documents no xdist behaviour); under xdist the likelier failure is a per-worker port or socket collision
       source: docs/research/sources/src-pytest-postgresql-pypi.md
     edge: isolation derived from the worker id, with orphan cleanup after a worker dies (distinct from J-TST-14 - 04 gives each worker its own server, 14 balances which tests each worker runs)
     sota:
@@ -2197,7 +2197,7 @@ jobs:
       product: pg_dump
       does: dumps a database, which the user must run before the fixture tears it down
       source: docs/research/sources/src-pg-dump.md
-    edge: the dump is taken automatically at failure, filtered to the tables the test touched where knowable
+    edge: the dump is taken automatically at failure, filtered to the tables the test touched (the tables in its SQL, or all user tables when the SQL cannot be parsed) (distinct from J-TST-37 - 39 keeps a failed test's state, 37 loads a fixture)
     outcome: trust my tests
     action: act
     sota:
@@ -2268,6 +2268,17 @@ architecture:
     server_metrics.py: 250
     server_versions.py: 250
     server_faults.py: 200
+    vector.py: 600
+    utils.py: 400
+    doctor.py: 300
+    pytest_plugin.py: 300
+    __main__.py: 200
+    extensions.py: 250
+    text.py: 200
+    web.py: 250
+    graph.py: 250
+    build.py: 250
+    errors.py: 150
     server_runtime.py: 400
     rule: "a module over its budget is split before the next capability lands in it"
   rules:

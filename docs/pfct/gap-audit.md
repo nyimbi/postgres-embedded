@@ -1,6 +1,6 @@
 # Gap audit
 
-Date 2026-12-19, at `ee8d2ac`. Method: each of the jobs in `target.yaml` as it stood then (117) was judged against its own `done` text, by reading `src/postgres_embedded/` and `tests/`, and by running the tests cited as evidence. `uv run --extra test --extra connect pytest tests/ -q` gives **326 passed, 3 skipped** at that commit; a re-run on 2026-12-19 gives 325 passed, 3 skipped, 1 failed - `test_psql_has_line_editing`, because `otool` cannot run on this host and the wheel's psql is built `--without-readline` (coverage-debt.md); the evidence tests cited below were also run as a group and passed (45 passed). A docstring was never accepted as evidence: `done` means code plus a passing test.
+Date 2026-12-19, at `ee8d2ac`. Method: each of the jobs in `target.yaml` as it stood then (117; the target is 122 now) was judged against its own `done` text, by reading `src/postgres_embedded/` and `tests/`, and by running the tests cited as evidence. `uv run --extra test --extra connect pytest tests/ -q` gives **326 passed, 3 skipped** at that commit; a re-run on 2026-12-19 gives 325 passed, 3 skipped, 1 failed - `test_psql_has_line_editing`, because `otool` cannot run on this host and the wheel's psql is built `--without-readline` (coverage-debt.md); the evidence tests cited below were also run as a group and passed (45 passed). A docstring was never accepted as evidence: `done` means code plus a passing test.
 
 Importance and satisfaction scores in the ranking come from `catalog.md`'s outcome table and are **inferred**, not surveyed (see `coverage-debt.md`).
 
@@ -128,6 +128,8 @@ Importance and satisfaction scores in the ranking come from `catalog.md`'s outco
 | J-SRV-40 | end the session that blocks everyone else, after seeing who it is | **missing** | doctor reports locks but nothing terminates a backend | no cancel/terminate with confirmation |
 | J-SRV-41 | get line editing and history in the bundled psql | **partial** | psql is built `--without-readline` (pgbuild/Makefile:132); the test that asserts editing fails on this host | line editing absent, absence not stated in docs |
 
+| J-TST-39 | keep the database state that made a test fail | **missing** | no failure-dump hook (grep) | no automatic dump on failure |
+
 ## Counts
 
 | domain | done | partial | missing | total |
@@ -141,6 +143,8 @@ Importance and satisfaction scores in the ranking come from `catalog.md`'s outco
 No job was judged `obsolete`: every one still describes something the product would want.
 
 ## Ranked build list
+
+The list is a top-N selection ordered by opportunity, effort and risk - not every job. The Counts table above is the exhaustive account.
 
 Ordered by opportunity (importance minus satisfaction, inferred), then effort (XS, S, M, L) and risk. The first four groups follow the owner's stated order; nothing here contradicts it.
 
