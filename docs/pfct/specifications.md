@@ -163,3 +163,49 @@ Companion to `catalog.md`. Each specification covers one target job with: the pr
 - **Non-goals.** Does not rebuild the missing scripts and does not change the wheel.
 - **Technical design.** Scan `pginstall/share/postgresql/extension/*--*.sql`, parse `name--old--new`, build a directed graph per extension, compare with the extension's target version.
 - **Open questions.** Should the build record the prune mode in an installed metadata file so the report need not guess?
+
+---
+
+## J-DAT-01 Run SQL and get rows back with the right types
+
+- **The problem, with evidence.** `rows()` goes through `json_agg`, which is great for ordinary SELECTs but fails for column types without a JSON cast (HANDOFF tradeoff 10 names AGE's `agtype`). A traceback is the worst possible answer for a developer who just wants their rows.
+- **The user and the moment.** A developer in a REPL or a test, running a query against a freshly created database, the first minute of use.
+- **The experience.** `pg.rows(sql)` returns a list of dicts; `pg.execute(sql)` returns the command tag and row count; `pg.transaction()` yields a connection with commit on success and rollback on error; `pg.psql(sql)` returns the raw text when a user wants psql's formatting. Unsupported types are detected from the cursor description before the query runs its JSON aggregation: the wrapper falls back to per-column text decoding (or raises `UnsupportedTypeError(type_name, suggestion)` when even that cannot represent it). Edge cases: an empty result (`[]`, not None), duplicate column names (last wins, stated), NULL versus empty string preserved, a multi-statement string (refused with "one statement at a time"), a very large result (suggests the streaming cursor J-DAT-06).
+- **Acceptance criteria.** Rows come back as dicts; a type without a JSON cast fails with a named error, never a traceback.
+- **The metric and target.** Dicts returned: 100%; tracebacks for unsupported types: 0.
+- **Non-goals.** Does not replace a driver for high-throughput OLTP and does not ORM.
+- **Technical design.** `psql --csv`/JSON or the DBAPI connection; type OIDs from the cursor description joined with `pg_type`; a decoder per OID family.
+- **Open questions.** Should the fallback be text always, or binary where available?
+
+## J-SRV-15 Take an incremental backup and know the chain restores
+
+- **The problem, with evidence.** `pg_basebackup --incremental` needs WAL summaries covering the earlier backup's start LSN; `pg_combinebackup` rebuilds the chain and `pg_verifybackup` checks it (archived basebackup page). A chain that has never been combined can be broken in ways each piece hides.
+- **The user and the moment.** An operator on a large database where full backups are too slow, deciding whether to trust a chain.
+- **The experience.** `pg.backup(kind="incremental")` takes the incremental and records it in a chain manifest; `pg.verify_chain(chain, drill=True)` combines it, verifies it, and (with drill) restores the combined backup into a scratch cluster and runs a probe. Edge cases: WAL summaries expired (the chain cannot be taken - named, not silently a full backup), checksum state changed since the anchor (refused with "take a new full backup"), a missing intermediate (the manifest names it), disk for the combined copy (checked before copying).
+- **Acceptance criteria.** An incremental backup is taken, the chain is combined, and a restore of the combined backup answers.
+- **The metric and target.** Chains that restore: 100%; silent fallback to a full backup: 0.
+- **Non-goals.** Does not manage retention (J-DAT-21) and does not stream to remote storage.
+- **Technical design.** `pg_basebackup --incremental=<manifest>`, `summarize_wal=on`, `pg_combinebackup`, `pg_verifybackup`; a manifest file per chain with LSNs and checksum state.
+- **Open questions.** How long can a chain be before combining costs more than a full backup?
+
+## J-DAT-21 Keep only useful backups without breaking chains
+
+- **The problem, with evidence.** Backups are anchors for incrementals and for WAL replay; deleting by date can break a chain that later restores would need (the basebackup and PITR pages describe the dependency).
+- **The user and the moment.** An operator whose archive directory filled the disk.
+- **The experience.** `pg.prune_backups(keep_days=N, keep_last=K, dry_run=True)` returns what would be deleted and what would be kept and why (a chain anchor needed by a kept incremental, a backup being restored, the only backup before a retained change). With `dry_run=False` and `confirm=True` it deletes only the safe set and prints the freed bytes. Edge cases: all backups inside the window (nothing deleted), a chain whose anchor is older than the window but needed (kept, said), a backup referenced by a restore in progress (refused).
+- **Acceptance criteria.** Old backups beyond a policy are removed only when no retained incremental depends on them.
+- **The metric and target.** Kept chains that still restore: 100%; deleted anchors needed later: 0.
+- **Non-goals.** Does not decide the policy for the user and does not delete WAL needed by a retained chain.
+- **Technical design.** A dependency graph from manifests (anchor → incrementals → WAL range); policy as a filter over it; dry-run by default.
+- **Open questions.** Should the policy be a config file in the server's runtime directory?
+
+## J-DAT-28 Find the exact recovery target before the bad change
+
+- **The problem, with evidence.** Recovering from a mistake means choosing a time or LSN just before it. Guessing and re-restoring is slow and can overshoot (the archived PITR page describes the recovery target and timelines).
+- **The user and the moment.** An operator who dropped a table or deleted rows an hour ago.
+- **The experience.** `pg.find_recovery_target(since=..., until=..., probe="select to_regclass('public.orders')")` scans the WAL in the archive (pg_waldump or the wrapper's own parser), lists candidate transactions with time, LSN, xid and the statement text where available, and for each candidate shows what the probe would return after replaying to it (by performing a scratch restore per candidate, or by reasoning over the WAL). The result is a ranked list with the recommended target. Edge cases: no WAL for the window (said), the probe never changes (no target found - the operator's probe is wrong), many candidates (bounded by a limit with the count), a candidate inside a transaction (excluded, explained).
+- **Acceptance criteria.** Candidate targets are shown from WAL/archive contents with what happened around them, and one can be chosen for restore.
+- **The metric and target.** Chosen target before the bad change: 1 of 1 on a staged scenario; restores needed per recovery: 1.
+- **Non-goals.** Does not restore (J-DAT-32) and does not parse WAL formats it does not know (named).
+- **Technical design.** `pg_waldump` output or a small WAL reader; the probe is executed on a scratch restore (reusing J-DAT-32's drill).
+- **Open questions.** Is scanning the WAL affordable for a week-long archive?
