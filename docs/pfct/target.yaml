@@ -4,7 +4,7 @@ product: postgres-embedded
 min_new: 20
 provisional:
   - {id: F-LAND-07, reason: "no competitor documents these operations; inferred from absence of documentation", affects: "the operations edges in aim.md and any job whose edge rests on competitor absence"}
-  - {id: F-LAND-08, reason: "user evidence is thin: one product issue tracker and one comment corpus; most jobs cite vendor documentation", affects: "every job under the four highest-opportunity outcomes (marked in the jobs)"}
+  - {id: F-LAND-08, reason: "user evidence is thin - 7 of 129 jobs cite a user source, 31 carry this marker across 14 outcomes", affects: "every job marked provisional in the jobs list"}
 
 domains:  # one domain: the honest new set is large enough for one area only
   - {id: product, name: "the PostgreSQL server, its data, extensions and testing ergonomics"}
@@ -977,7 +977,7 @@ jobs:
     who: operator
     job: know which tables are bloating and what to do
     trigger: disk usage grows without data growth
-    done: a report lists dead tuples, last autovacuum, wraparound risk and the recommended action per table, and can run the action on request
+    done: a report lists dead tuples, last autovacuum, wraparound risk and the recommended action per table
     benchmark:
       product: pgstattuple
       does: reports dead-tuple and free-space statistics per table, leaving ranking and action to the user
@@ -1071,7 +1071,7 @@ jobs:
     done: per-table row counts and checksums match the source, and a mismatch names the table
     benchmark:
       product: pg_dump
-      does: export a consistent snapshot, leaving any comparison to the user
+      does: exports a database; comparing two dumps is left to the user (diff, checksums)
       source: docs/research/sources/src-pg-dump.md
     edge: a full comparison (count plus per-table checksum) that names every differing table, not a spot check (distinct from J-DAT-08 - 19 verifies a whole restore, 8 restores a subset)
     checks: [C-DAT-19]
@@ -2358,13 +2358,6 @@ architecture:
     public API: src/postgres_embedded/__init__.py
     test contract (fixtures and options): src/postgres_embedded/pytest_plugin.py
     test helpers and seeding: tests/conftest.py
-    data helpers (typed results, streaming, CSV, retention): src/postgres_embedded/server_data.py
-    change-data-capture consumer: src/postgres_embedded/server_cdc.py
-    warm standby, recovery target: src/postgres_embedded/server_recovery.py
-    checksums and amcheck: src/postgres_embedded/server_diagnostics.py
-    row security: src/postgres_embedded/server_auth.py
-    major upgrade: src/postgres_embedded/server_upgrade.py
-    extension upgrade and downgrade: src/postgres_embedded/server_upgrade.py
   runtime_split_plan:
     order: [server_config.py, server_diagnostics.py, server_health.py, server_locks.py, server_logs.py, server_start.py, server_auth.py, server_data.py, server_paths.py, server_supervisor.py, server_runtime.py, server_backup.py, server_recovery.py, server_upgrade.py, server_cdc.py, server_disk.py, server_locale.py, server_metrics.py, server_versions.py, server_faults.py]
     moves:
