@@ -700,6 +700,15 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Does not: does not do what J-SRV-23 does (keep the server supervised even when my Python process exits)
 
 
+- **J-SRV-45 ask the database a question in my own words and get SQL I can see and run read-only**
+  - Actor: developer who knows the question, not the SQL. Trigger: I do not remember the schema or the SQL.
+  - Kind: new (database); no product does it. Action: recommend.
+  - Serves: get correct rows and types back - measure generated SQL shown before execution (target 100%); writes attempted under the read-only guard (target 0).
+  - Acceptance: a question becomes SQL with the schema grounded, the SQL is shown, and it runs read-only with the rows
+  - Technical: the generated SQL is shown before it runs and executed under a read-only transaction, with the schema it used Benchmark psql (src-pg-copy.md); SOTA src-paper-dinsql.md; check C-SRV-45.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process.
+
+
 - **J-DAT-01 run SQL and get rows back with the right types**
   - Actor: developer running SQL. Trigger: a query is needed.
   - Kind: improve (database); exists today (documented, not yet checked). Action: act.
@@ -988,6 +997,15 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Does not: does not keep the restored cluster
 
 
+- **J-DAT-35 rehearse the upgrade on a copy before touching the real cluster**
+  - Actor: operator planning a major upgrade. Trigger: a new wheel ships a new major.
+  - Kind: new (database); no product does it. Action: recommend.
+  - Serves: move between PostgreSQL versions safely - measure rehearsals reporting breakage before the real upgrade (target 100%); changes to the original during a rehearsal (target 0).
+  - Acceptance: a clone is upgraded, the suite runs against it, and the report lists what broke, with the original untouched
+  - Technical: the rehearsal restores the original on failure and compares the data afterwards Benchmark pg_upgrade (src-pg-upgrade.md); SOTA src-pg-upgrade.md; check C-DAT-35.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process.
+
+
 - **J-DAT-33 know my WAL archive is continuous and readable before I need to restore**
   - Actor: operator. Trigger: archiving is enabled.
   - Kind: new (database); no product does it. Action: report.
@@ -1214,6 +1232,15 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Acceptance: the downgrade target is named, its path exists, and the extension works again afterwards
   - Technical: the previous version and its script path are recorded before the upgrade so a downgrade is possible (distinct from J-EXT-04 - 04 upgrades enabled extensions, 24 goes back after a bad upgrade) Benchmark PostgreSQL 18.6 (src-pg-alterextension.md); SOTA src-pg-alterextension.md; check C-EXT-24.
   - Does not: does not fabricate a downward script nor restore a whole database
+
+
+- **J-EXT-25 generate the tests my row policies need, one per role and verb**
+  - Actor: developer shipping multi-role access. Trigger: a policy is written or changed.
+  - Kind: new (toolkit); no product does it. Action: act.
+  - Serves: trust my tests - measure policy cases generated / policies present (target 100%); wrong-visibility cases failing as they should (target 100%).
+  - Acceptance: a test per role x verb is generated from the policies, run, and a wrong visibility fails it
+  - Technical: the cases are derived from the policies themselves, so a new policy gets its tests Benchmark pgTAP (src-pgtap.md); SOTA src-pg-rls.md; check C-EXT-25.
+  - Does not: Not a test framework or a package manager: it provides the database and fixtures for the set the wheel carries.
 
 
 - **J-TST-01 use PostgreSQL in pytest with no setup**

@@ -35,6 +35,7 @@ is worse.
 | src-mutmut | f4c891c351e68a15 | 424909 | T2 | repo | 0.3 | raw/src-mutmut.html | src-mutmut.md | competitive-landscape |
 | src-paper-annbench | 3c296018b1fb2c62 | 42766 | T1 | analyst | 0.85 | raw/src-paper-annbench.html | src-paper-annbench.md | competitive-landscape |
 | src-paper-crashconsistency | 44dd92938871b09d | 453389 | T1 | analyst | 0.85 | raw/src-paper-crashconsistency.pdf | src-paper-crashconsistency.md | competitive-landscape |
+| src-paper-dinsql | 1e322a6be62bc1a1 | 41588 | T1 | analyst | 0.85 | raw/src-paper-dinsql.html | src-paper-dinsql.md | competitive-landscape |
 | src-paper-hnsw | 516f3b519e8617d5 | 43100 | T1 | analyst | 0.85 | raw/src-paper-hnsw.html | src-paper-hnsw.md | competitive-landscape |
 | src-paper-rrf | 5c1f9f1fe0d80f67 | 66196 | T1 | analyst | 0.85 | raw/src-paper-rrf.pdf | src-paper-rrf.md | competitive-landscape |
 | src-pg-advisory-lock | c49b2a8269cd0b24 | 47034 | T1 | regulator | 0.9 | raw/src-pg-advisory-lock.html | src-pg-advisory-lock.md | competitive-landscape |

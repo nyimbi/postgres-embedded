@@ -38,6 +38,8 @@ measures:
     1)
   J-DAT-33: archive gaps reported (target 0 unexplained); timeline switches listed
   J-DAT-34: combined restore answers after N incrementals (target 1 chain); restore time in seconds
+  J-DAT-35: rehearsals reporting breakage before the real upgrade (target 100%); changes to the original
+    during a rehearsal (target 0)
   J-EXT-01: extensions listed (target 57); create+verify success rate (target 100% of enabled)
   J-EXT-02: recall@10 vs exact search; ANN index used in the plan (target yes)
   J-EXT-03: missing prerequisites named (target 100%); final set after CASCADE reported
@@ -62,6 +64,8 @@ measures:
     all)
   J-EXT-23: update targets unreachable due to pruning (listed per extension)
   J-EXT-24: downgrade works again afterwards (target 1); downgrade paths found / needed
+  J-EXT-25: policy cases generated / policies present (target 100%); wrong-visibility cases failing as
+    they should (target 100%)
   J-SRV-01: p95 seconds from call to a connectable URI; postmasters after stop = 0
   J-SRV-02: postmasters while two processes hold handles = 1; after the last release = 0
   J-SRV-03: share of injected failure classes whose error names phase, cause and next action (target 100%)
@@ -103,6 +107,8 @@ measures:
   J-SRV-42: destructive actions present in the trail / actions taken (target 100%)
   J-SRV-43: wrong-directory starts refused (target 100%)
   J-SRV-44: restarts in a loop before giving up (bounded); give-up reported (target 1)
+  J-SRV-45: generated SQL shown before execution (target 100%); writes attempted under the read-only guard
+    (target 0)
   J-TST-01: seconds to a first test database; setup failures (target 0)
   J-TST-03: clean-machine install success (target 1); app starts its server (target 1)
   J-TST-04: workers running concurrently at -n 4; cross-worker collisions (target 0); orphan servers after

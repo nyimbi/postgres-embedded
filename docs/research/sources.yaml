@@ -551,6 +551,26 @@ sources:
   cited_by:
   - J-SRV-20
   - J-SRV-24
+- id: src-paper-dinsql
+  title: DIN-SQL - Decomposed In-Context Learning of Text-to-SQL with Self-Correction (arXiv 2304.11015)
+  publisher: Pourreza and Rafiei
+  url: https://arxiv.org/abs/2304.11015
+  fetched: '2026-12-19'
+  tier: T1
+  kind: analyst
+  publisher_sells: false
+  credibility: 0.85
+  stale: false
+  archive: docs/research/sources/src-paper-dinsql.md
+  raw: docs/research/sources/raw/src-paper-dinsql.html
+  markdown: docs/research/sources/md/src-paper-dinsql.md
+  sha256: 1e322a6be62bc1a11c5bec5fc3972696a5a9a8ce3d5bb1b54f6387c162bc3738
+  used_in: []
+  claims:
+  - Text-to-SQL is decomposed into sub-problems with self-correction, improving accuracy over one-shot
+    generation.
+  cited_by:
+  - J-SRV-45
 - id: src-paper-hnsw
   title: Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World
     graphs (arXiv 1603.09320)
@@ -833,6 +853,7 @@ sources:
   - J-DAT-05
   - J-DAT-20
   - J-DAT-23
+  - J-SRV-45
 - id: src-pg-createextension
   title: 'PostgreSQL documentation: CREATE EXTENSION'
   publisher: PostgreSQL Global Development Group
@@ -1270,6 +1291,7 @@ sources:
     are enabled.
   cited_by:
   - J-DAT-13
+  - J-EXT-25
 - id: src-pg-runtime-config
   title: 'PostgreSQL documentation: Connection Settings'
   publisher: PostgreSQL Global Development Group
@@ -1432,6 +1454,7 @@ sources:
     data directory, with --old-bindir naming the old server.
   cited_by:
   - J-DAT-30
+  - J-DAT-35
   - J-SRV-09
   - J-SRV-17
   - J-TST-34
@@ -1590,6 +1613,7 @@ sources:
   claims:
   - pgTAP provides TAP-emitting assertion functions for testing inside PostgreSQL.
   cited_by:
+  - J-EXT-25
   - J-TST-27
 - id: src-prometheus-exposition
   title: 'Prometheus documentation: Exposition formats'
