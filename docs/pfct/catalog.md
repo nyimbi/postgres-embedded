@@ -250,7 +250,7 @@ Rejected candidates, and why:
 ```
 
 
-This record is reconstructed from the run's own history (jobs written, merged, reclassified or rejected during the review rounds), not from a contemporaneous list: the research brief asks for a pool of 40 candidates per domain and this is the closest honest reconstruction. Pool sizes by domain: server 64, data 61, extensions 61, testing 62
+This record is reconstructed from the run's own history (jobs written, merged, reclassified or rejected during the review rounds), not from a contemporaneous list: the research brief asks for a pool of 40 candidates per domain and this is the closest honest reconstruction. Pool sizes by domain: database 134, toolkit 124
 
 ## Non-goals
 
@@ -687,7 +687,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Kind: new (database); no product does it. Action: report.
   - Serves: minimise the chance of corrupting a data directory - measure wrong-directory starts refused (target 100%).
   - Acceptance: an identity tag written at init is checked on start, and a mismatch is refused with both identities named
-  - Technical: the tag survives copies and is not the path (so a moved cluster still starts) (distinct from J-SRV-20 - 43 refuses the wrong cluster, 20 repairs a half-initialised one) (the identity tag itself is this run's design) Benchmark pg_ctl (src-pg-ctl.md); SOTA src-pg-ctl.md; check C-SRV-43.
+  - Technical: the tag survives copies and is not the path (so a moved cluster still starts) (distinct from J-SRV-20 - 43 refuses the wrong cluster, 20 repairs a half-initialised one) (the identity tag itself is this run's design) Benchmark pg_ctl (src-pg-ctl.md); SOTA src-pg-controldata.md check C-SRV-43.
   - Does not: does not do what J-SRV-20 does (recover from a half-initialised data directory instead of a confusing failure)
 
 
@@ -810,7 +810,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-DAT-13 restrict rows by role without hand-writing every WHERE clause**
   - Actor: developer building multi-user data access. Trigger: more than one principal reads a table.
-  - Kind: gap (database); no product does it. Action: recommend.
+  - Kind: gap (database); a competitor does it, we do not. Action: recommend.
   - Serves: configure access safely - measure policy verbs covered (target 4 of 4); rows visible per role matrix (target exact).
   - Acceptance: RLS is enabled with policies for select/insert/update/delete and a test per role proves the filter
   - Technical: a helper that enables RLS and creates a policy per verb, with a matrix test showing each role sees exactly its rows (distinct from J-DAT-12 - 13 filters rows by role, 12 coordinates two processes) Benchmark PostgreSQL row security (src-pg-rls.md); SOTA src-pg-rls.md; check C-DAT-13.
@@ -909,7 +909,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-DAT-24 nest transactions safely**
   - Actor: developer using a savepoint-heavy workflow. Trigger: part of a transaction may fail without aborting all of it.
-  - Kind: gap (database); no product does it. Action: act.
+  - Kind: gap (database); a competitor does it, we do not. Action: act.
   - Serves: test my app against database failures - measure inner rollback leaves the outer commit (target 1); rows after rollback equal the savepoint state.
   - Acceptance: a savepoint rolls back the inner part and the outer transaction commits
   - Technical: a context manager that emits SAVEPOINT / ROLLBACK TO / RELEASE and keeps the outer transaction alive (distinct from J-DAT-11 - 24 nests inside a transaction, 11 retries a whole one) Benchmark psycopg 3 (src-psycopg-transactions.md); SOTA src-pg-savepoint.md; check C-DAT-24.

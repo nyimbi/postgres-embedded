@@ -549,6 +549,7 @@ sources:
     must be tested empirically.
   cited_by:
   - J-SRV-20
+  - J-SRV-24
 - id: src-paper-hnsw
   title: Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World
     graphs (arXiv 1603.09320)
@@ -807,6 +808,8 @@ sources:
   claims:
   - pg_controldata prints the control file's contents, including the database cluster's system identifier
     and state.
+  cited_by:
+  - J-SRV-43
 - id: src-pg-copy
   title: 'PostgreSQL documentation: COPY'
   publisher: PostgreSQL Global Development Group
