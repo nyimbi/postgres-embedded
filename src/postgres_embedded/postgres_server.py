@@ -37,7 +37,7 @@ from ._commands import (POSTGRES_BIN_PATH, executable, initdb, pg_basebackup,
 from .build import package_version
 from .errors import (
     BackupVerificationError, MigrationError, NotBuiltError, PortInUseError, PsqlError,
-    UpgradeRequiredError,
+    UpgradeRequiredError, ServerStartError,
 )
 from .extensions import get_extension_create_name
 from .utils import (
@@ -418,6 +418,45 @@ def _validate_jobs(jobs : Optional[int]) -> int:
     if isinstance(jobs, bool) or not isinstance(jobs, int) or jobs < 1:
         raise ValueError(f'jobs must be a positive int, got {jobs!r}')
     return jobs
+
+
+_START_CAUSES = (
+    (re.compile(r'permission denied|could not open file|operation not permitted', re.I),
+     'permissions',
+     'check that pgdata and the binaries are readable and writable by this user '
+     '(chmod 700 pgdata); doctor() reports the privilege state'),
+    (re.compile(r'address already in use|could not bind|could not create .*socket', re.I),
+     'port in use',
+     'choose another port (get_server(port=...)) or stop the process holding it; '
+     'blockers(port=...) names it'),
+    (re.compile(r'lock file .* already exists|pre-existing shared memory', re.I),
+     'stale pid or live postmaster',
+     'blockers(pgdata=...) says whether a postmaster is running; stop it, or remove '
+     'the stale postmaster.pid'),
+    (re.compile(r'could not create shared memory|no space left on device', re.I),
+     'shared memory exhausted',
+     'reap_shared_memory() frees segments left by killed servers; also check free disk'),
+    (re.compile(r'library not loaded|no such file or directory|cannot execute|'
+                r'is not recognized as an internal', re.I),
+     'missing binaries',
+     'run `make` in a source checkout or reinstall the wheel; doctor() checks each binary'),
+)
+
+
+def _classify_start_failure(detail : str) -> tuple:
+    """(cause, action) for a failed start, from its log or error text."""
+    for pattern, cause, action in _START_CAUSES:
+        if pattern.search(detail or ''):
+            return cause, action
+    return ('unknown',
+            'read the server log (pg.log_tail()) or run postgres_embedded.doctor()')
+
+
+def _last_error_line(text : str) -> str:
+    """The most useful line of a server log: the last ERROR or FATAL."""
+    lines = [line.strip() for line in (text or '').splitlines()
+             if 'ERROR' in line or 'FATAL' in line]
+    return lines[-1][:300] if lines else ''
 
 
 def _quote_dsn_value(part : str) -> str:
@@ -915,10 +954,19 @@ class PostgresServer:
                    env=_server_env())
         except subprocess.CalledProcessError as err:
             _logger.error(f"Failed to start server.\nShowing contents of postgres server log ({self.log.absolute()}) below:\n{self.log_text()}")
-            raise err
+            log = self.log_text()
+            cause, action = _classify_start_failure(f"{log}\n{err.stderr or ''}")
+            raise ServerStartError('start', cause, action,
+                                   detail=_last_error_line(log)) from err
         except subprocess.TimeoutExpired as err:
             _logger.error(f"Timeout starting server.\nShowing contents of postgres server log ({self.log.absolute()}) below:\n{self.log_text()}")
-            raise err
+            raise ServerStartError(
+                'readiness', 'the server did not become ready in time',
+                f'raise startup_timeout (currently {self.startup_timeout}s), or read '
+                f'{self.log_path}', detail=_last_error_line(self.log_text())) from err
+        except OSError as err:
+            cause, action = _classify_start_failure(str(err))
+            raise ServerStartError('start', cause, action) from err
 
         self._wait_until_ready()
 
@@ -934,9 +982,11 @@ class PostgresServer:
                 self._postmaster_info = pinfo
                 return
             if time.monotonic() >= deadline:
-                raise TimeoutError(
-                    f'postgres in {self.pgdata} did not become ready within '
-                    f'{self.startup_timeout:g}s. Server log tail:\n{self.log_tail()}')
+                raise ServerStartError(
+                    'readiness', 'the server did not become ready in time',
+                    f'raise startup_timeout (currently {self.startup_timeout:g}s), or '
+                    f'read {self.log_path}',
+                    detail=self.log_tail()[-600:])
             _logger.info(f'not ready yet... waiting a bit more... {pinfo=}')
             time.sleep(0.1)
 
@@ -2703,6 +2753,65 @@ def reap_shared_memory() -> List[int]:
         if _mark_segment_for_removal(segment['id']):
             removed.append(segment['id'])
     return removed
+
+
+def blockers(pgdata : Optional[Union[Path, str]] = None,
+             port : Optional[int] = None) -> List[Dict[str, str]]:
+    """What would stop a server from starting, if anything.
+
+    Read-only: it inspects and reports, it never stops or deletes. Entries are
+    ``{'resource', 'status', 'detail', 'action'}`` where ``status`` is
+    ``'blocking'`` or ``'info'``.
+
+    Args:
+        pgdata: a data directory to inspect: a live postmaster, a stale
+            ``postmaster.pid``, or leftover socket and lock files.
+        port: a TCP port to probe.
+        neither: orphaned throwaway clusters left by dead processes.
+
+    >>> postgres_embedded.blockers(port=5432)
+    [{'resource': 'port 5432', 'status': 'blocking', ...}]
+    """
+    entries : List[Dict[str, str]] = []
+    if pgdata is not None:
+        path = Path(pgdata).expanduser().resolve()
+        info = PostmasterInfo.read_from_pgdata(path)
+        if info is not None:
+            if info.is_running():
+                entries.append({
+                    'resource': 'postmaster',
+                    'status': 'blocking',
+                    'detail': f'pid {info.pid} is running on {path}',
+                    'action': 'stop it with pg.stop(), or start from another pgdata'})
+            else:
+                entries.append({
+                    'resource': 'stale postmaster.pid',
+                    'status': 'blocking',
+                    'detail': f'pid {info.pid} is not running but {path / "postmaster.pid"} remains',
+                    'action': 'start anyway (the stale file is cleaned up), or delete postmaster.pid'})
+        for leftover in sorted(path.glob('.s.PGSQL.*')):
+            if leftover.suffix == '.lock':
+                entries.append({
+                    'resource': 'socket in use',
+                    'status': 'blocking',
+                    'detail': str(leftover),
+                    'action': 'stop the postmaster that owns it, or pass another socket_dir'})
+    if port is not None:
+        port = int(port)
+        if not _port_is_free('127.0.0.1', port):
+            entries.append({
+                'resource': f'port {port}',
+                'status': 'blocking',
+                'detail': f'127.0.0.1:{port} cannot be bound',
+                'action': f'choose another port (get_server(port=...)) or stop the process using {port}'})
+    if pgdata is None and port is None:
+        for orphan in stale_servers():
+            entries.append({
+                'resource': 'orphaned cluster',
+                'status': 'blocking',
+                'detail': str(orphan['pgdata']),
+                'action': 'postgres_embedded.reap() stops and deletes it'})
+    return entries
 
 
 def list_servers() -> List['PostgresServer']:

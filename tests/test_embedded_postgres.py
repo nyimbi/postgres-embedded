@@ -336,9 +336,12 @@ def test_start_failure_log(caplog):
         for f in Path(tmpdir).glob('**/postgresql.conf'):
             f.unlink()
 
-        with pytest.raises(subprocess.CalledProcessError):
+        with pytest.raises(postgres_embedded.ServerStartError) as caught:
             with postgres_embedded.get_server(tmpdir) as _:
                 pass
+        # the phase is named, and the original pg_ctl failure is chained
+        assert caught.value.phase in ('start', 'readiness')
+        assert isinstance(caught.value.__cause__, subprocess.CalledProcessError)
 
         assert 'postgres: could not access the server configuration file' in caplog.text
 
@@ -1953,3 +1956,66 @@ def test_extension_scripts_have_no_control_characters():
     bad = [script.name for script in sorted(share.glob('*.sql'))
            if any(byte < 32 and byte not in allowed for byte in script.read_bytes())]
     assert bad == []
+
+
+# -- start-failure forensics (J-SRV-03, J-SRV-18) ---------------------------
+
+def test_start_failure_names_phase_cause_and_action(tmp_path):
+    data = tmp_path / 'pgdata'
+    with postgres_embedded.get_server(data, cleanup_mode='stop'):
+        pass
+    data.chmod(0o500)
+    try:
+        with pytest.raises(postgres_embedded.ServerStartError) as caught:
+            postgres_embedded.get_server(data, cleanup_mode='stop')
+    finally:
+        data.chmod(0o700)
+    message = str(caught.value)
+    assert 'phase' in message and 'permissions' in message and 'Next:' in message
+    assert caught.value.phase in ('initdb', 'start', 'readiness')
+    # the postgres argument list can carry a password; it must not be echoed
+    assert '-v' not in message and 'pg_ctl' not in message
+
+
+def test_blockers_names_a_stale_postmaster_pid(tmp_path):
+    data = tmp_path / 'pgdata'
+    data.mkdir()
+    child = subprocess.Popen([sys.executable, '-c', 'pass'])
+    child.wait()                       # a pid that is certainly dead
+    (data / 'postmaster.pid').write_text(
+        f'{child.pid}\n{data}\n1234567890\n5432\n/tmp\nlocalhost\n 1 2\nready\n')
+    entries = postgres_embedded.blockers(pgdata=data)
+    stale = [entry for entry in entries if entry['resource'] == 'stale postmaster.pid']
+    assert stale and stale[0]['action']
+
+
+def test_blockers_names_a_live_postmaster(tmp_postgres):
+    entries = postgres_embedded.blockers(pgdata=tmp_postgres.pgdata)
+    live = [entry for entry in entries if entry['resource'] == 'postmaster']
+    assert live and live[0]['status'] == 'blocking'
+    assert str(tmp_postgres.get_pid()) in live[0]['detail']
+
+
+def test_blockers_names_a_port_in_use():
+    import socket
+    with socket.socket() as sock:
+        sock.bind(('127.0.0.1', 0))
+        sock.listen(1)
+        port = sock.getsockname()[1]
+        entries = postgres_embedded.blockers(port=port)
+        assert [entry['resource'] for entry in entries] == [f'port {port}']
+    assert postgres_embedded.blockers(port=port) == []
+
+
+def test_blockers_lists_orphaned_clusters(tmp_path, monkeypatch):
+    import json
+    import postgres_embedded.postgres_server as module
+
+    root = tmp_path / 'postgres-embedded'
+    monkeypatch.setattr(module, '_ephemeral_root', lambda: root)
+    orphan = root / 'orphan'
+    orphan.mkdir(parents=True)
+    (orphan / 'PG_VERSION').write_text('18\n')
+    (orphan / '.handle_pids.json').write_text(json.dumps([999999999]))
+    entries = postgres_embedded.blockers()
+    assert any(str(orphan) in entry['detail'] for entry in entries)

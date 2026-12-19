@@ -62,3 +62,24 @@ class PsqlError(EmbeddedPostgresError, subprocess.CalledProcessError):
 
 class MigrationError(EmbeddedPostgresError, RuntimeError):
     """A migration that was already applied has been edited since."""
+
+
+class ServerStartError(EmbeddedPostgresError, RuntimeError):
+    """The server could not be initialised, started or made ready.
+
+    Attributes:
+        phase: ``'initdb'``, ``'start'`` or ``'readiness'``.
+        cause: a short class of cause, e.g. ``'permissions'``.
+        action: what to do next.
+    """
+
+    def __init__(self, phase : str, cause : str, action : str, detail : str = ''):
+        self.phase = phase
+        self.cause = cause
+        self.action = action
+        self.detail = detail
+        message = (f'could not start the server: phase {phase}, cause {cause}. '
+                   f'Next: {action}')
+        if detail:
+            message += f'\n{detail}'
+        super().__init__(message)

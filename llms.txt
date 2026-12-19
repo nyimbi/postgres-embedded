@@ -243,6 +243,7 @@ postgres_embedded.list_servers() -> list[PostgresServer]
 postgres_embedded.stale_servers() -> list[dict]     # ephemeral clusters no live process holds
 postgres_embedded.reap(*, stop=True, delete=True, dry_run=False) -> list[dict]
 postgres_embedded.reap_shared_memory() -> list[int]   # free SysV segments of dead postmasters
+postgres_embedded.blockers(pgdata=None, port=None) -> list[dict]  # what would stop a start
 postgres_embedded.capabilities() -> dict           # what this wheel can do, without exceptions
 postgres_embedded.build_info() -> dict
 postgres_embedded.pg_config(name) -> str                # 'pkglibdir', 'pgxs', 'includedir-server', …
@@ -295,7 +296,8 @@ Read these before designing around the package.
 10. **`psql()` raises `PsqlError` on SQL errors by default.** `PsqlError` subclasses `EmbeddedPostgresError` and `subprocess.CalledProcessError`; its `str()` omits the command line (which holds the URI). `on_error_stop=False` restores the old behaviour (error on stderr, exit 0). `check=False` never raises.
 11. **`connect()` needs a driver**; install the `connect` or `test` extra.
 12. **A source checkout must be built.** Import works without binaries, but every call that starts a server raises `FileNotFoundError` with a "run `make`" hint until the tree exists.
-Errors: `EmbeddedPostgresError` is the base; `NotBuiltError` (FileNotFoundError),
+Errors: `EmbeddedPostgresError` is the base; `ServerStartError` (RuntimeError, with
+`.phase`, `.cause`, `.action`), `NotBuiltError` (FileNotFoundError),
 `ExtensionNotBundledError` and `PortInUseError` (ValueError),
 `UpgradeRequiredError` and `BackupVerificationError` (RuntimeError) subclass
 both it and the builtin. `PsqlError` subclasses `EmbeddedPostgresError` and

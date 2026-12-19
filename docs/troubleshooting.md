@@ -17,6 +17,14 @@ tablespace stored inside the cluster. If `postgresql.auto.conf` mentions the
 old path, for example an archive directory inside it, it logs a warning so you
 can update that setting.
 
+**A start that fails.** `ServerStartError` carries `.phase` (`initdb`,
+`start` or `readiness`), `.cause` and `.action`, and its message states all
+three. The cause is classified from the server log and the pg_ctl output:
+permissions, port in use, stale pid or live postmaster, shared memory
+exhausted, missing binaries. `blockers(pgdata=..., port=...)` lists what would
+stop a start (a running postmaster, a stale `postmaster.pid`, a socket lock, a
+busy port) with the safe action for each; it changes nothing.
+
 **Environment checks.** `doctor()` runs the checks that explain most setup
 failures and returns one dict per check, with keys `check`, `status` (`ok`,
 `warn` or `fail`), `detail` and `hint`:

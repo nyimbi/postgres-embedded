@@ -1015,6 +1015,30 @@ Invalid arguments raise `ValueError`; a failed server binary raises
 `subprocess.CalledProcessError` with its output. For a bug report, include
 `postgres_embedded.build_info()` and `pg.log_tail(100)`.
 
+## When a start fails
+
+A failed start says where it failed, what class of cause it was, and what to do:
+
+```text
+ServerStartError: could not start the server: phase start, cause permissions.
+Next: check that pgdata and the binaries are readable and writable by this user
+(chmod 700 pgdata); doctor() reports the privilege state
+FATAL:  could not create lock file "postmaster.pid": Permission denied
+```
+
+`blockers()` answers "what is in my way?" before starting, without changing anything:
+
+```python
+postgres_embedded.blockers(pgdata="/srv/app/pgdata", port=5432)
+# [{'resource': 'postmaster', 'status': 'blocking',
+#   'detail': 'pid 4242 is running on /srv/app/pgdata',
+#   'action': 'stop it with pg.stop(), or start from another pgdata'}]
+```
+
+It reports a live postmaster, a stale `postmaster.pid`, a leftover socket lock, a
+busy port, or (with no arguments) orphaned throwaway clusters. `python -m
+postgres_embedded --doctor` runs the same check among its machine checks.
+
 ## Limitations
 
 | limitation | why | workaround |

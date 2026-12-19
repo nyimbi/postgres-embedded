@@ -449,3 +449,25 @@ def test_follow_log_streams_new_lines(tmp_path, capsys):
     assert 'second' in err
     # each byte is emitted once, not re-read on every poll
     assert err.count('first') == 1
+
+
+def test_classify_start_failure():
+    from postgres_embedded.postgres_server import _classify_start_failure
+    cases = {
+        'could not create lock file "postmaster.pid": Permission denied': 'permissions',
+        'could not bind IPv4 address "127.0.0.1": Address already in use': 'port in use',
+        'lock file "postmaster.pid" already exists': 'stale pid or live postmaster',
+        'could not create shared memory segment: No space left on device': 'shared memory exhausted',
+        'dyld: Library not loaded: @rpath/libpq.5.dylib': 'missing binaries',
+        'something nobody predicted': 'unknown',
+    }
+    for detail, expected in cases.items():
+        cause, action = _classify_start_failure(detail)
+        assert cause == expected, detail
+        assert action
+
+
+def test_doctor_reports_blockers():
+    from postgres_embedded import doctor
+    results = doctor(start=False)
+    assert any(result['check'] == 'blockers' for result in results)

@@ -164,6 +164,17 @@ def _initdb_cache() -> Dict[str, str]:
                    f'{len(entries)} cluster(s), {size / 2**20:.0f} MiB in {root}')
 
 
+def _blockers() -> Dict[str, str]:
+    from .postgres_server import blockers
+    entries = blockers()
+    if not entries:
+        return _result('blockers', OK, 'nothing is blocking a start')
+    first = entries[0]
+    return _result('blockers', WARN,
+                   f"{len(entries)} blocking resource(s), first: {first['resource']} "
+                   f"({first['detail']})", first['action'])
+
+
 def _start() -> Dict[str, str]:
     from .postgres_server import get_server
     try:
@@ -184,8 +195,8 @@ def doctor(*, start : bool = True) -> List[Dict[str, str]]:
     ``start=True`` also starts a throwaway server and creates the ``vector``
     and ``postgis`` extensions in it, which takes about a second.
     """
-    checks = [_binaries, _timezones, _socket_path, _shared_memory, _stale, _disk,
-              _privileges, _line_editing, _initdb_cache]
+    checks = [_binaries, _timezones, _socket_path, _shared_memory, _stale, _blockers,
+              _disk, _privileges, _line_editing, _initdb_cache]
     results = []
     for check in checks:
         try:

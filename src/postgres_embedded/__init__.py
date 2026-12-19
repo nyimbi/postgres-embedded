@@ -2,13 +2,13 @@ from ._commands import *
 from .build import build_info, capabilities, pg_config, pgxs_env
 from .errors import (
     BackupVerificationError, EmbeddedPostgresError, ExtensionNotBundledError, MigrationError, NotBuiltError, PortInUseError, PsqlError,
-    UpgradeRequiredError,
+    ServerStartError, UpgradeRequiredError,
 )
 from .extensions import (
     get_extension_create_name, get_extension_path, has_extension, list_extensions,
 )
 from .postgres_server import (
-    Database, PostgresServer, checksums_enabled, clear_initdb_cache, combine_backups, enable_checksums, get_server,
+    Database, PostgresServer, blockers, checksums_enabled, clear_initdb_cache, combine_backups, enable_checksums, get_server,
     list_servers, move_pgdata, prepare_pgdata, reap, reap_shared_memory, stale_servers, upgrade, upgrade_check,
     verify_basebackup,
 )

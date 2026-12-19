@@ -12,6 +12,8 @@ All notable changes to this project. The format follows
 - The durable profile no longer forces `locale='C'`.
 
 ### Added
+- `ServerStartError` (a `RuntimeError`): a failed init, start or readiness now names the phase (`initdb`, `start`, `readiness`), the cause class (permissions, port in use, stale pid or live postmaster, shared memory exhausted, missing binaries) and the next action, instead of relaying `CalledProcessError` with the postgres argument list.
+- `blockers(pgdata=None, port=None)`: a read-only report naming what would stop a start (live postmaster, stale `postmaster.pid`, socket lock, busy port, orphaned throwaway clusters) with the exact safe action. `doctor()` gained a `blockers` check.
 - Every extension recipe now has its own directory with a `README.md` (what the extension is, when to use it, a step-by-step account of the recipe, gotchas) and a `recipe.py` with step-by-step comments. Recipes can set `CONFIG` for server settings; `pg_logicalinspect` now runs against a logical server.
 - `pip install git+https://...` now works: the build downloads the release wheel for the platform, verifies it against its RECORD and unpacks the binaries. `POSTGRES_EMBEDDED_BINARIES_URL` and `POSTGRES_EMBEDDED_NO_FETCH=1` control it.
 
