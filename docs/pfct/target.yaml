@@ -663,7 +663,7 @@ jobs:
     action: report
     provisional: [F-LAND-08]
     sota:
-      method: a structured log record per action (logging_collector, log_line_prefix) is how the server makes actions auditable
+      method: an append-only structured ledger with before/after records per destructive action
       source: docs/research/sources/src-pg-logging.md
     checks: [C-SRV-42]
   - id: J-SRV-43
@@ -682,7 +682,7 @@ jobs:
     action: report
     provisional: [F-LAND-08]
     sota:
-      method: pg_controldata prints the control file's contents, including the cluster's system identifier and state, which is the documented identity a directory carries
+      method: cluster identity from pg_controldata's system identifier plus an adoption step
       source: docs/research/sources/src-pg-controldata.md
     checks: [C-SRV-43]
   - id: J-SRV-44
@@ -1258,7 +1258,7 @@ jobs:
       source: docs/research/sources/src-pg-monitoring-stats.md
     edge: names the specific backend holding the xmin horizon instead of only reporting bloat (distinct from J-DAT-14 - 29 names who blocks vacuum, 14 reports what is bloated)
     sota:
-      method: pg_stat_activity exposes each backend's transaction start and xmin
+      method: xmin-horizon analysis over pg_stat_activity (and prepared transactions and slots)
       source: docs/research/sources/src-pg-monitoring-stats.md
     checks: [C-DAT-29]
 
@@ -1454,7 +1454,7 @@ jobs:
       source: docs/research/sources/src-pg-createextension.md
     edge: attribution per extension from its control file's files, not a directory guess (distinct from J-EXT-09 - 05 reports disk per extension, 09 reduces vector storage) (this run's design)
     sota:
-      method: CREATE EXTENSION installs an extension's objects into one database
+      method: file-to-extension attribution by parsing each control file and SQL script for the objects it names
       source: docs/research/sources/src-pg-createextension.md
     checks: [C-EXT-05]
   - id: J-EXT-06
@@ -1709,7 +1709,7 @@ jobs:
       source: docs/research/sources/src-pg-stat-statements.md
     edge: a normalized diff (calls, total time, rows) that survives server restarts and parameter changes (distinct from J-EXT-10 - 19 diffs statement stats, 10 tunes a ranking)
     sota:
-      method: pg_stat_statements accumulates counters per normalized statement
+      method: differential snapshots of cumulative counters, with counter-reset detection across restarts
       source: docs/research/sources/src-pg-stat-statements.md
     checks: [C-EXT-19]
   - id: J-EXT-20
@@ -2343,7 +2343,7 @@ jobs:
     action: act
     provisional: [F-LAND-08]
     sota:
-      method: SHOW reads the effective value of a parameter, so a recorded set is a snapshot of the server's configuration
+      method: capture of non-default pg_settings with their source, diffed against the previous run
       source: docs/research/sources/src-pg-config-setting.md
     checks: [C-TST-42]
 
