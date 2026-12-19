@@ -1074,10 +1074,6 @@ jobs:
       does: export a consistent snapshot, leaving any comparison to the user
       source: docs/research/sources/src-pg-dump.md
     edge: a full comparison (count plus per-table checksum) that names every differing table, not a spot check (distinct from J-DAT-08 - 19 verifies a whole restore, 8 restores a subset)
-    sota:
-      method: compare datasets with data-diff, which reports differing rows and tables across two databases
-      source: docs/research/sources/src-tool-datadiff.md
-    checks: [C-DAT-19]
   - id: J-DAT-20
     domain: product
     kind: gap

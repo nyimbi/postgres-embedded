@@ -2059,8 +2059,7 @@ sources:
   used_in: []
   claims:
   - data-diff compares datasets across databases and reports differing rows and tables.
-  cited_by:
-  - J-DAT-19
+  cited_by: []
 - id: src-tool-debezium
   title: Debezium README
   publisher: Debezium project
@@ -2080,6 +2079,24 @@ sources:
   - Debezium captures row-level changes from databases as a log-based change data capture platform.
   cited_by:
   - J-DAT-25
+- id: src-tool-factoryboy
+  title: factory_boy on PyPI
+  publisher: FactoryBoy
+  url: https://pypi.org/project/factory_boy/
+  fetched: '2026-12-19'
+  tier: T2
+  kind: oss
+  publisher_sells: false
+  credibility: 0.6
+  stale: false
+  archive: docs/research/sources/src-tool-factoryboy.md
+  raw: docs/research/sources/raw/src-tool-factoryboy.json
+  markdown: docs/research/sources/md/src-tool-factoryboy.md
+  sha256: fe6c9d0d4dd10ba3c77d56ca4387ca5321239ec3aa0ade796ac6ae5b6cf7ded3
+  used_in: []
+  claims:
+  - factory_boy builds test objects with factories, SubFactory for related objects and sequences.
+  cited_by: []
 - id: src-tool-paradedb
   title: ParadeDB README
   publisher: ParadeDB
