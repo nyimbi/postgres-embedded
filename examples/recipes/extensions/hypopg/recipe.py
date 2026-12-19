@@ -5,6 +5,8 @@ EXPLAIN (without ANALYZE) considers hypothetical indexes, and nothing is
 written to disk. The walkthrough is in README.md.
 """
 
+import postgres_embedded
+
 
 def run(pg, database):
     # Step 1. Load the extension, which provides the hypopg_* functions.
@@ -44,3 +46,17 @@ def run(pg, database):
     assert any(name in line for line in plan), plan
     assert left == '0', left
     return plan
+
+
+if __name__ == '__main__':
+    import platform
+
+    _skip = (globals().get('SKIP_ON') or {}).get(platform.system())
+    if _skip:
+        print(f'skipped: {_skip}')
+    else:
+        with postgres_embedded.get_server(preload=globals().get('PRELOAD'),
+                                          config=globals().get('CONFIG')) as pg:
+            with pg.new_database(prefix='recipe') as database:
+                run(pg, database)
+                print('recipe ok')

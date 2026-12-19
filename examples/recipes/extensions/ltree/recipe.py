@@ -4,6 +4,8 @@ Stores a category tree as dotted paths and answers subtree and ancestor queries
 with a GiST index. The walkthrough is in README.md.
 """
 
+import postgres_embedded
+
 
 def run(pg, database):
     # Step 1. Load the extension into the recipe's own database.
@@ -43,3 +45,17 @@ def run(pg, database):
     # is zero-based, so offset 1 starts at Science, and length 2 keeps two labels.
     assert pg.rows("select subpath('Top.Science.Astronomy', 1, 2)::text as p",
                    database=database) == [{'p': 'Science.Astronomy'}]
+
+
+if __name__ == '__main__':
+    import platform
+
+    _skip = (globals().get('SKIP_ON') or {}).get(platform.system())
+    if _skip:
+        print(f'skipped: {_skip}')
+    else:
+        with postgres_embedded.get_server(preload=globals().get('PRELOAD'),
+                                          config=globals().get('CONFIG')) as pg:
+            with pg.new_database(prefix='recipe') as database:
+                run(pg, database)
+                print('recipe ok')

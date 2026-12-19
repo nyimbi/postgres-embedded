@@ -4,6 +4,8 @@ Stores CIDR blocks and finds the ones that contain a given address, with a GiST
 index behind the lookup. The walkthrough is in README.md.
 """
 
+import postgres_embedded
+
 
 def run(pg, database):
     # Step 1. Load the extension into the recipe's own database.
@@ -34,3 +36,17 @@ def run(pg, database):
     # which shows that a miss is an empty result and not a false match.
     assert pg.rows("select owner from networks where block >>= '8.8.8.8'::ip4",
                    database=database) == []
+
+
+if __name__ == '__main__':
+    import platform
+
+    _skip = (globals().get('SKIP_ON') or {}).get(platform.system())
+    if _skip:
+        print(f'skipped: {_skip}')
+    else:
+        with postgres_embedded.get_server(preload=globals().get('PRELOAD'),
+                                          config=globals().get('CONFIG')) as pg:
+            with pg.new_database(prefix='recipe') as database:
+                run(pg, database)
+                print('recipe ok')

@@ -4,6 +4,8 @@ Pushes row-level change events to listeners, such as a cache invalidator or a
 websocket bridge, instead of polling the table. The walkthrough is in README.md.
 """
 
+import postgres_embedded
+
 import re
 
 
@@ -37,3 +39,17 @@ def run(pg, database):
     assert len(payloads) == 1, out
     assert '"tickets"' in payloads[0] or 'tickets' in payloads[0], payloads[0]
     return payloads
+
+
+if __name__ == '__main__':
+    import platform
+
+    _skip = (globals().get('SKIP_ON') or {}).get(platform.system())
+    if _skip:
+        print(f'skipped: {_skip}')
+    else:
+        with postgres_embedded.get_server(preload=globals().get('PRELOAD'),
+                                          config=globals().get('CONFIG')) as pg:
+            with pg.new_database(prefix='recipe') as database:
+                run(pg, database)
+                print('recipe ok')

@@ -4,6 +4,8 @@ Caps how many digits of a long number are indexed, and can drop the sign so
 that -42 and 42 match. The walkthrough is in README.md.
 """
 
+import postgres_embedded
+
 
 def run(pg, database):
     # Step 1. Load the extension. It creates a text search dictionary named
@@ -29,3 +31,17 @@ def run(pg, database):
         {'v': ['1234']}]
     assert pg.rows("select ts_lexize('intdict', '-42') as v", database=database) == [
         {'v': ['42']}]
+
+
+if __name__ == '__main__':
+    import platform
+
+    _skip = (globals().get('SKIP_ON') or {}).get(platform.system())
+    if _skip:
+        print(f'skipped: {_skip}')
+    else:
+        with postgres_embedded.get_server(preload=globals().get('PRELOAD'),
+                                          config=globals().get('CONFIG')) as pg:
+            with pg.new_database(prefix='recipe') as database:
+                run(pg, database)
+                print('recipe ok')

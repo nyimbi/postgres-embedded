@@ -5,6 +5,8 @@ foreign server back at the same database, so no second server is needed. The
 walkthrough is in README.md.
 """
 
+import postgres_embedded
+
 
 def run(pg, database):
     # Step 1. Load the postgres_fdw foreign data wrapper into the recipe's database.
@@ -53,3 +55,17 @@ def run(pg, database):
     # sum to 1550.
     assert totals == {'n': 10, 'total': 1550}, totals
     return totals
+
+
+if __name__ == '__main__':
+    import platform
+
+    _skip = (globals().get('SKIP_ON') or {}).get(platform.system())
+    if _skip:
+        print(f'skipped: {_skip}')
+    else:
+        with postgres_embedded.get_server(preload=globals().get('PRELOAD'),
+                                          config=globals().get('CONFIG')) as pg:
+            with pg.new_database(prefix='recipe') as database:
+                run(pg, database)
+                print('recipe ok')

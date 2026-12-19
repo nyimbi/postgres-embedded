@@ -4,6 +4,8 @@ Stores intervals such as temperature bands and answers containment and overlap
 questions, with a GiST index behind them. The walkthrough is in README.md.
 """
 
+import postgres_embedded
+
 
 def run(pg, database):
     # Step 1. Load the extension into the recipe's own database.
@@ -34,3 +36,17 @@ def run(pg, database):
     # literals too, which is handy for checking a rule before writing a query.
     assert pg.rows("select '19 .. 20'::seg <@ '18 .. 30'::seg as inside", database=database) == [
         {'inside': True}]
+
+
+if __name__ == '__main__':
+    import platform
+
+    _skip = (globals().get('SKIP_ON') or {}).get(platform.system())
+    if _skip:
+        print(f'skipped: {_skip}')
+    else:
+        with postgres_embedded.get_server(preload=globals().get('PRELOAD'),
+                                          config=globals().get('CONFIG')) as pg:
+            with pg.new_database(prefix='recipe') as database:
+                run(pg, database)
+                print('recipe ok')

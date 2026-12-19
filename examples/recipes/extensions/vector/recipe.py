@@ -5,6 +5,8 @@ recommendations, with filters and joins kept in plain SQL. The walkthrough is
 in README.md.
 """
 
+import postgres_embedded
+
 
 def run(pg, database):
     # Step 1. Load the extension into this recipe's own database. It adds the
@@ -43,3 +45,17 @@ def run(pg, database):
                        database=database)[0]['d']
     assert abs(distance) < 1e-6
     return rows
+
+
+if __name__ == '__main__':
+    import platform
+
+    _skip = (globals().get('SKIP_ON') or {}).get(platform.system())
+    if _skip:
+        print(f'skipped: {_skip}')
+    else:
+        with postgres_embedded.get_server(preload=globals().get('PRELOAD'),
+                                          config=globals().get('CONFIG')) as pg:
+            with pg.new_database(prefix='recipe') as database:
+                run(pg, database)
+                print('recipe ok')

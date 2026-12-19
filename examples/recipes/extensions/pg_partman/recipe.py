@@ -4,6 +4,8 @@ It creates the child tables of a partitioned table ahead of time, so inserts do
 not hit a missing partition. The walkthrough is in README.md.
 """
 
+import postgres_embedded
+
 
 def run(pg, database):
     # Step 1. pg_partman lives in its own schema. The schema must exist before
@@ -35,3 +37,17 @@ def run(pg, database):
     total = pg.rows('select count(*) as n from public.events', database=database)[0]['n']
     assert total == 2, total
     return children
+
+
+if __name__ == '__main__':
+    import platform
+
+    _skip = (globals().get('SKIP_ON') or {}).get(platform.system())
+    if _skip:
+        print(f'skipped: {_skip}')
+    else:
+        with postgres_embedded.get_server(preload=globals().get('PRELOAD'),
+                                          config=globals().get('CONFIG')) as pg:
+            with pg.new_database(prefix='recipe') as database:
+                run(pg, database)
+                print('recipe ok')

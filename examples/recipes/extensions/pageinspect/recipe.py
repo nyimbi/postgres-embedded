@@ -4,6 +4,8 @@ Decodes the raw 8 kB pages of a table to show its page header and line pointers.
 It is a storage debugging tool. The walkthrough is in README.md.
 """
 
+import postgres_embedded
+
 
 def run(pg, database):
     # Step 1. Load the extension into the recipe's own database.
@@ -34,3 +36,17 @@ def run(pg, database):
     """, database=database)
     assert [item['lp'] for item in items] == [1, 2, 3]
     return items
+
+
+if __name__ == '__main__':
+    import platform
+
+    _skip = (globals().get('SKIP_ON') or {}).get(platform.system())
+    if _skip:
+        print(f'skipped: {_skip}')
+    else:
+        with postgres_embedded.get_server(preload=globals().get('PRELOAD'),
+                                          config=globals().get('CONFIG')) as pg:
+            with pg.new_database(prefix='recipe') as database:
+                run(pg, database)
+                print('recipe ok')

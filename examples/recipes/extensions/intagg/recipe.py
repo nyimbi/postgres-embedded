@@ -4,6 +4,8 @@ Keeps older schemas and queries working. New code should call array_agg and
 unnest, which are built in. The walkthrough is in README.md.
 """
 
+import postgres_embedded
+
 
 def run(pg, database):
     # Step 1. Load the extension, which provides int_array_aggregate and int_array_enum.
@@ -35,3 +37,17 @@ def run(pg, database):
                          database=database)
     assert [row['v'] for row in enumerated] == [7, 8, 9]
     return by_page
+
+
+if __name__ == '__main__':
+    import platform
+
+    _skip = (globals().get('SKIP_ON') or {}).get(platform.system())
+    if _skip:
+        print(f'skipped: {_skip}')
+    else:
+        with postgres_embedded.get_server(preload=globals().get('PRELOAD'),
+                                          config=globals().get('CONFIG')) as pg:
+            with pg.new_database(prefix='recipe') as database:
+                run(pg, database)
+                print('recipe ok')

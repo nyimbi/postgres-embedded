@@ -4,6 +4,8 @@ Finds the cheapest route between two nodes of a network kept in ordinary tables.
 The walkthrough is in README.md.
 """
 
+import postgres_embedded
+
 
 def run(pg, database):
     # Step 1. Load pgRouting into the recipe's database. cascade=True also installs
@@ -47,3 +49,17 @@ def run(pg, database):
     assert [row['node'] for row in path] == [1, 2, 3]
     assert path[-1]['agg_cost'] == 3
     return path
+
+
+if __name__ == '__main__':
+    import platform
+
+    _skip = (globals().get('SKIP_ON') or {}).get(platform.system())
+    if _skip:
+        print(f'skipped: {_skip}')
+    else:
+        with postgres_embedded.get_server(preload=globals().get('PRELOAD'),
+                                          config=globals().get('CONFIG')) as pg:
+            with pg.new_database(prefix='recipe') as database:
+                run(pg, database)
+                print('recipe ok')

@@ -4,6 +4,8 @@ Lists the locked rows of a table, the lock mode on each, and the backends that
 hold them. The walkthrough is in README.md.
 """
 
+import postgres_embedded
+
 import subprocess
 import time
 
@@ -76,3 +78,17 @@ def run(pg, database):
             holder.kill()
             holder.wait()
     return locked
+
+
+if __name__ == '__main__':
+    import platform
+
+    _skip = (globals().get('SKIP_ON') or {}).get(platform.system())
+    if _skip:
+        print(f'skipped: {_skip}')
+    else:
+        with postgres_embedded.get_server(preload=globals().get('PRELOAD'),
+                                          config=globals().get('CONFIG')) as pg:
+            with pg.new_database(prefix='recipe') as database:
+                run(pg, database)
+                print('recipe ok')

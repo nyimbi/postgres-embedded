@@ -4,6 +4,8 @@ Reports live tuples, dead tuples and free space, to decide whether a table needs
 a VACUUM or a rewrite. The walkthrough is in README.md.
 """
 
+import postgres_embedded
+
 
 def run(pg, database):
     # Step 1. Load the extension into the recipe's own database.
@@ -37,3 +39,17 @@ def run(pg, database):
     assert after[0]['tuple_count'] == 300
     assert after[0]['dead_tuple_count'] == 0
     return [before[0], after[0]]
+
+
+if __name__ == '__main__':
+    import platform
+
+    _skip = (globals().get('SKIP_ON') or {}).get(platform.system())
+    if _skip:
+        print(f'skipped: {_skip}')
+    else:
+        with postgres_embedded.get_server(preload=globals().get('PRELOAD'),
+                                          config=globals().get('CONFIG')) as pg:
+            with pg.new_database(prefix='recipe') as database:
+                run(pg, database)
+                print('recipe ok')

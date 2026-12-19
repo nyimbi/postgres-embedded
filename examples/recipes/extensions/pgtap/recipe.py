@@ -4,6 +4,8 @@ Runs assertions about functions, triggers and constraints inside the database,
 and prints the results as TAP. The walkthrough is in README.md.
 """
 
+import postgres_embedded
+
 
 def run(pg, database):
     # Step 1. Load pgTAP into the recipe's database. Its test functions, such as
@@ -34,3 +36,17 @@ def run(pg, database):
     assert 'ok 1 - addition works' in tap, tap
     assert 'not ok' not in tap, tap
     return tap
+
+
+if __name__ == '__main__':
+    import platform
+
+    _skip = (globals().get('SKIP_ON') or {}).get(platform.system())
+    if _skip:
+        print(f'skipped: {_skip}')
+    else:
+        with postgres_embedded.get_server(preload=globals().get('PRELOAD'),
+                                          config=globals().get('CONFIG')) as pg:
+            with pg.new_database(prefix='recipe') as database:
+                run(pg, database)
+                print('recipe ok')

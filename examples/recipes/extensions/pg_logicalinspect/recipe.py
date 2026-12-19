@@ -4,6 +4,8 @@ It reads the snapshot state that a logical replication slot rebuilt from disk.
 The walkthrough is in README.md.
 """
 
+import postgres_embedded
+
 
 CONFIG = {'wal_level': 'logical'}
 
@@ -51,3 +53,17 @@ def run(pg, database):
         # Step 6. Drop the slot even when an assertion failed. A slot that is left
         # behind keeps WAL on disk, because it still needs that WAL to decode.
         pg.psql(f"select pg_drop_replication_slot('{slot}')", database=database)
+
+
+if __name__ == '__main__':
+    import platform
+
+    _skip = (globals().get('SKIP_ON') or {}).get(platform.system())
+    if _skip:
+        print(f'skipped: {_skip}')
+    else:
+        with postgres_embedded.get_server(preload=globals().get('PRELOAD'),
+                                          config=globals().get('CONFIG')) as pg:
+            with pg.new_database(prefix='recipe') as database:
+                run(pg, database)
+                print('recipe ok')

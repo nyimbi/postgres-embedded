@@ -5,6 +5,8 @@ roles write to, so the application does not have to pass the user along.
 The walkthrough is in README.md.
 """
 
+import postgres_embedded
+
 
 def run(pg, database):
     # Step 1. Load the extension, which provides the insert_username trigger function.
@@ -28,3 +30,17 @@ def run(pg, database):
     rows = pg.rows('select created_by from audit_log', database=database)
     assert rows == [{'created_by': me}]
     return rows
+
+
+if __name__ == '__main__':
+    import platform
+
+    _skip = (globals().get('SKIP_ON') or {}).get(platform.system())
+    if _skip:
+        print(f'skipped: {_skip}')
+    else:
+        with postgres_embedded.get_server(preload=globals().get('PRELOAD'),
+                                          config=globals().get('CONFIG')) as pg:
+            with pg.new_database(prefix='recipe') as database:
+                run(pg, database)
+                print('recipe ok')

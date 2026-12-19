@@ -4,6 +4,8 @@ Buckets points into hexagonal cells at a chosen resolution, for grouping,
 heatmaps and "within k rings" queries. The walkthrough is in README.md.
 """
 
+import postgres_embedded
+
 
 def run(pg, database):
     # Step 1. Load the extension, which provides the h3index type and the h3_* functions.
@@ -43,3 +45,17 @@ def run(pg, database):
                    database=database)[0]['n']
     assert ring == 7
     return centre
+
+
+if __name__ == '__main__':
+    import platform
+
+    _skip = (globals().get('SKIP_ON') or {}).get(platform.system())
+    if _skip:
+        print(f'skipped: {_skip}')
+    else:
+        with postgres_embedded.get_server(preload=globals().get('PRELOAD'),
+                                          config=globals().get('CONFIG')) as pg:
+            with pg.new_database(prefix='recipe') as database:
+                run(pg, database)
+                print('recipe ok')

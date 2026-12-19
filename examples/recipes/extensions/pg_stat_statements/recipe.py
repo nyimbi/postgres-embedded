@@ -4,6 +4,8 @@ It groups executions of the same query shape into one row. The walkthrough is in
 README.md.
 """
 
+import postgres_embedded
+
 # Listed in shared_preload_libraries. Without it the extension collects nothing.
 PRELOAD = ['pg_stat_statements']
 
@@ -37,3 +39,17 @@ def run(pg, database):
     # three, so calls from earlier runs on the same server would not fail it.
     assert sum(row['calls'] for row in rows) >= 3, rows
     return rows
+
+
+if __name__ == '__main__':
+    import platform
+
+    _skip = (globals().get('SKIP_ON') or {}).get(platform.system())
+    if _skip:
+        print(f'skipped: {_skip}')
+    else:
+        with postgres_embedded.get_server(preload=globals().get('PRELOAD'),
+                                          config=globals().get('CONFIG')) as pg:
+            with pg.new_database(prefix='recipe') as database:
+                run(pg, database)
+                print('recipe ok')

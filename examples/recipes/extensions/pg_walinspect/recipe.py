@@ -4,6 +4,8 @@ Lists the WAL records a batch of statements wrote, without shell access to
 pg_waldump. The walkthrough is in README.md.
 """
 
+import postgres_embedded
+
 
 def run(pg, database):
     # Step 1. Load the extension into the recipe's own database. Its functions
@@ -43,3 +45,17 @@ def run(pg, database):
     # the failure message so a miss is easy to read.
     assert counts.get('Heap', 0) > 0, counts
     return counts
+
+
+if __name__ == '__main__':
+    import platform
+
+    _skip = (globals().get('SKIP_ON') or {}).get(platform.system())
+    if _skip:
+        print(f'skipped: {_skip}')
+    else:
+        with postgres_embedded.get_server(preload=globals().get('PRELOAD'),
+                                          config=globals().get('CONFIG')) as pg:
+            with pg.new_database(prefix='recipe') as database:
+                run(pg, database)
+                print('recipe ok')

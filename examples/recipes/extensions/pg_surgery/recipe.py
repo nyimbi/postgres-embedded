@@ -4,6 +4,8 @@ It works on single rows, identified by their physical location, when a table
 cannot be vacuumed. The walkthrough is in README.md.
 """
 
+import postgres_embedded
+
 
 def run(pg, database):
     # Step 1. Load the extension into the recipe's own database.
@@ -41,3 +43,17 @@ def run(pg, database):
     remaining = [row['id'] for row in pg.rows('select id from orders order by id', database=database)]
     assert remaining == [1, 2, 4, 5], remaining
     return remaining
+
+
+if __name__ == '__main__':
+    import platform
+
+    _skip = (globals().get('SKIP_ON') or {}).get(platform.system())
+    if _skip:
+        print(f'skipped: {_skip}')
+    else:
+        with postgres_embedded.get_server(preload=globals().get('PRELOAD'),
+                                          config=globals().get('CONFIG')) as pg:
+            with pg.new_database(prefix='recipe') as database:
+                run(pg, database)
+                print('recipe ok')

@@ -5,6 +5,8 @@ The file stays where it is, and each query reads it again.
 The walkthrough is in README.md.
 """
 
+import postgres_embedded
+
 
 def run(pg, database):
     # Step 1. Load the extension, which provides the file_fdw foreign data wrapper.
@@ -38,3 +40,17 @@ def run(pg, database):
         # Step 5. Remove the file even if an assertion fails. The foreign table
         # stays in the database until the run ends and the database is dropped.
         path.unlink()
+
+
+if __name__ == '__main__':
+    import platform
+
+    _skip = (globals().get('SKIP_ON') or {}).get(platform.system())
+    if _skip:
+        print(f'skipped: {_skip}')
+    else:
+        with postgres_embedded.get_server(preload=globals().get('PRELOAD'),
+                                          config=globals().get('CONFIG')) as pg:
+            with pg.new_database(prefix='recipe') as database:
+                run(pg, database)
+                print('recipe ok')

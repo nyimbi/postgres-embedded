@@ -5,6 +5,8 @@ each other. rum is a third-party extension, not part of contrib. The walkthrough
 is in README.md.
 """
 
+import postgres_embedded
+
 
 def run(pg, database):
     # Step 1. Load the rum extension into the recipe's database.
@@ -42,3 +44,17 @@ def run(pg, database):
     # Step 4. A plain match on 'tea' returns document 3.
     assert pg.rows("select id from docs where body @@ to_tsquery('english', 'tea')",
                    database=database) == [{'id': 3}]
+
+
+if __name__ == '__main__':
+    import platform
+
+    _skip = (globals().get('SKIP_ON') or {}).get(platform.system())
+    if _skip:
+        print(f'skipped: {_skip}')
+    else:
+        with postgres_embedded.get_server(preload=globals().get('PRELOAD'),
+                                          config=globals().get('CONFIG')) as pg:
+            with pg.new_database(prefix='recipe') as database:
+                run(pg, database)
+                print('recipe ok')

@@ -4,12 +4,16 @@ Schedules one job that runs in the recipe's database, checks the schedule row,
 and removes the job again. The walkthrough is in README.md.
 """
 
+import postgres_embedded
+
 # pg_cron must be loaded when the server starts, so the harness passes it in
 # shared_preload_libraries.
 PRELOAD = ['pg_cron']
 
 
 def run(pg, database):
+    database = str(database)   # accepts a Database or its name
+
     # Step 1. Load the extension. It is created with no database argument, so it
     # goes into the scheduler database, which is postgres by default. pg_cron
     # keeps its schedule in that one database.
@@ -36,3 +40,17 @@ def run(pg, database):
         # schedule from this recipe. cron.unschedule takes the job name.
         pg.rows('select cron.unschedule(:\'job\') as removed', variables={'job': job})
     return jobid
+
+
+if __name__ == '__main__':
+    import platform
+
+    _skip = (globals().get('SKIP_ON') or {}).get(platform.system())
+    if _skip:
+        print(f'skipped: {_skip}')
+    else:
+        with postgres_embedded.get_server(preload=globals().get('PRELOAD'),
+                                          config=globals().get('CONFIG')) as pg:
+            with pg.new_database(prefix='recipe') as database:
+                run(pg, database)
+                print('recipe ok')

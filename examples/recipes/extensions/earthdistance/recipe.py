@@ -4,6 +4,8 @@ Answers "stores within 10 km" and "nearest branch" questions on latitude and
 longitude. The walkthrough is in README.md.
 """
 
+import postgres_embedded
+
 
 def run(pg, database):
     # Step 1. earthdistance is built on the cube extension. cascade = True tells
@@ -43,3 +45,17 @@ def run(pg, database):
           and earth_distance(location, ll_to_earth(51.5, -0.12)) < 100000
     """, database=database)
     assert near_london == [{'name': 'London'}]
+
+
+if __name__ == '__main__':
+    import platform
+
+    _skip = (globals().get('SKIP_ON') or {}).get(platform.system())
+    if _skip:
+        print(f'skipped: {_skip}')
+    else:
+        with postgres_embedded.get_server(preload=globals().get('PRELOAD'),
+                                          config=globals().get('CONFIG')) as pg:
+            with pg.new_database(prefix='recipe') as database:
+                run(pg, database)
+                print('recipe ok')

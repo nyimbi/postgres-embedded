@@ -5,6 +5,8 @@ table per attribute set. A GIN index serves key and containment queries.
 The walkthrough is in README.md.
 """
 
+import postgres_embedded
+
 
 def run(pg, database):
     # Step 1. Load the extension, which provides the hstore type and its operators.
@@ -40,3 +42,17 @@ def run(pg, database):
     # in the Python source only escape those quotes for Python.
     assert pg.rows("select sku from products where attrs @> '\"colour\"=>\"red\"'::hstore",
                    database=database) == [{'sku': 'tee-1'}]
+
+
+if __name__ == '__main__':
+    import platform
+
+    _skip = (globals().get('SKIP_ON') or {}).get(platform.system())
+    if _skip:
+        print(f'skipped: {_skip}')
+    else:
+        with postgres_embedded.get_server(preload=globals().get('PRELOAD'),
+                                          config=globals().get('CONFIG')) as pg:
+            with pg.new_database(prefix='recipe') as database:
+                run(pg, database)
+                print('recipe ok')

@@ -4,6 +4,8 @@ It adds CPU time and physical reads and writes to the statistics that
 pg_stat_statements keeps. The walkthrough is in README.md.
 """
 
+import postgres_embedded
+
 # pg_stat_statements must come first. The harness keeps this order, because
 # pg_stat_kcache keys its numbers by the query ids that pg_stat_statements assigns.
 PRELOAD = ['pg_stat_statements', 'pg_stat_kcache']
@@ -43,3 +45,17 @@ def run(pg, database):
     assert rows and rows[0]['calls'] >= 1, rows
     assert rows[0]['exec_user_time'] >= 0 and rows[0]['exec_system_time'] >= 0, rows
     return rows
+
+
+if __name__ == '__main__':
+    import platform
+
+    _skip = (globals().get('SKIP_ON') or {}).get(platform.system())
+    if _skip:
+        print(f'skipped: {_skip}')
+    else:
+        with postgres_embedded.get_server(preload=globals().get('PRELOAD'),
+                                          config=globals().get('CONFIG')) as pg:
+            with pg.new_database(prefix='recipe') as database:
+                run(pg, database)
+                print('recipe ok')

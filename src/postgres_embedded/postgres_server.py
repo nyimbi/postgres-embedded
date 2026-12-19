@@ -644,7 +644,8 @@ class PostgresServer:
             if self._last_postmaster_info is None:
                 raise
             info = self._last_postmaster_info
-        database_part = quote(database or 'postgres', safe='')
+        # A Database is an acceptable database argument anywhere a name is.
+        database_part = quote(str(database) if database is not None else 'postgres', safe='')
         credentials = 'postgres' + (f':{quote(self.password, safe="")}' if self.password else ':')
         if self.requested_host is not None and info.port is not None:
             # The caller asked for TCP, so do not hand back the socket URI the

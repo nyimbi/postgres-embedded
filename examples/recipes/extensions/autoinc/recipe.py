@@ -4,6 +4,8 @@ A trigger takes the next value from a sequence for the id column on each insert.
 The walkthrough is in README.md.
 """
 
+import postgres_embedded
+
 
 def run(pg, database):
     # Step 1. Load the extension into the recipe's own database.
@@ -27,3 +29,17 @@ def run(pg, database):
     rows = pg.rows("select id, note from invoices order by id", database=database)
     assert rows == [{'id': 1, 'note': 'first'}, {'id': 2, 'note': 'second'}]
     return rows
+
+
+if __name__ == '__main__':
+    import platform
+
+    _skip = (globals().get('SKIP_ON') or {}).get(platform.system())
+    if _skip:
+        print(f'skipped: {_skip}')
+    else:
+        with postgres_embedded.get_server(preload=globals().get('PRELOAD'),
+                                          config=globals().get('CONFIG')) as pg:
+            with pg.new_database(prefix='recipe') as database:
+                run(pg, database)
+                print('recipe ok')

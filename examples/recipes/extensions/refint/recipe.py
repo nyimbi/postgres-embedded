@@ -6,6 +6,8 @@ superseded it and the module will be removed in PostgreSQL 20. The walkthrough
 is in README.md.
 """
 
+import postgres_embedded
+
 from postgres_embedded import PsqlError
 
 
@@ -63,3 +65,17 @@ def run(pg, database):
     remaining = pg.rows('select id from parent order by id', database=database)
     assert remaining == [{'id': 1}]
     return remaining
+
+
+if __name__ == '__main__':
+    import platform
+
+    _skip = (globals().get('SKIP_ON') or {}).get(platform.system())
+    if _skip:
+        print(f'skipped: {_skip}')
+    else:
+        with postgres_embedded.get_server(preload=globals().get('PRELOAD'),
+                                          config=globals().get('CONFIG')) as pg:
+            with pg.new_database(prefix='recipe') as database:
+                run(pg, database)
+                print('recipe ok')

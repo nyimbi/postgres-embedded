@@ -4,6 +4,8 @@ It records, for each predicate, the relation, the column, the operator and how
 often it ran. The walkthrough is in README.md.
 """
 
+import postgres_embedded
+
 # Listed in shared_preload_libraries, because the extension hooks query execution
 # from the moment the server starts.
 PRELOAD = ['pg_qualstats']
@@ -47,3 +49,17 @@ def run(pg, database):
     # extension groups them.
     assert sum(occurences) >= 3, occurences
     return occurences
+
+
+if __name__ == '__main__':
+    import platform
+
+    _skip = (globals().get('SKIP_ON') or {}).get(platform.system())
+    if _skip:
+        print(f'skipped: {_skip}')
+    else:
+        with postgres_embedded.get_server(preload=globals().get('PRELOAD'),
+                                          config=globals().get('CONFIG')) as pg:
+            with pg.new_database(prefix='recipe') as database:
+                run(pg, database)
+                print('recipe ok')

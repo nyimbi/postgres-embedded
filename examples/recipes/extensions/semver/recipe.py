@@ -4,6 +4,8 @@ Stores versions as the semver type, so ORDER BY and comparisons follow the
 semver precedence rules instead of text order. The walkthrough is in README.md.
 """
 
+import postgres_embedded
+
 
 def run(pg, database):
     # Step 1. Load the extension into this recipe's own database.
@@ -32,3 +34,17 @@ def run(pg, database):
     # is 1.9.0, because the pre-release 1.9.0-rc.1 sorts below it and is excluded.
     assert pg.rows("select version::text as v from releases where version >= '1.9.0'::semver "
                    "order by version limit 1", database=database) == [{'v': '1.9.0'}]
+
+
+if __name__ == '__main__':
+    import platform
+
+    _skip = (globals().get('SKIP_ON') or {}).get(platform.system())
+    if _skip:
+        print(f'skipped: {_skip}')
+    else:
+        with postgres_embedded.get_server(preload=globals().get('PRELOAD'),
+                                          config=globals().get('CONFIG')) as pg:
+            with pg.new_database(prefix='recipe') as database:
+                run(pg, database)
+                print('recipe ok')

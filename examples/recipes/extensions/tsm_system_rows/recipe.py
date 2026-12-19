@@ -6,6 +6,8 @@ by page, so the sample suits previews but not unbiased statistics. The
 walkthrough is in README.md.
 """
 
+import postgres_embedded
+
 
 def run(pg, database):
     # Step 1. Load the extension into this recipe's own database. It registers
@@ -28,3 +30,17 @@ def run(pg, database):
     assert len(sample) == 100
     assert len({row['id'] for row in sample}) == 100
     return len(sample)
+
+
+if __name__ == '__main__':
+    import platform
+
+    _skip = (globals().get('SKIP_ON') or {}).get(platform.system())
+    if _skip:
+        print(f'skipped: {_skip}')
+    else:
+        with postgres_embedded.get_server(preload=globals().get('PRELOAD'),
+                                          config=globals().get('CONFIG')) as pg:
+            with pg.new_database(prefix='recipe') as database:
+                run(pg, database)
+                print('recipe ok')

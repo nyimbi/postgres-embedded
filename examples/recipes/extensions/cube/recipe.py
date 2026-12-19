@@ -4,6 +4,8 @@ Points and boxes in a few dimensions, ordered by Euclidean distance.
 The walkthrough is in README.md.
 """
 
+import postgres_embedded
+
 
 def run(pg, database):
     # Step 1. Load the extension into the recipe's own database.
@@ -44,3 +46,17 @@ def run(pg, database):
     # corner's 200, so it falls outside.
     assert pg.rows("select name from colours where rgb <@ cube(array[200, 200, 200], array[255, 255, 255]) "
                    "order by name", database=database) == [{'name': 'white'}]
+
+
+if __name__ == '__main__':
+    import platform
+
+    _skip = (globals().get('SKIP_ON') or {}).get(platform.system())
+    if _skip:
+        print(f'skipped: {_skip}')
+    else:
+        with postgres_embedded.get_server(preload=globals().get('PRELOAD'),
+                                          config=globals().get('CONFIG')) as pg:
+            with pg.new_database(prefix='recipe') as database:
+                run(pg, database)
+                print('recipe ok')

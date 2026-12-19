@@ -5,6 +5,8 @@ column per quarter, without a CASE expression for each column. The walkthrough
 is in README.md.
 """
 
+import postgres_embedded
+
 
 def run(pg, database):
     # Step 1. Load the extension into this recipe's own database.
@@ -40,3 +42,17 @@ def run(pg, database):
         {'region': 'south', 'q1': 80, 'q2': 90, 'q3': 60},
     ]
     return rows
+
+
+if __name__ == '__main__':
+    import platform
+
+    _skip = (globals().get('SKIP_ON') or {}).get(platform.system())
+    if _skip:
+        print(f'skipped: {_skip}')
+    else:
+        with postgres_embedded.get_server(preload=globals().get('PRELOAD'),
+                                          config=globals().get('CONFIG')) as pg:
+            with pg.new_database(prefix='recipe') as database:
+                run(pg, database)
+                print('recipe ok')

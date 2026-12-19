@@ -4,6 +4,8 @@ Lets a search for "hotel" also match "Hôtel", by putting the unaccent
 dictionary in a text search configuration. The walkthrough is in README.md.
 """
 
+import postgres_embedded
+
 
 def run(pg, database):
     # Step 1. Load the extension into this recipe's own database. It provides the
@@ -38,3 +40,17 @@ def run(pg, database):
 
     # Step 5. Only 'Hôtel du Lac' matches. 'Café Noir' does not contain 'hotel'.
     assert found == [{'name': 'Hôtel du Lac'}]
+
+
+if __name__ == '__main__':
+    import platform
+
+    _skip = (globals().get('SKIP_ON') or {}).get(platform.system())
+    if _skip:
+        print(f'skipped: {_skip}')
+    else:
+        with postgres_embedded.get_server(preload=globals().get('PRELOAD'),
+                                          config=globals().get('CONFIG')) as pg:
+            with pg.new_database(prefix='recipe') as database:
+                run(pg, database)
+                print('recipe ok')
