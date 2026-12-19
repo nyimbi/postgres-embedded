@@ -563,7 +563,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Kind: improve (server); exists today (documented, not yet checked). Action: act.
   - Serves: configure access safely - measure role connections succeeding (target 1); hba lines matched (target 1).
   - Acceptance: the role exists, a password is set, an hba line matches its address, and a real connection as that role succeeds
-  - Technical: the wrapper writes the hba line and proves it by connecting as the role Benchmark PostgreSQL's own tools (createuser, psql ALTER ROLE, hand-edited pg_hba.conf) (src-pg-auth-password.md); SOTA n/a; check C-SRV-27.
+  - Technical: the wrapper writes the hba line and proves it by connecting as the role Benchmark PostgreSQL 18.6 (src-pg-auth-password.md); SOTA n/a; check C-SRV-27.
   - Does not: does not manage a directory service or external IdP (local roles only)
 
 
@@ -971,7 +971,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Kind: new (data); missing today. Action: report.
   - Serves: know the disk budget before it fills - measure xmin holders named (target 100%); blocking age in seconds.
   - Acceptance: the oldest xmin holder is named with its SQL, age and duration, and the consequence is stated
-  - Technical: names the specific backend holding the xmin horizon instead of only reporting bloat (distinct from J-DAT-14 - 29 names who blocks vacuum, 14 reports what is bloated) Benchmark pg_stat_activity (PostgreSQL 18.6) (src-pg-vacuum.md); SOTA src-pg-monitoring-stats.md; check C-DAT-29.
+  - Technical: names the specific backend holding the xmin horizon instead of only reporting bloat (distinct from J-DAT-14 - 29 names who blocks vacuum, 14 reports what is bloated) (the horizon inference is this run's design) Benchmark pg_stat_activity (PostgreSQL 18.6) (src-pg-vacuum.md); SOTA src-pg-monitoring-stats.md; check C-DAT-29.
   - Does not: does not do what J-DAT-14 does (know which tables are bloating and what to do)
 
 
@@ -1508,8 +1508,8 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Kind: new (testing); missing today. Action: act.
   - Serves: trust my tests - measure settings recorded per run (target 1); differences from the last run listed (target all).
   - Acceptance: the effective settings (SHOW) are recorded per run with the server version and locale, and a difference from the last run is listed
-  - Technical: a diff against the previous run's record, not a dump Benchmark PostgreSQL 18.6 (src-pg-config-setting.md); SOTA src-pg-config-setting.md; check C-TST-42.
-  - Does not: Not a test framework: it provides the database and fixtures, not assertions or runners.
+  - Technical: a diff against the previous run's record, not a dump (distinct from J-TST-39 - 42 records the settings, 39 keeps the failed state) Benchmark PostgreSQL 18.6 (src-pg-config-setting.md); SOTA src-pg-config-setting.md; check C-TST-42.
+  - Does not: does not capture the data or the log, only the effective server settings
 
 ## Full specifications (highest-opportunity capabilities)
 

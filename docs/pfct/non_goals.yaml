@@ -24,5 +24,6 @@ non_goals:
   J-TST-08: does not write migrations
   J-TST-09: does not mock the database (it uses a real one)
   J-TST-19: does not install extensions the wheel lacks
+  J-TST-42: does not capture the data or the log, only the effective server settings
 note: Hand-written per-job non-goals (the rest derive from the nearest sibling or the domain).
 schema_version: 1

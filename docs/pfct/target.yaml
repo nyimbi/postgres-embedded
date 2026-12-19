@@ -435,7 +435,7 @@ jobs:
     trigger: access must be restricted to a role
     done: the role exists, a password is set, an hba line matches its address, and a real connection as that role succeeds
     benchmark:
-      product: PostgreSQL's own tools (createuser, psql ALTER ROLE, hand-edited pg_hba.conf)
+      product: PostgreSQL 18.6
       does: manages roles with CREATE ROLE and ALTER ROLE
       source: docs/research/sources/src-pg-auth-password.md
     edge: the wrapper writes the hba line and proves it by connecting as the role
@@ -1231,9 +1231,9 @@ jobs:
       product: pg_stat_activity (PostgreSQL 18.6)
       does: pg_stat_activity shows transactions, and the operator infers who blocks vacuum
       source: docs/research/sources/src-pg-vacuum.md
-    edge: names the specific backend holding the xmin horizon instead of only reporting bloat (distinct from J-DAT-14 - 29 names who blocks vacuum, 14 reports what is bloated)
+    edge: names the specific backend holding the xmin horizon instead of only reporting bloat (distinct from J-DAT-14 - 29 names who blocks vacuum, 14 reports what is bloated) (the horizon inference is this run's design)
     sota:
-      method: the xmin horizon is held by the oldest active transaction; pg_stat_activity's xact_start and backend_xmin identify it
+      method: pg_stat_activity exposes each backend's transaction start and xmin
       source: docs/research/sources/src-pg-monitoring-stats.md
     checks: [C-DAT-29]
 
@@ -2288,7 +2288,7 @@ jobs:
       product: PostgreSQL 18.6
       does: SHOW prints one setting at a time, which the developer reads by hand
       source: docs/research/sources/src-pg-config-setting.md
-    edge: a diff against the previous run's record, not a dump
+    edge: a diff against the previous run's record, not a dump (distinct from J-TST-39 - 42 records the settings, 39 keeps the failed state)
     outcome: trust my tests
     action: act
     sota:
