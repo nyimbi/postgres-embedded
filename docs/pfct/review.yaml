@@ -6,140 +6,110 @@ foundation:
   date: 2026-12-19
   verdict: not yet
   why: |
-    I judged the current tree on its own evidence, without the author's reasoning.
-    I read target.yaml (2,261 lines, 120 jobs), catalog.md, aim.md, findings.yaml,
-    the 108-entry sources.yaml registry and the extracts behind every claim I
-    doubted; I recounted the structure with a script (120 jobs, unique ids and
-    check ids, all required fields present, domain new-job counts) and opened the
-    stored markdown where an extract looked thin. Web search returned engine noise
-    or was unavailable, so no competitor beyond the archive was checked.
+    I judged the current tree on its own evidence, without the author's reasoning. I read
+    target.yaml (2,264 lines, 120 jobs), catalog.md, aim.md, findings.yaml and the
+    competitive-landscape synthesis, checked the source registry and the archive behind every
+    claim I doubted, and recounted the structure with a script rather than trusting prose: 120
+    jobs in four domains (server 35, data 34, extensions 23, testing 28; new per domain 21, 23,
+    21, 20), unique ids and check ids (120 checks), every required job field present, no
+    repeated job/trigger/done/edge text, and every one of the 89 distinct cited sources
+    registered, present on disk (archive, raw and stored markdown) and present in the target.
+    Web search (rustxng) returned only mwmbl noise and Wikipedia, so I could not establish a
+    competitor stronger than the archive shows, and I did not invent one.
 
-    What holds. The shape is sound: four domains, each at or above min_new 20
-    (server 35 jobs / 21 new, data 34 / 23, extensions 23 / 21, testing 28 / 20);
-    every benchmark and sota source resolves to a registered, archived source (88
-    of 108 used, cited_by consistent with target.yaml); every job carries who,
-    trigger, done, benchmark, edge, outcome, action and a unique check. The domain
-    cut is the one users experience, the catalog is deep (segments, an importance/
-    satisfaction table whose inference is declared, an innovation record with
-    rejections), the pain is quoted in users' words with the generalization
-    labelled as inference, the architecture owns the new work module by module
-    with line budgets, and the IFR section aims past parity. The prior defects I
-    rechecked are genuinely fixed: registry cited_by (src-systemd-service,
-    src-pgbench), distinctness for J-SRV-30 and J-EXT-02, J-SRV-32's benchmark
-    trimmed to CREATE ROLE/ALTER ROLE, J-DAT-05's benchmark reworded to the
-    cursors page, and the catalog sourcing note now names only technique sources
-    that target.yaml cites (RRF, crash-consistency, Prometheus, Hypothesis,
-    SQLancer, pgTAP).
+    What holds. The domains are the areas users experience and each clears the 20-new floor
+    honestly. The aim, the IFR and the "what better means" section aim past parity, and the
+    architecture names an owner and a line budget for the new work module by module. User pain
+    is quoted from two issue trackers with the generalization labelled as inference (F-LAND-08,
+    unresolved), and that marker is on every job under the four highest-opportunity outcomes
+    (start failure SRV-03/18/34/35, backup DAT-03/21/27/SRV-14/15, PITR DAT-04/28/32, extension
+    upgrades EXT-04/23/24). The three newest jobs now carry distinctness clauses
+    (target.yaml:640, 1246, 1660) and real catalog measures (catalog.md:382-384); J-EXT-24's
+    benchmark and sota no longer contradict each other (1658, 1665); J-SRV-39's benchmark no
+    longer claims LANG and its catalog row agrees (:381 vs target.yaml:617); J-EXT-06 now cites
+    the HNSW paper (1356).
 
     What must change before this is sound.
 
-    1. The catalog's per-job non-goals are still templated: 120 entries carry one
-       of four identical sentences (35 "Not an OS service manager", 34 "Not a
-       query engine or an ORM", 28 "Not a test framework", 23 "Not a package
-       manager", catalog.md:488-1687). Judgement lesson 2 names templated fields
-       as defects. State each domain non-goal once in the preamble and keep a
-       per-job line only where a real boundary exists.
+    1. Catalog inventory numbers are stale. The pool headers say "34 jobs", "33 jobs", "22
+       jobs" (catalog.md:102, 135, 169) against the measured 35, 34, 23 (testing's 28 at :214
+       is correct), and the pool arithmetic at :251 says 60 per domain where target plus listed
+       candidates are 61, 61, 61, 60 (server 35+26, data 34+27, extensions 23+38, testing
+       28+32). Recount and resync all four.
 
-    2. J-SRV-39 (target.yaml:611-628): the benchmark (620) says initdb "inherits
-       LANG", but archived src-pg-initdb.md has no such passage (its four are
-       fsync, start instructions, parent permissions, the locale printout) and
-       LANG appears nowhere in md/src-pg-initdb.md. The claim is supportable from
-       md:213-218 ("the locale is inherited from the environment that initdb runs
-       in") or from src-pg-locale ("the locale behavior of the server is
-       determined by the environment variables seen by the server"); append one
-       of those or reword to "the environment". Separately, catalog.md:381 still
-       reads "or the inherited LANG is reported as the choice", the wording
-       target.yaml:617 was revised to remove: the row is stale.
+    2. The citation index is wrong for the newest citation. J-EXT-06 cites src-paper-hnsw
+       (target.yaml:1356) but that source's cited_by in docs/research/sources.yaml is empty; 89
+       sources are cited in target.yaml and only 88 are listed. Add the job to cited_by.
 
-    3. J-DAT-11 (target.yaml:819-836): the benchmark (830) claims psycopg "raises
-       the serialization error and leaves retrying to the caller", but
-       src-psycopg-transactions.md passage 3 is only the fragment "isolation
-       level are exposed to serialization". The supporting passage is
-       md/src-psycopg-transactions.md:388-395 (SERIALIZABLE exposed to
-       serialization failures, then a SerializationFailure example). Append it
-       or reword.
+    3. The per-job non-goals are still templated: 120 catalog entries carry one of four
+       identical sentences - "Not an OS service manager" x35, "Not a query engine or an ORM"
+       x34, "Not a test framework" x28, "Not a package manager" x23 - from catalog.md:488
+       onward. Judgement lesson 2 names templated fields as defects. State each domain non-goal
+       once in the preamble and keep a per-job line only where a real boundary exists.
 
-    4. J-EXT-05 (target.yaml:1321-1338): the benchmark (1331-1333) now names
-       PostgreSQL 18.6 but claims it "installs extension files into a shared
-       directory, with no per-extension accounting"; src-pg-createextension's
-       passages are about loading scripts and privileges and never mention the
-       install layout, and no archived source contains "sharedir". Archive the
-       pg_config / installation-layout evidence (or the pg_extension catalog) or
-       trim the claim to what CREATE EXTENSION shows.
+    4. Nine benchmarks still name the composite "PostgreSQL's own tools (psql, pg_ctl,
+       pg_dump)" as the product: J-SRV-26 (target.yaml:419), J-DAT-17 (975), J-DAT-19 (1011),
+       J-DAT-23 (1084), J-DAT-26 (1139), J-DAT-29 (1195), J-EXT-22 (1620), J-EXT-23 (1640),
+       J-TST-19 (1907). Lesson 4 wants the concrete tool per job: COPY / psql \copy for
+       DAT-23 (pg_ctl and pg_dump do nothing there), pg_replication_slots for DAT-17,
+       pg_dump/pg_restore for DAT-19, pg_basebackup for DAT-26, pg_stat_activity for DAT-29,
+       CREATE EXTENSION for EXT-22/EXT-23/TST-19, ALTER SYSTEM/SET for SRV-26.
 
-    5. J-SRV-40 (target.yaml:629-646) needs work before it counts: it has no
-       distinctness clause against J-SRV-12, which owns the same "find the
-       blocking query" outcome (12 reports, 40 kills); its done state (635)
-       accepts showing pid/user/SQL/age and running cancel or terminate after
-       confirmation without requiring the session to end or the lock to be
-       released, though its job is "end the session"; and its benchmark
-       (637-639) claims pg_cancel_backend/pg_terminate_backend from
-       src-pg-locks-view, whose own Stop says "Nothing about resolving the
-       blocking chain". Archive the functions-admin page for cancel/terminate
-       and add the distinctness clause.
+    5. J-EXT-05 (target.yaml:1322-1339): the benchmark says PostgreSQL "installs extension
+       files into its directory layout, with no per-extension accounting" from
+       src-pg-createextension, whose stored markdown only says supporting files "must be
+       installed" (md:72); no archived source contains sharedir or pkglibdir (grep over all
+       stored markdown). Archive the pg_config/installation-layout evidence or trim the claim
+       to what CREATE EXTENSION shows.
 
-    6. J-DAT-32 (target.yaml:1235-1252) is the third job on the PITR outcome and
-       shares its actor and pgBackRest benchmark with J-DAT-28 without a
-       distinctness clause (28 finds the target, 32 verifies the restore reached
-       it - say so), and it carries no provisional: [F-LAND-08] although the
-       header says that finding affects every job under the four
-       highest-opportunity outcomes and they are marked (target.yaml:5-7;
-       J-DAT-28 and J-EXT-23 are marked).
+    6. J-DAT-11 (target.yaml:819-836): the benchmark says psycopg "raises the serialization
+       error and leaves retrying to the caller", but archive passage 3 of
+       src-psycopg-transactions.md is the fragment "isolation level are exposed to
+       serialization". The sentence is in the stored markdown (md:388-395: "the application
+       must be prepared to repeat the operation"). Append that passage.
 
-    7. J-EXT-24 (target.yaml:1648-1665) contradicts itself: the benchmark (1657)
-       says ALTER EXTENSION UPDATE "moves forward only, with no recorded
-       previous state", while the sota (1663) says UPDATE TO "can target any
-       version reachable by an update path, including an older one".
-       md/src-pg-alterextension.md shows only UPDATE TO '2.0' and the
-       default-version behaviour. Reword both to what the source shows (a named
-       target version, with most extensions shipping no downgrade script) with a
-       source; add the distinctness clause against J-EXT-04 and the F-LAND-08
-       marker.
+    7. J-EXT-06 (target.yaml:1340-1357): the sota now cites src-paper-hnsw, but the archived
+       HNSW extract is the abstract only and its own Stop says the parameters and trade-offs
+       are not archived; the IVFFlat half and the recall tuning are not in it. Label the
+       composed parts as this run's design and cite src-paper-annbench (archived, and it does
+       measure quality and parameters against exact search) for the tuning, or reword to what
+       HNSW's abstract shows.
 
-    8. The three new rows have placeholder measures in the catalog: "check
-       C-SRV-40 passes", "check C-DAT-32 passes", "check C-EXT-24 passes"
-       (catalog.md:382-384) - a tautology, not the user-visible measure every
-       other row states.
+    8. J-SRV-40 (target.yaml:629-646): the distinctness clause is now present, but the done
+       state (:635) accepts showing pid/user/SQL/age and running cancel or terminate after
+       confirmation without requiring the session to end or the lock to be released, though
+       the job is "end the session that blocks everyone else". Make done the observed release
+       (session gone, blocked query proceeds).
 
-    9. The catalog's pool headers are stale after the three additions: "34
-       jobs", "33 jobs", "22 jobs" at catalog.md:102, 135 and 169 against the
-       current 35, 34 and 23, and the pool-size arithmetic at :251 depends on
-       them.
+    9. Priority contradicts itself: catalog.md:382-384 mark J-SRV-40, J-DAT-32 and J-EXT-24
+       P0, while catalog.md:386 says server and extensions priority is provisionally P1 (data
+       P0). Reconcile those rows with the domain-level rule, or say per job why P0.
 
-    10. Composite benchmarks remain: nine jobs name "PostgreSQL's own tools
-        (psql, pg_ctl, pg_dump)" as the product. For J-DAT-23 (CSV export) the
-        incumbent is COPY / psql \copy and pg_ctl/pg_dump do nothing; for
-        J-DAT-17 (slot-retained WAL) it is pg_replication_slots. Name the
-        concrete tool per job, as lesson 4 requires.
+    10. J-EXT-24 (target.yaml:1649-1667): "moves forward only, with no recorded previous
+        state" (1658) and "no downward path by default" (1665) outrun src-pg-alterextension,
+        which shows only that UPDATE targets a newer version along a supplied update script
+        (md:134-136, 168-170). Mark the previous-state and downgrade-path statements as
+        inference, or archive a source for them.
 
-    11. The extension-version work has no architecture owner or line budget:
-        J-EXT-04, J-EXT-23 and J-EXT-24 live in extensions.py, which has no
-        line_budget, and new_capability_owners lists nothing for extension
-        upgrade/downgrade (server_upgrade.py is the PostgreSQL major upgrade).
-        Add an owner and a budget.
+    Lower priority, not blockers. Weight does not follow the catalog's own opportunity ranking:
+    18 jobs sit under "use PostgreSQL in pytest with no setup" against 5 for "prove a backup
+    restores", 3 for PITR, 2 for "keep extensions working across upgrades" and 2 for "find the
+    blocking query", though the catalog rates the last four highest or high - rebalance or
+    state why the testing outcome dominates. The innovation record still lists the same
+    candidate twice in one pool (postmaster.opts replay, catalog.md:114 and 122; cgroups, :106
+    and 119; Parquet export :138/:149, foreign data wrappers :140/:150, table encryption
+    :141/:151, pooler :145/:152, result caching :144/:153, subscriber :139/:154, savepoint
+    :146/:160, fingerprint :147/:161) and 20 extension helper rejections with one identical
+    rationale (:186-209), and it states no resolved contradiction (speed vs isolation, breadth
+    vs wheel size, realism vs determinism).
 
-    Lower priority. Weight still does not follow the catalog's opportunity
-    ranking (the testing outcome carries 18 jobs against 2 for extension
-    upgrades, 2 for blocking queries and 3 for PITR; testing is exactly at 20
-    new and server at 21). The innovation record pads its pools with repeated
-    candidates (postmaster.opts replay twice, cgroups twice) and 20 extension
-    helper rejections with one identical rationale, and it states no resolved
-    contradictions (speed vs isolation, breadth vs wheel size, realism vs
-    determinism). J-EXT-06's sota cites pgvector where the archived HNSW paper
-    (src-paper-hnsw.md) is the stronger method source. J-SRV-40 and J-EXT-24 are
-    marked P0 while catalog.md:386 says server and extensions priority is
-    provisionally P1.
+    Scope note. I checked form, field presence, source resolution, archive existence,
+    citation-index consistency, domain counts and catalog/target id coverage for all 120 jobs,
+    and opened the extracts behind the claims above; I did not open all 108 extracts. The
+    remaining risk is a benchmark or sota sentence whose passage I did not open, plus any
+    competitor stronger than the archive shows, since web search was unusable.
 
-    Scope note. I checked form, field presence, source resolution, domain counts
-    and catalog/target id coverage for all 120 jobs, and opened extracts for the
-    claims above; I did not open all 108 extracts. The remaining risk is a
-    benchmark or sota sentence whose passage I did not open - most likely among
-    the jobs sharing the composite benchmark - plus any competitor stronger than
-    the archive shows, since web search was unusable.
-
-    I would not yet bet the next six months on the target as written: the aim,
-    the domain cut, the capability set and the architecture hold, but the
-    catalog still carries templated fields and stale rows, and five benchmarks
-    (J-SRV-39, J-DAT-11, J-EXT-05, J-SRV-40, J-EXT-24) make claims their archived
-    sources do not show, with the three newest jobs missing distinctness and
-    provisional markers.
+    I would not yet bet the next six months on the target as written, though the repairs are
+    short and none changes the direction: the aim, the domain cut, the capability set and the
+    architecture hold, but the catalog's inventory and citation index are stale and several
+    benchmark/sota sentences still claim more than their archived sources show.

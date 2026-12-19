@@ -530,7 +530,8 @@ sources:
   used_in: []
   claims:
   - HNSW builds a hierarchical navigable small-world graph for fast approximate nearest-neighbour search.
-  cited_by: []
+  cited_by:
+  - J-EXT-06
 - id: src-paper-rrf
   title: Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods (SIGIR 2009)
   publisher: Cormack, Clarke, Buettcher
@@ -2158,7 +2159,6 @@ sources:
   - pgvector supports exact and approximate nearest-neighbour search with IVFFlat and HNSW indexes and
     several vector types.
   cited_by:
-  - J-EXT-06
   - J-EXT-07
   - J-EXT-08
   - J-EXT-09

@@ -416,7 +416,7 @@ jobs:
     trigger: a dump from somewhere else must be inspected
     done: the session rejects writes with the server's own error, while selects work
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      product: PostgreSQL 18.6
       does: edit postgresql.conf or run SET by hand, then remember to undo it
       source: docs/research/sources/src-pg-config-setting.md
     edge: the mode is enforced at start (default_transaction_read_only) and reported by the server, not a client-side convention (distinct from J-SRV-08 - 26 enforces read-only exploration, 08 audits authentication)
@@ -632,7 +632,7 @@ jobs:
     who: developer with a stuck query
     job: end the session that blocks everyone else, after seeing who it is
     trigger: a lock wait will not clear
-    done: the blocker's pid, user, SQL and age are shown, and cancel or terminate runs only after confirmation
+    done: the blocker's pid, user, SQL and age are shown; after confirmation the session ends and the waiting query proceeds or fails
     benchmark:
       product: PostgreSQL 18.6
       does: shows the locks held and awaited, leaving the operator to identify and end the blocker
@@ -827,7 +827,7 @@ jobs:
     done: the transaction is retried with backoff up to a bound, and the final outcome is reported
     benchmark:
       product: psycopg 3
-      does: raises the serialization error and leaves retrying to the caller
+      does: exposes serialization failures at the SERIALIZABLE isolation level
       source: docs/research/sources/src-psycopg-transactions.md
     edge: retries only the documented serialization SQLSTATE, never general errors, with a bounded attempt count (distinct from J-DAT-24 - 11 retries a serialization failure, 24 rolls back part of one transaction)
     sota:
@@ -972,7 +972,7 @@ jobs:
     trigger: a logical consumer exists
     done: a report lists slots with retained WAL, lag and active state, and can drop an abandoned slot after confirming it
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      product: PostgreSQL 18.6
       does: replication slots retain WAL until a consumer advances
       source: docs/research/sources/src-pg-logical-decoding.md
     edge: names the slot responsible for retained WAL before the disk fills, with the safe-drop confirmation (distinct from J-DAT-25 - this job manages slot retention; J-DAT-25 consumes the change stream)
@@ -1008,7 +1008,7 @@ jobs:
     trigger: a dump loaded into a new database
     done: per-table row counts and checksums match the source, and a mismatch names the table
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      product: pg_dump / pg_restore
       does: compare row counts between source and target after a dump/restore
       source: docs/research/sources/src-pg-dump.md
     edge: a full comparison (count plus per-table checksum) that names every differing table, not a spot check (distinct from J-DAT-08 - 19 verifies a whole restore, 8 restores a subset)
@@ -1081,7 +1081,7 @@ jobs:
     trigger: analysis moves to another tool
     done: a CSV file with a header, correct quoting, and NULLs distinguishable from empty strings
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      product: psql
       does: COPY ... TO with CSV format
       source: docs/research/sources/src-pg-copy.md
     edge: NULL versus empty-string kept distinct in the output, which a naive CSV export loses
@@ -1136,7 +1136,7 @@ jobs:
     trigger: readers should not compete with writers
     done: a standby from a base backup streams WAL, stays current, and serves read-only queries
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      product: PostgreSQL 18.6
       does: the operator sets up a standby by hand from a base backup and WAL
       source: docs/research/sources/src-pg-pitr.md
     edge: the standby is managed through the same lifecycle (start, stop, catch-up reported) (distinct from J-DAT-22 - 26 keeps a standby current, 22 clones once)
@@ -1192,7 +1192,7 @@ jobs:
     trigger: dead tuples do not go away
     done: the oldest xmin holder is named with its SQL, age and duration, and the consequence is stated
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      product: pg_stat_activity (PostgreSQL 18.6)
       does: pg_stat_activity shows transactions, and the operator infers who blocks vacuum
       source: docs/research/sources/src-pg-monitoring-stats.md
     edge: names the specific backend holding the xmin horizon instead of only reporting bloat (distinct from J-DAT-14 - 29 names who blocks vacuum, 14 reports what is bloated)
@@ -1330,7 +1330,7 @@ jobs:
     done: a report lists the bytes per extension (library and share files)
     benchmark:
       product: PostgreSQL 18.6
-      does: installs extension files into its directory layout, with no per-extension accounting
+      does: installs an extension's objects into a database, with no per-extension disk accounting
       source: docs/research/sources/src-pg-createextension.md
     edge: attribution per extension from its control file's files, not a directory guess (distinct from J-EXT-09 - 05 reports disk per extension, 09 reduces vector storage)
     sota:
@@ -1350,9 +1350,9 @@ jobs:
       product: pgvectorscale
       does: adds DiskANN indexes for larger vector workloads
       source: docs/research/sources/src-tool-pgvectorscale.md
-    edge: measures recall against exact search on the user's own data before recommending (distinct from J-EXT-07 - 06 chooses an ANN index, 07 watches its build)
+    edge: measures recall against exact search on the user's own data before recommending, and compares HNSW with IVFFlat for the user's data size (distinct from J-EXT-07 - 06 chooses an ANN index, 07 watches its build)
     sota:
-      method: HNSW for incremental, query-heavy use; IVFFlat for bulk-built, memory-cheap sets, tuned by recall at fixed k measured against exact search
+      method: HNSW builds a hierarchical navigable small-world graph for approximate nearest-neighbour search
       source: docs/research/sources/src-paper-hnsw.md
     checks: [C-EXT-06]
   - id: J-EXT-07
@@ -1617,7 +1617,7 @@ jobs:
     trigger: a colleague or CI must match my database
     done: a manifest of enabled extensions and versions is exported, and applying it elsewhere reproduces the set or names the impossible ones
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      product: psql
       does: the operator lists installed extensions by hand and recreates each
       source: docs/research/sources/src-pg-createextension.md
     edge: versions are pinned per database and the apply step reports mismatches instead of failing midway (distinct from J-EXT-03 - 22 reproduces a set, 03 resolves what creating it needs)
@@ -1637,7 +1637,7 @@ jobs:
     trigger: a PRUNE_MODE is chosen at build time
     done: a report lists, per extension, the update scripts present and the target versions unreachable because of pruning
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      product: PostgreSQL 18.6
       does: an extension's update scripts are the version-to-version SQL files
       source: docs/research/sources/src-pg-createextension.md
     edge: the report is generated from the shipped script files, so it describes this wheel exactly, not a generic upstream (distinct from J-EXT-04 - 23 audits pruned update paths, 04 upgrades what is enabled)
@@ -1655,14 +1655,14 @@ jobs:
     done: the downgrade target is named, its path exists, and the extension works again afterwards
     benchmark:
       product: PostgreSQL 18.6
-      does: ALTER EXTENSION ... UPDATE moves forward only, with no recorded previous state
+      does: ALTER EXTENSION ... UPDATE moves along an update path, with no recorded previous state (inference from the syntax page)
       source: docs/research/sources/src-pg-alterextension.md
     edge: the previous version and its script path are recorded before the upgrade so a downgrade is possible (distinct from J-EXT-04 - 04 upgrades enabled extensions, 24 goes back after a bad upgrade)
     outcome: keep extensions working across upgrades
     action: recommend
     provisional: [F-LAND-08]
     sota:
-      method: ALTER EXTENSION ... UPDATE TO moves along an update path, and PostgreSQL provides no downward path by default, so a downgrade script must exist
+      method: ALTER EXTENSION ... UPDATE TO moves along an update path; whether a downward path exists depends on the scripts shipped (this run's inference)
       source: docs/research/sources/src-pg-alterextension.md
     checks: [C-EXT-24]
   # ----------------------------------------------------------------- testing
@@ -1904,7 +1904,7 @@ jobs:
     trigger: a test names extensions
     done: a fixture creates them in the test database (or a template) and the test sees them installed
     benchmark:
-      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      product: PostgreSQL 18.6
       does: CREATE EXTENSION is per database, so the user resets state by hand
       source: docs/research/sources/src-pg-createextension.md
     edge: a per-test extension set on top of a template, not a global one
