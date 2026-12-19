@@ -386,6 +386,7 @@ jobs:
       method: crash consistency is an empirical property - applications assume file-system behaviour that is often wrong - so it must be tested by crashing (OSDI'14)
       source: docs/research/sources/src-paper-crashconsistency.md
     checks: [C-SRV-24]
+    user_evidence: docs/research/sources/src-gh-search-pgbackrest-restore.md (users ask for a restore dry-run and report restore failures)
   - id: J-SRV-25
     domain: product
     kind: improve
@@ -782,6 +783,7 @@ jobs:
       source: docs/research/sources/src-tool-pgbackrest.md
     edge: the wrapper runs the restore drill, not only the manifest check
     checks: [C-DAT-03]
+    user_evidence: docs/research/sources/src-gh-search-pgbackrest-restore.md (users ask for a restore dry-run and report restore failures)
   - id: J-DAT-04
     domain: product
     kind: gap
@@ -1304,6 +1306,7 @@ jobs:
       method: recovery stops at the recovery target; verifying that no later transaction is present needs a query against the restored data
       source: docs/research/sources/src-pg-pitr.md
     checks: [C-DAT-32]
+    user_evidence: docs/research/sources/src-gh-search-pgbackrest-restore.md (users ask for a restore dry-run and report restore failures)
   # -------------------------------------------------------------------- extensions
   - id: J-DAT-35
     domain: product
@@ -1521,7 +1524,7 @@ jobs:
     checks: [C-EXT-09]
   - id: J-EXT-10
     domain: product
-    kind: new
+    kind: gap
     outcome: use vectors, graphs and text
     action: report
     who: developer tuning hybrid search

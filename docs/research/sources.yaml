@@ -292,6 +292,27 @@ sources:
   - ST_IsValid tests a geometry and ST_IsValidReason explains why it is invalid.
   cited_by:
   - J-EXT-12
+- id: src-gh-search-pgbackrest-restore
+  title: GitHub issue search - pgBackRest restore verification
+  publisher: pgBackRest users
+  url: https://api.github.com/search/issues?q=repo:pgbackrest/pgbackrest+restore+verify
+  fetched: '2026-12-19'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-gh-search-pgbackrest-restore.md
+  raw: docs/research/sources/raw/src-gh-search-pgbackrest-restore.json
+  markdown: docs/research/sources/md/src-gh-search-pgbackrest-restore.md
+  sha256: e0a9af88a0c5c483d063f463aac59982e85d2feba781fd7866cad3235c099bdb
+  used_in: []
+  claims:
+  - pgBackRest users ask for a restore dry-run and hit restore failures.
+  cited_by:
+  - J-DAT-03
+  - J-DAT-32
+  - J-SRV-24
 - id: src-gha-services
   title: GitHub Actions workflow syntax (services)
   publisher: GitHub

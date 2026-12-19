@@ -22,6 +22,7 @@ is worse.
 | src-geo-dbmanagement | 3f59f886f92fba8f | 251496 | T2 | oss | 0.6 | raw/src-geo-dbmanagement.html | src-geo-dbmanagement.md | competitive-landscape |
 | src-geo-postgis | 24944c4918268039 | 335737 | T2 | oss | 0.6 | raw/src-geo-postgis.html | src-geo-postgis.md | competitive-landscape |
 | src-geo-stisvalid | 61ac9be7f0ab61a1 | 10127 | T2 | regulator | 0.9 | raw/src-geo-stisvalid.html | src-geo-stisvalid.md | competitive-landscape |
+| src-gh-search-pgbackrest-restore | e0a9af88a0c5c483 | 58096 | T2 | repo | 0.3 | raw/src-gh-search-pgbackrest-restore.json | src-gh-search-pgbackrest-restore.md | competitive-landscape |
 | src-gha-services | e3b11ae09d82298a | 2128384 | T2 | oss | 0.6 | raw/src-gha-services.html | src-gha-services.md | competitive-landscape |
 | src-h3-api | 807762e847571f6d | 24274 | T2 | repo | 0.3 | raw/src-h3-api.html | src-h3-api.md | competitive-landscape |
 | src-h3-pg | 472e21bdd31dbe48 | 263249 | T2 | repo | 0.3 | raw/src-h3-pg.html | src-h3-pg.md | competitive-landscape |

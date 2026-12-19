@@ -27,7 +27,7 @@ themselves.
   in-process idea in the JS ecosystem with a single connection. No competitor documents
   backup-with-restore, PITR, upgrade or supervision.
 
-**Where the new capabilities come from (decision 2026-12-19).** The reviews keep showing that parity jobs are not new: a capability the benchmark already does cannot count. The answer is not to merge domains until a floor passes, it is to aim past parity - the IFR above - with capabilities no product offers: grounded natural-language querying with read-only execution (J-SRV-45) and operational depth (restore-proven backups, upgrade rehearsal, WAL continuity). Each needs its own archived SOTA source and a distinctness clause, and each is judged by the same market test as the rest. the single-domain fallback.
+**Where the new capabilities come from (decision 2026-12-19).** The reviews keep showing that parity jobs are not new: a capability the benchmark already does cannot count. Grounded natural-language querying with read-only execution is J-SRV-45, which is a `gap` against Vanna. Each needs its own archived SOTA source and a distinctness clause, and each is judged by the same market test as the rest. the single-domain fallback.
 
 ## The edge we are building
 
