@@ -3,28 +3,141 @@ measures:
   J-DAT-02: restored row counts equal to source (target 100% of tables)
   J-DAT-03: verification pass rate (target 100%); consistency query answers after restore (target 1)
   J-DAT-04: 'Windows coverage: executed or an unexecuted entry naming the harness (target: no silent claim)'
+  J-DAT-05: typed fallbacks succeeding / unsupported types encountered; named errors (target 100%)
+  J-DAT-06: peak RSS while streaming M rows (target flat within 10%)
+  J-DAT-07: wall time at -j N versus -j 1 (speedup measured); restore correctness after parallel restore
+  J-DAT-08: objects created equal to the list file (target exact); extra objects (target 0)
+  J-DAT-09: checksum verdict ok or bad blocks named; run time on a 100 MB cluster
+  J-DAT-10: relations checked and verdict per relation; false negatives (target 0)
+  J-DAT-11: retries before success <= bound; non-serialization errors retried (target 0)
+  J-DAT-12: locks released at exit (target 100%); leaked locks after a crash (measured)
+  J-DAT-13: policy verbs covered (target 4 of 4); rows visible per role matrix (target exact)
+  J-DAT-14: tables ranked with a recommended action; wraparound age margin in millions of XIDs
+  J-DAT-15: plan changes reported with both plans; estimate error factor per changed query
+  J-DAT-16: statements grouped; share of total time in the top 10 (reported)
+  J-DAT-17: retained WAL bytes per slot; abandoned slots dropped after confirmation (target 1)
+  J-DAT-18: space freed in MB after dropping a partition; dead tuples left (target 0)
+  J-DAT-19: tables with matching count and checksum (target 100%); mismatches named (target 0)
+  J-DAT-20: columns inferred correctly on a sample set (target 100%); load errors (target 0)
+  J-DAT-21: retained chains that still restore (target 100%); bytes deleted
   J-DAT-22: writes to the copy visible in the original (target 0); clone time in seconds
+  J-DAT-23: NULL versus empty string distinguishable (target 100%); round-trip rows equal
+  J-DAT-24: inner rollback leaves the outer commit (target 1); rows after rollback equal the savepoint
+    state
+  J-DAT-25: 'changes streamed and acknowledged; retained WAL bounded (target: no growth across idle periods)'
+  J-DAT-26: lag in bytes/seconds while serving reads; query answers (target 1)
+  J-DAT-27: 'unsafe archive commands refused (target 2 of 2 simulated: overwrite, always-zero)'
+  J-DAT-28: candidate targets around the bad transaction (reported); restore to the chosen one (target
+    1)
+  J-DAT-29: xmin holders named (target 100%); blocking age in seconds
   J-DAT-30: post-upgrade row counts equal to pre-upgrade (target 100%); or an unexecuted entry naming
     PG_OLD_BINDIR
   J-DAT-31: content hash before = after (target 100%); paths it cannot rewrite named (target 0 silent)
+  J-DAT-32: restored last commit at or before the target (target 100%); bad-change probe absent (target
+    1)
+  J-DAT-33: archive gaps reported (target 0 unexplained); timeline switches listed
+  J-DAT-34: combined restore answers after N incrementals (target 1 chain); restore time in seconds
   J-EXT-01: extensions listed (target 57); create+verify success rate (target 100% of enabled)
   J-EXT-02: recall@10 vs exact search; ANN index used in the plan (target yes)
+  J-EXT-03: missing prerequisites named (target 100%); final set after CASCADE reported
+  J-EXT-04: enabled extensions at target version (target 100%) or named un-upgradable with a reason
+  J-EXT-05: bytes per extension attributed; unattributed bytes (target 0)
+  J-EXT-06: recall@10 and p95 latency for the recommended index vs exact search; parameters stated
+  J-EXT-07: 'build phase and rows done reported (target: readable at any sample); stuck detection lag'
+  J-EXT-08: downtime seconds stated; rows backfilled = 100%; index rebuild time
+  J-EXT-09: recall loss in percentage points at the chosen quantization (measured before the storage win)
+  J-EXT-10: rank contribution per side; fusion rule stated; nDCG on a labelled set
+  J-EXT-11: GiST index used in the plan for the target query (target yes); seq scans (target 0)
+  J-EXT-12: invalid geometries listed with reasons (target all); repaired explicitly (target all accepted)
+  J-EXT-13: distance units stated; degree-based distances flagged (target 0)
   J-EXT-14: 'labels, edge labels and property keys with counts (target: all discovered)'
   J-EXT-15: injection attempt treated as data (target 100%); executed fragments (target 0)
   J-EXT-16: jobs with run history; overlaps flagged (target 100% of overlapping intervals)
   J-EXT-17: delayed run reported (target 1); concurrent runs observed (target 0, pg_cron serializes)
+  J-EXT-18: recall of typo'd queries vs exact, with the threshold named; index used (target yes)
+  J-EXT-19: top movers by total time between snapshots; statements matched across restarts
+  J-EXT-20: points per cell at the chosen resolution; h3 index used (target yes)
+  J-EXT-22: extensions reproduced elsewhere / manifest entries (target 100%); impossible ones named (target
+    all)
+  J-EXT-23: update targets unreachable due to pruning (listed per extension)
+  J-EXT-24: downgrade works again afterwards (target 1); downgrade paths found / needed
   J-SRV-01: p95 seconds from call to a connectable URI; postmasters after stop = 0
   J-SRV-02: postmasters while two processes hold handles = 1; after the last release = 0
   J-SRV-03: share of injected failure classes whose error names phase, cause and next action (target 100%)
+  J-SRV-04: injection points that produce the documented error and recover (target 3 of 3)
   J-SRV-05: scrape-parseable metric families exposed (target >= 6)
+  J-SRV-06: predicted WAL ceiling vs actual peak error (target <= 10%); warning margin in MB
+  J-SRV-07: seconds from stop request to server gone; sessions cut before the timeout (target 0)
   J-SRV-08: unsafe facts reported per unsafe fixture (target 100%)
+  J-SRV-09: affected indexes named / affected indexes present (target 100%)
+  J-SRV-10: case-insensitive matches through the collation (target 100%)
+  J-SRV-12: root blocker named correctly in staged lock scenarios (target 100%)
+  J-SRV-16: orphan socket dirs found after a kill (target 1 of 1); socket collisions (target 0)
+  J-SRV-17: versions serving simultaneously (target 2); wrong-binary starts refused (target 100%)
+  J-SRV-18: blocked-resource classes named correctly across 4 injected cases (target 100%)
   J-SRV-19: effective value after apply = requested; rollback restores the snapshot byte-identically
+  J-SRV-20: partial-init cases recovered with the action named (target 100%)
+  J-SRV-21: replayed start equal to the previous command line (target 100%)
+  J-SRV-22: connections refused past the cap with a named error; admin connection still succeeds (target
+    1)
   J-SRV-23: restarts after kills; seconds for the stop command to end the supervisor (target <= 5)
+  J-SRV-24: crash cases with recovery reported and the checkpoint named (target 3 of 3)
+  J-SRV-25: days of log retained; segments pruned (measured)
+  J-SRV-26: writes rejected (target 100%); selects succeeding (target 100%)
   J-SRV-27: role connections succeeding (target 1); hba lines matched (target 1)
+  J-SRV-28: driver forms exercised by the real driver (target 5 of 5)
+  J-SRV-29: unprivileged starts when the default runtime dir is unwritable (target 1); directory reason
+    reported (target 1)
+  J-SRV-30: port collisions (target 0); URI port equals the chosen port
+  J-SRV-31: preflight items checked (target 5); failing items named (target 100%)
+  J-SRV-32: credential-shaped strings in error and log for a hostile password (target 0)
+  J-SRV-33: suite pass rate on the newest supported Python (target 100%)
+  J-SRV-34: platforms classified start or unsupported with the triple named (target 100%)
+  J-SRV-35: 'Windows smoke: server starts and a query answers, or an explicit unsupported statement'
+  J-SRV-36: new databases created UTF-8 by default (target 100%); non-ASCII round-trip passes
+  J-SRV-37: warm start p95 in milliseconds versus a cold initdb start in seconds
+  J-SRV-39: the locale actually in force is printed and recorded; a libc change is detectable
+  J-SRV-40: blocker resolved by wait graph (target 100%); sessions terminated without confirmation (target
+    0)
+  J-SRV-41: interactive psql has line editing and history (target 1), or its absence is stated
+  J-SRV-42: destructive actions present in the trail / actions taken (target 100%)
+  J-SRV-43: wrong-directory starts refused (target 100%)
+  J-SRV-44: restarts in a loop before giving up (bounded); give-up reported (target 1)
   J-TST-01: seconds to a first test database; setup failures (target 0)
   J-TST-03: clean-machine install success (target 1); app starts its server (target 1)
   J-TST-04: workers running concurrently at -n 4; cross-worker collisions (target 0); orphan servers after
     (target 0)
+  J-TST-05: writes surviving a test (target 0); schema and seed intact (target 100%)
+  J-TST-06: suite pass rate with the embedded server and no external PostgreSQL (target 100%)
+  J-TST-07: engine/session tests passing; connections surviving teardown (target 0)
+  J-TST-08: migrations up (target head); downgrade back to base (target 1); schema diff after downgrade
+    (target 0)
+  J-TST-09: overridden dependencies per test; overrides left set after (target 0)
+  J-TST-12: matrix legs (embedded vs service) and pass rate per leg (target 100%)
+  J-TST-13: wheel smoke pass rate per platform (target 100%); source-tree-only runs (target 0)
+  J-TST-14: makespan at -n N vs even split (tolerance stated); worker imbalance
+  J-TST-15: quarantined tests with recorded history; expiry date
+  J-TST-16: 'snapshot diffs accepted or rejected (target: every diff reviewed); silent updates (target
+    0)'
+  J-TST-19: requested extensions installed (target 100%); leakage to other tests (target 0)
+  J-TST-24: counterexamples shrunk to minimal rows (target 1 per failure); inputs tried
+  J-TST-25: mutation score per helper; surviving mutants listed
+  J-TST-26: oracle disagreements found and minimized queries; false positives
+  J-TST-27: TAP assertions read by the runner (target 100%); unparsed output (target 0)
+  J-TST-28: 'tests stable across a real date change (target 100%); clock sources pinned (target 2: client
+    and SQL)'
+  J-TST-29: p95 per guarded query vs stored baseline; regressions beyond noise (target detected)
+  J-TST-30: TPS and p95 latency at stated clients/duration, with server settings recorded
+  J-TST-31: rows per locale generated; FK violations (target 0); seed reproduces the dataset (target exact)
+  J-TST-33: interleavings run; conflicting outcomes observed (target exactly 1 per case)
+  J-TST-34: old-wheel cluster upgraded (target 1); suite pass rate after (target 100%); data comparison
+    (target exact)
+  J-TST-35: fd, process and SysV deltas after N cycles (target flat within noise)
+  J-TST-36: connections surviving a test (target 0); pool class asserted
+  J-TST-37: restored row counts vs the archive (target 100%); restore time
+  J-TST-38: WAL bytes per test vs budget; offenders named (target all over budget)
+  J-TST-39: a dump exists for every failed test (target 100%), filtered to touched tables where knowable
+  J-TST-40: restore-proof tests passing (target 1); row-count probe equal (target exact)
 note: Per-job measures for jobs represented through an as-is catalog row (no J- row in the jobs table).
   The jobs table's Measure column is authoritative for the rest.
 schema_version: 1

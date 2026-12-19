@@ -139,11 +139,11 @@ Importance and satisfaction scores in the ranking come from `catalog.md`'s outco
 
 | domain | done | partial | missing | total |
 |---|---|---|---|---|
-| server | 10 | 18 | 11 | 39 |
+| server | 9 | 19 | 11 | 39 |
 | data | 10 | 3 | 21 | 34 |
 | extensions | 1 | 5 | 17 | 23 |
 | testing | 8 | 3 | 19 | 30 |
-| **all** | 29 | 29 | 68 | 126 |
+| **all** | 28 | 30 | 68 | 126 |
 
 No job was judged `obsolete`: every one still describes something the product would want.
 

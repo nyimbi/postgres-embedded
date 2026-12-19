@@ -7,90 +7,99 @@ foundation:
   verdict: not yet
   why: |
     What holds. target.yaml parses to 126 jobs (39 server / 34 data / 23
-    extensions / 30 testing) with unique ids and every required field; every
-    check id is C-<DOMAIN>-<job number>; job, done and edge texts are all
-    distinct; every benchmark and sota source path resolves; all 83 `new` jobs
-    carry a `sota` and a "(distinct from ...)" clause; new counts are 20 server /
-    22 data / 21 extensions / 20 testing, so each domain clears the 20 floor;
-    the 25 target outcomes are exactly the catalog's 25 outcome-table rows, each
-    with a job; all 114 registered sources have an archived extract; F-LAND-08
-    is propagated to all 15 jobs under the four highest-opportunity outcomes and
-    F-LAND-07 to the four operations jobs. The pain is quoted from pgserver
-    issues #5 and #7 and labels its generalisation as inference. aim.md's module
-    and line counts reproduce (14 modules, 5,411 lines, postgres_server.py 2,984
-    lines); specifications.md has 30 specs and all 30 carry problem, actor,
-    experience, acceptance, metric, non-goals, design and open questions. The
-    architecture is the strongest part: four domains, per-module owners, an
-    ordered split with an acceptance rule, an error taxonomy, an action policy
-    and per-module budgets (now including _commands.py: 200).
+    extensions / 30 testing), kinds 83 new / 42 improve / 1 gap, with unique
+    ids (J-SRV-01..44, J-DAT-01..34, J-EXT-01..24, J-TST-01..40), every
+    required field on every job, and check ids that are exactly
+    C-<DOMAIN>-<nn>. The new-capability floor is met per domain: 20 server,
+    22 data, 21 extensions, 20 testing (server is exactly at the floor). job,
+    done, edge and trigger texts are all distinct; every one of the 83 `new`
+    jobs carries `sota` and a "(distinct from ...)" clause; the 25 target
+    outcomes are exactly the 25 outcome-table rows in catalog.md. All 92
+    distinct benchmark/sota sources resolve to archived extracts, and all are
+    registered in sources.yaml (114 registered, all with an extract). The
+    catalog pool headers now reproduce from its own lists (server 39+25=64,
+    data 34+27=61, extensions 23+38=61, testing 30+32=62), its generated job
+    index has exactly the 126 target ids, and gap-audit.md covers exactly
+    those 126 with no duplicates. aim.md's figures reproduce (14 modules,
+    5,411 lines, postgres_server.py 2,984). F-LAND-08 is marked on all 15 jobs
+    under the four highest-opportunity outcomes and F-LAND-07 on the four
+    operations jobs, with the driving finding ids named, not just "see
+    evidence". The competitive synthesis labels its own inference and treats
+    vendor claims as claims.
 
     What must change.
 
-    1. The extension-pool and job-count headers in catalog.md were not
-       regenerated. catalog.md:107 says "36 jobs in the target" for the server
-       (target.yaml has 39) and :218 says "29 jobs" for testing (target.yaml has
-       30). :255 states pool sizes "server 60, data 61, extensions 61, testing
-       60", which cannot be reproduced from its own lists: server is 39 jobs plus
-       25 candidates = 64, testing is 30 plus 32 = 62 (data 34+27=61 and
-       extensions 23+38=61 do match). Regenerate the headers and the summary
-       from target.yaml and the lists, or state exactly what they exclude.
+    1. Most jobs still have no success metric. 78 of the 126 jobs have none in
+       measures.yaml (24 entries) or specifications.md (30 specs): 25 server,
+       25 testing, 16 data, 12 extensions. For 102 of 126 the catalog's Serves
+       line is literally "measure <outcome name>", e.g. J-SRV-04, J-SRV-07,
+       J-SRV-10, J-SRV-12, J-SRV-24, J-SRV-26, J-SRV-42, J-DAT-14, J-DAT-15,
+       J-DAT-29, J-EXT-05, J-EXT-08, J-TST-14, J-TST-30, J-TST-35. This is the
+       templated-metric defect the owner's judgement file names (lesson 2),
+       and without a metric the step-3 check has no target to assert. For the
+       24 tautological jobs that do have a specification metric (e.g.
+       J-SRV-06, specifications.md:24: predicted ceiling error <= 10%), quote
+       that metric in the Serves line; author one for the other 78.
 
-    2. gap-audit.md:3 still reads "as it stood then (117; the target is 126
-       now)" while its table and Counts (gap-audit.md:140-146) cover 126 jobs.
-       State 126. (Its J-SRV-32 row is now correctly `partial`, matching the
-       note at :188.)
+    2. catalog.md:684 still gives J-SRV-41 the old non-goal ("does not provide
+       a Windows service wrapper; it only makes the bundled psql's ergonomics
+       honest") while non_goals.yaml:19-20 now carries the fitting one ("does
+       not change what the bundled psql can do beyond making the build and the
+       test agree"). J-SRV-41 is the only job where the generated index and
+       non_goals.yaml disagree; regenerate the index.
 
-    3. sources/src-issues-pytest-postgresql.md:22 (Claim) still asserts "a
-       request for extra connect kwargs", but its two passages (:13, :18) show
-       only Windows pg_ctl discovery and unit-test notes. Quote the tracker
-       passage that carries the request ("feat: allow passing extra connect
-       kwargs") in the extract, or drop the clause from the Claim.
+    3. gap-audit.md's Counts table is wrong for the server. The table
+       (gap-audit.md:140-146) says server is 10 done / 18 partial / 11 missing,
+       but its own 126 rows are 9 done / 19 partial / 11 missing (the other
+       domains match). Recompute the table from the rows.
 
-    4. sources/src-tool-pgactivity.md now quotes the blocking-queries list and
-       terminate/cancel passages (passages 3-5, :21-33), which target.yaml:216
-       and :638 correctly rely on, but :41 (Stop) still says "Nothing about
-       terminating sessions." That stop condition now contradicts the extract's
-       own passages. Update Stop, and make the Claim (:37) name the blocking-query
-       view and backend terminate/cancel it now demonstrates, not just "a
-       terminal monitor".
+    4. src-tool-pgactivity.md:41 (Stop) still says "Nothing about terminating
+       sessions", contradicting passages 3-5 (:21-33, blocking-query list,
+       terminate backend, pg_terminate_backend) and the extract's own Claim
+       (:37). Update Stop to state what the extract does show (the backend
+       actions) and what it does not (how the operator selects one).
 
-    5. non_goals.yaml:19 gives J-SRV-41 the non-goal "does not provide a Windows
-       service wrapper; it only makes the bundled psql's ergonomics honest",
-       which is unrelated to psql line editing and is carried verbatim into
-       catalog.md:684. Replace it with a psql-specific non-goal.
+    5. aim.md:18 says "29 of the repository's 223 commits"; `git rev-list
+       --count HEAD` is 224 today (the 29 reproduces only with `git log
+       --follow` over postgres_server.py). Update the total or date the figure.
 
-    6. J-SRV-41's kind is contradicted by the gap audit. target.yaml:647-664 has
-       it as `improve`, so catalog.md:680 says "exists today (documented, not yet
-       checked)", but gap-audit.md:129 records that the wheel's psql is built
-       `--without-readline` (pgbuild/Makefile:132) and that the absence is not
-       stated in the docs, and coverage-debt.md:18 records the failing
-       test_psql_has_line_editing. Reclassify the job, or state the absence in
-       the docs so its done clause ("or the wheel states plainly that line
-       editing is not included") is met.
+    6. J-TST-14 is `kind: improve` (target.yaml:1918) but gap-audit.md:108
+       records it as missing today ("no duration-based sharding"). That is the
+       same improve-vs-absent contradiction the audit records for J-SRV-41
+       (gap-audit.md:129). Reclassify it, or state in `done` that it improves
+       the existing file-count split and cite the evidence.
 
     7. catalog.md:314 heads a section "Point-in-time recovery and upgrades
-       (J-DAT-04, J-DAT-05)", but J-DAT-05 is "read results whose column types
-       have no JSON cast" (target.yaml:784-801); the upgrade job is J-DAT-30.
-       Re-group the ids (J-DAT-04, J-DAT-30) or move J-DAT-05 to the query
-       section.
+       (J-DAT-04; J-DAT-05 has its own index entry)", but the section
+       describes upgrade(), which is J-DAT-30, and J-DAT-05 (typed results)
+       belongs with the query jobs. Name J-DAT-04 and J-DAT-30, and move
+       J-DAT-05 out of the heading.
 
-    8. Lower priority: aim.md:17-18 says "29 of the repository's 222 commits";
-       `git rev-list --count HEAD` is 223 today. Update it or date the figure.
+    8. Lower priority, a lesson-4 citation gap: J-SRV-27's benchmark
+       (target.yaml:437) names createuser and psql ALTER ROLE, but its cited
+       extract src-pg-hba.md shows only pg_hba.conf records, never either
+       tool. Cite src-pg-auth-password.md (CREATE ROLE / ALTER ROLE) or
+       src-pg-app-psql.md for that half, or narrow the benchmark to the hba
+       path the extract demonstrates.
 
-    Scope note. I checked the 126 jobs mechanically (ids, checks, required
-    fields, duplicate texts, domain and kind counts, distinctness clauses,
-    source resolution, outcome-table coverage, provisional propagation, sota
-    presence) and read all inputs named in the brief. I opened the extracts
-    behind the claims I doubted (pg_activity, pgserver, pytest-postgresql,
-    pg_wal_config, pg_collation) rather than all 114, so another benchmark or
-    sota sentence may still claim more than its passage contains. I did not
-    re-run the 325-test suite; the repository's own evidence (RUN-LOG.md,
-    gap-audit.md, coverage-debt.md) is what I judged it by.
+    Scope note. I checked all 126 jobs mechanically (ids, check ids, required
+    fields, duplicate texts, kind and domain counts, new-job sota and
+    distinctness clauses, source resolution and registration, outcome-table
+    coverage, provisional propagation) and read target.yaml, catalog.md,
+    aim.md, specifications.md, gap-audit.md, non_goals.yaml, measures.yaml,
+    findings.yaml, sources.yaml and the competitive synthesis. I opened the
+    extracts behind the claims I doubted or could check cheaply
+    (pytest-postgresql, pg_activity, pgserver, embedded-postgres, pg_hba,
+    pg_collation, pg_wal_config, pg_shutdown, pg_locale, pg_app_psql) rather
+    than all 114, so another benchmark or sota sentence may still claim more
+    than its passage contains. I did not re-run the test suite; I judged the
+    repository's status by RUN-LOG.md, gap-audit.md and coverage-debt.md.
 
-    Verdict: not yet. The target is structurally sound and directionally right -
-    the jobs follow from the pgserver evidence, the extension stack and the
-    operations surface are the real differentiators, and the architecture would
-    make the jobs buildable - but the catalog still does not describe the target
-    it claims to (stale pool and job counts), two evidence extracts now
-    contradict their own Claim/Stop, and J-SRV-41's status and non-goal disagree
-    with the gap audit.
+    Verdict: not yet. The direction is right and the structure is strong - the
+    jobs follow from the pgserver evidence, the extension stack and the
+    operations surface are the differentiators, and the architecture would
+    make them buildable - but the catalog does not yet define how 78 of its
+    126 jobs are judged successful, and four artifacts contradict their own
+    contents (catalog:684, gap-audit:142, the pg_activity Stop, aim:18).
+    These are local repairs, not a re-aim; a regenerated catalog with a metric
+    per job and the corrected rows would flip this to sound.

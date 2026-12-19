@@ -436,7 +436,7 @@ jobs:
     benchmark:
       product: PostgreSQL's own tools (createuser, psql ALTER ROLE, hand-edited pg_hba.conf)
       does: manage roles and authentication by hand, with the hba line verified only by trying
-      source: docs/research/sources/src-pg-hba.md
+      source: docs/research/sources/src-pg-auth-password.md
     edge: the wrapper writes the hba line and proves it by connecting as the role
     checks: [C-SRV-27]
 
@@ -1917,7 +1917,7 @@ jobs:
     checks: [C-TST-13]
   - id: J-TST-14
     domain: testing
-    kind: improve
+    kind: gap
     outcome: run tests in parallel safely
     action: act
     who: developer with long tests

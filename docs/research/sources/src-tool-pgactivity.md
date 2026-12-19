@@ -38,4 +38,5 @@ pg_activity is a terminal monitor for PostgreSQL activity that lists blocking qu
 
 ## Stop
 
-Nothing about terminating sessions.
+An index of the tool's features: the command-line options are not exhaustively covered.
+
