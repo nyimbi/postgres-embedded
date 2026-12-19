@@ -213,7 +213,7 @@ jobs:
     done: a report shows the blocked pid, its wait event, the blocking pid, the lock, and the SQL of both
     benchmark:
       product: pg_activity
-      does: shows a top-like view of activity and locks, leaving the blocking chain to the operator
+      does: shows a top-like view of activity and locks
       source: docs/research/sources/src-tool-pgactivity.md
     edge: one call that names the root blocker and shows each participant's SQL, which the function alone does not give (distinct from J-SRV-18 - 12 finds the query blocker, 18 a start blocker)
     sota:
@@ -635,7 +635,7 @@ jobs:
     done: the blocker's pid, user, SQL and age are shown; after confirmation the session ends and the waiting query proceeds or fails
     benchmark:
       product: pg_activity
-      does: shows who is active and what they wait on, without ending anything
+      does: shows activity and locks; ending a session is a separate manual step
       source: docs/research/sources/src-tool-pgactivity.md
     edge: the pid is resolved by the wait graph and the kill is a recommend-then-confirm action, audited (distinct from J-SRV-12 - 12 diagnoses the blocker, 40 ends it after confirmation)
     outcome: find the blocking query
@@ -1352,7 +1352,7 @@ jobs:
       product: PostgreSQL 18.6
       does: installs an extension's objects into a database, with no per-extension accounting
       source: docs/research/sources/src-pg-createextension.md
-    edge: attribution per extension from its control file's files, not a directory guess (distinct from J-EXT-09 - 05 reports disk per extension, 09 reduces vector storage)
+    edge: attribution per extension from its control file's files, not a directory guess (distinct from J-EXT-09 - 05 reports disk per extension, 09 reduces vector storage) (this run's design)
     sota:
       method: CREATE EXTENSION installs an extension's objects into one database
       source: docs/research/sources/src-pg-createextension.md
@@ -1728,7 +1728,7 @@ jobs:
     done: N workers run concurrently, each with its own data dir and sockets, and no cross-worker interference
     benchmark:
       product: pytest-postgresql
-      does: runs one PostgreSQL per session by default, so xdist workers share it
+      does: runs one server per session by default, so workers share it unless configured otherwise (inference)
       source: docs/research/sources/src-pytest-postgresql-pypi.md
     edge: isolation derived from the worker id, with orphan cleanup after a worker dies (distinct from J-TST-14 - 04 gives each worker its own server, 14 balances which tests each worker runs)
     sota:
