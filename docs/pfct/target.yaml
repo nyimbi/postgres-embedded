@@ -235,7 +235,7 @@ jobs:
       source: docs/research/sources/src-pg-runtime-config.md
     edge: a path-length-safe per-server directory plus ownership detection (both this run's design on top of the documented setting) (distinct from J-SRV-18 - 16 allocates an isolated socket dir, 18 diagnoses a collision)
     sota:
-      method: unix_socket_directories is a server setting, so a wrapper can give each server its own short directory and record ownership
+      method: unix_socket_directories is a server setting, so each server can be given its own directory instead of sharing the default
       source: docs/research/sources/src-pg-runtime-config.md
     checks: [C-SRV-16]
   - id: J-SRV-17
@@ -1212,7 +1212,7 @@ jobs:
     benchmark:
       product: pg_stat_activity (PostgreSQL 18.6)
       does: pg_stat_activity shows transactions, and the operator infers who blocks vacuum
-      source: docs/research/sources/src-pg-vacuum.md
+      source: docs/research/sources/src-pg-monitoring-stats.md
     edge: names the specific backend holding the xmin horizon instead of only reporting bloat (distinct from J-DAT-14 - 29 names who blocks vacuum, 14 reports what is bloated) (the horizon inference is this run's design)
     sota:
       method: pg_stat_activity exposes each backend's transaction start and xmin
@@ -1248,7 +1248,7 @@ jobs:
       product: PostgreSQL 18.6
       does: the server reads its pid file from the data directory at start, and pg_ctl reports its status
       source: docs/research/sources/src-pg-ctl.md
-    edge: a pre-move inventory of stored absolute paths and a checked move with a content comparison
+    edge: a pre-move inventory of stored absolute paths and a checked move with a content comparison, refusing when a path cannot be rewritten
     checks: [C-DAT-31]
   - id: J-DAT-32
     domain: database
@@ -1319,9 +1319,9 @@ jobs:
     trigger: the app needs an extension
     done: the extension is listed, created, and reported installed with its version
     benchmark:
-      product: embedded-postgres
-      does: ship pgvector (and contrib for embedded-postgres) with no catalogue API
-      source: docs/research/sources/src-embedded-postgres-pypi.md
+      product: PostgreSQL 18.6
+      does: pg_available_extensions lists what the install tree carries, and CREATE EXTENSION enables one per database
+      source: docs/research/sources/src-pg-createextension.md
     edge: a full inventory of 57 extensions with versions and a create/verify pair, not one bundled extension
     checks: [C-EXT-01]
   - id: J-EXT-02
@@ -1675,7 +1675,7 @@ jobs:
     done: a manifest of enabled extensions and versions is exported, and applying it elsewhere reproduces the set or names the impossible ones
     benchmark:
       product: PostgreSQL 18.6
-      does: recreates each extension by hand from CREATE EXTENSION's syntax
+      does: CREATE EXTENSION ... VERSION installs a named version, one extension at a time
       source: docs/research/sources/src-pg-createextension.md
     edge: versions are pinned per database and the apply step reports mismatches instead of failing midway (distinct from J-EXT-03 - 22 reproduces a set, 03 resolves what creating it needs)
     sota:
@@ -2129,7 +2129,7 @@ jobs:
       source: docs/research/sources/src-isolationtester.md
     edge: a barrier between the two sessions, not a sleep, and the interleaving is stated in the test (distinct from J-TST-28 - 33 interleaves two connections, 28 pins the clock)
     sota:
-      method: two concurrent transactions, one waiting on the other's lock, expose the isolation outcome (the interleaving harness is this run's design)
+      method: two concurrent transactions, one waiting on the other's lock, expose the isolation outcome
       source: docs/research/sources/src-pg-transaction-iso.md
     checks: [C-TST-33]
   - id: J-TST-34
@@ -2334,7 +2334,11 @@ architecture:
     server_upgrade.py: 400
     server_cdc.py: 250
     server_data.py: 400
-    server_diagnostics.py: 500
+    server_diagnostics.py: 300
+    server_health.py: 200
+    server_locks.py: 200
+    server_logs.py: 200
+    server_start.py: 250
     server_config.py: 300
     server_auth.py: 300
     server_disk.py: 200
@@ -2354,7 +2358,9 @@ architecture:
     graph.py: 250
     build.py: 250
     errors.py: 150
-    server_runtime.py: 400
+    server_runtime.py: 250
+    server_paths.py: 150
+    server_supervisor.py: 150
     rule: "a module over its budget is split before the next capability lands in it"
   rules:
     - the facade re-exports; it holds no logic
@@ -2370,7 +2376,9 @@ architecture:
     WAL and disk budget: src/postgres_embedded/server_disk.py
     authentication and hba hardening: src/postgres_embedded/server_auth.py
     collation and locale safety: src/postgres_embedded/server_locale.py
-    lock, connection and start-failure forensics: src/postgres_embedded/server_diagnostics.py
+    lock and connection forensics: src/postgres_embedded/server_locks.py
+    start-failure forensics and preflight: src/postgres_embedded/server_start.py
+    health, info and metrics accessors: src/postgres_embedded/server_health.py
     log incident timeline: src/postgres_embedded/server_diagnostics.py
     backup, archive integrity, incremental chains: src/postgres_embedded/server_backup.py
     PITR drill, recovery target, warm standby: src/postgres_embedded/server_recovery.py
@@ -2380,10 +2388,10 @@ architecture:
     multi-version clusters: src/postgres_embedded/server_versions.py
     config snapshot and rollback, read-only mode: src/postgres_embedded/server_config.py
     graceful drain and partial-init recovery: src/postgres_embedded/postgres_server.py (named sections, lifecycle-owned)
-    socket directory isolation and collision diagnosis: src/postgres_embedded/server_runtime.py
+    socket directory isolation and collision diagnosis: src/postgres_embedded/server_paths.py
     postmaster.opts replay and partial-init detection: src/postgres_embedded/server_runtime.py
-    detached supervision: src/postgres_embedded/server_runtime.py
-    log rotation and retention: src/postgres_embedded/server_diagnostics.py
+    detached supervision: src/postgres_embedded/server_supervisor.py
+    log rotation and retention: src/postgres_embedded/server_logs.py
     destructive-action trail and cluster identity: src/postgres_embedded/server_runtime.py
     restart-loop backoff: src/postgres_embedded/server_runtime.py
     restore-drill test fixture: tests/conftest.py
