@@ -8,17 +8,17 @@
 - conversion: trafilatura 2.0 (markdown)
 
 ## Passage 1
-- locator: keyword 'template' selected from the stored markdown
+- locator: "passage starting ', these objects will be copied into subs' in the stored markdown"
 
 > , these objects will be copied into subsequently created user databases. This behavior allows site-local modifications to the standard set of objects in databases. For example, if you install the procedural language PL/Perl in `template1`
 
 ## Passage 2
-- locator: keyword 'template' selected from the stored markdown
+- locator: "passage starting 'dump: the dump script should be restored' in the stored markdown"
 
 > dump: the dump script should be restored in a pristine database to ensure that one recreates the correct contents of the dumped database, without conflicting with objects that might have been added to `template1`
 
 ## Passage 3
-- locator: "line containing 'TEMPLATE' selected from the stored markdown"
+- locator: "passage starting ', you can create a “pristine” user datab' in the stored markdown"
 
 > , you can create a “pristine” user database (one where no user-defined objects exist and where the system objects have not been altered) that contains none of the site-local additions in `template1`
 

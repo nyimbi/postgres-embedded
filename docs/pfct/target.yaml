@@ -1440,7 +1440,7 @@ jobs:
     done: a report shows each side's rank contribution and a blended ranking with a stated fusion rule
     benchmark:
       product: pg_trgm
-      does: ranks text similarity; combining it with vector ranking is the user's SQL
+      does: ranks keyword similarity; fusing it with vector ranking is the user's SQL
       source: docs/research/sources/src-pg-trgm.md
     edge: the fusion rule is explicit (RRF vs weighted) and the weights are derived from measured contribution (distinct from J-EXT-19 - 10 tunes hybrid ranking weights, 19 diffs statement statistics)
     sota:
@@ -1863,7 +1863,7 @@ jobs:
     checks: [C-TST-13]
   - id: J-TST-14
     domain: testing
-    kind: new
+    kind: improve
     outcome: run tests in parallel safely
     action: act
     who: developer with long tests
@@ -2186,6 +2186,24 @@ jobs:
       method: max_wal_size bounds what can accumulate between checkpoints; measuring the WAL position before and after is this run's design
       source: docs/research/sources/src-pg-wal-config.md
     checks: [C-TST-38]
+  - id: J-TST-39
+    domain: testing
+    kind: new
+    who: developer debugging a failed test
+    job: get the database state that made a test fail, without re-running it
+    trigger: a test fails
+    done: a dump of the test database (schema and relevant rows) is kept beside the failure report, and its path is printed
+    benchmark:
+      product: pg_dump
+      does: dumps a database, which the user must run before the fixture tears it down
+      source: docs/research/sources/src-pg-dump.md
+    edge: the dump is taken automatically at failure, filtered to the tables the test touched where knowable
+    outcome: trust my tests
+    action: act
+    sota:
+      method: pg_dump exports a database as SQL or an archive; taking it at failure time is the only way to keep the state
+      source: docs/research/sources/src-pg-dump.md
+    checks: [C-TST-39]
 
 architecture:
   layers: [facade (__init__), runtime (postgres_server), shared kernel (_commands, errors, utils), feature modules (extensions, vector, graph, text, web, doctor, build), planned runtime modules (server_config, server_diagnostics, server_auth, server_data, server_backup, server_recovery, server_upgrade, server_cdc, server_disk, server_locale, server_metrics, server_versions, server_faults, server_runtime), interfaces (__main__, pytest_plugin)]

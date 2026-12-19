@@ -8,12 +8,12 @@
 - conversion: trafilatura 2.0 (markdown)
 
 ## Passage 1
-- locator: keyword 'bloat' selected from the stored markdown
+- locator: "passage starting 'pg_repack is a PostgreSQL extension whic' in the stored markdown"
 
 > pg_repack is a PostgreSQL extension which lets you remove bloat from tables and indexes, and optionally restore the physical order of clustered indexes. Unlike CLUSTER and VACUUM FULL it works online, without holding an exclusive lock on the processed tables during processing. pg_repack is efficient to boot, with performance comparable to using CLUSTER directly.
 
 ## Passage 2
-- locator: keyword 'bloat' selected from the stored markdown
+- locator: "passage starting 'pg_repack 1.2 introduces further new fea' in the stored markdown"
 
 > pg_repack 1.2 introduces further new features (parallel index builds, ability to rebuild only indexes) and bugfixes. In some cases its behaviour may be different from the 1.1.x release so it shouldn't be considered a drop-in replacement: you are advised to check the documentation before upgrading from previous versions.
 

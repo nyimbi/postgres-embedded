@@ -8,12 +8,12 @@
 - conversion: trafilatura 2.0 (markdown)
 
 ## Passage 1
-- locator: keyword 'cursor' selected from the stored markdown
+- locator: "passage starting 'python -m venv .venv source .venv/bin/ac' in the stored markdown"
 
 > python -m venv .venv source .venv/bin/activate # Install the base Psycopg package in editable mode pip install --config-settings editable_mode=strict -e "./psycopg[dev,test]" # Install the connection pool package in editable mode pip install --config-settings editable_mode=strict -e ./psycopg_pool # Install the C speedup extension pip install ./psycopg_c
 
 ## Passage 2
-- locator: keyword 'cursor' selected from the stored markdown
+- locator: "passage starting 'directory contains an optimization modul' in the stored markdown"
 
 > directory contains an optimization module written in C/Cython. In order to build it you will need a few development tools: please look at Local installation in the docs for the details. - The
 

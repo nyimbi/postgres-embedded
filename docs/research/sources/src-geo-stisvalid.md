@@ -8,12 +8,12 @@
 - conversion: trafilatura 2.0 (markdown)
 
 ## Passage 1
-- locator: keyword 'ST_IsValid' selected from the stored markdown
+- locator: "passage starting 'CREATE TEMP TABLE invalid_geometry_colum' in the stored markdown"
 
 > CREATE TEMP TABLE invalid_geometry_columns ( table_name text, column_name text, invalid_count bigint ); DO $$ DECLARE rec record; invalid_count bigint; BEGIN FOR rec IN SELECT f_table_schema, f_table_name, f_geometry_column FROM geometry_columns ORDER BY f_table_schema, f_table_name, f_geometry_column LOOP EXECUTE format( 'SELECT count(*) FROM %I.%I WHERE NOT ST_IsValid(%I, 0)', rec.f_table_schema, rec.f_table_name, rec.f_geometry_column ) INTO invalid_count; IF invalid_count > 0 THEN INSERT INTO invalid_geometry_columns VALUES ( format('%I.%I', rec.f_table_schema, rec.f_table_name), rec.f_geometry_column, invalid_count ); END IF; END LOOP; END; $$; SELECT * FROM invalid_geometry_columns;
 
 ## Passage 2
-- locator: keyword 'ST_IsValid' selected from the stored markdown
+- locator: "passage starting 'Tests if an ST_Geometry value is well-fo' in the stored markdown"
 
 > Tests if an ST_Geometry value is well-formed and valid in 2D according to the OGC rules. For geometries with 3 and 4 dimensions, the validity is still only tested in 2 dimensions. For geometries that are invalid, a PostgreSQL NOTICE is emitted providing details of why it is not valid.
 

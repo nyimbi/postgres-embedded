@@ -8,12 +8,12 @@
 - conversion: trafilatura 2.0 (markdown)
 
 ## Passage 1
-- locator: "keyword 'geometry' selected from the stored markdown (passage 1)"
+- locator: "passage starting "If you don't already have an OSGeo accou" in the stored markdown"
 
 > If you don't already have an OSGeo account, you can get one here. An OSGeo account will allow you to participate in translating both the PostGIS workshop and PostGIS documentation and also submit bug tickets.
 
 ## Passage 2
-- locator: "keyword 'geometry' selected from the stored markdown (passage 2)"
+- locator: "passage starting 'If you would like to contribute to this ' in the stored markdown"
 
 > If you would like to contribute to this project, please refer to our contributing guidelines. Developer workflow, build, test, release, and documentation notes live in doc/development.
 

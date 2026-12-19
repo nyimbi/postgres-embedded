@@ -8,17 +8,17 @@
 - conversion: trafilatura 2.0 (markdown)
 
 ## Passage 1
-- locator: keyword 'repeat' selected from the stored markdown
+- locator: "passage starting 'pytest-repeat is a plugin for pytest tha' in the stored markdown"
 
 > pytest-repeat is a plugin for pytest that makes it easy to repeat a single test, or multiple tests, a specific number of times.
 
 ## Passage 2
-- locator: keyword 'repeat' selected from the stored markdown
+- locator: "passage starting 'scope repeats whole tests session, i.e. ' in the stored markdown"
 
 > scope repeats whole tests session, i.e. all collected tests executed once, then all such tests executed again and etc.
 
 ## Passage 3
-- locator: keyword 'repeat' selected from the stored markdown
+- locator: "passage starting ', but repeating set of tests is a tests ' in the stored markdown"
 
 > , but repeating set of tests is a tests from class or module, not all collected tests.
 

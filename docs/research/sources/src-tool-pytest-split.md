@@ -8,17 +8,17 @@
 - conversion: trafilatura 2.0 (markdown)
 
 ## Passage 1
-- locator: keyword 'durations' selected from the stored markdown
+- locator: "passage starting 'However, when there are major changes in' in the stored markdown"
 
 > However, when there are major changes in the suite compared to what's stored in .test_durations, it's recommended to update the duration information with `--store-durations`
 
 ## Passage 2
-- locator: keyword 'durations' selected from the stored markdown
+- locator: "passage starting 'This produces .test_durations file which' in the stored markdown"
 
 > This produces .test_durations file which should be stored in the repo in order to have it available during future test runs.
 
 ## Passage 3
-- locator: keyword 'durations' selected from the stored markdown
+- locator: "passage starting "is great but it's not suitable for all u" in the stored markdown"
 
 > is great but it's not suitable for all use cases. For example, some test suites may be fragile considering the order in which the tests are executed. This is of course a fundamental problem in the suite itself but sometimes it's not worth the effort to refactor, especially if the suite is huge (and smells a bit like legacy). Additionally,`pytest-split`
 

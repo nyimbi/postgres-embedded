@@ -11,32 +11,32 @@
 - locator: "issue header selected from the rendered markdown"
 
 ## Passage 1
-- locator: "selected from the stored markdown"
+- locator: "passage starting 'Thanks for this incredible work on helpi' in the stored markdown"
 
 > Thanks for this incredible work on helping me circumvent the sudo privilege and giving me a quick start to use
 
 ## Passage 2
-- locator: "selected from the stored markdown"
+- locator: "passage starting "I'm running into an issue where pgserver" in the stored markdown"
 
 > I'm running into an issue where pgserver fails to start for unprivileged users on RHEL 9. Upon server setup it will fail with `PermissionError: [Errno 13]: Permission denied: b'/run/user/0/python_PostgresServer'`.
 
 ## Passage 3
-- locator: "selected from the stored markdown"
+- locator: "passage starting "Failed postgres command (1, ['/Users/mic" in the stored markdown"
 
 > Failed postgres command (1, ['/Users/michaelhonaker/.pyenv/versions/wdu-2.0/lib/python3.11/site-packages/pgserver/pginstall/bin/initdb', '-D', '/private/var/folders/bl/7bs4d4z53blc6y7pn118vs780000gn/T/tmpvomlgq3v', '--auth=trust', '--auth-local=trust', '--encoding=utf8', '-U', 'postgres']) with kwargs: `{'user': None}`:
 
 ## Passage 4
-- locator: "selected from the stored markdown"
+- locator: "passage starting '### #5 Customize location of runtime dir' in the stored markdown"
 
 > ### #5 Customize location of runtime dir
 
 ## Passage 5
-- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "passage starting "I'm running into an issue where pgserver" in the stored markdown"
 
 > I'm running into an issue where pgserver fails to start for unprivileged users on RHEL 9. Upon server setup it will fail with `PermissionError: [Errno 13]: Permission denied: b'/run/user/0/python_PostgresServer'`. I believe this is due to platformdirs incorrectly resolving a directory and not the fault of pgserver. I can workaround by running under my user `$ export XDG_RUNTIME_DIR=/home/admin`, but I would like to eliminate the need for this, possibly by using the 'env' parameter of subprocess.run() which spawns the PG server.
 
 ## Passage 6
-- locator: "evidence-supporting line selected from the stored markdown"
+- locator: "passage starting "Command '['/Users/michaelhonaker/.pyenv/" in the stored markdown"
 
 > Command '['/Users/michaelhonaker/.pyenv/versions/wdu-2.0/lib/python3.11/site-packages/pgserver/pginstall/bin/initdb', '-D', '/private/var/folders/bl/7bs4d4z53blc6y7pn118vs780000gn/T/tmpvomlgq3v', '--auth=trust', '--auth-local=trust', '--encoding=utf8', '-U', 'postgres']' returned non-zero exit status 1.
 
@@ -51,7 +51,7 @@
 > ### #11 Windows builds are broken
 
 ## Passage 9
-- locator: "line containing '### #6 ' selected from the stored markdown"
+- locator: "passage starting '### #6 Failed to start on intel mac runn' in the stored markdown"
 
 > ### #6 Failed to start on intel mac running 14.4
 

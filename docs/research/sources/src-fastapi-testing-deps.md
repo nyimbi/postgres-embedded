@@ -8,22 +8,22 @@
 - conversion: trafilatura 2.0 (markdown)
 
 ## Passage 1
-- locator: keyword 'dependency_overrides' selected from the stored markdown
+- locator: "passage starting 'For these cases, your **FastAPI** applic' in the stored markdown"
 
 > For these cases, your **FastAPI** application has an attribute `app.dependency_overrides`
 
 ## Passage 2
-- locator: keyword 'dependency_overrides' selected from the stored markdown
+- locator: "passage starting 'Then you can reset your overrides (remov' in the stored markdown"
 
 > Then you can reset your overrides (remove them) by setting `app.dependency_overrides`
 
 ## Passage 3
-- locator: keyword 'dependency_overrides' selected from the stored markdown
+- locator: "passage starting 'app.dependency_overrides[common_paramete' in the stored markdown"
 
 > app.dependency_overrides[common_parameters] = override_dependency
 
 ## Passage 4
-- locator: keyword 'dependency_overrides' selected from the stored markdown
+- locator: "passage starting 'app.dependency_overrides[common_paramete' in the stored markdown"
 
 > app.dependency_overrides[common_parameters] = override_dependency
 

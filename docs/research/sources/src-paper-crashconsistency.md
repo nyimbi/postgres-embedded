@@ -8,12 +8,12 @@
 - conversion: pdftotext
 
 ## Passage 1
-- locator: keyword 'crash' selected from the stored markdown
+- locator: "passage starting 'these applications is highly sensitive t' in the stored markdown"
 
 > these applications is highly sensitive to the specific persistence properties of the underlying file system. In general, if application correctness depends on a specific filesystem persistence property, we say the application contains a crash vulnerability; running the application on a
 
 ## Passage 2
-- locator: keyword 'crash' selected from the stored markdown
+- locator: "passage starting 'system, appending to a file can result i' in the stored markdown"
 
 > system, appending to a file can result in the file containing either a prefix of the data persisted, with random data intermixed with file data, or various combinations thereof. A LICE uses file-system Abstract Persistence Models (APMs) to define the exact crash states
 

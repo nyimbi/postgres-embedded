@@ -8,12 +8,12 @@
 - conversion: trafilatura 2.0 (markdown)
 
 ## Passage 1
-- locator: "keyword 'TestClient' selected from the stored markdown (passage 1)"
+- locator: "passage starting 'functions in your tests apart from sendi' in the stored markdown"
 
 > functions in your tests apart from sending requests to your FastAPI application (e.g. asynchronous database functions), have a look at the Async Tests in the advanced tutorial.
 
 ## Passage 2
-- locator: "keyword 'TestClient' selected from the stored markdown (passage 2)"
+- locator: "passage starting 'If you have a Pydantic model in your tes' in the stored markdown"
 
 > If you have a Pydantic model in your test and you want to send its data to the application during testing, you can use the `jsonable_encoder`
 

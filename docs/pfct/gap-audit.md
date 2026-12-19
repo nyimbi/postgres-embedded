@@ -1,10 +1,6 @@
 # Gap audit
 
 Date 2026-12-19, at `ee8d2ac`. Method: each of the jobs in `target.yaml` as it stood then (117) was judged against its own `done` text, by reading `src/postgres_embedded/` and `tests/`, and by running the tests cited as evidence. `uv run --extra test --extra connect pytest tests/ -q` gives **326 passed, 3 skipped** at that commit; a re-run on 2026-12-19 gives 325 passed, 3 skipped, 1 failed - `test_psql_has_line_editing`, because `otool` cannot run on this host and the wheel's psql is built `--without-readline` (coverage-debt.md); the evidence tests cited below were also run as a group and passed (45 passed). A docstring was never accepted as evidence: `done` means code plus a passing test.
-| J-DAT-32 | know a point-in-time restore reached exactly the target | **missing** | no restore-target verdict API (grep) | no last-commit/probe report |
-| J-EXT-24 | downgrade an extension after a bad upgrade | **missing** | no downgrade API or pre-upgrade manifest (grep) | no recorded previous state |
-| J-SRV-40 | end the session that blocks everyone else, after seeing who it is | **missing** | doctor reports locks but nothing terminates a backend | no cancel/terminate with confirmation |
-| J-SRV-41 | get line editing and history in the bundled psql | **partial** | psql is built `--without-readline` (pgbuild/Makefile:132); the test that asserts editing fails on this host | line editing absent, absence not stated in docs |
 
 Importance and satisfaction scores in the ranking come from `catalog.md`'s outcome table and are **inferred**, not surveyed (see `coverage-debt.md`).
 
@@ -127,16 +123,20 @@ Importance and satisfaction scores in the ranking come from `catalog.md`'s outco
 | J-TST-36 | choose pooling that cannot leak state between tests | **missing** | no pooling guidance or leak test |  |
 | J-TST-37 | load a real dump into the test database before the suite | **partial** | --pg-migrations and --pg-template-sql; tests::test_pytest_plugin_builds_the_template_from_migrations_and_sql | no custom-format archive restore before the suite |
 | J-TST-38 | notice a test that generates far more WAL than it should | **missing** | no per-test WAL budget |  |
+| J-DAT-32 | know a point-in-time restore reached exactly the target | **missing** | no restore-target verdict API (grep) | no last-commit/probe report |
+| J-EXT-24 | downgrade an extension after a bad upgrade | **missing** | no downgrade API or pre-upgrade manifest (grep) | no recorded previous state |
+| J-SRV-40 | end the session that blocks everyone else, after seeing who it is | **missing** | doctor reports locks but nothing terminates a backend | no cancel/terminate with confirmation |
+| J-SRV-41 | get line editing and history in the bundled psql | **partial** | psql is built `--without-readline` (pgbuild/Makefile:132); the test that asserts editing fails on this host | line editing absent, absence not stated in docs |
 
 ## Counts
 
 | domain | done | partial | missing | total |
 |---|---|---|---|---|
-| server | 9 | 16 | 9 | 34 |
-| data | 10 | 3 | 20 | 33 |
-| extensions | 1 | 5 | 16 | 22 |
+| server | 10 | 17 | 9 | 36 |
+| data | 10 | 3 | 21 | 34 |
+| extensions | 1 | 5 | 17 | 23 |
 | testing | 8 | 3 | 17 | 28 |
-| **all** | 28 | 27 | 62 | 117 |
+| **all** | 29 | 28 | 64 | 121 |
 
 No job was judged `obsolete`: every one still describes something the product would want.
 
@@ -168,6 +168,11 @@ Ordered by opportunity (importance minus satisfaction, inferred), then effort (X
 | 20 | J-SRV-22 | S | connection cap with a named error |
 | 21 | J-SRV-08 | M | auth audit |
 | 22 | J-TST-04 | M | xdist isolation |
+
+| 23 | J-DAT-32 | S | PITR target verdict: prove a restore reached exactly its target |
+| 24 | J-SRV-40 | S | end the blocker after confirmation, audited |
+| 25 | J-EXT-24 | M | extension downgrade with a recorded pre-upgrade manifest |
+| 26 | J-SRV-41 | S | psql line editing: build flag and test must agree |
 
 ## Notes for the owner
 

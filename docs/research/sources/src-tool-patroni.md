@@ -8,12 +8,12 @@
 - conversion: trafilatura 2.0 (markdown)
 
 ## Passage 1
-- locator: keyword 'template' selected from the stored markdown
+- locator: "passage starting 'Patroni is a Python template for buildin' in the stored markdown"
 
 > Patroni is a Python template for building PostgreSQL high availability (HA) clusters. It supports several distributed configuration stores, including ZooKeeper, etcd, Consul, and Kubernetes.
 
 ## Passage 2
-- locator: keyword 'template' selected from the stored markdown
+- locator: "passage starting ', allowing up to five parallel REST API ' in the stored markdown"
 
 > , allowing up to five parallel REST API requests. Note that requests involving SQL queries are effectively serialized because a single database connection is used, so increasing this value typically provides no benefit.
 

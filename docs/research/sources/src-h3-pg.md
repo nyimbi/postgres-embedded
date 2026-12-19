@@ -8,12 +8,12 @@
 - conversion: trafilatura 2.0 (markdown)
 
 ## Passage 1
-- locator: "keyword 'h3' selected from the stored markdown (passage 1)"
+- locator: "passage starting 'Pull requests and GitHub issues are welc' in the stored markdown"
 
 > Pull requests and GitHub issues are welcome. Please include tests for new work. Please note that the purpose of this extension is to expose the API of the H3 Core library, so we will rarely accept new features that are not part of that API. New proposed feature work is more appropriate in the core C library or in a new extension that depends on h3-pg.
 
 ## Passage 2
-- locator: "keyword 'h3' selected from the stored markdown (passage 2)"
+- locator: "passage starting 'Replace 16 with your postgresql version.' in the stored markdown"
 
 > Replace 16 with your postgresql version. Refer to PGDG Ubuntu and PGDG Debian for installing PostgreSQL. More details about the various packages at https://apt.postgresql.org
 

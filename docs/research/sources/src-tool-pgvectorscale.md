@@ -8,12 +8,12 @@
 - conversion: trafilatura 2.0 (markdown)
 
 ## Passage 1
-- locator: keyword 'DiskANN' selected from the stored markdown
+- locator: "passage starting 'The StreamingDiskANN index comes with **' in the stored markdown"
 
 > The StreamingDiskANN index comes with **smart defaults** but also the ability to customize its behavior. There are two types of parameters: index build-time parameters that are specified when an index is created and query-time parameters that can be tuned when querying an index.
 
 ## Passage 2
-- locator: keyword 'DiskANN' selected from the stored markdown
+- locator: "passage starting 'This parameter controls the maximum amou' in the stored markdown"
 
 > This parameter controls the maximum amount of memory to be used by maintenance operations, including index builds. The default value is typically 64MB, which may be too low for building StreamingDiskANN indexes on large datasets.
 

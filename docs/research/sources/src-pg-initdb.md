@@ -8,22 +8,22 @@
 - conversion: trafilatura 2.0 (markdown)
 
 ## Passage 1
-- locator: keyword 'initdb' selected from the stored markdown
+- locator: "passage starting '#Safely write all database files to disk' in the stored markdown"
 
 > #Safely write all database files to disk and exit. This does not perform any of the normal initdb operations. Generally, this option is useful for ensuring reliable recovery after changing fsync from `off`
 
 ## Passage 2
-- locator: keyword 'initdb' selected from the stored markdown
+- locator: "passage starting 'will write instructions for how to start' in the stored markdown"
 
 > will write instructions for how to start the cluster at the end of its output. This option causes those instructions to be left out. This is primarily intended for use by tools that wrap `initdb`
 
 ## Passage 3
-- locator: "line containing 'might not have permission' selected from the stored markdown"
+- locator: "passage starting 'will attempt to create the specified dat' in the stored markdown"
 
 > will attempt to create the specified data directory, it might not have permission if the parent directory of the desired data directory is root-owned. To initialize in such a setup, create an empty data directory as root, then use `chown`
 
 ## Passage 4
-- locator: "line containing 'locale settings' selected from the stored markdown"
+- locator: "passage starting 'runs, it will print out the locale setti' in the stored markdown"
 
 > runs, it will print out the locale settings it has chosen. If you have complex requirements or specified multiple options, it is advisable to check that the result matches what was intended.
 

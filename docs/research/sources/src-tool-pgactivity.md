@@ -8,12 +8,12 @@
 - conversion: trafilatura 2.0 (markdown)
 
 ## Passage 1
-- locator: keyword 'activity' selected from the stored markdown
+- locator: "passage starting 'The simplest way to install pg_activity ' in the stored markdown"
 
 > The simplest way to install pg_activity is through the package manager of your Linux distribution, if it ships with a package. E.g., on Debian-based distributions (e.g. Debian, Ubuntu, Mint...):
 
 ## Passage 2
-- locator: keyword 'activity' selected from the stored markdown
+- locator: "passage starting "pg_activity's CI runs on the oldest and " in the stored markdown"
 
 > pg_activity's CI runs on the oldest and latest version of python supported by the Python Software Foundation (3.10 to 3.14) and uses psychopg3.
 

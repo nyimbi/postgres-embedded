@@ -8,12 +8,12 @@
 - conversion: trafilatura 2.0 (markdown)
 
 ## Passage 1
-- locator: keyword 'experiment' selected from the stored markdown
+- locator: "passage starting "Chaos Toolkit's mission is to provide an" in the stored markdown"
 
 > Chaos Toolkit's mission is to provide an open API to chaos engineering in all its forms. As such, we encourage and welcome you to join our open community Slack team to discuss and share your experiments and needs with the community. You can also use StackOverflow to ask any questions regarding using the Chaos Toolkit or Chaos Engineering.
 
 ## Passage 2
-- locator: keyword 'experiment' selected from the stored markdown
+- locator: "passage starting 'For remote sources, controls needed to f' in the stored markdown"
 
 > For remote sources, controls needed to fetch or load the experiment must already be installed with Chaos Toolkit. A remote experiment may be fetched once to discover its dependencies and again inside the prepared runtime; remote experiment documents should therefore be immutable or versioned.
 

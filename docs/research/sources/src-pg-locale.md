@@ -8,17 +8,17 @@
 - conversion: trafilatura 2.0 (markdown)
 
 ## Passage 1
-- locator: keyword 'builtin' or 'C.UTF-8' selected from the stored markdown
+- locator: "passage starting 'Note that the locale behavior of the ser' in the stored markdown"
 
 > Note that the locale behavior of the server is determined by the environment variables seen by the server, not by the environment of any client. Therefore, be careful to configure the correct locale settings before starting the server. A consequence of this is that if client and server are set up in different locales, messages might appear in different languages depending on where they originated.
 
 ## Passage 2
-- locator: keyword 'builtin' or 'C.UTF-8' selected from the stored markdown
+- locator: "passage starting 'Maintaining catalogs of message translat' in the stored markdown"
 
 > Maintaining catalogs of message translations requires the on-going efforts of many volunteers that want to see PostgreSQL speak their preferred language well. If messages in your language are currently not available or not fully translated, your assistance would be appreciated. If you want to help, refer to Chapter 56 or write to the developers' mailing list.
 
 ## Passage 3
-- locator: "line containing 'Unicode' selected from the stored markdown"
+- locator: "passage starting ', and the behavior is based on Unicode. ' in the stored markdown"
 
 > , and the behavior is based on Unicode. The collation uses the code point values only. The regular expression character classes are based on the "POSIX Compatible" semantics, and the case mapping is the "simple" variant.
 

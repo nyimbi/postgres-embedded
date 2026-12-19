@@ -8,12 +8,12 @@
 - conversion: trafilatura 2.0 (markdown)
 
 ## Passage 1
-- locator: keyword 'CSV' selected from the stored markdown
+- locator: "passage starting 'etc. everywhere; driver-specific paramet' in the stored markdown"
 
 > etc. everywhere; driver-specific parameters pass through unchanged**Java heap**— no more Common Lisp heap exhaustion on large migrations; tune with standard`-Xmx`
 
 ## Passage 2
-- locator: keyword 'CSV' selected from the stored markdown
+- locator: "passage starting 'Or for a full migration from MySQL, incl' in the stored markdown"
 
 > Or for a full migration from MySQL, including schema definition (tables, indexes, foreign keys, comments) and parallel loading of the corrected data:
 

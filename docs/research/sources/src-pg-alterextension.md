@@ -8,12 +8,12 @@
 - conversion: trafilatura 2.0 (markdown)
 
 ## Passage 1
-- locator: keyword 'ALTER EXTENSION' selected from the stored markdown
+- locator: "passage starting 'The desired new version of the extension' in the stored markdown"
 
 > The desired new version of the extension. This can be written as either an identifier or a string literal. If not specified, `ALTER EXTENSION UPDATE`
 
 ## Passage 2
-- locator: keyword 'ALTER EXTENSION' selected from the stored markdown
+- locator: "passage starting 'The name of an object to be added to or ' in the stored markdown"
 
 > The name of an object to be added to or removed from the extension. Names of tables, aggregates, domains, foreign tables, functions, operators, operator classes, operator families, procedures, routines, sequences, text search objects, types, and views can be schema-qualified.
 

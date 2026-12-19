@@ -8,12 +8,12 @@
 - conversion: trafilatura 2.0 (markdown)
 
 ## Passage 1
-- locator: keyword 'fake' selected from the stored markdown
+- locator: "passage starting 'You can check available Faker locales in' in the stored markdown"
 
 > You can check available Faker locales in the source code, under the providers package. The localization of Faker is an ongoing process, for which we need your help. Please don't hesitate to create a localized provider for your own locale and submit a Pull Request (PR).
 
 ## Passage 2
-- locator: keyword 'fake' selected from the stored markdown
+- locator: "passage starting 'additional custom provider to use. Note ' in the stored markdown"
 
 > additional custom provider to use. Note this is the import path of the package containing your Provider class, not the custom Provider class itself. Can be repeated to add multiple providers.`fake`
 
