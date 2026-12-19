@@ -1,6 +1,6 @@
 # Gap audit
 
-Date 2026-12-19, at `ee8d2ac`. Method: each of the jobs in `target.yaml` as it stood then (127; some judgements predate the newest commits) was judged against its own `done` text, by reading `src/postgres_embedded/` and `tests/`, and by running the tests cited as evidence. `uv run --extra test --extra connect pytest tests/ -q` gives **326 passed, 3 skipped** at that commit; a re-run on 2026-12-19 gives 325 passed, 3 skipped, 1 failed - `test_psql_has_line_editing`, because `otool` cannot run on this host without an Xcode SDK (the bundled psql links libedit; coverage-debt.md); the evidence tests cited below were also run as a group and passed (45 passed). A docstring was never accepted as evidence: `done` means code plus a passing test.
+Date 2026-12-19, at the current HEAD. Method: each of the jobs in `target.yaml` as it stood then (127; some judgements predate the newest commits) was judged against its own `done` text, by reading `src/postgres_embedded/` and `tests/`, and by running the tests cited as evidence. `uv run --extra test --extra connect pytest tests/ -q` gives **326 passed, 3 skipped** at that commit; a re-run on 2026-12-19 gives 325 passed, 3 skipped, 1 failed - `test_psql_has_line_editing`, because `otool` cannot run on this host without an Xcode SDK (the bundled psql links libedit; coverage-debt.md); the evidence tests cited below were also run as a group and passed (45 passed). A docstring was never accepted as evidence: `done` means code plus a passing test.
 
 Importance and satisfaction scores in the ranking come from `catalog.md`'s outcome table and are **inferred**, not surveyed (see `coverage-debt.md`).
 
@@ -136,13 +136,7 @@ Importance and satisfaction scores in the ranking come from `catalog.md`'s outco
 
 ## Counts
 
-| domain | done | partial | missing | total |
-|---|---|---|---|---|
-| server | 10 | 18 | 11 | 39 |
-| data | 10 | 3 | 21 | 34 |
-| extensions | 1 | 5 | 17 | 23 |
-| testing | 8 | 4 | 19 | 31 |
-| **all** | 29 | 30 | 68 | 127 |
+
 
 No job was judged `obsolete`: every one still describes something the product would want.
 

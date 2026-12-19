@@ -2,125 +2,102 @@
 # Verdicts are judgements, so each carries its reasoning.
 
 foundation:
-  reviewer: fresh foundation reviewer (SubQ Savant 1.4 Free), independent of the author; judged the current tree at HEAD (c688885) on 2026-12-19 from target.yaml, catalog.md, aim.md, specifications.md, specifications-2.md, gap-audit.md, new-vs-market.md, measures.yaml, docs/research (README, findings.yaml, sources.yaml and the extracts behind the benchmark and SOTA claims I checked), the owner judgement file, and the repository, without reusing an earlier round's list
+  reviewer: fresh foundation reviewer (SubQ Savant 1.4 Free), independent of the author; judged the current tree at HEAD (d14e070) on 2026-12-19 from target.yaml, catalog.md, aim.md, specifications.md, specifications-2.md, gap-audit.md, new-vs-market.md, measures.yaml, docs/research (README, findings.yaml, sources.yaml and the extracts behind the benchmark and SOTA claims I checked), the owner judgement file, and the repository, without reusing an earlier round's list
   date: 2026-12-19
   verdict: not yet
   why: |
-    What holds. The target parses and validates (pfct_check.py validate: 3 checks
-    passed) and holds 126 jobs with unique ids, each with a benchmark, a `does`, an
-    archived `source` and an `edge`; all 94 distinct sources cited by benchmarks and
-    SOTA are registered in docs/research/sources.yaml and present on disk; every
-    `new` job (49: 24 database, 25 toolkit, both above the floor of 20) has a `sota`;
-    measures.yaml has exactly 126 job entries matching target.yaml; the 25 outcomes
-    in target.yaml are exactly the 25 rows of catalog.md's outcome table; and every
-    job's `action` agrees between target.yaml and the catalog index. The kinds now
-    agree with the audit where it matters: no `improve` job is `missing` in
-    gap-audit.md, and the jobs the market test flagged are now `gap` in target.yaml
-    (J-SRV-07/10/12/21/23/26/40, J-DAT-05/06/12/16/18/20/21/25/26,
-    J-EXT-11/15/18/20/22, J-TST-16/24/25/26/27/29/30/33/35/36). The 20 provisional
-    markers cover every job under the four `highest`-opportunity outcomes (checked
-    against catalog.md's opportunity column), including J-DAT-03 and J-TST-40. The
-    J-SRV-34/35 merge is reflected in measures.yaml and the catalog index (J-SRV-35 is
-    gone from both). The aim's differentiator is the documented one and rests on
-    F-LAND-07 with its inference admitted (aim.md:43, findings.yaml:33).
+    What holds, re-checked rather than assumed. The target parses and holds 126
+    unique jobs; every job has a benchmark product, a `does`, an archived
+    `source`, an `edge`, a `done` and a unique check. All 49 `new` jobs (24
+    database, 25 toolkit, both above the floor of 20) have a `sota`. The 94
+    distinct sources cited by benchmarks and SOTA are all registered in
+    docs/research/sources.yaml and present as extracts (115 registered, 21 held
+    for landscape or other evidence). measures.yaml has exactly 126 entries
+    matching target.yaml. The 25 outcomes in target.yaml are exactly the 25 rows
+    of catalog.md's outcome table, and the regenerated catalog job index now
+    agrees with target.yaml on kind, action and domain for all 126 entries. The
+    20 provisional markers cover every job under the four `highest`-opportunity
+    outcomes. aim.md is complete and its counts are right (14 modules, 5,411
+    lines, database 24 new / toolkit 25). The 2026-12-19 reclassification is
+    applied: database 24 new / 31 improve / 17 gap, toolkit 25 / 12 / 17. The
+    extension stack, restore-proven backup, PITR, upgrade and supervision remain
+    real differentiators, and the north star is a user-value measure, not
+    activity.
 
     What must change.
 
-    1. aim.md is truncated. The file ends mid-sentence at line 55 with
-       "`database` holds" (5,017 bytes; `python3 -c "print(repr(open(...).read()[-300:]))"`),
-       so the domain-cut argument has no conclusion and no counts. Finish it with the
-       final per-domain counts (database 24 new, toolkit 25) and the rest of the cut
-       argument. Separately, aim.md:18 says "25 of the repository's 240 commits";
-       `git rev-list --count HEAD` is 241 at c688885 - drop the count or pin it to a
-       sha (judgement lesson 20).
+    1. new-vs-market.md still contradicts aim.md about why the domains merged,
+       and still describes the change as pending. :69 says the domains were
+       merged "to keep the floor honest"; aim.md:55 says "the 20-new floor is met
+       as a consequence". :73 still reads "Until then, target.yaml keeps its
+       current kinds and this page is the evidence for the pending change",
+       which is false after the kinds were applied. Its table (:17-36) still
+       gives "Honest kind improve" for 17 jobs that target.yaml now calls `gap`
+       (J-SRV-07/10/23/26/40, J-EXT-11/15/18/20, J-TST-16/25/27/33/35,
+       J-DAT-12/26; J-SRV-25 and J-SRV-44 are still improve). Rewrite it as an
+       applied record: the final kinds, the final per-domain counts, and one
+       honest sentence on whether the floor was the reason.
 
-    2. catalog.md's generated job index disagrees with target.yaml on 32 kinds.
-       catalog.md:355 says the index is generated from target.yaml; regenerate it.
-       Target `gap`, catalog `improve`: J-DAT-05, J-DAT-06, J-DAT-12, J-DAT-26,
-       J-EXT-11, J-EXT-15, J-EXT-18, J-EXT-20, J-SRV-07, J-SRV-10, J-SRV-23,
-       J-SRV-26, J-SRV-40, J-TST-16, J-TST-24, J-TST-25, J-TST-27, J-TST-29,
-       J-TST-33, J-TST-35, J-TST-36. Target `gap`, catalog `new`: J-DAT-16,
-       J-DAT-18, J-DAT-20, J-DAT-21, J-DAT-25, J-EXT-12, J-EXT-22, J-SRV-12,
-       J-SRV-21, J-TST-26, J-TST-30. Also catalog.md:134 still names the retired
-       J-SRV-35 (merged into J-SRV-34), and catalog.md:253 still reports pool sizes
-       for the four retired domains (server 64, data 61, extensions 61, testing 62).
+    2. catalog.md still carries two references to the retired four-domain /
+       127-job state: :134 "Windows wheel | ... | kept (J-SRV-35)" after
+       J-SRV-35 was merged into J-SRV-34, and :253 "Pool sizes by domain:
+       server 64, data 61, extensions 61, testing 62". Replace them with the
+       two current domains (database 72 jobs, toolkit 54) or mark the pool
+       record explicitly historical.
 
-    3. new-vs-market.md still describes the pre-merge state and contradicts the aim
-       about why the domains were merged. Its table (:17-36) says "improve" for
-       J-SRV-07/10/23/26/40, J-DAT-12/26, J-EXT-11/15/18/20, J-TST-16/25/27/33/35,
-       which target.yaml now calls `gap`; the five further moves are identified only
-       by phrase ("typed results, streaming, property tests, performance gate, pool
-       isolation", :38), not by job id or evidence; the floors table (:44-52) still
-       lists server/data/extensions/testing and "after the 18 moves"; and :69-73 says
-       the merge was "to keep the floor honest" and that "target.yaml keeps its
-       current kinds", which contradicts aim.md:55 and target.yaml:23-25 ("the floor
-       is a consequence, not the reason") and is false now that the kinds were
-       applied. Rewrite it to the applied record: the final kinds, the final
-       per-domain counts, and one honest statement of whether the floor was the
-       reason for the merge.
+    3. gap-audit.md is still priced as current. Its header (:3) says 127 jobs at
+       ee8d2ac and its counts table (:139-145) sums 127 over the four retired
+       domains, while the file now has 126 rows whose ids exactly match the
+       current target. Either update the header and counts to 126 over
+       database/toolkit, or label it historical and stop catalog.md:267
+       pointing at it for "today's status".
 
-    4. target.yaml's architecture split cannot produce the modules its budgets
-       define. line_budget (:2330-2364) has 33 modules including server_health,
-       server_locks, server_logs, server_start, server_paths and server_supervisor,
-       and new_capability_owners (:2373-2400) assigns capabilities to them, but the
-       `layers` list (:2283) omits all six, runtime_split_plan.order (:2299) still
-       has 14 entries without them, and runtime_split_plan.moves (:2300-2316) still
-       gives health/metrics/lock forensics/start-failure forensics to
-       server_diagnostics and socket ownership/detached supervision to
-       server_runtime - directly contradicting the owners at :2379-2381, :2391,
-       :2393. Add the six modules to layers and order, and move their capabilities
-       out of the two moves. The `owners` map (:2284-2297) also omits them, and
-       `moves` still omits extension upgrade/downgrade while `owners` assigns both to
-       server_upgrade.py.
+    4. target.yaml's architecture still omits six modules from `layers` that
+       `runtime_split_plan.order`, `moves` and `line_budget` all define:
+       server_health, server_locks, server_logs, server_start, server_paths and
+       server_supervisor (:2283 versus :2299-2320 and :2335-2368). Add them to
+       `layers` (and to the `owners` map), and give extension upgrade/downgrade
+       a `moves` entry: `owners` assigns both to server_upgrade.py (:2297) but
+       `moves` only carries "upgrade and its checks" (:2309).
 
-    5. Benchmark `product` fields that are not one product (judgement lesson 4):
-       J-SRV-42 (:656) "PostgreSQL's own tools (psql, pg_ctl, pg_dump)" is three;
-       J-DAT-29 (:1213) "pg_stat_activity (PostgreSQL 18.6)" is a view with a
-       parenthetical - name PostgreSQL 18.6 and let `does` name the view;
-       J-SRV-22 (:344) "PostgreSQL 18.6 (max_connections)" is the same shape; and
-       J-DAT-02 (:729), J-DAT-07 (:813) and J-DAT-19 (:1029) name
-       "pg_dump / pg_restore", two tools. Name one product per field and put the
-       specific utility in `does`.
+    5. aim.md:18 counts "242 commits"; `git rev-list --count HEAD` is 243 at
+       d14e070 (25 of them touch postgres_server.py). Re-pin the count to a sha
+       or drop it (judgement lesson 20).
 
-    6. measures.yaml:88 gives J-SRV-27 "hba lines matched (target 1)", but its
-       benchmark source (target.yaml:438, src-pg-auth-password.md) contains no hba
-       text; src-pg-hba.md is archived and would support it. Cite the hba source or
-       drop the hba step - the verified role connection is enough.
+    6. SOTA entries that state the incumbent's documented behaviour rather than
+       a state-of-the-art method: J-SRV-16 (:238, unix_socket_directories),
+       J-SRV-18 (:276, pg_ctl status), J-SRV-21 (:331, postmaster.opts) and
+       J-SRV-43 (:681, pg_ctl). Label each as the baseline or as this run's
+       design, or cite a real method. J-SRV-24 (:387) names the OSDI'14
+       crash-consistency method but cites src-pg-ctl.md, whose extract does not
+       contain it; cite src-paper-crashconsistency.md as J-SRV-20 (:314) does.
 
-    7. SOTA entries that are the incumbent's documented behaviour, not a
-       state-of-the-art method (judgement lesson 5): J-SRV-16 (:238,
-       unix_socket_directories), J-SRV-18 (:276, pg_ctl status), J-SRV-21 (:331,
-       postmaster.opts), J-SRV-24 (:387, pg_ctl status), and J-SRV-43 (:681, "this
-       run's design"). Cite a real method for each job (e.g. control-file read plus
-       pid/lock/port/socket probes for start diagnosis; pg_controldata plus the
-       recovery lines for the crash verdict), or label it as the baseline or as this
-       run's design rather than as SOTA.
+    7. J-SRV-31's benchmark product is still "initdb (PostgreSQL 18.6)" (:502),
+       the utility-plus-parenthetical shape judgement lesson 4 rejects. Name
+       PostgreSQL 18.6 and put initdb in `does`. The other multi-product
+       benchmark fields are fixed.
 
-    8. gap-audit.md is an audit of a 127-job target at ee8d2ac and still carries
-       J-SRV-35 (:39) and the four retired domains in its counts table (:139-145).
-       aim.md:45 leans on its `partial` statuses. Either regenerate it against the
-       current 126-job target, or mark it explicitly historical and stop using its
-       counts for the current target.
+    8. Depth: 30 of the 49 `new` capabilities have only the generated index
+       entry, with no eight-part specification (J-DAT-11/14/15/19/24/29,
+       J-EXT-03/04/05/08/09/10/13/14/17, J-SRV-04/20/24/28/42/43,
+       J-TST-12/15/28/31/34/37/38/40/42); 38 specifications exist in total. Give
+       at least the P0/P1 ones a real specification, or state the priority rule
+       that leaves the rest at index depth.
 
-    9. Depth: 29 of the 49 `new` capabilities have only the catalog-index entry, not
-       the full eight-part specification the product brief asks for (J-SRV-04,
-       J-SRV-20, J-SRV-24, J-SRV-28, J-SRV-42, J-SRV-43, J-DAT-11, J-DAT-14,
-       J-DAT-15, J-DAT-19, J-DAT-24, J-DAT-29, J-EXT-03, J-EXT-05, J-EXT-08,
-       J-EXT-09, J-EXT-10, J-EXT-13, J-EXT-14, J-EXT-17, J-TST-12, J-TST-15,
-       J-TST-28, J-TST-31, J-TST-34, J-TST-37, J-TST-38, J-TST-40, J-TST-42).
-       Give at least the P0/P1 ones a real specification, or state the priority rule
-       that leaves them at index depth.
+    9. non_goals.yaml:27 still carries a J-SRV-35 entry for the merged job; move
+       it to J-SRV-34 or delete it.
 
-    Residual risk, already disclosed and not fixed here: the pain rests on the
-    pgserver tracker and one pytest-postgresql corpus, the cost in money is unknown
-    and the operations buyer is an assumption (catalog A3); importance and
-    satisfaction are inferred, not surveyed (F-LAND-08). I introduced no unarchived
-    web source, so a stronger benchmark that exists only on the web may still be
-    missed.
+    Residual risk, disclosed and not fixed here: the pain rests on the pgserver
+    tracker and one pytest-postgresql extract, most jobs cite vendor
+    documentation rather than users' words, importance and satisfaction are
+    inferred (F-LAND-08 unresolved), the cost in money is unknown, and the
+    operations buyer is an assumption (catalog A3). Web search was unavailable
+    in this session, so I could not re-search for a stronger benchmark; one that
+    exists only on the web may still be missed. The two-domain cut is below the
+    brief's usual 3-8: the rationale is stated, but `toolkit` spans extension
+    work, testing and shipping and should be watched.
 
-    Verdict: not yet. The job set, the aim and the 49 new capabilities are the right
-    direction, and the floor is now met honestly at 24/25. But aim.md is truncated,
-    the catalog contradicts the target on 32 kinds, the evidence page still
-    describes the pre-merge state and contradicts aim.md on why the domains
-    merged, and the architecture plan cannot produce the six modules its budgets
-    define. Fix those and the target is one I would back.
+    Verdict: not yet. The direction, the job set and the 49 new capabilities are
+    right, and the floor is met honestly at 24/25. But the target's own
+    supporting record still contradicts itself in the places named, and 30 of
+    the 49 new capabilities are undesigned. Fix those and I would back it.

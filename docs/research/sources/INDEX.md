@@ -47,6 +47,7 @@ is worse.
 | src-pg-citext | f8d24ca998aa68de | 26020 | T1 | regulator | 0.9 | raw/src-pg-citext.html | src-pg-citext.md | competitive-landscape |
 | src-pg-collation | fb7584385b98251f | 66194 | T1 | regulator | 0.9 | raw/src-pg-collation.html | src-pg-collation.md | competitive-landscape |
 | src-pg-config-setting | 2b0286c9655d9a1c | 35552 | T1 | regulator | 0.9 | raw/src-pg-config-setting.html | src-pg-config-setting.md | competitive-landscape |
+| src-pg-controldata | e53b7d94f01fb954 | 16594 | T1 | regulator | 0.9 | raw/src-pg-controldata.html | src-pg-controldata.md | competitive-landscape |
 | src-pg-copy | 9544cf414a98babf | 68104 | T1 | regulator | 0.9 | raw/src-pg-copy.html | src-pg-copy.md | competitive-landscape |
 | src-pg-createextension | 5a5e4778e3be4bfe | 21370 | T1 | regulator | 0.9 | raw/src-pg-createextension.html | src-pg-createextension.md | competitive-landscape |
 | src-pg-ctl | 8eb07f567ec6f584 | 39799 | T1 | regulator | 0.9 | raw/src-pg-ctl.html | src-pg-ctl.md | competitive-landscape |

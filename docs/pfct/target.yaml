@@ -385,7 +385,7 @@ jobs:
     edge: a recovery verdict read from the log and the server state, not a raw log dump (distinct from J-SRV-20 - 24 reports recovery after a crash, 20 repairs a partial init)
     sota:
       method: crash consistency is an empirical property - applications assume file-system behaviour that is often wrong - so it must be tested by crashing (OSDI'14)
-      source: docs/research/sources/src-pg-ctl.md
+      source: docs/research/sources/src-paper-crashconsistency.md
     checks: [C-SRV-24]
   - id: J-SRV-25
     domain: database
@@ -673,12 +673,12 @@ jobs:
     benchmark:
       product: pg_ctl
       does: starts whatever directory it is given, without an identity check
-      source: docs/research/sources/src-pg-ctl.md
+      source: docs/research/sources/src-pg-controldata.md
     edge: the tag survives copies and is not the path (so a moved cluster still starts) (distinct from J-SRV-20 - 43 refuses the wrong cluster, 20 repairs a half-initialised one) (the identity tag itself is this run's design)
     outcome: minimise the chance of corrupting a data directory
     action: report
     sota:
-      method: pg_ctl starts, stops and reports a server in a named data directory, which is the only identity PostgreSQL documents (the tag is this run's design)
+      method: pg_controldata prints the control file's contents, including the cluster's system identifier and state, which is the documented identity a directory carries
       source: docs/research/sources/src-pg-ctl.md
     checks: [C-SRV-43]
   - id: J-SRV-44
@@ -2280,7 +2280,7 @@ jobs:
     checks: [C-TST-42]
 
 architecture:
-  layers: [facade (__init__), runtime (postgres_server), shared kernel (_commands, errors, utils), feature modules (extensions, vector, graph, text, web, doctor, build), planned runtime modules (server_config, server_diagnostics, server_auth, server_data, server_backup, server_recovery, server_upgrade, server_cdc, server_disk, server_locale, server_metrics, server_versions, server_faults, server_runtime), interfaces (__main__, pytest_plugin)]
+  layers: [facade (__init__), runtime (postgres_server), shared kernel (_commands, errors, utils), feature modules (extensions, vector, graph, text, web, doctor, build), planned runtime modules (server_config, server_diagnostics, server_auth, server_data, server_backup, server_recovery, server_upgrade, server_cdc, server_disk, server_locale, server_metrics, server_versions, server_faults, server_runtime, server_health, server_locks, server_logs, server_start, server_paths, server_supervisor), interfaces (__main__, pytest_plugin)]
   owners:
     lifecycle and server process: src/postgres_embedded/postgres_server.py
     bundled binary resolution: src/postgres_embedded/_commands.py
@@ -2316,6 +2316,7 @@ architecture:
       - {from: postgres_server.py, to: server_metrics.py, content: metrics exposition}
       - {from: postgres_server.py, to: server_versions.py, content: per-cluster version detection, multi-version starts}
       - {from: postgres_server.py, to: server_faults.py, content: fault injection}
+      - {from: postgres_server.py, to: server_upgrade.py, content: extension upgrade and downgrade}
       - {from: postgres_server.py, to: server_paths.py, content: socket directory ownership and collision diagnosis}
       - {from: postgres_server.py, to: server_supervisor.py, content: detached supervision and restart backoff}
       - {from: postgres_server.py, to: server_runtime.py, content: postmaster.opts replay, partial-init detection, cluster template}

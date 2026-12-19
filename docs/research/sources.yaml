@@ -789,6 +789,24 @@ sources:
   - J-SRV-19
   - J-SRV-26
   - J-TST-42
+- id: src-pg-controldata
+  title: 'PostgreSQL documentation: pg_controldata'
+  publisher: PostgreSQL Global Development Group
+  url: https://www.postgresql.org/docs/current/app-pgcontroldata.html
+  fetched: '2026-12-19'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-pg-controldata.md
+  raw: docs/research/sources/raw/src-pg-controldata.html
+  markdown: docs/research/sources/md/src-pg-controldata.md
+  sha256: e53b7d94f01fb9540a7174dea21a854b2e6a08a1d27fc525e0415b2443b23db8
+  used_in: []
+  claims:
+  - pg_controldata prints the control file's contents, including the database cluster's system identifier
+    and state.
 - id: src-pg-copy
   title: 'PostgreSQL documentation: COPY'
   publisher: PostgreSQL Global Development Group
