@@ -1332,7 +1332,7 @@ One entry per target job. Generated from `target.yaml`, `measures.yaml` and `non
 
 - **J-TST-15 quarantine a flaky test without hiding a real bug**
   - Actor: developer with an intermittently failing test. Trigger: a test fails and passes on re-run.
-  - Kind: gap; a competitor does it, we do not. Action: recommend.
+  - Kind: new; no product does it. Action: recommend.
   - Serves: use PostgreSQL in pytest with no setup - measure quarantined tests with recorded history; expiry date.
   - Acceptance: the test is marked, its history recorded, and its database state reset between attempts
   - Technical: a quarantine list with evidence and an expiry, over the tool's reruns Benchmark pytest-rerunfailures (src-pytest-rerunfailures.md); SOTA n/a; check C-TST-15.

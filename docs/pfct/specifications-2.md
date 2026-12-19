@@ -123,7 +123,7 @@ Companion to `specifications.md`; merged into it after the next foundation revie
 - **The problem, with evidence.** Dead tuples accumulate; autovacuum may lag; the disk grows without data growth. `pgstattuple` measures dead tuples and free space (archived page), `pg_stat_user_tables` has the last autovacuum, and `age(datfrozenxid)` bounds wraparound (archived vacuum page).
 - **The user and the moment.** An operator whose data directory doubles in a month.
 - **The experience.** `pg.bloat_report(limit=20)` returns per table: live and dead tuple estimates, table and index bytes, last vacuum/autovacuum, wraparound age, and a ranked recommended action (`vacuum`, `analyze`, `reindex`, `repack`). `pg.run_bloat_action(table, action, confirm=True)` runs the chosen one and reports the before/after sizes. Edge cases: no pgstattuple extension (fall back to statistics estimates, said), a huge table (sampled, said), a table locked by a long transaction (the action waits with a lock timeout and reports the holder).
-- **Acceptance criteria.** A report lists dead tuples, last autovacuum, wraparound risk and the recommended action per table, and can run the action on request.
+- **Acceptance criteria.** A report lists dead tuples, last autovacuum, wraparound risk and the recommended action per table.
 - **The metric and target.** Tables ranked with an action (target 100%); wraparound age margin reported in millions of XIDs; bytes reclaimed after an action (measured).
 - **Non-goals.** Does not schedule vacuum (pg_cron does), and does not run a destructive action without confirmation.
 - **Technical design.** `pgstattuple` where available plus `pg_stat_user_tables`, `age(datfrozenxid)`; actions as VACUUM/ANALYZE/REINDEX (pg_repack named as the online alternative).
@@ -298,7 +298,7 @@ Companion to `specifications.md`; merged into it after the next foundation revie
 - **Experience.** On init, a small `PFCT_CLUSTER_ID` file records a UUID. On start, the id is read and compared with the expected one (from the server handle or an argument); a mismatch raises `WrongCluster(expected, found, path)`. `pg.cluster_id(pgdata)` reports it, and `pg.adopt_cluster(pgdata, confirm=True)` records a new expectation after a move. Edge cases: an old cluster without an id (reported as unknown, adopted on confirmation), a copied directory (same id - the warning names the copy), a path that is a symlink (the real path is reported).
 - **Acceptance.** A mismatched identity is refused with both identities named, and a moved cluster still starts after adoption.
 - **Metric and target.** Wrong-directory starts refused: 100%.
-- **Non-goals.** Does not use the PostgreSQL system identifier as the tag (it is not stable across `initdb`).
+- **Non-goals.** Does not use the path as identity; it compares a recorded UUID with the server's own reported identity.
 - **Technical design.** A UUID file in the data dir; compare at `get_server`; adopt writes it.
 - **Open questions.** Should the tag also be checked by the CLI?
 

@@ -960,6 +960,7 @@ sources:
   - J-SRV-18
   - J-SRV-20
   - J-SRV-21
+  - J-SRV-23
   - J-SRV-24
   - J-SRV-43
 - id: src-pg-declare
@@ -1020,8 +1021,7 @@ sources:
   used_in: []
   claims:
   - restart_after_crash makes the postmaster restart itself after a backend crash.
-  cited_by:
-  - J-SRV-23
+  cited_by: []
 - id: src-pg-explain
   title: 'PostgreSQL documentation: Using EXPLAIN'
   publisher: PostgreSQL Global Development Group

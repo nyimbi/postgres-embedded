@@ -24,7 +24,7 @@ themselves.
 - The competitive picture (archived in `docs/research/competitive-landscape/`): pgserver and
   embedded-postgres ship a server in a wheel with a thin management layer; pytest-postgresql
   and Testcontainers serve the testing job over an external server or Docker; PGlite serves the
-  in-process idea in the JS ecosystem with a single connection. No competitor documents
+  in-process idea in the JS ecosystem with a single connection. No competitor documents backup-with-restore, PITR, upgrade or supervision (F-LAND-07, provisional).
 
 **Where the new capabilities come from (decision 2026-12-19).** The reviews keep showing that parity jobs are not new: a capability the benchmark already does cannot count. Grounded natural-language querying with read-only execution is J-SRV-45, which is a `gap` against Vanna. Each needs its own archived SOTA source and a distinctness clause, and each is judged by the same market test as the rest. the single-domain fallback.
 
@@ -67,6 +67,7 @@ Risk of the single-domain fallback. It is recorded as a disclosed risk (a review
 
 ### New capabilities per north-star input (as measured now; they change with each reclassification)
 
+- time_to_ready: 0
 - extensions_enabled: 4
 - restores_verified: 2
 - setup_failures_per_1000_starts: 12

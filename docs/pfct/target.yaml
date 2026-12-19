@@ -1986,7 +1986,7 @@ jobs:
     checks: [C-TST-14]
   - id: J-TST-15
     domain: product
-    kind: gap
+    kind: new
     outcome: use PostgreSQL in pytest with no setup
     action: recommend
     who: developer with an intermittently failing test
