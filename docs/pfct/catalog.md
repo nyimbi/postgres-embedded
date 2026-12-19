@@ -472,7 +472,7 @@ Orphan affordances: none found in the documented surface. The CLI's `--follow-lo
 
 ## Feature entries by domain
 
-One entry per target job, grouped by domain. Generated from `target.yaml`, the jobs table and `measures.yaml`; each non-goal is the nearest sibling's job where a distinctness clause names one, otherwise the domain's.
+One entry per target job, grouped by domain. Generated from `target.yaml`, the jobs table, `measures.yaml` and `non_goals.yaml`.
 
 
 ### server
@@ -484,7 +484,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: minimise time to a ready server - measure p95 seconds from call to a connectable URI; postmasters after stop = 0.
   - Acceptance: a server is running, ready, and its URI is returned; stopping it leaves no process behind
   - Edge: the 57-extension set, backup/PITR/upgrade/supervision beyond the ancestor, and a measured readiness contract instead of a documented one
-  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: does not manage a remote server or a system PostgreSQL; it runs only the bundled one in this process
   - Technical: benchmark embedded-postgres (src-embedded-postgres-pypi.md); SOTA n/a; check C-SRV-01.
 
 
@@ -494,7 +494,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: minimise the chance of corrupting a data directory - measure postmasters while two processes hold handles = 1; after the last release = 0.
   - Acceptance: exactly one postmaster exists while any handle is alive, and the last handle stops it
   - Edge: an executed two-process test, stale-handle reaping and shared-memory reaping after the count reaches zero
-  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: does not coordinate servers across machines (local processes only)
   - Technical: benchmark pgserver (src-pgserver-pypi.md); SOTA n/a; check C-SRV-02.
 
 
@@ -524,7 +524,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: keep running without a babysitter - measure scrape-parseable metric families exposed (target >= 6).
   - Acceptance: the server exposes counters and gauges (connections, WAL bytes, disk, uptime, checkpoint pressure) at a scrapeable endpoint
   - Edge: an OpenMetrics-compatible exposition with the embedded-server fields as first-class metric names, not a generic exporter bolted on
-  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: does not replace Prometheus or Grafana; it exposes the metrics
   - Technical: benchmark postgres_exporter (src-tool-postgres-exporter.md); SOTA src-prometheus-exposition.md; check C-SRV-05.
 
 
@@ -624,7 +624,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: keep running without a babysitter - measure effective value after apply = requested; rollback restores the snapshot byte-identically.
   - Acceptance: the pre-change config is snapshotted, the setting is applied, the effective value is read back, and a failure restores the snapshot
   - Edge: a stored snapshot and automatic rollback on failure (SHOW read-back is PostgreSQL's own), which ALTER SYSTEM does not give
-  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: does not choose or tune the setting values
   - Technical: benchmark PostgreSQL 18.6 (src-pg-config-setting.md); SOTA src-pg-config-setting.md; check C-SRV-19.
 
 
@@ -654,7 +654,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: keep running without a babysitter - measure connections refused past the cap with a named error; admin connection still succeeds (target 1).
   - Acceptance: past a configured cap, new connections fail with a named error and the current count, while existing work continues
   - Edge: a named error carrying the current count before the connection is attempted, where the server's own error is generic
-  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: does not provide admission control for other services
   - Technical: benchmark PostgreSQL 18.6 (max_connections) (src-pg-runtime-config.md); SOTA src-pg-runtime-config.md; check C-SRV-22.
 
 
@@ -704,7 +704,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: configure access safely - measure role connections succeeding (target 1); hba lines matched (target 1).
   - Acceptance: the role exists, a password is set, an hba line matches its address, and a real connection as that role succeeds
   - Edge: the wrapper writes the hba line and proves it by connecting as the role
-  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: does not manage a directory service or external IdP (local roles only)
   - Technical: benchmark PostgreSQL's own tools (createuser, psql ALTER ROLE, hand-edited pg_hba.conf) (src-pg-hba.md); SOTA n/a; check C-SRV-27.
 
 
@@ -755,7 +755,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Acceptance: a scan of the error and the server log finds no credential-shaped value, including the DSN
   - Edge: a test with a hostile password that asserts its absence everywhere it could surface (distinct from J-SRV-08 - 32 keeps secrets out of output, 08 audits who may connect)
   - Does not: does not do what J-SRV-08 does (know my authentication setup is unsafe before someone else connects)
-  - Technical: benchmark psql (src-pg-auth-password.md); SOTA src-pg-logging.md; check C-SRV-32.
+  - Technical: benchmark PostgreSQL 18.6 (src-pg-logging.md); SOTA src-pg-logging.md; check C-SRV-32.
 
 
 - **J-SRV-33 run on the Python versions my app supports**
@@ -764,7 +764,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: minimise time to a ready server - measure suite pass rate on the newest supported Python (target 100%).
   - Acceptance: the suite passes on the newest supported Python, and requires-python states the range honestly
   - Edge: the CI matrix covers the newest Python, and pyproject's range matches what is tested
-  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: does not pin a Python version; it declares the range it tests
   - Technical: benchmark pgserver (src-issues-pgserver.md); SOTA n/a; check C-SRV-33.
 
 
@@ -774,7 +774,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: know why a start failed and what to do - measure platforms classified start or unsupported with the triple named (target 100%).
   - Acceptance: either the server starts, or the error names the platform triple and the supported ones
   - Edge: the platform is checked before initdb, so the error is a platform statement, not a raw command dump
-  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: does not emulate a platform it cannot run on
   - Technical: benchmark pgserver (src-issues-pgserver.md); SOTA n/a; check C-SRV-34.
 
 
@@ -784,7 +784,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: know why a start failed and what to do - measure Windows smoke: server starts and a query answers, or an explicit unsupported statement.
   - Acceptance: the wheel starts a server and runs a query, or the error names the platform and what is supported
   - Edge: the platform support is asserted by a smoke test on the wheel, not by a classifier entry
-  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: does not provide a Windows service wrapper
   - Technical: benchmark pytest-postgresql (src-issues-pytest-postgresql.md); SOTA n/a; check C-SRV-35.
 
 
@@ -794,7 +794,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: get correct rows and types back - measure new databases created UTF-8 by default (target 100%); non-ASCII round-trip passes.
   - Acceptance: a new database is UTF-8 unless the caller asks otherwise, and the choice is reported
   - Edge: the encoding is explicit in the create call and tested with non-ASCII data
-  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process.
+  - Does not: does not change the encoding of existing databases
   - Technical: benchmark pgserver (src-issues-pgserver.md); SOTA n/a; check C-SRV-36.
 
 
@@ -857,7 +857,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: prove a backup restores - measure verification pass rate (target 100%); consistency query answers after restore (target 1).
   - Acceptance: the backup verifies and a restored server answers a consistency query
   - Edge: the wrapper runs the restore drill, not only the manifest check
-  - Does not: Not a query engine or an ORM: it runs PostgreSQL's own tools.
+  - Does not: does not repair a bad backup, nor keep the restored cluster
   - Technical: benchmark pgBackRest (src-tool-pgbackrest.md); SOTA n/a; check C-DAT-03.
 
 
@@ -867,7 +867,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: recover to a point in time - measure Windows coverage: executed or an unexecuted entry naming the harness (target: no silent claim).
   - Acceptance: archive_to and restore_to_point work on Windows, or the limitation is stated where the user reads it
   - Edge: the wrapper's POSIX-only commands are replaced by cross-platform equivalents
-  - Does not: Not a query engine or an ORM: it runs PostgreSQL's own tools.
+  - Does not: does not add TLS or a Windows service wrapper
   - Technical: benchmark PostgreSQL 18.6 on Windows (src-pg-pitr.md); SOTA n/a; check C-DAT-04.
 
 
@@ -927,7 +927,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: minimise the chance of corrupting a data directory - measure relations checked and verdict per relation; false negatives (target 0).
   - Acceptance: amcheck reports ok or names the failing relation and block
   - Edge: a structured verdict per relation, not a boolean, and no rebuild before the verdict
-  - Does not: Not a query engine or an ORM: it runs PostgreSQL's own tools.
+  - Does not: does not repair a corrupt index (it reports)
   - Technical: benchmark amcheck (src-pg-amcheck.md); SOTA src-pg-amcheck.md; check C-DAT-10.
 
 
@@ -1077,7 +1077,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: move data in and out safely - measure NULL versus empty string distinguishable (target 100%); round-trip rows equal.
   - Acceptance: a CSV file with a header, correct quoting, and NULLs distinguishable from empty strings
   - Edge: NULL versus empty-string kept distinct in the output, which a naive CSV export loses
-  - Does not: Not a query engine or an ORM: it runs PostgreSQL's own tools.
+  - Does not: does not export other formats (Parquet, JSON) in this job
   - Technical: benchmark psql (src-pg-copy.md); SOTA src-pg-copy.md; check C-DAT-23.
 
 
@@ -1157,7 +1157,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: minimise the chance of corrupting a data directory - measure content hash before = after (target 100%); paths it cannot rewrite named (target 0 silent).
   - Acceptance: the cluster runs from the new path with identical content, or a refusal names the stored path it cannot rewrite
   - Edge: a pre-move inventory of stored absolute paths and a checked move with a content comparison
-  - Does not: Not a query engine or an ORM: it runs PostgreSQL's own tools.
+  - Does not: does not change the cluster's version or content
   - Technical: benchmark PostgreSQL 18.6 (src-pg-ctl.md); SOTA n/a; check C-DAT-31.
 
 
@@ -1180,7 +1180,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: turn on what I need and know it works - measure extensions listed (target 57); create+verify success rate (target 100% of enabled).
   - Acceptance: the extension is listed, created, and reported installed with its version
   - Edge: a full inventory of 57 extensions with versions and a create/verify pair, not one bundled extension
-  - Does not: Not a package manager for arbitrary extensions: it manages the set the wheel carries.
+  - Does not: does not build extensions the wheel lacks
   - Technical: benchmark embedded-postgres (src-embedded-postgres-pypi.md); SOTA n/a; check C-EXT-01.
 
 
@@ -1229,7 +1229,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Kind: new (extensions). Status: missing today. Action class: act.
   - Serves: use vectors, graphs and text - measure recall@10 and p95 latency for the recommended index vs exact search; parameters stated.
   - Acceptance: a recommendation (HNSW vs IVFFlat, parameters) with the reasoning and a measured recall/latency comparison
-  - Edge: measures recall against exact search on the user's own data before recommending, and compares HNSW with IVFFlat for the user's data size (distinct from J-EXT-07 - 06 chooses an ANN index, 07 watches its build)
+  - Edge: measures recall against exact search on the user's own data before recommending, and weighs DiskANN (pgvectorscale) against HNSW/IVFFlat for the user's data size (distinct from J-EXT-07 - 06 chooses an ANN index, 07 watches its build)
   - Does not: does not do what J-EXT-07 does (see an ANN index build progress and know whether it is stuck)
   - Technical: benchmark pgvectorscale (src-tool-pgvectorscale.md); SOTA src-paper-hnsw.md; check C-EXT-06.
 
@@ -1281,7 +1281,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Acceptance: a GiST index exists and EXPLAIN shows it used for the query
   - Edge: checks index usage in the actual plan, not only its existence (distinct from J-EXT-13 - 11 picks the spatial index, 13 gets the units right)
   - Does not: does not do what J-EXT-13 does (get distances in the units I mean, not degrees)
-  - Technical: benchmark PostGIS (src-geo-dbmanagement.md); SOTA src-geo-postgis.md; check C-EXT-11.
+  - Technical: benchmark PostGIS (src-geo-dbmanagement.md); SOTA src-geo-dbmanagement.md; check C-EXT-11.
 
 
 - **J-EXT-12 find invalid geometries before they break spatial queries**
@@ -1413,7 +1413,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: use PostgreSQL in pytest with no setup - measure seconds to a first test database; setup failures (target 0).
   - Acceptance: fixtures hand the test a connection, a URI and a database; options configure the server
   - Edge: the server comes from the wheel, so no system PostgreSQL and no Docker is needed
-  - Does not: Not a test framework: it provides the database and fixtures, not assertions or runners.
+  - Does not: does not assert application behaviour
   - Technical: benchmark pytest-postgresql (src-pytest-postgresql-pypi.md); SOTA n/a; check C-TST-01.
 
 
@@ -1423,7 +1423,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: ship an app carrying its database - measure clean-machine install success (target 1); app starts its server (target 1).
   - Acceptance: the wheel installs and the app starts its own server on a clean machine
   - Edge: a larger extension set and operational features in the same wheel
-  - Does not: Not a test framework: it provides the database and fixtures, not assertions or runners.
+  - Does not: does not handle PyPI publication or a store's review
   - Technical: benchmark embedded-postgres (src-embedded-postgres-pypi.md); SOTA n/a; check C-TST-03.
 
 
@@ -1453,7 +1453,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: use PostgreSQL in pytest with no setup - measure suite pass rate with the embedded server and no external PostgreSQL (target 100%).
   - Acceptance: DATABASES carries the embedded URI and the suite runs with no external PostgreSQL
   - Edge: the settings injection respects Django's own test-database creation (test_<name>) instead of bypassing it
-  - Does not: Not a test framework: it provides the database and fixtures, not assertions or runners.
+  - Does not: does not replace pytest-django's settings management
   - Technical: benchmark Django (src-django-testing.md); SOTA src-django-testing.md; check C-TST-06.
 
 
@@ -1473,7 +1473,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: use PostgreSQL in pytest with no setup - measure migrations up (target head); downgrade back to base (target 1); schema diff after downgrade (target 0).
   - Acceptance: alembic upgrade head runs, the test runs, downgrade returns to base
   - Edge: each migration's downgrade is exercised, which create_all() never does
-  - Does not: Not a test framework: it provides the database and fixtures, not assertions or runners.
+  - Does not: does not write migrations
   - Technical: benchmark Alembic (src-alembic.md); SOTA src-alembic.md; check C-TST-08.
 
 
@@ -1483,7 +1483,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: use PostgreSQL in pytest with no setup - measure overridden dependencies per test; overrides left set after (target 0).
   - Acceptance: app.dependency_overrides uses the embedded session, and the override is cleared afterwards
   - Edge: a real database behind the override (not a mock), cleaned per test
-  - Does not: Not a test framework: it provides the database and fixtures, not assertions or runners.
+  - Does not: does not mock the database (it uses a real one)
   - Technical: benchmark FastAPI (src-fastapi-testing.md); SOTA src-fastapi-testing-deps.md; check C-TST-09.
 
 
@@ -1543,7 +1543,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Serves: use PostgreSQL in pytest with no setup - measure requested extensions installed (target 100%); leakage to other tests (target 0).
   - Acceptance: a fixture creates them in the test database (or a template) and the test sees them installed
   - Edge: a per-test extension set on top of a template, not a global one
-  - Does not: Not a test framework: it provides the database and fixtures, not assertions or runners.
+  - Does not: does not install extensions the wheel lacks
   - Technical: benchmark PostgreSQL 18.6 (src-pg-createextension.md); SOTA src-pg-createextension.md; check C-TST-19.
 
 
