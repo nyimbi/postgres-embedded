@@ -534,7 +534,7 @@ jobs:
     done: the suite passes on the newest supported Python, and requires-python states the range honestly
     benchmark:
       product: pgserver
-      does: a user asked whether it runs on Python 3.13 (issue #7), with no answer recorded
+      does: ships wheels for one Python range, with no stated 3.13 support
       source: docs/research/sources/src-issues-pgserver.md
     edge: the CI matrix covers the newest Python, and pyproject's range matches what is tested
     outcome: minimise time to a ready server
@@ -1248,7 +1248,7 @@ jobs:
       product: PostgreSQL 18.6
       does: pg_stat_activity shows transactions, and the operator infers who blocks vacuum
       source: docs/research/sources/src-pg-monitoring-stats.md
-    edge: names the specific backend holding the xmin horizon instead of only reporting bloat (distinct from J-DAT-14 - 29 names who blocks vacuum, 14 reports what is bloated) (the horizon inference is this run's design)
+    edge: names the specific backend holding the xmin horizon instead of only reporting bloat (distinct from J-DAT-14 - 29 names who blocks vacuum, 14 reports what is bloated)
     sota:
       method: pg_stat_activity exposes each backend's transaction start and xmin
       source: docs/research/sources/src-pg-monitoring-stats.md
@@ -1980,7 +1980,7 @@ jobs:
     done: the test is marked, its history recorded, and its database state reset between attempts
     benchmark:
       product: pytest-rerunfailures
-      does: pytest-rerunfailures reruns failing tests
+      does: reruns failing tests, keeping no quarantine record and resetting no state
       source: docs/research/sources/src-pytest-rerunfailures.md
     edge: the quarantine list carries evidence (attempts, failure texts) and expires (distinct from J-TST-35 - 15 marks an individual flaky test, 35 measures resource growth over cycles)
     sota:
@@ -2160,7 +2160,7 @@ jobs:
     done: rows are generated per locale and inserted respecting foreign keys, with the seed recorded for reproducibility
     benchmark:
       product: Faker
-      does: generates fields independently, so foreign keys are the user's problem
+      does: generates fake field values, leaving foreign keys to the user
       source: docs/research/sources/src-faker.md
     edge: referential integrity is enforced during generation, and the seed reproduces the dataset exactly (distinct from J-TST-37 - 31 generates data, 37 loads real data)
     sota:

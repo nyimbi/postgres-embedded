@@ -17,6 +17,11 @@
 
 > class methods**User-aware**: Every component now knows the user identity**Streaming**: Rich UI components instead of text/dataframes**Web-first**: Built-in`<vanna-chat>`
 
+## Passage 3
+- locator: "README opening line"
+
+> **Natural language → SQL → Answers.** Now with enterprise security and user-aware permissions.
+
 ## Claim
 
 Vanna generates SQL from natural language over a database's schema and can run it, with RAG over documented context.

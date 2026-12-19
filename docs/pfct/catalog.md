@@ -378,7 +378,7 @@ One entry per target job. Generated from `target.yaml`, `measures.yaml` and `non
 
 - **J-SRV-04 make the database fail on purpose at a chosen moment and prove the app survives it**
   - Actor: developer testing an application's failure handling. Trigger: the app must be tested against database crashes.
-  - Kind: new; no product does it. Action: act.
+  - Kind: gap; a competitor does it, we do not. Action: act.
   - Serves: test my app against database failures - measure injection points that produce the documented error and recover (target 3 of 3).
   - Acceptance: the server dies at the chosen point (start, mid-query, checkpoint), the app sees the documented error, and recovery succeeds
   - Technical: named injection points tied to the lifecycle (not random kills), a steady-state assertion around each, and a recorded recovery verdict (distinct from J-SRV-24 - 04 injects a failure on purpose, J-SRV-24 reconstructs one after the fact) Benchmark Jepsen (src-jepsen.md); SOTA src-chaos-principles.md; check C-SRV-04.
@@ -693,7 +693,7 @@ One entry per target job. Generated from `target.yaml`, `measures.yaml` and `non
 
 - **J-SRV-45 ask the database a question in my own words and get SQL I can see and run read-only**
   - Actor: developer who knows the question, not the SQL. Trigger: I do not remember the schema or the SQL.
-  - Kind: gap; a competitor does it, we do not. Action: recommend.
+  - Kind: gap; a competitor does it, we do not. Action: act.
   - Serves: get correct rows and types back - measure generated SQL shown before execution (target 100%); writes attempted under the read-only guard (target 0).
   - Acceptance: a question becomes SQL with the schema grounded, the SQL is shown, and it runs read-only with the rows
   - Technical: the generated SQL is shown before it runs and executed under a read-only transaction, with the schema it used (distinct from J-DAT-01 - 45 turns a question into SQL, 1 runs SQL the user wrote) Benchmark Vanna (src-tool-vanna.md); SOTA src-paper-xiyansql.md; check C-SRV-45.
@@ -966,7 +966,7 @@ One entry per target job. Generated from `target.yaml`, `measures.yaml` and `non
   - Kind: new; no product does it. Action: report.
   - Serves: know the disk budget before it fills - measure xmin holders named (target 100%); blocking age in seconds.
   - Acceptance: the oldest xmin holder is named with its SQL, age and duration, and the consequence is stated
-  - Technical: names the specific backend holding the xmin horizon instead of only reporting bloat (distinct from J-DAT-14 - 29 names who blocks vacuum, 14 reports what is bloated) (the horizon inference is this run's design) Benchmark PostgreSQL 18.6 (src-pg-monitoring-stats.md); SOTA src-pg-monitoring-stats.md; check C-DAT-29.
+  - Technical: names the specific backend holding the xmin horizon instead of only reporting bloat (distinct from J-DAT-14 - 29 names who blocks vacuum, 14 reports what is bloated) Benchmark PostgreSQL 18.6 (src-pg-monitoring-stats.md); SOTA src-pg-monitoring-stats.md; check C-DAT-29.
   - Does not: does not do what J-DAT-14 does (know which tables are bloating and what to do)
 
 
@@ -1080,7 +1080,7 @@ One entry per target job. Generated from `target.yaml`, `measures.yaml` and `non
 
 - **J-EXT-07 see an ANN index build progress and know whether it is stuck**
   - Actor: developer waiting on an index build. Trigger: CREATE INDEX ... USING hnsw runs long.
-  - Kind: new; no product does it. Action: report.
+  - Kind: gap; a competitor does it, we do not. Action: report.
   - Serves: use vectors, graphs and text - measure build phase and rows done reported (target: readable at any sample); stuck detection lag.
   - Acceptance: progress (phase, rows done) is reported or a reason it cannot be is given
   - Technical: separates "building" from "waiting on a lock" from "idle" using server state (distinct from J-EXT-06 - 07 monitors the build, 06 chooses the index) Benchmark pgvector (src-vec-pgvector.md); SOTA src-pg-progress-reporting.md; check C-EXT-07.
@@ -1098,7 +1098,7 @@ One entry per target job. Generated from `target.yaml`, `measures.yaml` and `non
 
 - **J-EXT-09 cut vector storage without destroying search quality**
   - Actor: developer with too many embeddings. Trigger: the vector table dominates disk.
-  - Kind: new; no product does it. Action: act.
+  - Kind: gap; a competitor does it, we do not. Action: act.
   - Serves: use vectors, graphs and text - measure recall loss in percentage points at the chosen quantization (measured before the storage win).
   - Acceptance: a quantization choice (halfvec, bit) is offered with its measured recall loss
   - Technical: the recall loss is measured on the user's data before the storage win is taken (distinct from J-EXT-08 - 09 changes precision, 08 changes dimension) Benchmark pgvector (src-vec-pgvector.md); SOTA src-vec-pgvector.md; check C-EXT-09.
@@ -1143,7 +1143,7 @@ One entry per target job. Generated from `target.yaml`, `measures.yaml` and `non
 
 - **J-EXT-14 discover the labels and properties my graph actually has**
   - Actor: developer querying a graph. Trigger: an AGE graph exists.
-  - Kind: new; no product does it. Action: report.
+  - Kind: gap; a competitor does it, we do not. Action: report.
   - Serves: use vectors, graphs and text - measure labels, edge labels and property keys with counts (target: all discovered).
   - Acceptance: labels, edge labels and property keys are listed with counts
   - Technical: a discovery call over the graph's own catalogue rather than a written-down schema (distinct from J-EXT-15 - 14 discovers the graph schema, 15 passes values into cypher safely) Benchmark Apache AGE (src-age-docs.md); SOTA src-age-docs.md; check C-EXT-14.

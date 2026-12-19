@@ -138,16 +138,14 @@ Importance and satisfaction scores in the ranking come from `catalog.md`'s outco
 | J-DAT-35 | rehearse the upgrade on a copy before touching the real cluster | **partial** | pg_upgrade --check and clone mode are documented; no rehearsal workflow in the wrapper | a cloned rehearsal with a suite run |
 
 | J-SRV-46 | archive WAL somewhere other than the same disk | **partial** | archive_to exists for a local path | no remote destination verification |
-| J-EXT-26 | see which extensions differ between my databases | **missing** | no cross-database matrix (grep) | the matrix |
-| J-TST-43 | be sure every test server was stopped | **partial** | reap/stale_servers exist | no per-session ledger |
+
+
 
 ## Counts
 
 | domain | done | partial | missing | total |
 |---|---|---|---|---|
-| database | 19 | 21 | 32 | 72 |
-| toolkit | 9 | 9 | 36 | 54 |
-| **all** | 28 | 30 | 68 | 126 |
+| product | 28 | 32 | 69 | 129 |
 
 
 

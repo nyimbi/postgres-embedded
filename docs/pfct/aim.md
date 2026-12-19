@@ -27,7 +27,7 @@ themselves.
   in-process idea in the JS ecosystem with a single connection. No competitor documents
   backup-with-restore, PITR, upgrade or supervision.
 
-**Where the new capabilities come from (decision 2026-12-19).** The reviews keep showing that parity jobs are not new: a capability the benchmark already does cannot count. The answer is not to merge domains until a floor passes, it is to aim past parity - the IFR above - with capabilities no product offers: grounded natural-language querying with read-only execution (J-SRV-45) and operational depth (restore-proven backups, upgrade rehearsal, WAL continuity). Each needs its own archived SOTA source and a distinctness clause, and each is judged by the same market test as the rest. The two-domain cut stands until enough of them exist to justify four again.
+**Where the new capabilities come from (decision 2026-12-19).** The reviews keep showing that parity jobs are not new: a capability the benchmark already does cannot count. The answer is not to merge domains until a floor passes, it is to aim past parity - the IFR above - with capabilities no product offers: grounded natural-language querying with read-only execution (J-SRV-45) and operational depth (restore-proven backups, upgrade rehearsal, WAL continuity). Each needs its own archived SOTA source and a distinctness clause, and each is judged by the same market test as the rest. the single-domain fallback.
 
 ## The edge we are building
 
@@ -44,7 +44,7 @@ The IFR is the end state where the problem removes itself: the database needs no
 
 Concretely: `pip install` is the whole setup; `get_server()` returns a ready server in the time it takes to open a file; every extension is available without a build; backups cannot be unusable because a restore runs before they count; an upgrade cannot lose data because it verifies; a crash leaves nothing to clean by hand. No competitor approaches this today (no embedded product documents restore-proven backups, PITR, upgrades or supervision), which is why the run aims here rather than at parity. That claim rests on F-LAND-07, supported within the archived sources: the competitors' documentation and the pgserver issue tracker were read, and none describes these operations. It is an absence of documentation, not proof of absence.
 
-A `new` job counts when no product does it (the kit's definition), whatever our own partial state: the gap audit's `partial` describes how much of it this product has, not what the market has. `gap` is what a competitor does and we do not; `improve` is what we do and must do better. After the 2026-12-19 reclassifications the target has 37 `new` jobs across two domains (19 database, 18 toolkit) - both below the kit's floor of 20, recorded as a shortfall below.
+A `new` job counts when no product does it (the kit's definition), whatever our own partial state: the gap audit's `partial` describes how much of it this product has, not what the market has. `gap` is what a competitor does and we do not; `improve` is what we do and must do better. After the 2026-12-19 reclassifications the target has 33 `new` jobs in one domain.
 
 ## What "better" means
 
@@ -64,5 +64,5 @@ exists for; download counts or people "using" it do not move it.
 - **test_sessions_without_setup**: use PostgreSQL in pytest with no setup; test my app against database failures; run tests in parallel safely; trust my tests; determinism for my tests; realistic data for my tests.
 - **setup_failures_per_1000_starts** (negative): keep performance from regressing; minimise the chance of corrupting a data directory; configure access safely; find the blocking query; coordinate concurrent work; keep running without a babysitter; know the disk budget before it fills; ship an app carrying its database; move data in and out safely; get correct rows and types back.
 
-Risk of the two-domain cut: it is below the brief's usual 3 to 8 domains. It is recorded as a disclosed risk (a reviewer may prefer four domains with an honest shortfall), not as a settled strength.
+Risk of the single-domain fallback. It is recorded as a disclosed risk (a reviewer may prefer four domains with an honest shortfall), not as a settled strength.
 
