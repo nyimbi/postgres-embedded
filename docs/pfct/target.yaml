@@ -381,7 +381,7 @@ jobs:
     benchmark:
       product: pg_ctl
       does: reports whether the server is running, leaving recovery judgement to the log
-      source: docs/research/sources/src-paper-crashconsistency.md
+      source: docs/research/sources/src-pg-ctl.md
     edge: a recovery verdict read from the log and the server state, not a raw log dump (distinct from J-SRV-20 - 24 reports recovery after a crash, 20 repairs a partial init)
     sota:
       method: crash consistency is an empirical property - applications assume file-system behaviour that is often wrong - so it must be tested by crashing (OSDI'14)
@@ -1109,7 +1109,7 @@ jobs:
     checks: [C-DAT-23]
   - id: J-DAT-24
     domain: database
-    kind: new
+    kind: gap
     outcome: test my app against database failures
     action: act
     who: developer using a savepoint-heavy workflow
@@ -2398,6 +2398,7 @@ architecture:
     postmaster.opts replay and partial-init detection: src/postgres_embedded/server_runtime.py
     detached supervision: src/postgres_embedded/server_supervisor.py
     log rotation and retention: src/postgres_embedded/server_logs.py
+    checksums, amcheck, bloat and slow-log ranking: src/postgres_embedded/server_diagnostics.py
     destructive-action trail and cluster identity: src/postgres_embedded/server_runtime.py
     restart-loop backoff: src/postgres_embedded/server_runtime.py
     restore-drill test fixture: tests/conftest.py

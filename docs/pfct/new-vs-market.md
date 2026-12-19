@@ -70,4 +70,4 @@ The reclassification was applied (18 jobs, then five more under the same test), 
 backfill is a single large change, and applying half of it would leave the target inconsistent.
 The next step is to apply the reclassification together with option 2's re-cut (or an agreed
 backfill list), then re-run the foundation review on the result. Until then, `target.yaml`
-keeps its current kinds and this page is the evidence for the pending change.
+keeps its current kinds and this page is the evidence for the applied change.

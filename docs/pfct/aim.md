@@ -15,7 +15,7 @@ themselves.
   14 modules at 5,411 physical lines (`wc -l src/postgres_embedded/*.py`), plus tests and build scripts. The suite today is 325 passed, 3 skipped, 1 failed
   (recorded in RUN-LOG.md; HANDOFF.md's 190/2 figure predates it).
 - The runtime is one god component: `postgres_server.py`, 2,984 lines, `get_server` alone 157
-  lines, 25 of the repository's 244 commits. Every job passes through it.
+  lines, 25 of the repository's 246 commits. Every job passes through it.
 - The operational surface (backup, PITR, upgrade, supervision, health) is documented and
   code-read, but only partly proven by executed checks; PITR is POSIX-tested only, the upgrade
   test skips without an old bindir, and the xdist contract is an open item.
