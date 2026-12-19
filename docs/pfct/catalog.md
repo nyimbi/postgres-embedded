@@ -372,7 +372,7 @@ This record is reconstructed from the run's own history (jobs written, merged, r
 | J-SRV-29 | server | developer without root on a shared machine | start the server when the default runtime directory is not writable | an unprivileged user on a locked-down host | a private runtime dir is chosen (or XDG_RUNTIME_DIR honoured), the server starts, and the reason for the directory choice is reported | planned (improve - documented as existing, not yet checked) | none yet (planned) | C-SRV-29 | P1 | J-SRV-29 | minimise time to a ready server | unprivileged starts when the default runtime dir is unwritable (target 1); directory reason reported (target 1) |
 | J-SRV-30 | server | developer running several servers | choose the port, or let one be chosen, without collisions | two servers need TCP at once | a free port is chosen (or the requested one used), reported in the URI, and a collision is explained | planned (improve - documented as existing, not yet checked) | none yet (planned) | C-SRV-30 | P1 | J-SRV-30 | minimise time to a ready server | port collisions (target 0); URI port equals the chosen port |
 | J-SRV-31 | server | developer on a fresh machine | know before initdb whether this machine can run the server | the first get_server on a new host | one report covers permissions, disk space, shared memory, port and executable bit, and names each failing item | planned (new capability) | none yet (planned) | C-SRV-31 | P1 | J-SRV-31 | minimise time to a ready server | preflight items checked (target 5); failing items named (target 100%) |
-| J-SRV-32 | server | operator sharing logs and error reports | be sure no password appears in an error message or log line | a connection fails with a password set | a scan of the error and the server log finds no credential-shaped value, including the DSN | planned (new capability) | none yet (planned) | C-SRV-32 | P1 | J-SRV-32 | configure access safely | credential-shaped strings in error and log for a hostile password (target 0) |
+| J-SRV-32 | server | operator sharing logs and error reports | be sure no password appears in an error message or log line | a connection fails with a password set | a scan of the error and the server log finds no credential-shaped value, including the DSN | implemented by the owner on this branch, check pending | none yet (planned) | C-SRV-32 | P1 | J-SRV-32 | configure access safely | credential-shaped strings in error and log for a hostile password (target 0) |
 | J-SRV-33 | server | developer on a newer Python | run on the Python versions my app supports | a new Python (3.13) is the app's interpreter | the suite passes on the newest supported Python, and requires-python states the range honestly | planned (improve - documented as existing, not yet checked) | none yet (planned) | C-SRV-33 | P1 | J-SRV-33 | minimise time to a ready server | suite pass rate on the newest supported Python (target 100%) |
 | J-SRV-34 | server | developer on macOS 14 Intel | start the server on my platform, or get a clear unsupported-platform error | initdb fails on start | either the server starts, or the error names the platform triple and the supported ones | planned (improve - documented as existing, not yet checked) | none yet (planned) | C-SRV-34 | P1 | J-SRV-34 | know why a start failed and what to do | platforms classified start or unsupported with the triple named (target 100%) |
 | J-SRV-35 | server | developer on Windows | get a working server on Windows, or a clear statement that it is unsupported | pip install on Windows | the wheel starts a server and runs a query, or the error names the platform and what is supported | planned (improve - documented as existing, not yet checked) | none yet (planned) | C-SRV-35 | P1 | J-SRV-35 | know why a start failed and what to do | Windows smoke: server starts and a query answers, or an explicit unsupported statement |
@@ -571,7 +571,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Kind: new (server). Status: missing today. Action class: act.
   - Serves: get correct rows and types back - measure case-insensitive matches through the collation (target 100%).
   - Acceptance: a nondeterministic collation exists in the database and a query using it matches across case
-  - Edge: one call creates the nondeterministic collation and an index, and a test proves the index is used by the query
+  - Edge: one call creates the nondeterministic collation and an index, and a test proves the index is used by the query (distinct from J-SRV-09 - 10 enables case-insensitive matching, 09 detects when a collation change breaks indexes)
   - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark citext (src-pg-citext.md); SOTA src-pg-collation.md; check C-SRV-10.
 
@@ -661,7 +661,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Kind: new (server). Status: missing today. Action class: recommend.
   - Serves: keep running without a babysitter - measure restarts after kills; seconds for the stop command to end the supervisor (target <= 5).
   - Acceptance: a detached supervisor keeps restarting the postmaster, and a stop command ends it cleanly
-  - Edge: zero-configuration single node (Patroni needs a distributed configuration store), with a stop command and a status file (distinct from J-SRV-07 - 23 keeps the server running detached, 07 drains before a stop)
+  - Edge: zero-configuration single node with a stop command and a status file (distinct from J-SRV-07 - 23 keeps the server running detached, 07 drains before a stop)
   - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark pg_ctl (src-pg-ctl.md); SOTA src-pg-error-handling.md; check C-SRV-23.
 
@@ -741,7 +741,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Kind: new (server). Status: missing today. Action class: report.
   - Serves: minimise time to a ready server - measure preflight items checked (target 5); failing items named (target 100%).
   - Acceptance: one report covers permissions, disk space, shared memory, port and executable bit, and names each failing item
-  - Edge: one aggregated report instead of per-error discovery, so a fix cycle is one round
+  - Edge: one aggregated report instead of per-error discovery, so a fix cycle is one round (distinct from J-SRV-03 - 31 checks the environment before initdb, 03 explains a failure after it)
   - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark initdb (PostgreSQL 18.6) (src-pg-initdb.md); SOTA src-pg-initdb.md; check C-SRV-31.
 
@@ -753,7 +753,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Acceptance: a scan of the error and the server log finds no credential-shaped value, including the DSN
   - Edge: a test with a hostile password that asserts its absence everywhere it could surface (distinct from J-SRV-08 - 32 keeps secrets out of output, 08 audits who may connect)
   - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
-  - Technical: benchmark PostgreSQL 18.6 (src-pg-auth-password.md); SOTA src-pg-auth-password.md; check C-SRV-32.
+  - Technical: benchmark psql (src-pg-auth-password.md); SOTA src-pg-logging.md; check C-SRV-32.
 
 
 - **J-SRV-33 run on the Python versions my app supports**
@@ -801,7 +801,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Kind: new (server). Status: missing today. Action class: act.
   - Serves: minimise time to a ready server - measure warm start p95 in milliseconds versus a cold initdb start in seconds.
   - Acceptance: a cached cluster template is initialised once, cloned per start, and the clone is independent (a write does not leak)
-  - Edge: the template is checksum-verified before reuse and invalidated when the binaries change (distinct from J-SRV-01 - 37 clones a pre-initialised cluster, 01 starts from scratch)
+  - Edge: the template is checksum-verified before reuse and invalidated when the binaries change (distinct from J-SRV-01 - 37 clones a pre-initialised cluster, 01 starts from scratch) (pytest-postgresql clones a database inside one cluster; this clones an entire pre-initialised cluster)
   - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark pytest-postgresql (src-pytest-postgresql-pypi.md); SOTA src-pg-templatedbs.md; check C-SRV-37.
 
@@ -811,9 +811,9 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Kind: improve (server). Status: exists today (documented, not yet checked). Action class: recommend.
   - Serves: minimise the chance of corrupting a data directory - measure the locale actually in force is printed and recorded; a libc change is detectable.
   - Acceptance: the default is a documented stable locale (builtin C.UTF-8), stated in the start report, or the inherited LANG is reported as the choice
-  - Edge: the locale actually in force is printed and recorded with the cluster, so a later glibc change is detectable
+  - Edge: the locale actually in force is printed and recorded with the cluster, so a later glibc change is detectable (distinct from J-SRV-09 - 39 chooses and records the default locale, 09 detects a change that would invalidate indexes)
   - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
-  - Technical: benchmark PostgreSQL 18.6 (src-pg-initdb.md); SOTA src-pg-collation.md; check C-SRV-39.
+  - Technical: benchmark PostgreSQL 18.6 (src-pg-initdb.md); SOTA src-pg-locale.md; check C-SRV-39.
 
 
 ### data
@@ -964,9 +964,9 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Kind: new (data). Status: missing today. Action class: act.
   - Serves: know the disk budget before it fills - measure tables ranked with a recommended action; wraparound age margin in millions of XIDs.
   - Acceptance: a report lists dead tuples, last autovacuum, wraparound risk and the recommended action per table, and can run the action on request
-  - Edge: ranks by cost-recovery, names the action (vacuum, analyze, reindex) and explains it (distinct from J-DAT-29 - 14 ranks bloat, 29 finds the transaction blocking its reclamation)
+  - Edge: ranks by cost-recovery, names the action (vacuum, analyze, reindex) and explains it (distinct from J-DAT-29 - 14 ranks bloat, 29 finds the transaction blocking its reclamation), and can run the recommended action on request (pg_repack-style)
   - Does not: Not a query engine or an ORM: it runs PostgreSQL's own tools and does not reimplement SQL semantics.
-  - Technical: benchmark pg_repack (src-tool-pgrepack.md); SOTA src-pg-vacuum.md; check C-DAT-14.
+  - Technical: benchmark pgstattuple (src-pg-pgstattuple.md); SOTA src-pg-vacuum.md; check C-DAT-14.
 
 
 - **J-SRV-15 take an incremental backup and know the chain restores**

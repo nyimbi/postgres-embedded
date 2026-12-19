@@ -87,6 +87,11 @@
 
 > , log entries are output in “comma-separated value” (CSV) format, which is convenient for loading logs into programs. See Section 19.8.4 for details. logging_collector must be enabled to generate CSV-format log output.
 
+## Passage 14
+- locator: "line containing 'log_parameter_max_length_on_error' selected from the stored markdown"
+
+> `log_parameter_max_length_on_error`
+
 ## Claim
 
 log_min_duration_statement logs statements slower than a threshold, the basis of slow-query analysis.

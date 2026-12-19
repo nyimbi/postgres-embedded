@@ -22,6 +22,11 @@
 
 > will attempt to create the specified data directory, it might not have permission if the parent directory of the desired data directory is root-owned. To initialize in such a setup, create an empty data directory as root, then use `chown`
 
+## Passage 4
+- locator: "line containing 'locale settings' selected from the stored markdown"
+
+> runs, it will print out the locale settings it has chosen. If you have complex requirements or specified multiple options, it is advisable to check that the result matches what was intended.
+
 ## Claim
 
 initdb creates a new database cluster from scratch, which is why a cached cluster template is a speed-up.

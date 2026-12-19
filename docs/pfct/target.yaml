@@ -4,6 +4,7 @@ product: postgres-embedded
 min_new: 20
 provisional:
   - {id: F-LAND-07, reason: "no competitor documents these operations; inferred from absence of documentation", affects: "the operations edges in aim.md and any job whose edge rests on competitor absence"}
+  - {id: F-LAND-08, reason: "user evidence is thin: one product issue tracker and one comment corpus; most jobs cite vendor documentation", affects: "every job under the four highest-opportunity outcomes (marked in the jobs)"}
 
 domains:  # product domains from the catalog, mapped from the code dissection
   - {id: server, name: server lifecycle and operations}
@@ -196,7 +197,7 @@ jobs:
       product: citext
       does: ships a case-insensitive text type whose docs point at nondeterministic collations
       source: docs/research/sources/src-pg-citext.md
-    edge: one call creates the nondeterministic collation and an index, and a test proves the index is used by the query
+    edge: one call creates the nondeterministic collation and an index, and a test proves the index is used by the query (distinct from J-SRV-09 - 10 enables case-insensitive matching, 09 detects when a collation change breaks indexes)
     sota:
       method: a nondeterministic collation (ICU, deterministic = false) gives case/accent-insensitive comparison at the collation layer
       source: docs/research/sources/src-pg-collation.md
@@ -363,7 +364,7 @@ jobs:
       product: pg_ctl
       does: starts and stops the server, with restart left to the OS service manager
       source: docs/research/sources/src-pg-ctl.md
-    edge: zero-configuration single node (Patroni needs a distributed configuration store), with a stop command and a status file (distinct from J-SRV-07 - 23 keeps the server running detached, 07 drains before a stop)
+    edge: zero-configuration single node with a stop command and a status file (distinct from J-SRV-07 - 23 keeps the server running detached, 07 drains before a stop)
     sota:
       method: restart_after_crash makes the postmaster restart after a backend crash, which covers crashes inside the process; a supervisor is needed when the postmaster itself exits (this run's inference)
       source: docs/research/sources/src-pg-error-handling.md
@@ -501,7 +502,7 @@ jobs:
       product: initdb (PostgreSQL 18.6)
       does: creates the data directory and fails when its parent permissions forbid it
       source: docs/research/sources/src-pg-initdb.md
-    edge: one aggregated report instead of per-error discovery, so a fix cycle is one round
+    edge: one aggregated report instead of per-error discovery, so a fix cycle is one round (distinct from J-SRV-03 - 31 checks the environment before initdb, 03 explains a failure after it)
     outcome: minimise time to a ready server
     action: report
     sota:
@@ -523,8 +524,8 @@ jobs:
     outcome: configure access safely
     action: report
     sota:
-      method: SCRAM-SHA-256 authentication avoids sending the password in clear, and stored passwords are hashed
-      source: docs/research/sources/src-pg-auth-password.md
+      method: log_parameter_max_length_on_error bounds how much of a parameter (including a password) an error message carries
+      source: docs/research/sources/src-pg-logging.md
     checks: [C-SRV-32]
   - id: J-SRV-33
     domain: server
@@ -637,7 +638,7 @@ jobs:
     done: rows come back as dicts; a type without a JSON cast fails with a named error, never a traceback
     benchmark:
       product: psycopg 3
-      does: cursors return rows as Python objects with type metadata
+      does: offers client-side and server-side cursors
       source: docs/research/sources/src-psycopg-cursors.md
     edge: rows() returns structured dicts via json_agg, with a typed fallback for types JSON cannot carry (distinct from J-DAT-05 - 01 is the ordinary row path, 05 is the typed fallback for unsupported column types)
     checks: [C-DAT-01]
@@ -700,7 +701,7 @@ jobs:
     done: the value comes back typed (text or binary decoded), or a named UnsupportedTypeError says which type and what to use instead
     benchmark:
       product: psycopg 3
-      does: exposes column type metadata through its cursors
+      does: server-side cursors fetch in batches, with row factories as a separate feature
       source: docs/research/sources/src-psycopg-cursors.md
     edge: a typed fallback path chosen from the cursor description, not a global switch (distinct from J-DAT-23 - 05 reads result types, 23 writes an export format)
     sota:
@@ -880,10 +881,10 @@ jobs:
     trigger: disk usage grows without data growth
     done: a report lists dead tuples, last autovacuum, wraparound risk and the recommended action per table, and can run the action on request
     benchmark:
-      product: pg_repack
-      does: removes table and index bloat online, leaving the choice of what to repack to the operator
-      source: docs/research/sources/src-tool-pgrepack.md
-    edge: ranks by cost-recovery, names the action (vacuum, analyze, reindex) and explains it (distinct from J-DAT-29 - 14 ranks bloat, 29 finds the transaction blocking its reclamation)
+      product: pgstattuple
+      does: reports the dead-tuple fraction and free space, which the user must query per table
+      source: docs/research/sources/src-pg-pgstattuple.md
+    edge: ranks by cost-recovery, names the action (vacuum, analyze, reindex) and explains it (distinct from J-DAT-29 - 14 ranks bloat, 29 finds the transaction blocking its reclamation), and can run the recommended action on request (pg_repack-style)
     sota:
       method: transaction and multixact IDs need aging management, storage cleanup and wraparound protection.
       source: docs/research/sources/src-pg-vacuum.md

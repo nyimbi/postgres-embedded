@@ -710,7 +710,6 @@ sources:
   cited_by:
   - J-SRV-09
   - J-SRV-10
-  - J-SRV-39
 - id: src-pg-config-setting
   title: 'PostgreSQL documentation: Setting Parameters'
   publisher: PostgreSQL Global Development Group
@@ -961,6 +960,8 @@ sources:
   claims:
   - The builtin locale provider with C.UTF-8 collates by code point with PostgreSQL's own tables, so sort
     order does not depend on libc.
+  cited_by:
+  - J-SRV-39
 - id: src-pg-locks-view
   title: 'PostgreSQL documentation: pg_locks'
   publisher: PostgreSQL Global Development Group
@@ -1000,6 +1001,7 @@ sources:
   cited_by:
   - J-DAT-16
   - J-SRV-25
+  - J-SRV-32
 - id: src-pg-logical-decoding
   title: 'PostgreSQL documentation: Logical Decoding'
   publisher: PostgreSQL Global Development Group
@@ -1080,7 +1082,8 @@ sources:
   claims:
   - pgstattuple reports the fraction of dead tuples and free space in a table, the measurement a bloat
     report needs.
-  cited_by: []
+  cited_by:
+  - J-DAT-14
 - id: src-pg-pitr
   title: 'PostgreSQL documentation: Continuous Archiving and Point-In-Time Recovery'
   publisher: PostgreSQL Global Development Group
@@ -1996,8 +1999,7 @@ sources:
   used_in: []
   claims:
   - pg_repack removes table and index bloat online, without holding an exclusive lock for the duration.
-  cited_by:
-  - J-DAT-14
+  cited_by: []
 - id: src-tool-pgvectorscale
   title: pgvectorscale README
   publisher: the project's maintainers
