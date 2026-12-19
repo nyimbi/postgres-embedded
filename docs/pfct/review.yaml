@@ -2,130 +2,104 @@
 # Verdicts are judgements, so each carries its reasoning.
 
 foundation:
-  reviewer: fresh foundation reviewer (SubQ Savant 1.4 Free), independent of the author and of every earlier round; judged the current tree at HEAD be22402 on 2026-12-19 from target.yaml, catalog.md, aim.md, specifications.md, specifications-2.md, gap-audit.md, new-vs-market.md, measures.yaml, RUN-LOG.md, docs/research (README, findings.yaml, the 116-source registry and the extracts behind the benchmark and SOTA claims I checked), the owner judgement file and the repository
+  reviewer: fresh foundation reviewer (SubQ Savant 1.4 Free), independent of the author and of every earlier round; judged the current tree at HEAD 82469f7 on 2026-12-19 from target.yaml, catalog.md, aim.md, specifications.md, specifications-2.md, gap-audit.md, new-vs-market.md, measures.yaml, RUN-LOG.md, docs/research (README, findings.yaml, the 116-source registry and the extracts behind the claims I checked), the owner judgement file and the repository
   date: 2026-12-19
   verdict: not yet
   why: |
-    What holds, re-checked rather than assumed. target.yaml parses with 126
-    unique jobs (database 72, toolkit 54): database 23 new / 31 improve / 18
-    gap, toolkit 25 new / 12 improve / 17 gap, so both domains clear the
-    floor of 20. Every job has a benchmark product, `does`, archived
-    `source`, `edge`, `done`, `trigger`, `who`, `outcome`, `action` and a
-    unique check; all 48 `new` jobs have a `sota`. The 95 distinct sources
-    cited by benchmarks and SOTA are all in docs/research/sources.yaml (116
-    entries), each has an archive, and the registry's cited_by matches the
-    target except for two entries (below). measures.yaml has 126 entries
-    matching the target; gap-audit.md has 126 rows and catalog.md's generated
-    index 126 entries, both covering exactly the target's ids. J-SRV-24 now
-    benchmarks pg_ctl and cites src-pg-ctl.md, J-DAT-24 is now `gap`, and the
-    gap audit's header says 126. 46 eight-part specifications exist (all eight
-    parts present in each), and the newest ones (config rollback, vector
-    quantization, fast cloning, load records) are concrete enough to build
-    from.
+    What holds, re-measured rather than assumed. target.yaml parses with 126
+    unique jobs (database 72, toolkit 54): database 22 new / 31 improve / 19
+    gap, toolkit 25 / 12 / 17, so both domains clear the floor of 20 and all 47
+    `new` jobs carry a `sota`. All 126 check ids are unique; every benchmark and
+    sota source is registered in docs/research/sources.yaml (116 entries) and
+    has an archived extract; measures.yaml has 126 entries matching the target;
+    gap-audit.md has 126 rows and catalog.md's index 126 entries, both covering
+    exactly the target ids. No two jobs repeat their job, done or edge text, and
+    every `new` job carries a distinct-from clause. 50 eight-part
+    specifications exist, each with all eight parts. The repository figures in
+    aim.md are current: 248 commits, 25 touching postgres_server.py, 14
+    modules, 5,411 physical lines, postgres_server.py 2,984 lines, get_server
+    157, 57 .control files.
 
     What must change.
 
-    1. The new counts are stale in three places. target.yaml is 48 `new`
-       (database 23), but aim.md:45 says "49 `new` jobs", aim.md:55 says
-       "database holds 24 new capabilities", and new-vs-market.md:38 says
-       "database 24 new / 31 improve / 17 gap". J-DAT-24 became `gap`; update
-       all three. aim.md:18 also says "246 commits" while `git rev-list
-       --count HEAD` is 247 - re-pin to a sha or drop the count (judgement
-       lesson 20).
+    1. J-SRV-43 (target.yaml:666-683) still has its two sources on the wrong
+       fields: the pg_ctl benchmark cites src-pg-controldata.md (:676) while the
+       pg_controldata sota cites src-pg-ctl.md (:682), and src-pg-ctl.md never
+       mentions pg_controldata. Swap them. catalog.md:690 also shows the
+       benchmark as src-pg-ctl.md, so regenerate the index, and sources.yaml's
+       cited_by for src-pg-controldata is empty.
 
-    2. new-vs-market.md is not the final record its decision section claims.
-       The flagged-jobs table (:17-36) still says "Honest kind improve" for the
-       16 jobs target.yaml now calls `gap` (J-SRV-07/10/23/26/40, J-EXT-11/15/
-       18/20, J-TST-16/25/27/33/35, J-DAT-12/26; J-SRV-25 and J-SRV-44 remain
-       improve). Label the column as the first assessment later superseded, or
-       update it.
+    2. aim.md's metric tree (:59-63) maps 23 of the target's 25 outcomes, not
+       25 as RUN-LOG.md:144 says. Unmapped: "test my app against database
+       failures" (J-SRV-04, J-DAT-24, J-TST-33) and "keep performance from
+       regressing" (J-DAT-15, J-DAT-16, J-EXT-19, J-TST-29, J-TST-30). Put each
+       under the input it moves, or extend the input list.
 
-    3. catalog.md's generated index disagrees with the target:
-       catalog.md:912 says J-DAT-24 is "Kind: new (database); no product does
-       it" while target.yaml:1112 says `gap`. Regenerate the index.
+    3. new-vs-market.md:38 states the final split as "database 24 new / 31
+       improve / 17 gap"; the target is 22 / 31 / 19. Its flagged table (:17-36)
+       still labels 16 jobs "improve" that target.yaml now calls gap
+       (J-SRV-07/10/23/26/40, J-EXT-11/15/18/20, J-TST-16/25/27/33/35,
+       J-DAT-12/26). Update it, or label the column as the first assessment that
+       was later superseded.
 
-    4. catalog.md still carries retired state. :134 keeps "Windows wheel |
-       ... | kept (J-SRV-35)" after J-SRV-35 was merged into J-SRV-34, and :253
-       still gives four-domain pool sizes "server 64, data 61, extensions 61,
-       testing 62". Replace with the database/toolkit counts or mark the record
-       historical.
+    4. catalog.md's generated index has drifted from the target: :813 says
+       J-DAT-13 is "new" (target: gap); :912 says J-DAT-24 is "gap ... no product
+       does it" (psycopg's extract documents nested savepoint blocks, so the
+       rationale must be "a competitor does it, we do not"); :537 gives J-SRV-24's
+       SOTA as src-pg-ctl.md (target: src-paper-crashconsistency.md); :253 still
+       reports four-domain pool sizes ("server 64, data 61, extensions 61,
+       testing 62") after the merge to two domains. Regenerate rather than
+       hand-patch.
 
-    5. The architecture is still internally inconsistent. target.yaml:2283
-       lists server_diagnostics under "planned runtime modules" although it
-       exists and is owned (:2294), moved into (:2312), budgeted (:2343) and
-       assigned capabilities (:2388, :2401); runtime_split_plan.order (:2299)
-       omits it while `moves` includes it. Put it in the runtime layer and in
-       `order`, or state which list is authoritative.
+    5. The floor's role is stated two ways. aim.md:55 says the 20-new floor is
+       "a consequence" of the cut; new-vs-market.md:53-65 presents the merge to
+       two domains as the way to clear it. Say once which it was. If it was not
+       floor-driven, record the two-domain cut (below the brief's usual 3 to 8)
+       as a watched risk - aim.md does not call it one.
 
-    6. J-SRV-43 (:666-683) has its two sources on the wrong fields: the
-       pg_ctl benchmark cites src-pg-controldata.md, while the pg_controldata
-       SOTA cites src-pg-ctl.md, which never mentions pg_controldata. Swap
-       them (the registry's cited_by for src-pg-controldata is also empty).
-
-    7. J-SRV-31 (:493-510) still has the utility-plus-parenthetical benchmark
-       "initdb (PostgreSQL 18.6)" and a `does` ("reporting one error at a
-       time") that src-pg-initdb.md does not show - the extract shows the
-       root-owned-parent permission case and the locale print. Name initdb or
-       PostgreSQL 18.6 as the product and limit `does` to what the page says.
-
-    8. Several `sota` entries are the incumbent's primitive, not a method:
-       J-SRV-16 (unix_socket_directories), J-SRV-18 (postmaster.pid/pg_ctl
+    6. Several sota entries are the incumbent's primitive, not a method:
+       J-SRV-16 (unix_socket_directories), J-SRV-18 (postmaster.pid / pg_ctl
        status), J-SRV-19 (ALTER SYSTEM), J-SRV-21 (postmaster.opts), J-SRV-22
        (max_connections), J-SRV-26 (SET), J-SRV-31 (initdb), J-SRV-39 (builtin
-       provider), J-SRV-41 (psql readline); the same shape appears in
-       J-DAT-20/23, J-EXT-14/20 and J-TST-04. Label each as the baseline or
-       replace it with the published method.
+       provider), J-SRV-41 (psql readline), J-DAT-20 and J-DAT-23 (COPY),
+       J-EXT-14 (AGE catalog), J-EXT-20 (h3_latlng_to_cell), J-TST-04 (xdist).
+       Label each as the baseline or cite the published method.
 
-    9. The metric tree is still a claim, not an artifact. catalog.md:15 says
-       each feature's success metric moves one of the five north-star inputs,
-       but the target has 25 outcomes and several move none of the five
-       (J-SRV-12 blocking query, J-SRV-41 client comfort, J-DAT-30 upgrade,
-       J-EXT-11 spatial index, J-TST-24 property tests). Add the
-       outcome-to-input mapping (or extend the input list) to aim.md or
-       catalog.md; RUN-LOG.md:142 records it as already added.
+    7. J-SRV-31 (:501) still names a composite benchmark product, "initdb
+       (PostgreSQL 18.6)"; use one product name.
 
-    10. gap-audit.md's Counts section (:137-141) is empty although :145 calls
-        it "the exhaustive account". The 126 rows are 68 missing, 30 partial,
-        27 done and 1 "done (test env broken)" (J-SRV-41). Restore the counts.
+    8. RUN-LOG.md:144 (revision 88) records work that is not in the tree: the
+       J-SRV-43 swap, the metric tree "mapping all 25", the J-DAT-24 kind fix as
+       effective, and new-vs-market's table "brought to the final kinds". Append
+       a correction; the log is append-only and its audit value depends on it.
 
-    11. Depth is still short of "a full specification per new capability".
-        25 of the 48 `new` jobs have only the generated index entry:
-        J-SRV-04/20/24/42/43, J-DAT-11/15/19/29, J-EXT-03/04/05/08/10/14/17,
-        J-TST-12/15/28/31/34/37/38/40/42. Give the P0/P1 ones a real
-        specification or state the priority rule that leaves the rest at index
-        depth; specifications-2.md:3 also promises to merge into
-        specifications.md after this review - do it or drop the promise.
+    9. Depth: 24 of the 47 `new` jobs still have only the generated index entry:
+       J-DAT-11/15/19/29, J-EXT-03/05/08/10/14/17, J-SRV-04/20/24/42/43,
+       J-TST-12/15/28/31/34/37/38/40/42. catalog.md:1499 states the rule
+       (highest-opportunity first), but either write the P0/P1 ones or record
+       that rule as an accepted scope decision.
 
-    12. RUN-LOG.md:142 records changes that are not in the tree (the catalog
-        purge, the metric tree, the table relabelled final). Correct the entry:
-        a run record that asserts work it did not do breaks the audit trail the
-        record exists for.
+    10. sources.yaml cited_by is stale for two entries: src-paper-crashconsistency
+       omits J-SRV-24 and src-pg-controldata omits J-SRV-43. Recompute.
 
-    13. The two-domain cut is below the brief's usual 3 to 8, and `toolkit`
-        spans extension work, testing and shipping. aim.md:55 says the floor is
-        "a consequence", while new-vs-market.md:53-65 presents the merge as the
-        way to clear the floor. Say once whether the floor drove the cut; if it
-        did, justify the cut on the actor argument alone and record it as a
-        watched risk.
+    Benchmarks. Within the archived set the leaders named are right
+    (pgBackRest for backup/restore, Debezium for CDC, postgres_exporter for
+    metrics, the HNSW paper, Hypothesis, SQLancer, pgTAP, mutmut). 23 jobs
+    benchmark PostgreSQL 18.6 itself, which is legitimate only where the edge is
+    wrapper-level, and several are (the restore drill, the xmin-horizon report,
+    the destructive-action trail). I could not re-run a web search: the
+    configured lane is keyless and the native lane returned MDN noise, the same
+    limitation the landscape note records, so a stronger benchmark or newer SOTA
+    that exists only on the web may still be missed.
 
-    14. J-DAT-13 is the one remaining no-product-test candidate I can
-        substantiate. Its benchmark, PostgreSQL row security
-        (src-pg-rls.md), already enforces rows by role once policies exist -
-        the core of the job; the wrapper's matrix test is an edge.
-        Reclassify it to `improve` or replace it with a job the server cannot
-        do. (J-EXT-16, pg_cron history, is a weaker version of the same doubt.)
+    Residual risk, disclosed and not fixed here. The pain rests on the pgserver
+    tracker and one pytest-postgresql corpus (F-LAND-08 unresolved); most jobs
+    cite vendor documentation rather than users' words; importance and
+    satisfaction are inferred; the money cost is unknown; the operations buyer is
+    an assumption (catalog A3); and two domains is a narrow cut.
 
-    Residual risk, disclosed and not fixed here. The pain rests on the
-    pgserver tracker and one pytest-postgresql corpus (F-LAND-08 unresolved);
-    most jobs cite vendor documentation rather than users' words; importance
-    and satisfaction are inferred; the money cost is unknown; the operations
-    buyer is an assumption (catalog A3); and two domains is a narrow cut. My
-    own web re-search returned unrelated results (Wikipedia pages, one engine
-    timing out), so a stronger benchmark or newer SOTA that exists only on the
-    web may still be missed.
-
-    Verdict: not yet. The direction, the 126-job set and the 48 `new` split
-    are right, but the supporting record still contradicts the target
-    (items 1-5, 12), two citations do not match their sources (6-7), several
-    SOTA entries are baselines (8), and 25 new capabilities are undesigned
-    (11). Fix those and I would back it.
+    Verdict: not yet. The direction and the 126-job set are right, but the
+    supporting record still contradicts the target (1-4, 10), one benchmark
+    field is composite (7), several SOTA entries are baselines (6), the run log
+    claims changes that are not present (8), and 24 new capabilities are
+    undesigned (9). Fix those and I would back it.

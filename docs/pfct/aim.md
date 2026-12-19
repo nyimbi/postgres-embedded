@@ -59,5 +59,7 @@ exists for; download counts or people "using" it do not move it.
 - **time_to_ready**: minimise time to a ready server; know why a start failed and what to do; work comfortably in the client.
 - **extensions_enabled**: turn on what I need and know it works; use vectors, graphs and text; keep extensions working across upgrades.
 - **restores_verified**: prove a backup restores; recover to a point in time; move between PostgreSQL versions safely.
-- **test_sessions_without_setup**: use PostgreSQL in pytest with no setup; run tests in parallel safely; trust my tests; determinism for my tests; realistic data for my tests.
-- **setup_failures_per_1000_starts** (negative): minimise the chance of corrupting a data directory; configure access safely; find the blocking query; coordinate concurrent work; keep running without a babysitter; know the disk budget before it fills; ship an app carrying its database; move data in and out safely; get correct rows and types back.
+- **test_sessions_without_setup**: use PostgreSQL in pytest with no setup; test my app against database failures; run tests in parallel safely; trust my tests; determinism for my tests; realistic data for my tests.
+- **setup_failures_per_1000_starts** (negative): keep performance from regressing; minimise the chance of corrupting a data directory; configure access safely; find the blocking query; coordinate concurrent work; keep running without a babysitter; know the disk budget before it fills; ship an app carrying its database; move data in and out safely; get correct rows and types back.
+
+Risk of the two-domain cut: it is below the brief's usual 3 to 8 domains. It is recorded as a disclosed risk (a reviewer may prefer four domains with an honest shortfall), not as a settled strength.

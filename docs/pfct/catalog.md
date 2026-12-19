@@ -534,7 +534,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Kind: new (database); no product does it. Action: report.
   - Serves: minimise the chance of corrupting a data directory - measure crash cases with recovery reported and the checkpoint named (target 3 of 3).
   - Acceptance: the server starts, recovery is reported (whether it ran, the last checkpoint, the outcome), and a query answers
-  - Technical: a recovery verdict read from the log and the server state, not a raw log dump (distinct from J-SRV-20 - 24 reports recovery after a crash, 20 repairs a partial init) Benchmark pg_ctl (src-pg-ctl.md); SOTA src-pg-ctl.md; check C-SRV-24.
+  - Technical: a recovery verdict read from the log and the server state, not a raw log dump (distinct from J-SRV-20 - 24 reports recovery after a crash, 20 repairs a partial init) Benchmark pg_ctl (src-pg-ctl.md); SOTA src-paper-crashconsistency.md check C-SRV-24.
   - Does not: does not repair corruption; it reports what recovery did
 
 
@@ -810,7 +810,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-DAT-13 restrict rows by role without hand-writing every WHERE clause**
   - Actor: developer building multi-user data access. Trigger: more than one principal reads a table.
-  - Kind: new (database); no product does it. Action: recommend.
+  - Kind: gap (database); no product does it. Action: recommend.
   - Serves: configure access safely - measure policy verbs covered (target 4 of 4); rows visible per role matrix (target exact).
   - Acceptance: RLS is enabled with policies for select/insert/update/delete and a test per role proves the filter
   - Technical: a helper that enables RLS and creates a policy per verb, with a matrix test showing each role sees exactly its rows (distinct from J-DAT-12 - 13 filters rows by role, 12 coordinates two processes) Benchmark PostgreSQL row security (src-pg-rls.md); SOTA src-pg-rls.md; check C-DAT-13.
