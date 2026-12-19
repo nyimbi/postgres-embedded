@@ -7,14 +7,15 @@ measures:
   J-DAT-06: peak RSS while streaming M rows (target flat within 10%)
   J-DAT-07: wall time at -j N versus -j 1 (speedup measured); restore correctness after parallel restore
   J-DAT-08: objects created equal to the list file (target exact); extra objects (target 0)
-  J-DAT-09: checksum verdict ok or bad blocks named; run time on a 100 MB cluster
+  J-DAT-09: 'checksum verdict ok or bad blocks named (target: ok); run time on 100 MB'
   J-DAT-10: relations checked and verdict per relation; false negatives (target 0)
   J-DAT-11: retries before success <= bound; non-serialization errors retried (target 0)
   J-DAT-12: locks released at exit (target 100%); leaked locks after a crash (measured)
   J-DAT-13: policy verbs covered (target 4 of 4); rows visible per role matrix (target exact)
   J-DAT-14: tables ranked with a recommended action; wraparound age margin in millions of XIDs
-  J-DAT-15: plan changes reported with both plans; estimate error factor per changed query
-  J-DAT-16: statements grouped; share of total time in the top 10 (reported)
+  J-DAT-15: 'plan changes reported with both plans (target: every changed query); estimate error factor'
+  J-DAT-16: 'statements grouped; share of total time in the top 10 (reported, target: top 10 <= 80% of
+    time)'
   J-DAT-17: retained WAL bytes per slot; abandoned slots dropped after confirmation (target 1)
   J-DAT-18: space freed in MB after dropping a partition; dead tuples left (target 0)
   J-DAT-19: tables with matching count and checksum (target 100%); mismatches named (target 0)
@@ -46,7 +47,7 @@ measures:
   J-EXT-07: 'build phase and rows done reported (target: readable at any sample); stuck detection lag'
   J-EXT-08: downtime seconds stated; rows backfilled = 100%; index rebuild time
   J-EXT-09: recall loss in percentage points at the chosen quantization (measured before the storage win)
-  J-EXT-10: rank contribution per side; fusion rule stated; nDCG on a labelled set
+  J-EXT-10: 'nDCG on a labelled set (reported); rank contribution per side (target: both sides non-zero)'
   J-EXT-11: GiST index used in the plan for the target query (target yes); seq scans (target 0)
   J-EXT-12: invalid geometries listed with reasons (target all); repaired explicitly (target all accepted)
   J-EXT-13: distance units stated; degree-based distances flagged (target 0)
@@ -95,7 +96,7 @@ measures:
   J-SRV-34: platforms classified start or unsupported with the triple named (target 100%)
   J-SRV-35: 'Windows smoke: server starts and a query answers, or an explicit unsupported statement'
   J-SRV-36: new databases created UTF-8 by default (target 100%); non-ASCII round-trip passes
-  J-SRV-37: warm start p95 in milliseconds versus a cold initdb start in seconds
+  J-SRV-37: 'warm start p95 in ms versus cold initdb in s (target: at least 5x faster)'
   J-SRV-39: the locale actually in force is printed and recorded; a libc change is detectable
   J-SRV-40: blocker resolved by wait graph (target 100%); sessions terminated without confirmation (target
     0)

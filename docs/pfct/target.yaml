@@ -157,8 +157,8 @@ jobs:
     trigger: the server listens on a non-loopback host
     done: a report names trust-auth exposure, missing password encryption and weak hba rules, with the exact lines
     benchmark:
-      product: pg_hba.conf and psql
-      does: the operator reads the file and tries a connection to find out
+      product: PostgreSQL 18.6
+      does: per-connection records decide who may connect, read by the operator from the file
       source: docs/research/sources/src-pg-hba.md
     edge: parses the actual hba file and listener state and cross-checks them (a trust rule only matters if the address is reachable) (distinct from J-SRV-27 - 08 audits authentication exposure, 27 sets up access to begin with)
     sota:
@@ -169,7 +169,7 @@ jobs:
     domain: server
     kind: new
     outcome: minimise the chance of corrupting a data directory
-    action: report
+    action: recommend
     provisional: [F-LAND-07]
     who: operator upgrading a wheel
     job: know whether a locale or collation change will silently invalidate my text indexes
@@ -263,7 +263,7 @@ jobs:
     domain: server
     kind: new
     outcome: know why a start failed and what to do
-    action: report
+    action: recommend
     provisional: [F-LAND-08]
     who: developer whose server will not start
     job: find out which lock, pid or port is blocking me and what to do
@@ -1264,7 +1264,7 @@ jobs:
     done: the cluster runs from the new path with identical content, or a refusal names the stored path it cannot rewrite
     benchmark:
       product: PostgreSQL 18.6
-      does: the server reads its configuration and tablespace links from the data directory at start
+      does: the server reads its configuration and pid file from the data directory at start
       source: docs/research/sources/src-pg-ctl.md
     edge: a pre-move inventory of stored absolute paths and a checked move with a content comparison
     checks: [C-DAT-31]
@@ -1911,7 +1911,7 @@ jobs:
       product: cibuildwheel
       does: builds wheels per platform, running the configured test command against each
       source: docs/research/sources/src-cibuildwheel.md
-    edge: the smoke test runs inside the built wheel's environment (CIBW_TEST), catching pginstall path bugs (distinct from J-TST-12 - 13 proves the wheel, 12 proves server equivalence)
+    edge: the smoke test runs inside the built wheel's environment, catching pginstall path bugs
     sota:
       method: cibuildwheel's test command installs the built wheel and runs the suite against it, per platform
       source: docs/research/sources/src-cibuildwheel.md
