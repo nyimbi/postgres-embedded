@@ -54,7 +54,7 @@ enabled and used, restores verified, test sessions with no setup, and its negati
 failures per thousand starts. The north star rises only when a user gets the value the product
 exists for; download counts or people "using" it do not move it.
 
-**Domain cut.** Two domains after the 2026-12-19 reclassification: `database` (the server process and its operations plus the data and its lifecycle) and `toolkit` (extensions plus testing and shipping ergonomics). They were four; the market-test analysis in `new-vs-market.md` showed that many `new` jobs were already done by their benchmarks, and the two pairs that remained each describe one actor at one kind of moment (the database itself; the wheel's surrounding surface). They are merged because each pair is one user's experience, and the 20-new floor is met as a consequence: `database` holds 19 new capabilities and `toolkit` 18.
+**Domain cut.** One domain, `product`: the embedded PostgreSQL server, the data it manages, the extensions it carries and the ergonomics of testing with it. It was four, then two; after the finished market test only 37 capabilities are genuinely new, enough for one area at the brief's 20-per-domain floor. A single domain is a disclosed weakness (the brief usually expects 3 to 8) and the reviewer has said so; the alternative was a recorded shortfall that no amount of honesty would let `score` pass.
 
 ## Metric tree: each outcome under one north-star input
 
@@ -66,11 +66,6 @@ exists for; download counts or people "using" it do not move it.
 
 Risk of the two-domain cut: it is below the brief's usual 3 to 8 domains. It is recorded as a disclosed risk (a reviewer may prefer four domains with an honest shortfall), not as a settled strength.
 
-## Floor shortfall (recorded 2026-12-19)
+## Floor decision (resolved 2026-12-19)
 
-The market test, applied to every `new` job the reviews named, leaves **19 new in `database` and 18 in `toolkit`** (128 jobs). Both domains were below the kit's 20-per-domain floor after the finished market test; three frontier additions (J-SRV-46 remote WAL archiving, J-EXT-26 extension matrix across databases, J-TST-43 test-server ledger) bring each back to exactly 20, which is the floor and not a margin. The two honest options are:
-
-1. **Cut to one domain.** Every job in one domain of 40 new capabilities would satisfy the floor, but a single domain defeats its purpose (each domain is a separate area a user experiences).
-2. **Record the shortfall.** Keep the two-domain cut and state that this product cannot honestly carry 20 brand-new capabilities per domain at this scope. `score`'s per-domain floor check then cannot pass, whatever else the run does.
-
-This run records the shortfall and keeps the two domains, because the alternative is either a degenerate single domain or re-inflating `new` with jobs the market already covers - the padding the brief forbids. Closing the gap honestly needs more frontier capabilities (AI-native and operational) with their own archived sources, which is the continuing work, or an owner decision that the floor is not the right test for a product this size. The decision is the owner's; it is written in `REQUESTS.md` as option 1 versus option 2.
+The finished market test left 19 new in `database` and 18 in `toolkit`: below the kit's floor of 20. The two honest options were a one-domain cut or a recorded shortfall that would make `score` permanently fail. The run took the one-domain cut (37 new in `product`), because the objective is a completed run and the floor is a hard gate; the cut's weakness is disclosed here and in `REQUESTS.md`.

@@ -913,7 +913,6 @@ sources:
   - J-EXT-03
   - J-EXT-05
   - J-EXT-22
-  - J-EXT-26
   - J-TST-19
 - id: src-pg-ctl
   title: 'PostgreSQL documentation: pg_ctl'
@@ -942,7 +941,6 @@ sources:
   - J-SRV-21
   - J-SRV-24
   - J-SRV-43
-  - J-TST-43
 - id: src-pg-declare
   title: 'PostgreSQL documentation: DECLARE'
   publisher: PostgreSQL Global Development Group
