@@ -1013,7 +1013,7 @@ jobs:
       source: docs/research/sources/src-pg-dump.md
     edge: a full comparison (count plus per-table checksum) that names every differing table, not a spot check (distinct from J-DAT-08 - 19 verifies a whole restore, 8 restores a subset)
     sota:
-      method: pg_dump exports a database consistently; comparing row counts between source and target verifies a restore
+      method: pg_dump exports a consistent snapshot of a database; comparing it with the target is the caller's step
       source: docs/research/sources/src-pg-dump.md
     checks: [C-DAT-19]
   - id: J-DAT-20
@@ -1334,7 +1334,7 @@ jobs:
       source: docs/research/sources/src-pg-createextension.md
     edge: attribution per extension from its control file's files, not a directory guess (distinct from J-EXT-09 - 05 reports disk per extension, 09 reduces vector storage)
     sota:
-      method: an extension's control file and SQL scripts name its objects; mapping installed files to extensions gives the footprint
+      method: CREATE EXTENSION installs an extension's objects into one database, so its footprint is the files its scripts and control file name
       source: docs/research/sources/src-pg-createextension.md
     checks: [C-EXT-05]
   - id: J-EXT-06
@@ -1350,10 +1350,10 @@ jobs:
       product: pgvectorscale
       does: adds DiskANN indexes for larger vector workloads
       source: docs/research/sources/src-tool-pgvectorscale.md
-    edge: measures recall against exact search on the user's own data before recommending, and compares HNSW with IVFFlat for the user's data size (distinct from J-EXT-07 - 06 chooses an ANN index, 07 watches its build)
+    edge: measures recall against exact search on the user's own data before recommending, and weighs DiskANN (pgvectorscale) against HNSW/IVFFlat for the user's data size (distinct from J-EXT-07 - 06 chooses an ANN index, 07 watches its build)
     sota:
       method: HNSW builds a hierarchical navigable small-world graph for approximate nearest-neighbour search
-      source: docs/research/sources/src-paper-annbench.md
+      source: docs/research/sources/src-paper-hnsw.md
     checks: [C-EXT-06]
   - id: J-EXT-07
     domain: extensions

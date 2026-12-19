@@ -274,8 +274,7 @@ sources:
   used_in: []
   claims:
   - PostGIS adds geometry/geography types, spatial indexes and spatial functions to PostgreSQL.
-  cited_by:
-  - J-EXT-11
+  cited_by: []
 - id: src-geo-stisvalid
   title: 'PostGIS documentation: ST_IsValid'
   publisher: PostGIS project
@@ -632,7 +631,6 @@ sources:
     password sniffing and stores hashed passwords.
   cited_by:
   - J-SRV-08
-  - J-SRV-32
 - id: src-pg-basebackup
   title: 'PostgreSQL documentation: pg_basebackup'
   publisher: PostgreSQL Global Development Group

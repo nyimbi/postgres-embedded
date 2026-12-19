@@ -119,7 +119,6 @@ Rejected candidates, and why:
 - cgroups resource caps | inversion | rejected | no archived method
 - web UI | analogy | rejected | non-goal
 - multi-node clustering | technology push | rejected | non-goal
-- postmaster.opts replay | inversion | kept (J-SRV-21)
 - crash-recovery verdict | inversion | kept (J-SRV-24)
 - read-only exploration mode | inversion | kept (J-SRV-26)
 - log rotation and retention | outcome | kept (J-SRV-25)
@@ -146,22 +145,22 @@ Rejected candidates, and why:
 - savepoint helper | correctness | merged (kept as J-DAT-24) | one helper, not two
 - test state fingerprint | correctness | merged into J-DAT-19 | same comparison mechanism
 - pganalyze | analogy | rejected | external service
-- Parquet export | analogy | rejected | needs a dependency and a format spec not in the sources
-- foreign data wrappers | analogy | rejected | no user evidence
-- table-level encryption | regulator | rejected | no archived method
-- connection pooler | performance | rejected | PgBouncer is the incumbent and outside the embedded scope
-- query result caching | performance | rejected | premature without a measured hot path
 - logical replication subscriber | technology push | rejected | an independent writable cluster with its own lifecycle
 - amcheck audit | integrity | reclassified improve | it ships
 - checksum verification | integrity | reclassified improve | it ships
 - database branching | ergonomics | reclassified improve | new_database ships
 - copy_out export | ergonomics | reclassified improve | it ships
 - parallel dump | performance | reclassified improve | it ships
-- savepoint helper | correctness | merged | one helper (J-DAT-24); the test-facing rollback fixture is a separate improve job, J-TST-05
-- test state fingerprint | correctness | merged into J-DAT-19
 - driver-correct DSN forms | ergonomics | kept (J-SRV-28)
 - CDC consumer | technology push | kept (J-DAT-25)
 - warm standby | technology push | kept (J-DAT-26)
+- pg_squeeze | analogy | rejected | online table rewrite, pg_repack is the benchmark
+- tablespace relocation | inversion | kept as J-DAT-31
+- statement_timeout advice | correctness | rejected | a server setting, not a wrapper job
+- idle_in_transaction timeout | correctness | rejected | a server setting, not a wrapper job
+- pg_dump directory format | outcome | kept as J-DAT-07
+- pg_stat_io telemetry | performance | rejected | server-level counters, no job asks for them
+- pg_waldump inspection | inversion | merged into J-DAT-28
 ```
 
 ### extensions pool
@@ -248,7 +247,7 @@ Rejected candidates, and why:
 - unittest.TestCase instead of pytest | analogy | rejected | pytest is the documented interface
 ```
 
-This record is reconstructed from the run's own history (jobs written, merged, reclassified or rejected during the review rounds), not from a contemporaneous list: the research brief asks for a pool of 40 candidates per domain and this is the closest honest reconstruction. Pool sizes by domain: server 61, data 61, extensions 61, testing 60 (target jobs plus listed candidates). The evidence for each kept capability is its source and its distinctness clause in `target.yaml`.
+This record is reconstructed from the run's own history (jobs written, merged, reclassified or rejected during the review rounds), not from a contemporaneous list: the research brief asks for a pool of 40 candidates per domain and this is the closest honest reconstruction. Pool sizes by domain: server 60, data 61, extensions 61, testing 60
 
 ## Non-goals
 
