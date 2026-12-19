@@ -534,9 +534,9 @@ jobs:
     trigger: a new Python (3.13) is the app's interpreter
     done: the suite passes on the newest supported Python, and requires-python states the range honestly
     benchmark:
-      product: pgserver
-      does: ships wheels for one Python range, with no stated 3.13 support
-      source: docs/research/sources/src-issues-pgserver.md
+      product: cibuildwheel
+      does: builds and tests wheels across Python versions and platforms
+      source: docs/research/sources/src-cibuildwheel.md
     edge: the CI matrix covers the newest Python, and pyproject's range matches what is tested
     outcome: minimise time to a ready server
     action: report
@@ -1230,7 +1230,7 @@ jobs:
     done: candidate targets are shown from WAL/archive contents with what happened around them, and one can be chosen for restore
     benchmark:
       product: pgBackRest
-      does: restores to a point in time from its archive
+      does: restores to a time or LSN target the user chooses
       source: docs/research/sources/src-tool-pgbackrest.md
     edge: the target is derived from what the WAL actually contains, not from the operator's memory (distinct from J-DAT-27 - 28 finds a target, 27 proves the archive is whole)
     sota:
@@ -1296,7 +1296,7 @@ jobs:
     done: the restored cluster's last commit is at or before the target and a probe shows the bad change is absent
     benchmark:
       product: pgBackRest
-      does: restores to a point in time from its archive, leaving the target's exactness to the operator
+      does: restores to a target and leaves the exactness of the result to the operator
       source: docs/research/sources/src-tool-pgbackrest.md
     edge: a before/after probe of the bad change, not only a timeline number (distinct from J-DAT-28 - 28 finds the target, 32 proves the restore reached exactly it)
     outcome: recover to a point in time
@@ -1820,9 +1820,9 @@ jobs:
     trigger: pytest -n auto
     done: N workers run concurrently, each with its own data dir and sockets, and no cross-worker interference
     benchmark:
-      product: pytest-postgresql
-      does: runs one server per session by default (the extract documents no xdist behaviour); under xdist the likelier failure is a per-worker port or socket collision
-      source: docs/research/sources/src-pytest-postgresql-pypi.md
+      product: pytest-xdist
+      does: runs tests in separate worker processes, each with its own id
+      source: docs/research/sources/src-pytest-xdist.md
     edge: isolation derived from the worker id, with orphan cleanup after a worker dies (distinct from J-TST-14 - 04 gives each worker its own server, 14 balances which tests each worker runs)
     sota:
       method: process isolation per xdist worker
