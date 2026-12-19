@@ -2,118 +2,107 @@
 # Verdicts are judgements, so each carries its reasoning.
 
 foundation:
-  reviewer: fresh foundation reviewer (SubQ Savant 1.4 Free), independent of the author; given only the archived evidence - target.yaml, catalog.md, aim.md, specifications.md, gap-audit.md, docs/research (113-source registry, archived extracts, findings.yaml) and the repository - with no earlier round's list and no author reasoning
+  reviewer: fresh foundation reviewer (SubQ Savant 1.4 Free), independent of the author; given only the archived evidence - target.yaml, catalog.md, aim.md, specifications.md, gap-audit.md, docs/research (114-source registry, archived extracts, findings.yaml) and the repository - with no earlier round's list and no author reasoning
   date: 2026-12-19
   verdict: not yet
   why: |
-    What holds. target.yaml carries 122 jobs with unique ids and 122 unique check ids, each
-    check matching its job's domain and number. Every job has outcome, action, who, job,
-    trigger, done, edge and benchmark, and the job, done and edge texts are all distinct. The
-    four domains are areas a user actually lives in (a library, CLI and pytest plugin has no
-    screen), and the new-job split is 21 server / 23 data / 21 extensions / 20 testing, so
-    every domain clears the 20-new floor - testing exactly, so any further reclassification
-    there needs a backfill. All 113 registry sources are archived and none is stale; every
-    source id target.yaml cites is in the registry and every cited extract path exists. The
-    eight findings exist, and F-LAND-07/08 are named by 19 provisional markers. Research
-    locators are now passage-specific: the generic "selected from the stored markdown" is gone
-    from docs/research, and extracts such as src-pg-wal-config, src-paper-rrf, src-pg-locale,
-    src-hypothesis and src-pg-templatedbs quote the passage they cite. Every new job has a
-    sota, and the five sota sources I opened each contain the method claimed. The direction is
-    right and past parity: a real PostgreSQL with the full extension stack and a
-    restore-proven operational lifecycle in one wheel, with an architecture plan that gives
-    every planned module an owner, a budget and a move list.
+    What holds. target.yaml parses to 122 jobs with unique ids and one check per job that matches
+    its domain and number. Every job carries id, domain, kind, outcome, action, who, job, trigger,
+    done, edge, benchmark and checks; the job, done and edge texts are all distinct. The cut is
+    36 server / 34 data / 23 extensions / 29 testing, and the `new` split is 21 / 23 / 21 / 20, so
+    every domain clears the 20-new floor (testing exactly). All 85 new jobs carry both a `sota`
+    and a "(distinct from ...)" clause. The four domains are areas a user actually lives in (a
+    library, CLI and pytest plugin has no screen), and the server/data/extensions/testing
+    rationale in domain_rationale is defensible. The 114-source registry is fully archived with no
+    stale entry, every source id target.yaml cites is registered, and every cited extract path
+    exists. The pgserver issues the corpus actually carries (#2, #5, #6, #7, #8, #11) each map to
+    a job (J-SRV-36, 29, 34, 33, 30, 35). F-LAND-07/08 exist and every provisional marker names
+    one of them. The architecture plan is the strongest part: four domains, owners per module, a
+    runtime split with an ordered move list and an acceptance rule, an error taxonomy, an action
+    policy and a per-module line budget. The direction is past parity - a real PostgreSQL, the
+    full extension stack and a restore-proven operational lifecycle in one wheel - and I would
+    bet on it once the internal disagreements below are repaired.
 
-    What must change before a build team gets this:
+    What must change.
 
-    1. J-EXT-10 (:1432-1449) still benchmarks pg_trgm, whose `does` now admits it "ranks
-       keyword similarity; fusing it with vector ranking is the user's SQL". A benchmark that
-       by its own description does not do the job cannot be beaten. Its sota is reciprocal
-       rank fusion (src-paper-rrf). Replace the benchmark with a real hybrid keyword+vector
-       product - ParadeDB pg_search advertises full-text, faceted and hybrid search over
-       Postgres tables (pgxn.org/dist/pg_search) - and archive its source in
-       docs/research/sources.yaml before citing it.
+    1. The `new` labels disagree with the product's own record. catalog.md:1212 says J-TST-13 is
+       "missing today", but gap-audit.md:107 records it done (a wheel test exists), and its own
+       benchmark cibuildwheel documents the same capability (CIBW_TEST). The same conflict -
+       target `new`, gap audit `done` - exists for J-SRV-17, J-SRV-31, J-SRV-32, J-SRV-37 and
+       J-DAT-34. J-SRV-32 is worse: gap-audit.md:36 marks it done while its Notes (:183) call it
+       "a live defect". Decide whether `new` means "no competitor does it" (the convention the
+       target seems to use, since our own tree already does several) or "missing today" (what
+       catalog.md prints), say so in target.yaml, and make the catalog, the gap audit and the
+       target agree. Reclassifying J-TST-13 alone drops testing to 19 (it has exactly 20), and
+       the four server jobs would take server from 21 to 17 if all were reclassified; either
+       way the floor then needs a genuinely new capability to backfill.
 
-    2. J-TST-04 (:1731) says pytest-postgresql "runs one server per session by default, so
-       workers share it unless configured otherwise (inference)". The archived extract
-       (src-pytest-postgresql-pypi, passage 2) supports only that postgresql_proc is a
-       session-scoped fixture. Under xdist each worker is a separate process with its own
-       session, so the likelier behaviour is one server per worker colliding on the port or
-       socket, not sharing. Keep the supported sentence and state the collision as the
-       inference, or archive evidence that workers share.
+    2. J-TST-14's sota is the wrong method. target.yaml:1878-1880 cites src-pytest-xdist for
+       "xdist distributes tests across worker processes", while the job is splitting by measured
+       duration and the benchmark is pytest-split. The xdist extract (src-pytest-xdist, passage 1)
+       says it distributes tests randomly - the opposite of balancing by duration. Cite
+       src-tool-pytest-split (its extract documents .test_durations and --store-durations), or
+       split the method honestly: xdist for execution, pytest-split for the shard map.
+       catalog.md:1222 repeats the xdist sota.
 
-    3. J-SRV-40 (:637-639) says pg_activity shows activity and locks with "ending a session
-       ... a separate manual step". The archived src-tool-pgactivity says only that it is a
-       top-like monitor for activity and locks, and its Stop says "Nothing about terminating
-       sessions"; pg_activity's interactive actions may include cancel/terminate. Archive a
-       source that shows its terminate behaviour, or drop the clause. J-SRV-12's pg_activity
-       text stays inside the extract.
+    3. catalog.md is not resynced with target.yaml, row by row, despite its "kept current"
+       header. Each of these still describes a different target:
+       - :562 J-SRV-12 benchmark psql (src-pg-monitoring-stats) vs target pg_activity (src-tool-pgactivity).
+       - :632 J-SRV-25 benchmark PostgreSQL 18.6 (src-pg-logging) vs target logrotate (src-man-logrotate).
+       - :730 J-SRV-40 benchmark PostgreSQL 18.6 (src-pg-locks-view) vs target pg_activity.
+       - :782 J-DAT-06 benchmark source src-psycopg-adapt vs target src-psycopg-cursors.
+       - :1051 J-EXT-10 benchmark pg_trgm vs target ParadeDB (the ParadeDB re-point reached target.yaml and sources.yaml, not the catalog).
+       - :1166 J-TST-04 benchmark pytest-xdist vs target pytest-postgresql.
+       - :1219/:1222 J-TST-14 "Kind: new ... missing today" and benchmark pytest-xdist, where target.yaml:1864-1881 says improve with pytest-split.
+       Regenerate the detail entries from target.yaml, or state that the catalog describes an earlier snapshot.
 
-    4. J-TST-14 was reclassified improve because pytest-split already shards by duration, but
-       its sota (:1878-1880) still says "xdist distributes tests across worker processes" and
-       cites src-pytest-xdist. xdist does not split by duration; the method belongs to
-       pytest-split's duration grouping (src-tool-pytest-split). Cite the method's own source.
+    4. The action-label correction reached target.yaml but not catalog.md. Target now has
+       J-SRV-01 act, J-SRV-02 act, J-SRV-07 act, J-SRV-20 recommend and J-SRV-23 act; the catalog
+       still prints recommend for 01 (:489), 02 (:496), 07 (:531), 23 (:615) and act for 20
+       (:594). Reconcile against architecture.action_policy (target.yaml:2251-2255).
 
-    5. J-TST-39 (:2189-2206) is the only new job with no "(distinct from ...)" clause - its
-       nearest siblings are J-TST-37 (loads a real dump before the suite), J-DAT-02
-       (dump/restore) and J-TST-16 (snapshots a query's output). Add it. Its edge also
-       filters the dump to "the tables the test touched where knowable" without saying how a
-       table is known to be touched; define the mechanism (a per-test statement log, say) or
-       drop the filter.
+    5. Rename residue remains. catalog.md:838 still reads "(distinct from J-SRV-06 - 14 checks
+       archived WAL ...)" and :852 "(distinct from J-SRV-21 - 15 verifies a backup chain ...)",
+       where the jobs are J-DAT-33 and J-DAT-34 (their check ids are C-DAT-33 and C-DAT-34 on
+       the same lines). The stale numbers are 14 and 15 from the old ids.
 
-    6. The job action labels contradict architecture.action_policy (:2251-2255), which puts
-       "start or stop the server" under act and "irreversible or touching user data" under
-       recommend. J-SRV-01 (:35), J-SRV-02 (:53), J-SRV-07 (:137) and J-SRV-23 (:357) are
-       lifecycle starts/stops but are labelled recommend; J-SRV-20 (:303) may re-init
-       (delete) a data directory but is labelled act. Reconcile the labels or the policy.
+    6. gap-audit.md's Counts table does not match its own rows. Its rows now number 122 -
+       including J-TST-39 at :131, which sits in a separate one-row table after a blank line -
+       but the summary (:135-141) still totals 121 with testing 28. Recompute the table (testing
+       29, all 122) and move J-TST-39 into the main table.
 
-    7. architecture.line_budget (:2256-2272) budgets postgres_server.py and the planned
-       split modules only, while its rule (:2273) says "no module exceeds its line_budget".
-       vector.py (555 lines), utils.py (337), doctor.py (231) and pytest_plugin.py (200) have
-       no budget and so escape the rule. Budget them or scope the rule to the runtime split.
+    7. aim.md:18 cites "22 of the repository's 200+ commits (2026-09-07 to 2026-12-18)" for
+       postgres_server.py; `git rev-list --count HEAD` is 220 and `git log --follow --
+       src/postgres_embedded/postgres_server.py` counts 29 commits. Update the number and the
+       date range, or state the counting rule that produces 22.
 
-    8. catalog.md's generated job index has not been regenerated from target.yaml. Its
-       "Serves" outcome still disagrees for J-DAT-12 (:822), J-EXT-04 (:1007), J-TST-24
-       (:1248), J-TST-25 (:1255), J-TST-26 (:1262), J-TST-27 (:1269), J-TST-28 (:1276),
-       J-TST-31 (:1297), J-TST-34 (:1311) and J-TST-37 (:1332); J-TST-14 (:1219-1222) still
-       says Kind new with pytest-xdist as benchmark and SOTA where target.yaml says improve
-       with pytest-split; and J-TST-39 has no index entry at all (121 entries for 122 jobs).
+    8. Three research claims exceed their archived passages. src-issues-pgserver.md's Claim names
+       "a vector extension that does not create", but no passage shows it (and the competitive
+       SYNTHESIS repeats it). src-issues-pytest-postgresql.md's Claim names "connection-parameter
+       requests beside heavy maintenance traffic", but its passages are Windows pg_ctl discovery
+       and unit-test notes. src-tool-pgactivity.md's passages are install and CI text, so the
+       Claim "top-like terminal monitor for activity and locks" - the benchmark behind J-SRV-40
+       (target.yaml:636-639) - is not evidenced by the extract at all. Quote the passages behind
+       each claim, or trim the claim (and re-point J-SRV-40's benchmark to a source that shows
+       the behaviour). Three extracts also keep a generic locator, "keyword selection from the
+       stored markdown" (src-geo-dbmanagement, src-psycopg-adapt, src-tool-paradedb); name the
+       passage each quotes.
 
-    9. The rename residue is not fully repaired: catalog.md:838 still says "(distinct from
-       J-SRV-06 - 14 checks archived WAL for gaps ...)" and :852 "(distinct from J-SRV-21 -
-       15 verifies a backup chain ...)" where target.yaml has J-DAT-33 and J-DAT-34. The
-       testing pool header (:218) also says "28 jobs in the target" where the target now has
-       29.
+    Lower priority, not blockers. non_goals.yaml has 22 per-job entries and a note that the other
+    88 "derive from the nearest sibling or the domain", without naming the sibling per job - the
+    template defect the owner's judgement file names (Lesson 2); name the sibling per job or
+    write them. J-SRV-01 benchmarks embedded-postgres (target.yaml:40-43) while J-SRV-02/29/30/
+    33-36 benchmark pgserver for the same embedded incumbent; pick one or justify each.
+    _commands.py (169 lines) is the one runtime module with no line budget, while the rule at
+    target.yaml:2291 says no module exceeds its line_budget. specifications.md carries 30 full
+    specifications and catalog.md marks 26 entries as full ones; most of the 122 jobs are
+    index-only rows with no per-job non-goals, open questions or design of their own. The
+    catalogue's importance and satisfaction are declared inferences with no survey, so
+    the priority ranking is only as good as that inference (already in coverage-debt.md).
 
-    10. gap-audit.md does not describe the current target: its header (:4) still says 117
-        jobs, its Counts table (:131-139) totals 121 with testing 28, J-TST-39 has no row
-        anywhere, and the ranked build list (:143-176) has 26 rows with no statement that it
-        is a truncated top-N (it ranks J-SRV-32, already done, and omits J-TST-39). Recompute
-        over 122 jobs and state the list's scope.
-
-    Lower priority, not blockers. aim.md:18 says postgres_server.py holds "22 of the
-    repository's 200+ commits"; git log counts 25 of 219 today. specifications.md holds 30
-    full specifications and catalog.md 4, so 88 of 122 jobs have no experience, metric,
-    non-goal, design or open questions of their own, and non_goals.yaml is hand-written for
-    22 jobs and derives the rest from a sibling - the template defect the owner's judgement
-    file names (Lesson 2); write per-job non-goals or declare the derivation rule and name
-    the sibling per job. Two extract Claims exceed their passages: src-issues-pytest-postgresql
-    quotes two Windows passages but also claims "connection-parameter requests beside heavy
-    maintenance traffic", and src-issues-pgserver claims "a vector extension that does not
-    create" with no such passage - quote the passages behind each claim or trim it. J-SRV-01
-    benchmarks embedded-postgres while J-SRV-02/29/30/33-36 benchmark pgserver for the same
-    embedded incumbent; pick one or justify each. Importance and satisfaction in catalog.md
-    are declared inferences with no survey, so the priority ranking is only as good as that
-    inference (already recorded in coverage-debt.md).
-
-    Scope note. I read every input named in the brief, checked the 122 jobs mechanically
-    (ids, checks, fields, duplicates, domain counts, source resolution), and opened the
-    extracts behind the claims I doubted (pg_activity, pytest-postgresql, pgserver issues,
-    WAL config, RRF, Hypothesis, template databases, locale, pg_stat_statements), but not all
-    113, so another benchmark or sota sentence may still claim more than its passage
-    contains.
-
-    The direction, the domain cut, the extension-plus-operations edge and the architecture
-    plan hold. What does not hold yet is internal agreement: target.yaml is the strongest
-    document, while the catalog index, the gap audit and a few target lines still describe
-    something else or claim more than their source. Items 1-7 are target edits, 8-10 are
-    regeneration. With them done I would bet the team's next six months on this target.
+    Scope note. I read every input named in the brief, checked the 122 jobs mechanically (ids,
+    checks, required fields, duplicate texts, domain counts, kind/status cross-tabs, source
+    resolution and registry freshness), and opened the extracts behind the claims I doubted
+    (pg_activity, ParadeDB, pytest-postgresql, pytest-split, xdist, pgserver issues, psycopg
+    adaptation, PostGIS management), but not all 114, so another benchmark or sota sentence may
+    still claim more than its passage contains.

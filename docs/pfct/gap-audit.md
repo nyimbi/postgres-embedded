@@ -130,15 +130,20 @@ Importance and satisfaction scores in the ranking come from `catalog.md`'s outco
 
 | J-TST-39 | keep the database state that made a test fail | **missing** | no failure-dump hook (grep) | no automatic dump on failure |
 
+| J-SRV-42 | review what destructive actions the wrapper has taken | **missing** | no audit trail API (grep) | one trail over the wrapper's actions |
+| J-SRV-43 | refuse to start a data directory that is not the one I think | **missing** | no identity tag (grep) | identity check on start |
+| J-SRV-44 | stop a restart loop from hammering the machine | **partial** | supervise() restarts without backoff (postgres_server) | rate limit and give-up report |
+| J-TST-40 | prove inside the suite that a backup of the test database restores | **missing** | no restore fixture (grep) | restore drill as a fixture |
+
 ## Counts
 
 | domain | done | partial | missing | total |
 |---|---|---|---|---|
-| server | 10 | 17 | 9 | 36 |
+| server | 10 | 18 | 11 | 39 |
 | data | 10 | 3 | 21 | 34 |
 | extensions | 1 | 5 | 17 | 23 |
-| testing | 8 | 3 | 17 | 28 |
-| **all** | 29 | 28 | 64 | 121 |
+| testing | 8 | 3 | 19 | 30 |
+| **all** | 29 | 29 | 68 | 126 |
 
 No job was judged `obsolete`: every one still describes something the product would want.
 

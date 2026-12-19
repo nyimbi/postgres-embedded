@@ -242,7 +242,7 @@ jobs:
     checks: [C-SRV-16]
   - id: J-SRV-17
     domain: server
-    kind: new
+    kind: improve
     outcome: move between PostgreSQL versions safely
     action: recommend
 
@@ -493,7 +493,7 @@ jobs:
     checks: [C-SRV-30]
   - id: J-SRV-31
     domain: server
-    kind: new
+    kind: improve
     who: developer on a fresh machine
     job: know before initdb whether this machine can run the server
     trigger: the first get_server on a new host
@@ -511,7 +511,7 @@ jobs:
     checks: [C-SRV-31]
   - id: J-SRV-32
     domain: server
-    kind: new
+    kind: improve
     who: operator sharing logs and error reports
     job: be sure no password appears in an error message or log line
     trigger: a connection fails with a password set
@@ -591,7 +591,7 @@ jobs:
     checks: [C-SRV-36]
   - id: J-SRV-37
     domain: server
-    kind: new
+    kind: improve
     who: developer starting many servers
     job: start a server in milliseconds by cloning a pre-initialised cluster
     trigger: repeated starts in a test suite
@@ -662,6 +662,60 @@ jobs:
       method: psql offers line editing and command history in interactive use
       source: docs/research/sources/src-pg-app-psql.md
     checks: [C-SRV-41]
+  - id: J-SRV-42
+    domain: server
+    kind: new
+    who: operator after something was deleted
+    job: review what destructive actions the wrapper has taken
+    trigger: a data directory or backup disappeared
+    done: a chronological trail lists every destructive action with time, actor, command, confirmation and before/after summary
+    benchmark:
+      product: PostgreSQL's own tools (psql, pg_ctl, pg_dump)
+      does: logs statements and errors, leaving the wrapper's own actions to separate files
+      source: docs/research/sources/src-pg-logging.md
+    edge: one trail over the wrapper's actions (not the server's SQL), readable without the log format
+    outcome: minimise the chance of corrupting a data directory
+    action: report
+    sota:
+      method: a structured log record per action (logging_collector, log_line_prefix) is how the server makes actions auditable
+      source: docs/research/sources/src-pg-logging.md
+    checks: [C-SRV-42]
+  - id: J-SRV-43
+    domain: server
+    kind: new
+    who: developer with several data directories
+    job: refuse to start a data directory that is not the one I think
+    trigger: a stale path or a copied directory
+    done: an identity tag written at init is checked on start, and a mismatch is refused with both identities named
+    benchmark:
+      product: pg_ctl
+      does: starts whatever directory it is given, without an identity check
+      source: docs/research/sources/src-pg-ctl.md
+    edge: the tag survives copies and is not the path (so a moved cluster still starts)
+    outcome: minimise the chance of corrupting a data directory
+    action: report
+    sota:
+      method: the server identifies a directory by PG_VERSION and its catalog, not by path, so an identity tag is the missing piece
+      source: docs/research/sources/src-pg-ctl.md
+    checks: [C-SRV-43]
+  - id: J-SRV-44
+    domain: server
+    kind: new
+    who: operator of a server that keeps dying
+    job: stop a restart loop from hammering the machine
+    trigger: the postmaster dies repeatedly
+    done: restarts are rate-limited with backoff, and the loop is reported with the last error instead of retrying forever
+    benchmark:
+      product: systemd
+      does: offers Restart= and start limits, which the user must configure outside the product
+      source: docs/research/sources/src-systemd-service.md
+    edge: the backoff and the giving-up decision live inside the supervisor, with the last error reported
+    outcome: keep running without a babysitter
+    action: act
+    sota:
+      method: service managers rate-limit restarts (RestartSec, StartLimit) rather than restarting immediately forever
+      source: docs/research/sources/src-systemd-service.md
+    checks: [C-SRV-44]
   # -------------------------------------------------------------------- data
   # -------------------------------------------------------------------- data
   - id: J-DAT-01
@@ -1254,7 +1308,7 @@ jobs:
     checks: [C-DAT-33]
   - id: J-DAT-34
     domain: data
-    kind: new
+    kind: improve
     outcome: prove a backup restores
     action: recommend
     provisional: [F-LAND-08]
@@ -1845,7 +1899,7 @@ jobs:
     checks: [C-TST-12]
   - id: J-TST-13
     domain: testing
-    kind: new
+    kind: improve
     outcome: ship an app carrying its database
     action: act
     who: maintainer of the wheel
@@ -1876,8 +1930,8 @@ jobs:
       source: docs/research/sources/src-tool-pytest-split.md
     edge: durations recorded from this suite, re-balanced on request, with the makespan reported before and after (distinct from J-TST-04 - 14 balances tests across workers, 04 isolates their servers)
     sota:
-      method: xdist distributes tests across worker processes.
-      source: docs/research/sources/src-pytest-xdist.md
+      method: pytest-split groups tests into a number of groups balanced by recorded durations
+      source: docs/research/sources/src-tool-pytest-split.md
     checks: [C-TST-14]
   - id: J-TST-15
     domain: testing
@@ -2204,6 +2258,24 @@ jobs:
       method: pg_dump exports a database as SQL or an archive; taking it at failure time is the only way to keep the state
       source: docs/research/sources/src-pg-dump.md
     checks: [C-TST-39]
+  - id: J-TST-40
+    domain: testing
+    kind: new
+    who: developer trusting the test database
+    job: prove inside the suite that a backup of the test database restores
+    trigger: a test depends on backup/restore
+    done: the suite takes a backup, restores it into a scratch database and compares a row-count probe
+    benchmark:
+      product: pgBackRest
+      does: takes and restores backups, outside the suite
+      source: docs/research/sources/src-tool-pgbackrest.md
+    edge: the restore is a test fixture, so a broken backup fails the suite rather than a drill later
+    outcome: trust my tests
+    action: act
+    sota:
+      method: a backup is only proven by restoring it, which the test suite can do against a scratch database
+      source: docs/research/sources/src-pg-pitr.md
+    checks: [C-TST-40]
 
 architecture:
   layers: [facade (__init__), runtime (postgres_server), shared kernel (_commands, errors, utils), feature modules (extensions, vector, graph, text, web, doctor, build), planned runtime modules (server_config, server_diagnostics, server_auth, server_data, server_backup, server_recovery, server_upgrade, server_cdc, server_disk, server_locale, server_metrics, server_versions, server_faults, server_runtime), interfaces (__main__, pytest_plugin)]
