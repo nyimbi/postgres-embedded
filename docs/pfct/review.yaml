@@ -2,89 +2,103 @@
 # Verdicts are judgements, so each carries its reasoning.
 
 foundation:
-  reviewer: fresh foundation reviewer (SubQ Savant 1.4 Free), independent of the author; judged from target.yaml, catalog.md, aim.md, specifications.md, specifications-2.md, gap-audit.md, measures.yaml, docs/research and the repository at HEAD dc32491, without an earlier round's list
+  reviewer: fresh foundation reviewer (SubQ Savant 1.4 Free), independent of the author; judged afresh from target.yaml, catalog.md, aim.md, specifications.md, specifications-2.md, gap-audit.md, measures.yaml, docs/research and the repository at HEAD 582828d, without an earlier round's list
   date: 2026-12-19
   verdict: not yet
   why: |
-    What holds. target.yaml has 127 jobs (39 server, 34 data, 23 extensions,
-    31 testing), unique ids, exactly one check each (C-<DOMAIN>-<nn>), every
-    required field, and kinds 83 new / 42 improve / 2 gap. The 20-new floor is
-    met per domain (server 20, data 22, extensions 21, testing 20). There are
-    25 distinct outcomes, matching the 25 rows of catalog.md's outcome table;
-    measures.yaml has one entry per job (127, none missing or extra); the
-    catalog index has 127 entries; the gap audit has 127 rows, one per id with
-    no duplicates, and its Counts table (29 done / 30 partial / 68 missing)
-    sums to 127. All 93 distinct benchmark/sota source paths exist and are
-    registered, all 114 registered sources have raw archives whose sha256
-    matches the recorded hash, F-LAND-07 and F-LAND-08 are provisional with
-    their ids named, and all 15 jobs under the four highest-opportunity
-    outcomes carry F-LAND-08. aim.md's figures reproduce at HEAD (14 modules,
-    5,411 lines, postgres_server.py 2,984 lines, get_server 157 lines, and 25
-    commits touching postgres_server.py). The aim is the right one: the
-    extension stack and a proven operations lifecycle are the documented
-    differentiators, and the north star (database-backed jobs completed
-    in-process) measures user value. The pgserver issue tracker maps onto real
-    jobs (J-SRV-29/30/33/34/35/36), and the research states its limits (one
-    search lane, no adoption figures, thin user evidence) instead of
-    overclaiming.
+    What holds. target.yaml has 127 jobs (server 39, data 34, extensions 23,
+    testing 31), unique ids, exactly one unique check each (C-<DOMAIN>-<nn>),
+    every required field, and 25 distinct outcomes matching the 25 rows of
+    catalog.md's outcome table. measures.yaml has exactly one entry per job;
+    the gap audit has 127 rows (one per id, no duplicates) and its Counts
+    table sums to 127 (29 done / 30 partial / 68 missing). Every benchmark and
+    sota source path exists and is registered, and the research gate passes
+    (2,714 checks) over the archived extracts. All 15 jobs under the four
+    highest-opportunity outcomes carry F-LAND-08, and F-LAND-07/08 are
+    propagated with their ids named. aim.md's measured figures reproduce at
+    HEAD (14 modules, 5,411 lines, postgres_server.py 2,984 lines, get_server
+    157 lines, 25 commits touching postgres_server.py). The aim, the four
+    domains and the module-split architecture are right: the extension stack
+    and a proven operations lifecycle are the documented differentiators, the
+    north star measures user value, assumptions A1-A4 each carry a test, and
+    the specifications are genuinely deep (experience with edge cases,
+    acceptance, metric, non-goals, technical design, open questions).
 
     What must change.
+    1. J-SRV-43 (target.yaml:696-701) states its sota method as "the server
+       identifies a directory by PG_VERSION and its catalog", cited to
+       src-pg-ctl.md, which contains neither PG_VERSION nor catalog (no
+       archived extract, and no raw source, contains PG_VERSION). The identity
+       tag is the job's whole design, so label the method as this run's design
+       (owner lesson 5) or archive a source that documents PG_VERSION.
+    2. J-EXT-12 (target.yaml:1532-1539, catalog.md:1130) names ST_IsValidReason
+       in both the benchmark `does` and the sota method, but its cited extract
+       src-geo-stisvalid.md documents only ST_IsValid (and points at
+       ST_IsValidDetail). The raw page and src-geo-dbmanagement.md do contain
+       ST_IsValidReason, so either extend the stored extract or re-point the
+       citation; as archived, the claim is not in the evidence.
+    3. gap-audit.md:3 still says the audit covered 126 jobs, while the table
+       has 127 rows and the Counts table sums to 127. Say 127 (the prior
+       round's item is not fixed).
+    4. The 20-new floor is met exactly in two domains (server 20, testing 20)
+       and 16 of the 83 `new` jobs are `partial` in gap-audit.md, including
+       nine of server's twenty (J-SRV-09, 16, 18, 20, 21, 24, 25, 28, 44) and
+       two of testing's twenty (J-TST-34, J-TST-37). That may be legitimate if
+       `new` is judged on the job's done state rather than on the prerequisite
+       code, but the rule is stated nowhere, and reclassifying those as
+       `improve` would leave server at 11 and testing at 18, below the floor. State the rule in
+       aim.md or catalog.md, or rebalance: a hostile reader will read exact
+       floors as the quota padding owner lesson 1 warns about.
+    5. Several `new` jobs have a done state the named benchmark already
+       reaches, with the claimed edge only in the prose: J-EXT-11 (done is a
+       GiST index that EXPLAIN shows used; PostGIS provides both, and the
+       promised index choice is not in the acceptance), J-EXT-20 (done is an h3
+       cell per point, aggregated; h3-pg's h3_latlng_to_cell does this, while
+       the resolution advisor and index are only in the edge), and J-EXT-13
+       (done is to use geography and state units; the degree-based guard is
+       only in the edge). Put the edge into the done, or merge them.
+    6. J-TST-33 benchmarks psql ("several sessions opened by hand") and its
+       sota states a "synchronization barrier" that src-pg-transaction-iso.md
+       does not document. PostgreSQL's isolation test framework
+       (isolationtester, src/test/isolation) is the strongest known method for
+       deterministic interleavings with explicit waiting steps; archive its
+       page and use it as the benchmark and method.
+    7. J-SRV-27's done and edge still require writing and matching an hba
+       line, while the only cited source is src-pg-auth-password.md; the hba
+       semantics are archived in src-pg-hba.md and not cited here. Cite it, or
+       drop the hba step from the job.
+    8. Smaller extract gaps: J-TST-13's benchmark says "when CIBW_TEST is
+       configured" and J-EXT-10 names pg_search, but neither token is in the
+       stored extracts (both are in the raw pages, so extend the extracts or
+       reword to what they show); J-SRV-24 says "from the last checkpoint",
+       which pg_ctl's extract does not document (it documents the
+       crash-recovery cycle).
+    9. Non-goals: only 24 of 127 are hand-written in non_goals.yaml; the rest
+       derive a sibling pointer ("does not do what J-X does"), which is
+       tautological rather than a limit (owner lesson 2). Give the
+       highest-opportunity jobs (J-SRV-03/18, J-DAT-03/21/28/33, J-EXT-04/23/24)
+       real limits instead of the sibling pointer.
+    10. aim.md:18 says 229 commits; HEAD has 230 (the figure cannot include its
+        own commit). Drop the total or date it.
 
-    1. J-DAT-29's sota outruns its source. target.yaml:1235-1237 claims "the
-       xmin horizon is held by the oldest active transaction; pg_stat_activity's
-       xact_start and backend_xmin identify it", sourced to
-       src-pg-monitoring-stats.md. That extract only lists the two field names
-       (passages 9-10); no archived source states the horizon relationship (a
-       grep for horizon / oldest xmin across sources finds none). Its benchmark
-       (target.yaml:1230-1233) names pg_stat_activity but cites
-       src-pg-vacuum.md, which never mentions pg_stat_activity. Re-point the
-       benchmark to src-pg-monitoring-stats.md, and either cite a source that
-       states the horizon or label the sentence as this run's inference
-       (owner lesson 5).
-
-    2. J-SRV-27's benchmark names tools its source does not contain.
-       target.yaml:437-440 names "createuser ... hand-edited pg_hba.conf", but
-       src-pg-auth-password.md contains only CREATE ROLE / ALTER ROLE and the
-       psql command; createuser is in no archived extract, and the hba half is
-       documented in src-pg-hba.md, which is not cited here. Narrow the
-       product to the role/password tools or cite src-pg-hba.md for the hba
-       half (owner lesson 4).
-
-    3. J-TST-42 is a new job without the promised distinctness or a specific
-       non-goal. target.yaml:2291 has no "(distinct from ...)" clause, which
-       aim.md's lesson-1 mitigation promises for every new job; name its
-       nearest sibling (J-SRV-19 changes and reads back a setting, this
-       records the effective set and diffs it across runs). non_goals.yaml has
-       no J-TST-42 entry, so catalog.md:1512 reads the generic "Not a test
-       framework" instead of a job-specific limit (for example, it does not
-       change settings).
-
-    4. aim.md:18 is stale by two commits. It says "25 of the repository's 227
-       commits (2026-09-07 to 2026-12-18)"; HEAD is 229 commits dated
-       2026-12-19. The 25 for postgres_server.py is correct; update the total
-       and the range, or date the figure.
-
-    5. gap-audit.md:3 says the audit covered 126 jobs, while its table has 127
-       rows and its Counts table sums to 127. Update the header count (or name
-       the job judged later).
+    Residual risk, already disclosed: the pain rests on two pgserver issue
+    quotes, and the second user corpus (pytest-postgresql) is 106 entries,
+    overwhelmingly dependency bumps and maintainer PRs, so it is not
+    user-pain evidence; importance and satisfaction are inferred, not
+    surveyed. F-LAND-08 says this, which is honest, but it means the
+    operations buyer is still an assumption.
 
     Scope note. I read target.yaml end to end, catalog.md, aim.md,
     specifications.md, specifications-2.md, gap-audit.md, measures.yaml,
-    findings.yaml, the competitive-landscape README and SYNTHESIS, and
-    review.yaml, and checked the target mechanically (ids, check ids, required
-    fields, duplicate texts, kinds, per-domain new counts, new-job sota and
-    distinctness, measure coverage, outcome-table coverage, gap-audit row
-    coverage and arithmetic, source existence and registration, archive
-    hashes). I opened the extracts behind J-DAT-29, J-SRV-27 and J-DAT-15
-    rather than trusting an earlier round, and matched the other benchmark
-    products against their cited extracts by product name. I did not re-open
-    all 114 extracts, so another benchmark or sota sentence may still claim
-    more than its passage contains; CI-only claims (Windows PITR, the macOS
-    upgrade lane) were not verifiable here.
+    findings.yaml, the landscape SYNTHESIS and the repository at HEAD; I ran
+    the research gate (2,714 checks pass) and the target validate gate (pass),
+    and matched every benchmark product and every sota method against its
+    cited extract by distinctive tokens, opening the mismatches. I did not
+    re-open all 114 extracts line by line, so a paraphrase that misses a
+    nuance may remain; the named ones are the ones I confirmed.
 
-    Verdict: not yet. The aim, the four domains, the job set and the
-    architecture are right, and the mechanical state is clean. Two
-    benchmark/sota claims still outrun their archived sources (J-DAT-29,
-    J-SRV-27), and J-TST-42 still needs its distinctness clause and its own
-    non-goal. These are corrections, not a re-aim: fix them and this target is
-    sound.
+    Verdict: not yet. The aim, the domains, the job set and the architecture
+    are right; the target needs the J-SRV-43 sota correction, the J-EXT-12
+    extract or citation repair, the gap-audit count, a stated rule for
+    partially present `new` jobs, and stronger done states for J-EXT-11/13/20
+    before I would bet six months on it.

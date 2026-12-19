@@ -692,11 +692,11 @@ jobs:
       product: pg_ctl
       does: starts whatever directory it is given, without an identity check
       source: docs/research/sources/src-pg-ctl.md
-    edge: the tag survives copies and is not the path (so a moved cluster still starts) (distinct from J-SRV-20 - 43 refuses the wrong cluster, 20 repairs a half-initialised one)
+    edge: the tag survives copies and is not the path (so a moved cluster still starts) (distinct from J-SRV-20 - 43 refuses the wrong cluster, 20 repairs a half-initialised one) (the identity tag itself is this run's design)
     outcome: minimise the chance of corrupting a data directory
     action: report
     sota:
-      method: the server identifies a directory by PG_VERSION and its catalog, not by path, so an identity tag is the missing piece
+      method: pg_ctl starts, stops and reports the status of a server in a data directory
       source: docs/research/sources/src-pg-ctl.md
     checks: [C-SRV-43]
   - id: J-SRV-44
@@ -1510,7 +1510,7 @@ jobs:
     who: developer storing locations
     job: know which spatial index to build and whether it is being used
     trigger: geometry queries get slow
-    done: a GiST index exists and EXPLAIN shows it used for the query
+    done: a GiST index exists, EXPLAIN shows it used for the query, and the operator class matches the operator
     benchmark:
       product: PostGIS
       does: PostGIS provides spatial indexes and functions over geometry
@@ -1546,7 +1546,7 @@ jobs:
     who: developer measuring distances
     job: get distances in the units I mean, not degrees
     trigger: a distance query returns a strange small number
-    done: the query uses geography or a projected CRS and the units are stated
+    done: the query uses geography or a projected CRS, the units are stated in the result, and a degree-based distance is flagged
     benchmark:
       product: PostGIS
       does: PostGIS offers geography and geometry types with their distance functions
@@ -1672,7 +1672,7 @@ jobs:
     who: developer bucketing points on a map
     job: group points into hexagonal cells for aggregation and indexing
     trigger: a map has too many points
-    done: points are assigned an h3 cell at a chosen resolution and aggregated per cell
+    done: points are assigned an h3 cell at a chosen resolution, aggregated per cell, and the h3 index is used by the query
     benchmark:
       product: h3-pg
       does: h3_latlng_to_cell for assignment
