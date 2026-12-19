@@ -64,7 +64,6 @@ measures:
     all)
   J-EXT-23: update targets unreachable due to pruning (listed per extension)
   J-EXT-24: downgrade works again afterwards (target 1); downgrade paths found / needed
-  J-EXT-26: databases x extensions covered (target all); outliers named (target all)
   J-SRV-01: p95 seconds from call to a connectable URI; postmasters after stop = 0
   J-SRV-02: postmasters while two processes hold handles = 1; after the last release = 0
   J-SRV-03: share of injected failure classes whose error names phase, cause and next action (target 100%)
@@ -145,8 +144,6 @@ measures:
   J-TST-39: a dump exists for every failed test (target 100%), filtered to touched tables where knowable
   J-TST-40: restore-proof tests passing (target 1); row-count probe equal (target exact)
   J-TST-42: settings recorded per run (target 1); differences from the last run listed (target all)
-  J-TST-43: servers started and stopped in the ledger (target 100%); leaked servers failing the session
-    (target all)
 note: Per-job measures for every target job; the single source the catalog index reads. Each restates
   its job's done-state as a quantity with a unit or target.
 schema_version: 1

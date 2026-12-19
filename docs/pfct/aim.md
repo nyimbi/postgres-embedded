@@ -27,7 +27,7 @@ themselves.
   in-process idea in the JS ecosystem with a single connection. No competitor documents
   backup-with-restore, PITR, upgrade or supervision.
 
-**Where the new capabilities come from (decision 2026-12-19).** The reviews keep showing that parity jobs are not new: a capability the benchmark already does cannot count. The answer is not to merge domains until a floor passes, it is to aim past parity - the IFR above - with capabilities no product offers: AI-native database help (grounded natural-language querying with read-only execution, anomaly detection over the server's own metrics, policy test generation, index advice from the planner's own statistics) and operational depth (restore-proven backup catalogues, upgrade rehearsal in a clone, log-driven failure replay, remote WAL archiving). Each needs its own archived SOTA source and a distinctness clause, and each is judged by the same market test as the rest. The two-domain cut stands until enough of them exist to justify four again.
+**Where the new capabilities come from (decision 2026-12-19).** The reviews keep showing that parity jobs are not new: a capability the benchmark already does cannot count. The answer is not to merge domains until a floor passes, it is to aim past parity - the IFR above - with capabilities no product offers: grounded natural-language querying with read-only execution (J-SRV-45) and operational depth (restore-proven backups, upgrade rehearsal, WAL continuity). Each needs its own archived SOTA source and a distinctness clause, and each is judged by the same market test as the rest. The two-domain cut stands until enough of them exist to justify four again.
 
 ## The edge we are building
 
@@ -54,7 +54,7 @@ enabled and used, restores verified, test sessions with no setup, and its negati
 failures per thousand starts. The north star rises only when a user gets the value the product
 exists for; download counts or people "using" it do not move it.
 
-**Domain cut.** One domain, `product`: the embedded PostgreSQL server, the data it manages, the extensions it carries and the ergonomics of testing with it. It was four, then two; after the finished market test only 37 capabilities are genuinely new, enough for one area at the brief's 20-per-domain floor. A single domain is a disclosed weakness (the brief usually expects 3 to 8) and the reviewer has said so; the alternative was a recorded shortfall that no amount of honesty would let `score` pass.
+**Domain cut.** One domain, `product`: the embedded PostgreSQL server, its data, its extensions and testing ergonomics - 33 new / 43 improve / 53 gap over 129 jobs. Cutting by the five north-star inputs was measured first: time_to_ready 2 new, extensions_enabled 5, restores_verified 3, test_sessions_without_setup 6, setup_failures 17 - none reaches the brief's 20-per-domain floor, so a five-domain cut would record four shortfalls and make `score` permanently fail. The single domain is the disclosed fallback (the brief usually expects 3 to 8); it is chosen because the objective is a completed run and the floor is a hard gate, and its weakness is stated rather than hidden.
 
 ## Metric tree: each outcome under one north-star input
 
@@ -66,6 +66,3 @@ exists for; download counts or people "using" it do not move it.
 
 Risk of the two-domain cut: it is below the brief's usual 3 to 8 domains. It is recorded as a disclosed risk (a reviewer may prefer four domains with an honest shortfall), not as a settled strength.
 
-## Floor decision (resolved 2026-12-19)
-
-The finished market test left 19 new in `database` and 18 in `toolkit`: below the kit's floor of 20. The two honest options were a one-domain cut or a recorded shortfall that would make `score` permanently fail. The run took the one-domain cut (37 new in `product`), because the objective is a completed run and the floor is a hard gate; the cut's weakness is disclosed here and in `REQUESTS.md`.

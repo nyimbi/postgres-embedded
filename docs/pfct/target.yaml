@@ -74,7 +74,7 @@ jobs:
 
   - id: J-SRV-04
     domain: product
-    kind: new
+    kind: gap
     outcome: test my app against database failures
     action: act
     who: developer testing an application's failure handling
@@ -711,7 +711,7 @@ jobs:
       source: docs/research/sources/src-tool-vanna.md
     edge: the generated SQL is shown before it runs and executed under a read-only transaction, with the schema it used (distinct from J-DAT-01 - 45 turns a question into SQL, 1 runs SQL the user wrote)
     outcome: get correct rows and types back
-    action: recommend
+    action: act
     sota:
       method: a multi-generator ensemble produces SQL candidates and a selector picks among them
       source: docs/research/sources/src-paper-xiyansql.md
@@ -1467,7 +1467,7 @@ jobs:
     checks: [C-EXT-06]
   - id: J-EXT-07
     domain: product
-    kind: new
+    kind: gap
     outcome: use vectors, graphs and text
     action: report
     who: developer waiting on an index build
@@ -1503,7 +1503,7 @@ jobs:
     checks: [C-EXT-08]
   - id: J-EXT-09
     domain: product
-    kind: new
+    kind: gap
     outcome: use vectors, graphs and text
     action: act
     who: developer with too many embeddings
@@ -1593,7 +1593,7 @@ jobs:
     checks: [C-EXT-13]
   - id: J-EXT-14
     domain: product
-    kind: new
+    kind: gap
     outcome: use vectors, graphs and text
     action: report
     who: developer querying a graph

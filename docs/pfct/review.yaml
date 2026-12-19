@@ -8,127 +8,123 @@ foundation:
   date: 2026-12-19
   verdict: not yet
   why: |
-    What holds, re-measured rather than assumed. target.yaml parses with 131
-    unique jobs (database 75: 20 new / 31 improve / 24 gap; toolkit 56:
-    20 / 12 / 24), and measures.yaml covers exactly those 131 and no others.
-    docs/research/sources.yaml registers 120 sources; all 97 sources cited by
-    a benchmark or sota resolve to a registered archive that exists, and every
-    cited_by list contains the jobs that cite it. Every job has a benchmark,
-    an edge and an outcome, every `new` job has a sota, and every archive file
-    named by the registry is present. The previous round's five reclassification
-    findings were acted on: J-SRV-45, J-EXT-16, J-DAT-27 and J-DAT-33 are now
-    `gap`, J-DAT-19 is now `new`, and J-SRV-01 now benchmarks pgserver (the
-    original) instead of embedded-postgres (its fork). That is real progress.
+    What holds, re-measured rather than assumed. target.yaml parses with 129
+    unique jobs in one domain, `product`: 37 new / 43 improve / 49 gap. All 120
+    registered sources have an archive on disk; the 97 sources cited by a
+    benchmark or sota all resolve in sources.yaml, and every cited_by list
+    contains the jobs that cite it. Every job has a benchmark, an edge, an
+    outcome and a done state; every `new` job has a sota; every provisional
+    marker names its driving finding id (F-LAND-07/08). The previous round's
+    reclassifications landed: J-SRV-46 is now `gap` against pgBackRest,
+    J-EXT-26 and J-TST-43 are gone, and J-SRV-01 benchmarks pgserver. The
+    registry and the labelling discipline are sound.
 
     What must change before the verdict can be sound.
 
-    1. The counts are stale in five places. target.yaml has 131 jobs
-       (75 database, 56 toolkit), but aim.md:47/57/71 speaks of 128,
-       gap-audit.md:3 and its Counts table total 126 (database 72,
-       toolkit 54), new-vs-market.md:38 ends at database 74 / toolkit 54,
-       catalog.md:105 and :175 still head the pools with "74 jobs" and
-       "54 jobs", and REQUESTS.md:28 is written against an older number
-       again. Each document must state 131 (75/56) or name the snapshot it
-       describes.
+    1. One number, one cut, stated once. aim.md contradicts itself: :30 says
+       "the two-domain cut stands", :47 says "37 new jobs across two domains
+       (19 database, 18 toolkit) - both below the kit's floor", :67 says "Risk
+       of the two-domain cut", while :57 says "One domain, product" and :69-71
+       records the one-domain floor decision. new-vs-market.md:38 and :69 still
+       conclude two domains (database 19/31/24, toolkit 18/12/24 = 128 jobs);
+       REQUESTS.md:28 says "This run has taken option 2 in aim.md", but aim.md
+       took option 1; gap-audit.md:3 and its Counts table total 126 under the
+       old database/toolkit domains; catalog.md:52-76 still labels every
+       outcome database or toolkit; and measures.yaml carries 131 entries for
+       129 jobs (J-EXT-26 and J-TST-43 are orphans at :67 and :148, so its note
+       "every target job" is false). Derive the counts from target.yaml by a
+       command and make every document state 129 jobs / one domain `product` /
+       37 new, or label the file as a pre-cut snapshot; append a REQUESTS row
+       for the applied decision rather than rewriting the old one.
 
-    2. The floor record still contradicts itself, and one number is wrong
-       today. aim.md:47 says the target has 37 new (19 database, 18 toolkit),
-       "both below the kit's floor"; aim.md:57 says "the 20-new floor is met
-       as a consequence: database holds 19 new capabilities and toolkit 18";
-       aim.md:71 says three additions bring each back to exactly 20;
-       new-vs-market.md:38 says database 19 / toolkit 18; REQUESTS.md:28 says
-       toolkit 19. target.yaml actually holds 40 (20/20). The record must be
-       derived from target.yaml by a command, stated once, and the same
-       number everywhere.
+    2. The single-domain cut. One domain clears the floor (37 new), but it is a
+       degenerate cut chosen by the floor, not by the shape of the work:
+       aim.md:57 justifies it by the finished market test leaving "only 37
+       capabilities ... genuinely new, enough for one area", and
+       new-vs-market.md:69 says the floor "is then met as a consequence". The
+       brief says domains are the areas users experience (typically 3 to 8)
+       and that a domain whose capabilities share nothing should be split;
+       `product` bundles server operations, data handling, extensions and
+       testing, which the 25 outcomes already group into four natural areas. A one-domain cut is
+       acceptable only as an explicitly disclosed fallback, and aim.md:57 does
+       disclose it; it is not yet acceptable as recorded, because the same
+       file still argues two domains (item 1). Re-derive the cut from outcome
+       clusters; if 2 to 4 domains all fall below 20 new, record the shortfall
+       per domain in the catalog, as the brief allows, instead of collapsing
+       to one.
 
-    3. J-SRV-46 is not `new`. Its own benchmark, pgBackRest, "manages archive
-       push to a repository" (target.yaml:728-730) - the same product whose
-       archive push made J-DAT-27 a `gap` ("owns the archive push and checks
-       it", target.yaml:1212-1214) and J-DAT-33 a `gap` ("manages WAL archive
-       integrity", target.yaml:1338-1340). Its `done` also includes checking
-       continuity, which is J-DAT-33's job, and restoring from the archive,
-       which J-DAT-03/32 cover. Since archive_to already exists for a local
-       path (gap-audit.md:140), the honest kind is `improve` (or `gap`), with
-       a distinctness clause. This takes database to 19 new, so it reopens
-       the floor instead of closing it.
+    3. J-SRV-45 cannot be judged from its evidence, and its action is wrong.
+       src-tool-vanna.md:13 and :18 carry only chat-UI text; no passage shows
+       Vanna generating SQL, though the job (target.yaml:701-718) claims it.
+       Its sota source, src-paper-xiyansql.md:26, is "Abstract only", so the
+       method is not in the source (judgement.md lesson 5). And `action:
+       recommend` (target.yaml:714) contradicts action_policy, which makes
+       running SQL `act` (target.yaml:2385). Archive Vanna's generation path or
+       drop the benchmark, archive a full XiYan text or state it deliberately
+       as a baseline, and set action: act.
 
-    4. J-EXT-26 duplicates a stated edge of J-EXT-04. J-EXT-04's edge is "a
-       matrix of enabled vs available versions across every database, not
-       just the default one" (target.yaml:1428); J-EXT-26 is "a matrix of
-       databases x extensions with versions" (target.yaml:1785). It has no
-       distinctness clause, its sota is the mechanism ("each database has its
-       own pg_extension catalogue", target.yaml:1794), not a method, and no
-       user source backs it. Say precisely what it adds to J-EXT-04 or merge
-       it.
+    4. Benchmarks that are not the best at the job.
+       - J-DAT-19 (target.yaml:1054-1071): `new`, benchmarked against pg_dump,
+         whose own `does` says it leaves "any comparison to the user". A
+         data-comparison tool is the comparator; if none is archived, say in
+         the benchmark text that the corpus has none (judgement.md lesson 4)
+         rather than naming a dump tool as best at comparing.
+       - J-TST-15 (target.yaml:1972-1989): pytest-rerunfailures reruns tests;
+         it does not quarantine. A quarantine plugin or policy is the
+         comparator.
+       - J-TST-31 (target.yaml:2152-2169): Faker generates fields
+         independently; the job is referentially valid data, which
+         factory_boy-style fixtures address.
+       - J-SRV-33 (target.yaml:528-542): the benchmark records an unanswered
+         user question, not a product doing the job; say the corpus shows
+         absence, or cite a product's actual Python support matrix.
 
-    5. J-TST-43 overlaps two existing jobs and is weakly sourced. J-TST-35
-       already samples fd, process and SysV counts and asserts the postmaster
-       count after each soak cycle (target.yaml:2233); J-TST-04 already owns
-       orphan cleanup after a worker dies (target.yaml:1842). J-TST-43 has no
-       distinctness clause, benchmarks pg_ctl rather than the test-server
-       plugin it actually competes with (pytest-postgresql is already
-       archived), and its sota is pg_ctl status, the mechanism. Add the
-       clause, a user or vendor source for the pain, and the right benchmark,
-       or drop it.
+    5. `new` labels whose own benchmark text says the market does the job.
+       Each must be reclassified `improve` or given a market-absence basis;
+       after these four moves the domain still holds 33 new, so the floor is
+       not the constraint, honesty is.
+       - J-SRV-04 (target.yaml:75-92): Jepsen injects faults at chosen points
+         and checks the outcome; pg_ctl -m immediate is the mechanism.
+       - J-EXT-07 (target.yaml:1468-1485): pg_stat_progress_create_index
+         already reports phase and rows, and the benchmark's own text says the
+         progress views exist; only the stuck/lock classification is added.
+       - J-EXT-09 (target.yaml:1504-1521): pgvector already offers halfvec and
+         bit; only the recall measurement is new.
+       - J-EXT-14 (target.yaml:1594-1611): the benchmark text says ag_catalog
+         is queryable by the user; listing labels and property keys is a
+         convenience call.
 
-    6. J-SRV-45 still cannot be judged from its evidence, and its action is
-       wrong. src-tool-vanna.md carries two passages, both chat-UI text (User
-       Resolver, streaming components); neither shows SQL generation, while
-       the Claim asserts it. Archive Vanna's generation path or drop the
-       benchmark. Its sota, XiYan-SQL, is abstract-only
-       (src-paper-xiyansql.md:26 "Abstract only"), so the method is not in the
-       source (judgement.md lesson 5): archive a dated full text, or state
-       XiYan deliberately as a baseline and why. Its `action: recommend`
-       (target.yaml:715) contradicts action_policy, since running read-only
-       SQL is `act` ("run SQL", target.yaml:2422).
+    6. No user evidence behind any new capability. All 37 `new` jobs cite only
+       primary or vendor documents (checked over the registry: none cites a
+       user, forum or issue source), and F-LAND-08 is unresolved. The brief
+       asks for evidence that users would value each new capability; at least
+       the highest-opportunity new ones (J-SRV-18, J-SRV-20, J-SRV-24,
+       J-DAT-28) need a user source, or the set stays the least-evidenced in
+       the target.
 
-    7. The three additions are not the frontier aim.md says they are.
-       aim.md:30 names AI-native help - anomaly detection, policy test
-       generation, index advice - and log-driven failure replay; none of
-       them is a job in target.yaml (the only natural-language job is
-       J-SRV-45, and no job carries anomaly detection, policy generation or
-       index advice). The three jobs added to restore the floor are
-       operational and test-infrastructure jobs instead. Either add the
-       named frontier with its own archived SOTA, or withdraw the claim.
+    7. The frontier aim.md claims is not in the target. aim.md:30 names
+       anomaly detection over the server's metrics, policy test generation and
+       log-driven failure replay as the new capabilities; no job carries
+       anomaly detection, policy generation or failure replay (J-SRV-45 is the
+       only AI-adjacent job). Add each with its archived sota and distinctness
+       clause, or withdraw the claim.
 
-    8. The new set is still the least user-evidenced set. F-LAND-08
-       (unresolved) says most jobs cite vendor documentation; the three
-       newest cite only vendor docs (pgBackRest/pg_pitr, pg_createextension,
-       pg_ctl), and the pgserver user source supports only the improve and
-       auth jobs. At least the highest-opportunity `new` jobs need a user
-       source, not only a vendor doc.
+    8. Depth. 54 of the 129 jobs have a full eight-part specification under a
+       `## J-...` heading (30 in specifications.md, 24 in specifications-2.md),
+       plus catalog.md's four feature-level specifications, which cover groups
+       of jobs rather than one each; 75 jobs have only the generated index
+       entry, including J-SRV-32, ranked fifth in gap-audit's list. The brief
+       asks whether each feature has acceptance criteria, a metric, non-goals
+       and technical requirements; the 75 do not yet.
 
-    9. New non-goals are template text. J-SRV-46's "Does not" is "Not an OS
-       service manager: systemd, compose or Kubernetes own the machine-level
-       process" (catalog.md:718), which has nothing to do with archiving WAL;
-       J-EXT-26 and J-TST-43 share "Not a test framework or a package
-       manager..." (catalog.md:1250, :1538). Write per-job non-goals
-       (judgement.md lesson 2).
+    9. One owner per capability. J-DAT-29's specification
+       (specifications.md:217) gives it `end_blocker(pid, confirm=True)`,
+       which is J-SRV-40's job (target.yaml:611-628). Keep termination in
+       J-SRV-40 and have J-DAT-29 only name the blocker.
 
-    10. Depth. 58 of the 131 jobs carry the full eight-part specification
-        (4 in catalog.md, 30 in specifications.md, 24 in
-        specifications-2.md); 73 carry only the generated index entry,
-        including J-SRV-32, fifth in gap-audit's ranked list.
-
-    11. J-DAT-19's benchmark is not a comparator. It is `new` and benchmarks
-        pg_dump, whose own `does` says it leaves "any comparison to the
-        user" (target.yaml:1066). A data-diff tool would be the real
-        comparator; if none is archived, say so in the benchmark text
-        (judgement.md lesson 4) instead of naming a dump tool as the best at
-        a comparison job.
-
-    On the domain cut: two domains is below the 3 to 8 the brief expects.
-    aim.md:57 justifies the merge partly by the floor being "met as a
-    consequence", which is false at 19/18 and becomes false again if
-    J-SRV-46 is reclassified; and a 75-job database domain is very broad.
-    The disclosed risk is honest, but the cut should be re-derived from the
-    jobs, not from the floor, and the owner decision in REQUESTS.md stays
-    open (provisional) until it is.
-
-    Verdict: not yet. The evidence registry is sound, the labelling is
-    careful, the previous round's reclassifications were applied, and 40 new
-    jobs now exist - but three of them are disputed (one clearly misclassified,
-    two without distinctness), the floor therefore rests on them, the shortfall
-    record contradicts itself in five places, one benchmark extract does not
-    show its product doing the job, one sota is abstract-only, and 73 jobs
-    have no full specification.
+    Verdict: not yet. The source registry is sound and the previous
+    reclassifications were applied, but the cut and its counts contradict each
+    other across five documents, one AI-native job rests on an extract that
+    does not show its product and an abstract-only sota, several `new` labels
+    are contradicted by their own benchmark text, and no new capability has
+    user evidence.

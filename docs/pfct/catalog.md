@@ -49,31 +49,31 @@ Importance (1-10) and satisfaction with today's alternatives (1-10) are **inferr
 
 | Domain | Outcome | Imp | Sat | Opportunity | Measure |
 |---|---|---|---|---|---|
-| database | minimise time to a ready server | 9 | 4 | high | seconds from import to a connectable URI (p50/p95) |
-| database | minimise the chance of corrupting a data directory | 10 | 5 | high | failed starts that leave a corrupt data directory (must be 0) |
-| database | know why a start failed and what to do | 8 | 1 | highest | share of injected failures whose error names the cause class (target 100%) |
-| database | keep running without a babysitter | 6 | 3 | medium | restarts after a killed postmaster; uptime |
-| database | know the disk budget before it fills | 8 | 2 | high | warned margin in GB before exhaustion; false-warning rate |
-| database | get correct rows and types back | 10 | 8 | low | type-fidelity checks passing; named errors for unsupported types |
-| database | prove a backup restores | 10 | 3 | highest | restores executed per backup taken (target 100%) |
-| database | recover to a point in time | 9 | 2 | highest | PITR drills passing; recovery time in seconds |
-| database | move data in and out safely | 8 | 6 | medium | round-trip row counts equal; selective restores exact |
-| database | find the blocking query | 7 | 1 | high | seconds to name the root blocker |
-| toolkit | turn on what I need and know it works | 9 | 5 | high | extensions created per requested; smoke calls passed |
-| toolkit | use vectors, graphs and text | 7 | 4 | medium | recall@k against exact search; cypher round-trips |
-| toolkit | keep extensions working across upgrades | 8 | 1 | highest | extensions still loading after an upgrade (target 100%) |
-| toolkit | use PostgreSQL in pytest with no setup | 9 | 5 | high | seconds to a first test database; setup failures |
-| toolkit | run tests in parallel safely | 7 | 1 | high | cross-worker collisions at -n 4 (target 0) |
-| toolkit | ship an app carrying its database | 8 | 4 | high | clean-machine install success |
-| database | test my app against database failures | 7 | 1 | high | app error handling exercised at named injection points |
-| database | configure access safely | 9 | 3 | high | hba/role matrix passes; no trust rule reachable off-loopback |
-| database | work comfortably in the client | 6 | 2 | medium | interactive psql has line editing and history (or its absence is stated) |
-| toolkit | trust my tests | 8 | 3 | high | mutation score and oracle disagreements reported per run |
-| toolkit | determinism for my tests | 7 | 2 | high | the same assertions pass across a date change and repeated runs |
-| toolkit | realistic data for my tests | 6 | 3 | medium | foreign-key violations 0; the seed reproduces the dataset |
-| database | coordinate concurrent work | 7 | 2 | high | leaked advisory locks after exit 0; deadlocks attributed |
-| database | move between PostgreSQL versions safely | 8 | 2 | high | upgrade drill passes; post-upgrade suite green |
-| database | keep performance from regressing | 8 | 2 | high | p95 per guarded query against a stored baseline |
+| product | minimise time to a ready server | 9 | 4 | high | seconds from import to a connectable URI (p50/p95) |
+| product | minimise the chance of corrupting a data directory | 10 | 5 | high | failed starts that leave a corrupt data directory (must be 0) |
+| product | know why a start failed and what to do | 8 | 1 | highest | share of injected failures whose error names the cause class (target 100%) |
+| product | keep running without a babysitter | 6 | 3 | medium | restarts after a killed postmaster; uptime |
+| product | know the disk budget before it fills | 8 | 2 | high | warned margin in GB before exhaustion; false-warning rate |
+| product | get correct rows and types back | 10 | 8 | low | type-fidelity checks passing; named errors for unsupported types |
+| product | prove a backup restores | 10 | 3 | highest | restores executed per backup taken (target 100%) |
+| product | recover to a point in time | 9 | 2 | highest | PITR drills passing; recovery time in seconds |
+| product | move data in and out safely | 8 | 6 | medium | round-trip row counts equal; selective restores exact |
+| product | find the blocking query | 7 | 1 | high | seconds to name the root blocker |
+| product | turn on what I need and know it works | 9 | 5 | high | extensions created per requested; smoke calls passed |
+| product | use vectors, graphs and text | 7 | 4 | medium | recall@k against exact search; cypher round-trips |
+| product | keep extensions working across upgrades | 8 | 1 | highest | extensions still loading after an upgrade (target 100%) |
+| product | use PostgreSQL in pytest with no setup | 9 | 5 | high | seconds to a first test database; setup failures |
+| product | run tests in parallel safely | 7 | 1 | high | cross-worker collisions at -n 4 (target 0) |
+| product | ship an app carrying its database | 8 | 4 | high | clean-machine install success |
+| product | test my app against database failures | 7 | 1 | high | app error handling exercised at named injection points |
+| product | configure access safely | 9 | 3 | high | hba/role matrix passes; no trust rule reachable off-loopback |
+| product | work comfortably in the client | 6 | 2 | medium | interactive psql has line editing and history (or its absence is stated) |
+| product | trust my tests | 8 | 3 | high | mutation score and oracle disagreements reported per run |
+| product | determinism for my tests | 7 | 2 | high | the same assertions pass across a date change and repeated runs |
+| product | realistic data for my tests | 6 | 3 | medium | foreign-key violations 0; the seed reproduces the dataset |
+| product | coordinate concurrent work | 7 | 2 | high | leaked advisory locks after exit 0; deadlocks attributed |
+| product | move between PostgreSQL versions safely | 8 | 2 | high | upgrade drill passes; post-upgrade suite green |
+| product | keep performance from regressing | 8 | 2 | high | p95 per guarded query against a stored baseline |
 
 ## Sourcing strategy
 
