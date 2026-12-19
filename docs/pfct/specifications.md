@@ -93,3 +93,49 @@ Companion to `catalog.md`. Each specification covers one target job with: the pr
 - **Non-goals.** Does not schedule jobs (J-EXT-17's helper and pg_cron's own API do) and does not delete history automatically.
 - **Technical design.** SQL over `cron.job` and `cron.job_run_details`, interval intersection per job name; the report as rows of dicts.
 - **Open questions.** Should the report enforce a retention policy for `job_run_details`?
+
+---
+
+## J-SRV-09 Know whether a locale change will silently invalidate text indexes
+
+- **The problem, with evidence.** A collation's sort order can change when libc or the locale provider changes; PostgreSQL's collation docs describe deterministic and nondeterministic collations and their providers, and pg_upgrade reports collation-version mismatches. A changed sort order silently corrupts text index lookups.
+- **The user and the moment.** An operator about to upgrade a wheel (a new PostgreSQL minor, a new macOS/glibc) with text indexes in place.
+- **The experience.** `pg.collation_audit()` reports per database: the stored provider, locale, collation and ctype versions (from `pg_database`), compared with what the current binaries and libc would produce; per index using a text type (from `pg_index`/`pg_attribute`), whether it depends on the changed collation; a verdict (`stable`, `changed`, `unknown` when versions are not recorded). `pg.reindex_affected(confirm=True)` runs `REINDEX` for the affected indexes. Edge cases: a database created without version records (reported unknown, not stable), nondeterministic collations (reported separately), ICU not built (provider reported as libc), no text indexes (explicit empty result).
+- **Acceptance criteria.** A check compares the cluster's provider/locale against the current default and names affected indexes before any upgrade.
+- **The metric and target.** Affected indexes named / affected indexes present: 100%.
+- **Non-goals.** Does not change the database's collation; does not run the upgrade (J-DAT-30) and does not guess when versions are unrecorded.
+- **Technical design.** Read `datlocprovider`, `datcollate`, `datctype`, `datcollversion` from `pg_database`; compare with `pg_collation_actual_version(oid)`; enumerate text-typed index columns via `pg_index`/`pg_opclass`.
+- **Open questions.** Which libc version string is comparable across the wheel's platforms?
+
+## J-DAT-32 Know a point-in-time restore reached exactly the target
+
+- **The problem, with evidence.** A PITR restore stops at a recovery target, but an operator cannot tell from the exit status whether the target was reached, overshot, or fell short because a WAL segment was missing (the archived PITR page describes the target and the timeline switch).
+- **The user and the moment.** Right after "I restored to 14:00" - did the bad `DROP TABLE` at 14:01 survive?
+- **The experience.** `pg.restore_drill(target_time=...)` returns a verdict: `reached` (with the last commit timestamp and LSN), `stopped short` (the archive ends before the target, with the last available LSN), or `overshot` (the target is after the bad change - the caller's probe detects it). The caller supplies a probe SQL that must return a sentinel (e.g. `select to_regclass('public.orders')`); the drill runs it on the restored cluster before deleting it. Edge cases: no WAL after the base backup (stopped short), the probe raises (reported with the server's error), the target in the middle of a transaction (the restored state excludes it - explained).
+- **Acceptance criteria.** The restored cluster's last commit is at or before the target and a probe shows the bad change is absent.
+- **The metric and target.** Verdicts reported for every drill: 100%; silent overshoot: 0.
+- **Non-goals.** Does not choose the target for the user (J-DAT-28 suggests one) and does not keep the restored cluster.
+- **Technical design.** Restore in a scratch cluster with `recovery_target_time`; read `pg_last_xact_replay_timestamp()` and the timeline; run the probe; report.
+- **Open questions.** Should the probe run inside a read-only transaction to be safe?
+
+## J-EXT-24 Downgrade an extension after a bad upgrade
+
+- **The problem, with evidence.** `ALTER EXTENSION ... UPDATE` moves along update scripts; if the new version breaks the app, the operator has no recorded previous state and often no downward script (the archived ALTER EXTENSION page documents the syntax and the update path).
+- **The user and the moment.** Minutes after an upgrade that broke a query, with the database still open.
+- **The experience.** Before any upgrade, `pg.upgrade_extensions(record=True)` writes each extension's version and installed objects to a manifest under the server's runtime directory. `pg.downgrade_extension(name, to=version, confirm=True)` checks the manifest, checks that a downward path exists (a `name--new--old.sql` script or a reinstall of the old version), refuses without confirmation, and reports the result. Edge cases: no manifest (refused with "no recorded previous state"), no downward script (refused, and the manifest names what the old version installed so the operator can restore from a dump), objects created since the upgrade (named, not silently dropped).
+- **Acceptance criteria.** The downgrade target is named, its path exists, and the extension works again afterwards.
+- **The metric and target.** Downgrades that succeed when a path exists: 100%; silent data loss: 0.
+- **Non-goals.** Does not fabricate a downward script and does not restore a whole database.
+- **Technical design.** The manifest is a YAML file per database; the downgrade runs `ALTER EXTENSION ... UPDATE TO` or a drop-and-recreate from the recorded objects, inside a transaction where possible.
+- **Open questions.** Is drop-and-recreate ever safe for an extension with data (PostGIS geometry columns)?
+
+## J-SRV-18 Find out which lock, pid or port is blocking a start
+
+- **The problem, with evidence.** A failed start leaves a stale `postmaster.pid`, a live postmaster, an occupied port or a socket. pg_ctl's status reports "another server might be running" and stops there (the archived pg_ctl page documents the status mode and the pid-file contents).
+- **The user and the moment.** A developer whose server will not start after a crash or a killed process.
+- **The experience.** `pg.start_diagnosis()` reads the pid file, checks whether the pid is alive and whether it is a postmaster (command line), probes the port and the socket, and returns a verdict per resource: `free`, `held by <pid> <command>`, with the exact safe action (`stop the server with pg.stop()`, `remove the stale pid file`, `free the port or choose another`). `pg.start(force_clean=True)` performs the safe subset (remove a stale pid only when the process is gone) with a log line. Edge cases: a pid reused by another process (command line mismatch - reported, not killed), a port held by a different service, a socket path too long, a read-only data directory.
+- **Acceptance criteria.** The report names the blocking resource and the exact safe action.
+- **The metric and target.** Blocked-resource classes named correctly across four injected cases: 100%; processes killed without being the postmaster: 0.
+- **Non-goals.** Does not kill an arbitrary process and does not delete a live data directory.
+- **Technical design.** `postmaster.pid` (pid, data dir, port, socket dir, start time), `ps`/`psutil` for the command line, a bind probe for the port, a socket existence probe.
+- **Open questions.** On Windows, what replaces the pid-file and socket probes?
