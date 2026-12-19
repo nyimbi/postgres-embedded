@@ -136,6 +136,13 @@ Importance and satisfaction scores in the ranking come from `catalog.md`'s outco
 
 ## Counts
 
+| domain | done | partial | missing | total |
+|---|---|---|---|---|
+| database | 19 | 21 | 32 | 72 |
+| toolkit | 9 | 9 | 36 | 54 |
+| **all** | 28 | 30 | 68 | 126 |
+
+
 
 
 No job was judged `obsolete`: every one still describes something the product would want.

@@ -131,7 +131,7 @@ Rejected candidates, and why:
 - pre-warmed cluster template | ideal final result | kept (J-SRV-37)
 - port selection | outcome | kept (J-SRV-30)
 - unprivileged start | non-consumption | kept (J-SRV-29)
-- Windows wheel | non-consumption | kept (J-SRV-35)
+- Windows wheel | non-consumption | kept (J-SRV-34)
 - Parquet export | analogy | rejected | needs a dependency and a format spec not in the sources
 - logical replication subscriber setup | technology push | rejected | a subscriber is an independent writable cluster with its own lifecycle, unlike a read-only standby of the same lineage
 - foreign data wrappers | analogy | rejected | no user evidence
@@ -909,7 +909,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-DAT-24 nest transactions safely**
   - Actor: developer using a savepoint-heavy workflow. Trigger: part of a transaction may fail without aborting all of it.
-  - Kind: new (database); no product does it. Action: act.
+  - Kind: gap (database); no product does it. Action: act.
   - Serves: test my app against database failures - measure inner rollback leaves the outer commit (target 1); rows after rollback equal the savepoint state.
   - Acceptance: a savepoint rolls back the inner part and the outer transaction commits
   - Technical: a context manager that emits SAVEPOINT / ROLLBACK TO / RELEASE and keeps the outer transaction alive (distinct from J-DAT-11 - 24 nests inside a transaction, 11 retries a whole one) Benchmark psycopg 3 (src-psycopg-transactions.md); SOTA src-pg-savepoint.md; check C-DAT-24.

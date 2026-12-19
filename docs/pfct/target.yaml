@@ -910,7 +910,7 @@ jobs:
     checks: [C-DAT-12]
   - id: J-DAT-13
     domain: database
-    kind: new
+    kind: gap
     outcome: configure access safely
     action: recommend
     who: developer building multi-user data access
@@ -2296,7 +2296,7 @@ architecture:
     major upgrade: src/postgres_embedded/server_upgrade.py
     extension upgrade and downgrade: src/postgres_embedded/server_upgrade.py
   runtime_split_plan:
-    order: [server_config.py, server_health.py, server_locks.py, server_logs.py, server_start.py, server_auth.py, server_data.py, server_paths.py, server_supervisor.py, server_runtime.py, server_backup.py, server_recovery.py, server_upgrade.py, server_cdc.py, server_disk.py, server_locale.py, server_metrics.py, server_versions.py, server_faults.py]
+    order: [server_config.py, server_diagnostics.py, server_health.py, server_locks.py, server_logs.py, server_start.py, server_auth.py, server_data.py, server_paths.py, server_supervisor.py, server_runtime.py, server_backup.py, server_recovery.py, server_upgrade.py, server_cdc.py, server_disk.py, server_locale.py, server_metrics.py, server_versions.py, server_faults.py]
     moves:
       - {from: postgres_server.py, to: server_config.py, content: reconfigure, effective-value read-back, snapshot/rollback, read-only mode}
       - {from: postgres_server.py, to: server_health.py, content: health, info, metrics}
