@@ -78,6 +78,7 @@ sources:
   claims:
   - cibuildwheel builds and tests wheels across platforms and Python versions in CI.
   cited_by:
+  - J-SRV-33
   - J-TST-13
 - id: src-cron-pgcron
   title: pg_cron README
@@ -432,7 +433,6 @@ sources:
   cited_by:
   - J-SRV-29
   - J-SRV-30
-  - J-SRV-33
   - J-SRV-34
   - J-SRV-36
 - id: src-issues-pytest-postgresql
@@ -1830,7 +1830,6 @@ sources:
   cited_by:
   - J-SRV-37
   - J-TST-01
-  - J-TST-04
 - id: src-pytest-rerunfailures
   title: pytest-rerunfailures README
   publisher: pytest-rerunfailures project

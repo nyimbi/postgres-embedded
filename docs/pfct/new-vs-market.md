@@ -35,7 +35,7 @@ archived product does it.
 | J-DAT-12 advisory locks | PostgreSQL provides session and transaction advisory locks | improve |
 | J-DAT-26 warm standby | PostgreSQL's hot standby is a documented feature | improve |
 
-That is 18 jobs, and five more moved under the same test (J-DAT-05, J-DAT-06, J-TST-24, J-TST-29, J-TST-36): 23 in total. A further eleven were moved to `gap` afterwards (J-DAT-16/18/20/21/25, J-SRV-12/21, J-EXT-12/22, J-TST-26/30), and every `improve` the gap audit records as `missing` became `gap` - 21 more. The final split is product 32 new / 43 improve / 54 gap in one domain. The rest of the `new` set has a defensible claim (no archived product does it
+That is 18 jobs, and five more moved under the same test (J-DAT-05, J-DAT-06, J-TST-24, J-TST-29, J-TST-36): 23 in total. A further eleven were moved to `gap` afterwards (J-DAT-16/18/20/21/25, J-SRV-12/21, J-EXT-12/22, J-TST-26/30), and every `improve` the gap audit records as `missing` became `gap` - 21 more. The final split is product 23 new / 44 improve / 62 gap in one domain. The rest of the `new` set has a defensible claim (no archived product does it
 as a wrapped, verified capability with the target's edge), but several of those are close calls
 (J-SRV-04 fault injection, J-SRV-05 metrics export, J-SRV-06 WAL budget, J-SRV-12 lock
 forensics, J-SRV-16 socket isolation, J-SRV-18 start forensics, J-SRV-24 crash verdict,
@@ -57,7 +57,7 @@ Three of four domains fall below the floor. The options:
    strongest remaining candidates are the ones added recently (audit trail, cluster identity,
    restart backoff) and the ones the reviews have not rejected.
 2. **Merge domains** until each merged domain clears 20 (the floor is per domain): for example
-   product (32 new) in one domain, as recorded in aim.md.
+   product (23 new) in one domain, as recorded in aim.md.
    3 to 8, but the floor is then met honestly.
 3. **Record that this product cannot honestly carry 20 brand-new capabilities in every domain**
    at this cut, with the evidence, as the brief allows ("if a domain cannot reach 20 with

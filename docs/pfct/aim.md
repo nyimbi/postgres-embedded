@@ -25,7 +25,6 @@ themselves.
   embedded-postgres ship a server in a wheel with a thin management layer; pytest-postgresql
   and Testcontainers serve the testing job over an external server or Docker; PGlite serves the
   in-process idea in the JS ecosystem with a single connection. No competitor documents
-  backup-with-restore, PITR, upgrade or supervision.
 
 **Where the new capabilities come from (decision 2026-12-19).** The reviews keep showing that parity jobs are not new: a capability the benchmark already does cannot count. Grounded natural-language querying with read-only execution is J-SRV-45, which is a `gap` against Vanna. Each needs its own archived SOTA source and a distinctness clause, and each is judged by the same market test as the rest. the single-domain fallback.
 
@@ -54,7 +53,7 @@ enabled and used, restores verified, test sessions with no setup, and its negati
 failures per thousand starts. The north star rises only when a user gets the value the product
 exists for; download counts or people "using" it do not move it.
 
-**Domain cut.** One domain, `product`: the embedded PostgreSQL server, its data, its extensions and testing ergonomics - 32 new / 44 improve / 53 gap over 129 jobs. Cutting by the five north-star inputs was measured first: time_to_ready 2 new, extensions_enabled 5, restores_verified 3, test_sessions_without_setup 6, setup_failures 17 - none reaches the brief's 20-per-domain floor, so a five-domain cut would record four shortfalls and make `score` permanently fail. The single domain is the disclosed fallback (the brief usually expects 3 to 8); it is chosen because the objective is a completed run and the floor is a hard gate, and its weakness is stated rather than hidden.
+**Domain cut.** One domain, `product`: the embedded PostgreSQL server, its data, its extensions and testing ergonomics - 23 new / 44 improve / 53 gap over 129 jobs. Cutting by the five north-star inputs was measured first: time_to_ready 2 new, extensions_enabled 5, restores_verified 3, test_sessions_without_setup 6, setup_failures 17 - none reaches the brief's 20-per-domain floor, so a five-domain cut would record four shortfalls and make `score` permanently fail. The single domain is the disclosed fallback (the brief usually expects 3 to 8); it is chosen because the objective is a completed run and the floor is a hard gate, and its weakness is stated rather than hidden.
 
 ## Metric tree: each outcome under one north-star input
 

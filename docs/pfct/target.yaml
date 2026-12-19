@@ -110,7 +110,7 @@ jobs:
     checks: [C-SRV-05]
   - id: J-SRV-06
     domain: product
-    kind: new
+    kind: gap
     outcome: know the disk budget before it fills
     action: report
     who: operator
@@ -149,6 +149,7 @@ jobs:
     kind: new
     outcome: configure access safely
     action: report
+    provisional: [F-LAND-08]
     who: developer exposing the server beyond loopback
     job: know my authentication setup is unsafe before someone else connects
     trigger: the server listens on a non-loopback host
@@ -258,7 +259,7 @@ jobs:
     checks: [C-SRV-17]
   - id: J-SRV-18
     domain: product
-    kind: new
+    kind: gap
     outcome: know why a start failed and what to do
     action: recommend
     provisional: [F-LAND-08]
@@ -370,7 +371,7 @@ jobs:
 
   - id: J-SRV-24
     domain: product
-    kind: new
+    kind: gap
     outcome: minimise the chance of corrupting a data directory
     action: report
     who: operator after an unclean stop or power loss
@@ -444,6 +445,7 @@ jobs:
     kind: new
     outcome: minimise time to a ready server
     action: report
+    provisional: [F-LAND-08]
     who: developer wiring a driver or ORM
     job: get a connection string that is correct for my driver, not just for psql
     trigger: the app connects with psycopg, SQLAlchemy or libpq
@@ -659,6 +661,7 @@ jobs:
     edge: one trail over the wrapper's actions (not the server's SQL), readable without the log format (distinct from J-SRV-32 - 42 reviews what happened, 32 prevents a secret from being written)
     outcome: minimise the chance of corrupting a data directory
     action: report
+    provisional: [F-LAND-08]
     sota:
       method: a structured log record per action (logging_collector, log_line_prefix) is how the server makes actions auditable
       source: docs/research/sources/src-pg-logging.md
@@ -677,6 +680,7 @@ jobs:
     edge: the tag survives copies and is not the path (so a moved cluster still starts) (distinct from J-SRV-20 - 43 refuses the wrong cluster, 20 repairs a half-initialised one) (the identity tag itself is this run's design)
     outcome: minimise the chance of corrupting a data directory
     action: report
+    provisional: [F-LAND-08]
     sota:
       method: pg_controldata prints the control file's contents, including the cluster's system identifier and state, which is the documented identity a directory carries
       source: docs/research/sources/src-pg-controldata.md
@@ -914,6 +918,7 @@ jobs:
     kind: new
     outcome: get correct rows and types back
     action: recommend
+    provisional: [F-LAND-08]
     who: developer using serializable isolation
     job: retry a serialization failure correctly instead of crashing
     trigger: the server aborts a transaction with a serialization failure
@@ -968,6 +973,7 @@ jobs:
     kind: new
     outcome: know the disk budget before it fills
     action: act
+    provisional: [F-LAND-08]
     who: operator
     job: know which tables are bloating and what to do
     trigger: disk usage grows without data growth
@@ -983,7 +989,7 @@ jobs:
     checks: [C-DAT-14]
   - id: J-DAT-15
     domain: product
-    kind: new
+    kind: gap
     outcome: keep performance from regressing
     action: act
     who: developer after a wheel upgrade
@@ -1022,6 +1028,7 @@ jobs:
     kind: new
     outcome: know the disk budget before it fills
     action: recommend
+    provisional: [F-LAND-08]
     who: operator with logical consumers
     job: manage replication slots so WAL does not grow without bound
     trigger: a logical consumer exists
@@ -1055,7 +1062,7 @@ jobs:
     checks: [C-DAT-18]
   - id: J-DAT-19
     domain: product
-    kind: new
+    kind: gap
     outcome: move data in and out safely
     action: report
     who: developer migrating between environments
@@ -1242,6 +1249,7 @@ jobs:
     kind: new
     outcome: know the disk budget before it fills
     action: report
+    provisional: [F-LAND-08]
     who: operator whose disk will not shrink
     job: find the transaction that blocks vacuum and space reclamation
     trigger: dead tuples do not go away
@@ -1437,6 +1445,7 @@ jobs:
     kind: new
     outcome: know the disk budget before it fills
     action: report
+    provisional: [F-LAND-08]
     who: operator
     job: know which extension costs me disk
     trigger: the install is large
@@ -1455,6 +1464,7 @@ jobs:
     kind: new
     outcome: use vectors, graphs and text
     action: act
+    provisional: [F-LAND-08]
     who: developer with a vector table
     job: choose the right vector index for my data size and query pattern
     trigger: the table grows past exact-search speed
@@ -1491,6 +1501,7 @@ jobs:
     kind: new
     outcome: use vectors, graphs and text
     action: act
+    provisional: [F-LAND-08]
     who: developer who changed the embedding model
     job: migrate a vector column to a new dimension without losing the table
     trigger: the new model outputs a different size
@@ -1524,7 +1535,7 @@ jobs:
     checks: [C-EXT-09]
   - id: J-EXT-10
     domain: product
-    kind: new
+    kind: gap
     outcome: use vectors, graphs and text
     action: report
     who: developer tuning hybrid search
@@ -1689,6 +1700,7 @@ jobs:
     kind: new
     outcome: keep performance from regressing
     action: report
+    provisional: [F-LAND-08]
     who: developer tuning queries
     job: compare statement statistics before and after a change
     trigger: an optimisation is attempted
@@ -1815,6 +1827,7 @@ jobs:
     kind: new
     outcome: run tests in parallel safely
     action: act
+    provisional: [F-LAND-08]
     who: developer with a parallel suite
     job: give every xdist worker its own isolated server
     trigger: pytest -n auto
@@ -1923,6 +1936,7 @@ jobs:
     kind: new
     outcome: use PostgreSQL in pytest with no setup
     action: act
+    provisional: [F-LAND-08]
     who: maintainer of CI
     job: run the same tests with and without a system database service and know which path is exercised
     trigger: CI has a service-container option
@@ -2100,7 +2114,7 @@ jobs:
     checks: [C-TST-27]
   - id: J-TST-28
     domain: product
-    kind: new
+    kind: gap
     outcome: determinism for my tests
     action: act
     who: developer testing time-dependent data
@@ -2154,7 +2168,7 @@ jobs:
     checks: [C-TST-30]
   - id: J-TST-31
     domain: product
-    kind: new
+    kind: gap
     outcome: realistic data for my tests
     action: act
     who: developer needing realistic data
@@ -2190,7 +2204,7 @@ jobs:
     checks: [C-TST-33]
   - id: J-TST-34
     domain: product
-    kind: new
+    kind: gap
     outcome: move between PostgreSQL versions safely
     action: recommend
     who: maintainer of the wheel
@@ -2266,6 +2280,7 @@ jobs:
     kind: new
     outcome: know the disk budget before it fills
     action: act
+    provisional: [F-LAND-08]
     who: developer tuning a busy test
     job: notice a test that generates far more WAL than it should
     trigger: a test does a bulk write
@@ -2330,6 +2345,7 @@ jobs:
     edge: a diff against the previous run's record, not a dump (distinct from J-TST-39 - 42 records the settings, 39 keeps the failed state)
     outcome: trust my tests
     action: act
+    provisional: [F-LAND-08]
     sota:
       method: SHOW reads the effective value of a parameter, so a recorded set is a snapshot of the server's configuration
       source: docs/research/sources/src-pg-config-setting.md
