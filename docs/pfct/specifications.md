@@ -139,3 +139,27 @@ Companion to `catalog.md`. Each specification covers one target job with: the pr
 - **Non-goals.** Does not kill an arbitrary process and does not delete a live data directory.
 - **Technical design.** `postmaster.pid` (pid, data dir, port, socket dir, start time), `ps`/`psutil` for the command line, a bind probe for the port, a socket existence probe.
 - **Open questions.** On Windows, what replaces the pid-file and socket probes?
+
+---
+
+## J-SRV-14 Know the WAL archive is continuous and readable before a restore
+
+- **The problem, with evidence.** A restore is only as good as the WAL segments it can replay. The archived PITR page describes the sequence and timeline history files; a missing segment is discovered at restore time, when it is too late.
+- **The user and the moment.** An operator after enabling archiving (or before deleting old backups), wanting to know the safety net is whole.
+- **The experience.** `pg.archive_report()` walks the archive directory, parses segment names, and reports: first and last segment, gaps, unreadable or zero-length segments, timeline switches (from the history files) and the bytes per timeline. Edge cases: a compressed archive (extension recognised, naming said), a segment still being written (the last one, reported as in progress), archive_command that writes elsewhere (the configured path is what is read), an empty archive (explicit result).
+- **Acceptance criteria.** A check walks the archived segments, reporting gaps, unreadable segments and timeline switches.
+- **The metric and target.** Gaps reported: 100%; a restore attempted over a gap: 0.
+- **Non-goals.** Does not repair the archive and does not restore (J-DAT-03/32 do).
+- **Technical design.** Segment names are `TTTTTTTTXXXXXXXXYYYYYYYYZZZZZZZZ`; the expected sequence is arithmetic per timeline, with history files naming the switches.
+- **Open questions.** Should it also verify each segment's checksum/size?
+
+## J-EXT-23 Know which update paths this wheel's prune mode removed
+
+- **The problem, with evidence.** EXTENSION update paths are the `name--old--new.sql` scripts present in the install tree; the wheel's `PRUNE_MODE` (HANDOFF tradeoff 3) keeps only scripts that land on the shipped version in `upgradable` mode. The user cannot see what was removed.
+- **The user and the moment.** Before enabling an extension in an old database, or after a wheel upgrade where `ALTER EXTENSION ... UPDATE` fails with "no path".
+- **The experience.** `pg.pruned_update_paths()` lists per extension: installed-capable target versions (all scripts present), the versions reachable to the current shipped version, and the versions unreachable because a script is absent. `--json` for machines. Edge cases: an extension with one version (no paths), a script present in both directions (reported), the prune mode unknown (say so, don't guess).
+- **Acceptance criteria.** A report lists, per extension, the update scripts present and the target versions unreachable because of pruning.
+- **The metric and target.** Unreachable targets named: 100% of those whose script is missing.
+- **Non-goals.** Does not rebuild the missing scripts and does not change the wheel.
+- **Technical design.** Scan `pginstall/share/postgresql/extension/*--*.sql`, parse `name--old--new`, build a directed graph per extension, compare with the extension's target version.
+- **Open questions.** Should the build record the prune mode in an installed metadata file so the report need not guess?

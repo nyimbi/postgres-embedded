@@ -322,7 +322,7 @@ jobs:
     who: developer returning to a server started earlier
     job: restart a server exactly as it was last started
     trigger: the process was restarted or the machine rebooted
-    done: the start command, options and data dir are read back from the cluster and replayed, or a refusal explains why they are stale
+    done: the stored start command is validated against the live cluster (version, pid, socket, port) before replay, and a mismatch is refused with the difference named
     benchmark:
       product: pg_ctl
       does: restart already replays postmaster.opts, so replay is parity; validating it against the live cluster is the delta
@@ -566,9 +566,9 @@ jobs:
     trigger: pip install on Windows
     done: the wheel starts a server and runs a query, or the error names the platform and what is supported
     benchmark:
-      product: pytest-postgresql
-      does: Windows installs had to pass --postgresql-exec because pg_ctl was not discovered (issue #1437)
-      source: docs/research/sources/src-issues-pytest-postgresql.md
+      product: pgserver
+      does: Windows builds were reported broken (issue #11)
+      source: docs/research/sources/src-issues-pgserver.md
     edge: the platform support is asserted by a smoke test on the wheel, not by a classifier entry
     outcome: know why a start failed and what to do
     action: report
@@ -719,7 +719,7 @@ jobs:
     done: the value comes back typed (text or binary decoded), or a named UnsupportedTypeError says which type and what to use instead
     benchmark:
       product: psycopg 3
-      does: server-side cursors fetch in batches, without per-column type metadata in this page
+      does: server-side cursors process datasets larger than memory
       source: docs/research/sources/src-psycopg-cursors.md
     edge: a typed fallback path chosen from the cursor description, not a global switch (distinct from J-DAT-23 - 05 reads result types, 23 writes an export format)
     sota:
@@ -2107,7 +2107,7 @@ jobs:
       source: docs/research/sources/src-tool-pytest-leaks.md
     edge: the resources are counted across cycles, with the postmaster count asserted after each (distinct from J-TST-15 - 35 measures resources over cycles, 15 quarantines one flaky test)
     sota:
-      method: pytest-leaks detects objects that survive a test, so a soak over many server cycles can watch their count
+      method: pytest-leaks detects memory leaks by running tests repeatedly and comparing total reference counts
       source: docs/research/sources/src-tool-pytest-leaks.md
     checks: [C-TST-35]
 

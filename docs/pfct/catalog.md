@@ -411,7 +411,7 @@ Orphan affordances: none found in the documented surface. The CLI's `--follow-lo
 
 **Acceptance.** A test starts a server, connects, stops it, starts it again on the same dir; a second test runs two processes and counts postmasters; a third kills the postmaster mid-transaction and reconnects after restart.
 
-**Technical.** The lifecycle lives in `postgres_server.py` (2869 lines, `get_server` alone 157 lines). Risk: the readiness timeout and the stale-pid path.
+**Technical.** The lifecycle lives in `postgres_server.py` (2,984 lines, `get_server` alone 157 lines). Risk: the readiness timeout and the stale-pid path.
 
 ### Query, dump and restore (J-DAT-01, J-DAT-02, J-DAT-03, J-DAT-06)
 
