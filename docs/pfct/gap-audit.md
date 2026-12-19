@@ -1,6 +1,10 @@
 # Gap audit
 
-Date 2026-12-19, at `ee8d2ac`. Method: each of the 117 jobs in `target.yaml` was judged against its own `done` text, by reading `src/postgres_embedded/` and `tests/`, and by running the tests cited as evidence. `uv run --extra test --extra connect pytest tests/ -q` gives **326 passed, 3 skipped**; the evidence tests cited below were also run as a group and passed (45 passed). A docstring was never accepted as evidence: `done` means code plus a passing test.
+Date 2026-12-19, at `ee8d2ac`. Method: each of the jobs in `target.yaml` as it stood then (117) was judged against its own `done` text, by reading `src/postgres_embedded/` and `tests/`, and by running the tests cited as evidence. `uv run --extra test --extra connect pytest tests/ -q` gives **326 passed, 3 skipped** at that commit; a re-run on 2026-12-19 gives 325 passed, 3 skipped, 1 failed - `test_psql_has_line_editing`, because `otool` cannot run on this host and the wheel's psql is built `--without-readline` (coverage-debt.md); the evidence tests cited below were also run as a group and passed (45 passed). A docstring was never accepted as evidence: `done` means code plus a passing test.
+| J-DAT-32 | know a point-in-time restore reached exactly the target | **missing** | no restore-target verdict API (grep) | no last-commit/probe report |
+| J-EXT-24 | downgrade an extension after a bad upgrade | **missing** | no downgrade API or pre-upgrade manifest (grep) | no recorded previous state |
+| J-SRV-40 | end the session that blocks everyone else, after seeing who it is | **missing** | doctor reports locks but nothing terminates a backend | no cancel/terminate with confirmation |
+| J-SRV-41 | get line editing and history in the bundled psql | **partial** | psql is built `--without-readline` (pgbuild/Makefile:132); the test that asserts editing fails on this host | line editing absent, absence not stated in docs |
 
 Importance and satisfaction scores in the ranking come from `catalog.md`'s outcome table and are **inferred**, not surveyed (see `coverage-debt.md`).
 

@@ -2,105 +2,112 @@
 # Verdicts are judgements, so each carries its reasoning.
 
 foundation:
-  reviewer: fresh foundation reviewer (SubQ Savant 1.4 Free), independent of the author; judged the current target from target.yaml, catalog.md, aim.md, specifications.md, docs/research and the repository, without the author's reasoning or any earlier round's list
+  reviewer: fresh foundation reviewer (SubQ Savant 1.4 Free), independent of the author; judged the current state from target.yaml, catalog.md, aim.md, specifications.md, gap-audit.md, docs/research (registry, extracts, findings.yaml) and the repository, without the author's reasoning or any earlier round's list
   date: 2026-12-19
   verdict: not yet
   why: |
-    What holds. 121 jobs with unique ids and unique check ids; 36 server / 34 data /
-    23 extensions / 28 testing, with 85 new jobs (21/23/21/20), so every domain clears
-    the 20-new floor, and every new job carries a `sota` and a `(distinct from ...)`
-    clause (no duplicate job, done or edge text; no duplicate benchmark or sota text).
-    Every benchmark and sota source cited in target.yaml resolves to one of the 109
-    registry sources, all archived, none stale. The four domains are areas a user
-    meets; the architecture split gives every planned module an owner, a line budget
-    and a move list; the aim is IFR-directed and honest that the operations edge rests
-    on F-LAND-07 (absence of documentation) and the user evidence on F-LAND-08. All
-    pgserver issues are mapped. aim.md now argues the uneven job distribution
-    (segment size vs P0 priority), which answers the earlier objection in principle,
-    though the target carries no per-job priority for the argument to be checked
-    against.
+    What holds. 121 jobs with unique ids and unique check ids, 36 server / 34 data /
+    23 extensions / 28 testing, and 85 new jobs (21/23/21/20), so every domain clears
+    the 20-new floor on paper. Every benchmark, sota and evidence path in target.yaml
+    resolves to one of the 110 registry sources, every archive file exists, and no
+    source is stale. Job, done and edge texts are all distinct; every new job carries a
+    `sota` and a `(distinct from ...)` clause naming its nearest sibling. The four
+    domains are areas a user lives in, not code directories. F-LAND-07/08 are marked
+    provisional in `provisional:`, and all 14 jobs under the four highest-opportunity
+    outcomes carry F-LAND-08, so the propagation is complete. The direction is right
+    and past parity: a real PostgreSQL with the full extension stack and a
+    restore-proven operational lifecycle in one wheel. The four newest specifications
+    (J-DAT-13, J-EXT-06, J-TST-29, J-DAT-26) are full-depth - evidence, edge cases,
+    metric, non-goals, design - and a senior engineer could build from them. The
+    architecture split gives every planned module an owner, a budget and a move list.
 
-    What does not yet hold:
+    What must change before a build team gets this:
 
-    1. The J-SRV-14/15 -> J-DAT-33/34 rename did not propagate. target.yaml still
-       calls them 14/15 in four distinctness clauses: J-SRV-06 ("... J-DAT-33 - 06
-       predicts WAL growth from settings, 14 proves the archive is continuous"),
-       J-SRV-21 ("... J-DAT-34 - 21 replays the last start, 15 verifies a backup
-       chain"), and J-DAT-33's and J-DAT-34's own clauses ("... J-SRV-06 - 14 checks
-       archived WAL for gaps ...", "... J-SRV-21 - 15 verifies a backup chain ...").
-       The generated catalog repeats all four (catalog.md Technical lines for
-       J-SRV-06, J-SRV-21, J-DAT-33, J-DAT-34). specifications.md files the two full
-       specifications under headings "J-SRV-14 Know the WAL archive ..." and
-       "J-SRV-15 Take an incremental backup ...", and its J-DAT-27 non-goal says
-       "(J-SRV-14 reports gaps)"; gap-audit.md has rows for both ids. A builder
-       following specifications.md would build two jobs target.yaml does not have.
-       Rename everywhere to J-DAT-33/J-DAT-34.
+    1. The J-DAT-14/15 -> J-DAT-33/34 rename still has residue in target.yaml's
+       distinctness clauses, and it now names real jobs wrongly: J-SRV-06 (:127)
+       "distinct from J-DAT-33 - ... 14 proves the archive is continuous" (J-DAT-14 is
+       the bloat report; archive continuity is J-DAT-33), J-DAT-33 (:905) "distinct
+       from J-SRV-06 - 14 checks archived WAL for gaps", J-SRV-21 (:330) "distinct from
+       J-DAT-34 - ... 15 verifies a backup chain" (J-DAT-15 is plan regression; the
+       chain job is J-DAT-34) and J-DAT-34 (:942) "distinct from J-SRV-21 - 15 verifies
+       a backup chain". The same strings are regenerated into catalog.md. The data ids
+       are also out of order: target.yaml lists ... 13, 33, 14, 34, 15 ..., violating
+       the numeric-ascending rule. Rename the shorthand to 33/34 and re-sort the list.
 
-    2. catalog.md and target.yaml disagree about J-SRV-41. The jobs-table row
-       (catalog.md line 385) still gives its outcome as "minimise time to a ready
-       server", while target.yaml J-SRV-41 and the job index say "work comfortably in
-       the client". Regenerate the row from the current target.
+    2. J-DAT-01 and J-DAT-05 benchmark psycopg 3 on src-psycopg-adapt, whose archived
+       extract is the adaptation page (type-to-Python mapping) and says nothing about
+       cursors, yet both `does` texts describe cursor modes ("client-side cursors for
+       parametrized queries and server-side cursors for large datasets";
+       "server-side cursors process datasets larger than memory") - those passages
+       live in src-psycopg-cursors. Either cite the cursors page again or rewrite both
+       `does` to what the adaptation page shows; J-DAT-05 in particular needs a
+       benchmark that does typed-result work, not a cursor claim.
 
-    3. Benchmarks whose `does` does not show the benchmark doing the job
-       (judgement lesson 4):
-       - J-DAT-01 and J-DAT-05 both benchmark psycopg 3 on src-psycopg-cursors, whose
-         archived extract describes client- versus server-side cursor fetch modes and
-         says nothing about type adaptation. J-DAT-01 is the typed dict row path and
-         J-DAT-05 the typed fallback for a column with no JSON cast; J-DAT-05's
-         `does` ("server-side cursors process datasets larger than memory") describes
-         a different job. Archive the psycopg type-adaptation page, or state in
-         `does` that psycopg leaves row shaping to the client, and give J-DAT-05 a
-         benchmark that does its job.
-       - J-EXT-22 benchmarks psql with `does` "the operator reads pg_extension and
-         recreates each extension by hand", sourced to src-pg-createextension, whose
-         extract documents CREATE EXTENSION and pg_available_extensions, not reading
-         pg_extension. Cite the psql manual (\dx) or reword.
-       - J-EXT-23 benchmarks PostgreSQL 18.6 with `does` "an extension's update
-         scripts are the version-to-version SQL files", sourced to
-         src-pg-alterextension, whose extract documents UPDATE syntax and the need
-         for an update path, not script files. Reword to what the page shows, or
-         cite the extension-build documentation.
-       - J-TST-35 benchmarks pytest-leaks, whose `does` (now honest) covers memory
-         leaks by reference counts; the job's `done` is fd, process and SysV segment
-         counts. Name a tool that measures those, or state that the wrapper's own
-         soak is the instrument and pytest-leaks is only the memory comparator.
+    3. catalog.md is not the current target for six rows. Its jobs table still has
+       J-SRV-21 done (:301), J-DAT-14 done (:316), J-TST-35 done (:368), J-SRV-40 done
+       (:382), J-SRV-41 outcome "minimise time to a ready server" (:385) and J-DAT-12
+       outcome "run tests in parallel safely" (:314), where target.yaml now says
+       different things. The server pool intro (:103) says "35 jobs in the target" but
+       there are 36. Regenerate the table and the count from target.yaml.
 
-    4. A claim not contained in its source (judgement lesson 5): J-EXT-05's `done`
-       promises "bytes per extension (library and share files)" and its `edge` says
-       "attribution per extension from its control file's files", but
-       src-pg-createextension documents the control file's requires/trusted/schema
-       fields, not library/share files or disk attribution. Label the attribution as
-       this run's design, or cite the extension-build documentation. The same applies
-       to J-SRV-39's "documented stable locale" and its job title "so sort order
-       cannot change under me": the archived locale page documents the builtin
-       provider's code-point collation, not stability - label the consequence as
-       inference.
+    4. gap-audit.md is judged against 117 jobs and says so, while target.yaml has
+       121: J-DAT-32, J-EXT-24, J-SRV-40 and J-SRV-41 have no today-state row, and the
+       Counts table and ranked build list omit them. Its suite figure ("326 passed, 3
+       skipped") also contradicts aim.md and the RUN-LOG baseline (325 passed, 3
+       skipped, 1 failed). Add the four rows and reconcile the suite number, or state
+       which run each figure comes from.
 
-    5. Outcome tags that do not describe their jobs, so the metric tree cannot move
-       for them: J-EXT-04 (upgrade every enabled extension) is tagged "turn on what I
-       need and know it works" while its siblings J-EXT-23/24 carry "keep extensions
-       working across upgrades"; and under "use PostgreSQL in pytest with no setup"
-       sit J-TST-24 (property testing), J-TST-25 (mutation), J-TST-26 (SQL fuzzing),
-       J-TST-27 (pgTAP), J-TST-28 (frozen clock), J-TST-31 (fake data), J-TST-34
-       (wheel upgrade) and J-TST-37 (dump fixture), none of which that outcome's
-       measure can move. J-DAT-12 (advisory lock) is tagged "run tests in parallel
-       safely" in the data domain. Add the outcome rows or re-tag, so each job's
-       measure moves one of its outcome's inputs.
+    5. Outcome tags that their job's measure cannot move. J-DAT-12 (advisory lock,
+       two workers must not run a job twice) is tagged "get correct rows and types
+       back"; catalog.md still tags it "run tests in parallel safely"; neither is the
+       job - add an outcome for coordinating concurrent work, or re-tag, and make the
+       two files agree. J-EXT-04 (upgrade every enabled extension) is tagged "turn on
+       what I need and know it works" while its siblings J-EXT-23/24 carry "keep
+       extensions working across upgrades". Under "use PostgreSQL in pytest with no
+       setup" sit J-TST-24, -25, -26, -27, -28, -31, -34 and -37, none of which that
+       outcome's measure (seconds to a first test database, setup failures) can move.
 
-    Lower priority, not blockers: aim.md's commit counts are stale (it says
-    postgres_server.py carries 22 of "150+" commits; git log shows 25 of 213, last
-    commit 2026-12-19); the competitor pool still omits pg_tmp/ephemeralpg, and no
-    forum or Stack Overflow sample exists for user pain, so F-LAND-08 stays
-    unresolved (honest, and the jobs resting on it are marked provisional);
-    specifications.md J-SRV-08 cites "the PostgreSQL docs" for the SCRAM sniffing
-    claim without a source id (src-pg-auth-password holds it).
+    6. Benchmarks that are not the best at their job. J-TST-14 (duration-based
+       sharding) benchmarks pytest-xdist, which distributes but does not balance by
+       measured duration; pytest-split does exactly that, so check it and, if the
+       source holds, benchmark it - the job may already be parity rather than new.
+       J-TST-04 benchmarks xdist too, but the competing database plugin is
+       pytest-postgresql (or the shared-server workaround), not the parallel runner.
+       J-SRV-12 and J-SRV-40 benchmark psql / PostgreSQL alone; pg_activity already
+       shows the blocking tree and can cancel or terminate a backend, which is a
+       stronger incumbent for both. J-SRV-25 (log retention) benchmarks PostgreSQL
+       while operators actually cope with logrotate, which the catalog rejected as
+       "the OS tool" - but the benchmark is how people cope today. J-SRV-01 names
+       embedded-postgres while J-SRV-02/29/30/33-36 name pgserver for the same
+       embedded incumbent; pick the strongest and be consistent. J-EXT-10 (hybrid
+       ranking) benchmarks pg_trgm, which is not a hybrid search product. Each named
+       replacement needs an archived source before it is cited.
 
-    Scope note: I opened the extracts behind every claim I doubted (psycopg cursors,
-    pytest-leaks, psql, locale, hba, alterextension, createextension, pgserver
-    issues), but not all 109, so another `sota` or benchmark sentence may still claim
-    more than its passage contains.
+    7. J-EXT-05's edge ("attribution per extension from its control file's files")
+       is this run's design, not something src-pg-createextension shows - the extract
+       covers loading scripts and privileges, not library/share file accounting.
+       Label it as design, or cite the extension-build documentation.
 
-    The direction, domain cut, capability set and architecture hold. The repairs
-    above are rename, citation and tagging defects, and none changes the product's
-    direction - but the specification set currently points at jobs that do not
-    exist, so I would not hand it to a build team as it stands.
+    Lower priority, not blockers. specifications.md carries 34 of 82 full
+    specifications, so 48 capabilities have done/edge/sota but no experience, metric,
+    non-goals, design or open questions; only 22 of 121 jobs have a hand-written
+    non-goal (non_goals.yaml derives the rest from a sibling - a template shortcut the
+    owner's judgement file calls a defect). aim.md says postgres_server.py carries 22
+    of "200+" commits where git log shows 25 of 215, and its suite figure (325/3/1)
+    is older than gap-audit's (326/3). F-LAND-08 stays unresolved: no forum or
+    Stack Overflow sample exists, and most jobs rest on vendor documentation, so the
+    highest-opportunity jobs are marked provisional (honest, not yet answered).
+
+    Scope note: I opened the extracts behind every claim I doubted (psycopg
+    adaptation and cursors, pytest-leaks, pytest-benchmark, pytest-xdist,
+    pytest-snapshot, createextension, alterextension, advisory-lock, regex,
+    locale, collation, WAL config, error handling, RRF, HNSW, date/time, pgserver
+    and pytest-postgresql issues), but not all 110, so another benchmark or sota
+    sentence may still claim more than its passage contains.
+
+    The direction, domain cut and architecture hold. What does not hold is the
+    internal consistency of the target set: a builder following the clauses or the
+    catalog would build against jobs that no longer exist, and the testing domain
+    sits exactly on the 20-new floor with at least two of its "new" jobs possibly
+    already offered by pytest-split or pytest-postgresql. Fix the named items and
+    re-derive the testing count; then I would bet on it.

@@ -124,7 +124,7 @@ jobs:
       product: postgres_exporter
       does: exports server and disk metrics for a monitoring system, leaving the budget judgement to the operator
       source: docs/research/sources/src-tool-postgres-exporter.md
-    edge: predicts from the server's own settings (checkpoint_timeout, max_wal_size) and measured WAL rate rather than a static disk check (distinct from J-DAT-33 - 06 predicts WAL growth from settings, 14 proves the archive is continuous)
+    edge: predicts from the server's own settings (checkpoint_timeout, max_wal_size) and measured WAL rate rather than a static disk check (distinct from J-DAT-33 - 06 predicts WAL growth from settings, J-DAT-33 proves the archive is continuous)
     sota:
       method: the checkpointer bounds WAL between checkpoints (checkpoint_timeout or max_wal_size, whichever comes first), so the derived budget (max_wal_size plus the in-flight rate times the timeout) is this run's design
       source: docs/research/sources/src-pg-wal-config.md
@@ -327,7 +327,7 @@ jobs:
       product: pg_ctl
       does: replays postmaster.opts on restart
       source: docs/research/sources/src-pg-ctl.md
-    edge: reads postmaster.opts and validates it against the live cluster before replaying, instead of trusting it blindly (distinct from J-DAT-34 - 21 replays the last start, 15 verifies a backup chain)
+    edge: reads postmaster.opts and validates it against the live cluster before replaying, instead of trusting it blindly (distinct from J-DAT-34 - 21 replays the last start, J-DAT-34 verifies a backup chain)
     sota:
       method: postmaster.opts records the exact command line of the last start, so replaying it reproduces the configuration
       source: docs/research/sources/src-pg-ctl.md
@@ -663,6 +663,7 @@ jobs:
       source: docs/research/sources/src-pg-app-psql.md
     checks: [C-SRV-41]
   # -------------------------------------------------------------------- data
+  # -------------------------------------------------------------------- data
   - id: J-DAT-01
     domain: data
     kind: improve
@@ -674,7 +675,7 @@ jobs:
     done: rows come back as dicts; a type without a JSON cast fails with a named error, never a traceback
     benchmark:
       product: psycopg 3
-      does: offers client-side cursors for parametrized queries and server-side cursors for large datasets
+      does: maps PostgreSQL types to Python objects
       source: docs/research/sources/src-psycopg-adapt.md
     edge: rows() returns structured dicts via json_agg, with a typed fallback for types JSON cannot carry (distinct from J-DAT-05 - 01 is the ordinary row path, 05 is the typed fallback for unsupported column types)
     checks: [C-DAT-01]
@@ -737,7 +738,7 @@ jobs:
     done: the value comes back typed (text or binary decoded), or a named UnsupportedTypeError says which type and what to use instead
     benchmark:
       product: psycopg 3
-      does: server-side cursors process datasets larger than memory
+      does: maps PostgreSQL types to Python objects, one adapter per type
       source: docs/research/sources/src-psycopg-adapt.md
     edge: a typed fallback path chosen from the cursor description, not a global switch (distinct from J-DAT-23 - 05 reads result types, 23 writes an export format)
     sota:
@@ -888,25 +889,6 @@ jobs:
       method: ALTER TABLE ... ENABLE ROW LEVEL SECURITY with per-command policies using USING and WITH CHECK; the owner bypasses unless FORCE is set
       source: docs/research/sources/src-pg-rls.md
     checks: [C-DAT-13]
-  - id: J-DAT-33
-    domain: data
-    kind: new
-    outcome: prove a backup restores
-    action: report
-    provisional: [F-LAND-08]
-    who: operator
-    job: know my WAL archive is continuous and readable before I need to restore
-    trigger: archiving is enabled
-    done: a check walks the archived segments, reports gaps, unreadable segments and timeline switches
-    benchmark:
-      product: pgBackRest
-      does: manages WAL archive integrity as part of backup
-      source: docs/research/sources/src-tool-pgbackrest.md
-    edge: a continuity check across timelines, which a plain file listing cannot do (distinct from J-SRV-06 - 14 checks archived WAL for gaps, 06 predicts WAL volume)
-    sota:
-      method: timeline history files plus segment naming give the expected sequence; comparing it with the archive directory proves continuity
-      source: docs/research/sources/src-pg-pitr.md
-    checks: [C-DAT-33]
   - id: J-DAT-14
     domain: data
     kind: new
@@ -925,25 +907,6 @@ jobs:
       method: transaction and multixact IDs need aging management, storage cleanup and wraparound protection.
       source: docs/research/sources/src-pg-vacuum.md
     checks: [C-DAT-14]
-  - id: J-DAT-34
-    domain: data
-    kind: new
-    outcome: prove a backup restores
-    action: recommend
-    provisional: [F-LAND-08]
-    who: operator with a large database
-    job: take an incremental backup and know the chain restores
-    trigger: a full base backup exists
-    done: an incremental backup is taken, the chain is combined, and a restore of the combined backup answers
-    benchmark:
-      product: pgBackRest
-      does: takes full, differential and incremental backups with retention
-      source: docs/research/sources/src-tool-pgbackrest.md
-    edge: the chain is tracked and verified as a whole (summaries present, checksum state constant), not just each piece (distinct from J-SRV-21 - 15 verifies a backup chain, 21 replays a start command)
-    sota:
-      method: pg_basebackup --incremental, pg_combinebackup to rebuild the chain, pg_verifybackup to check it
-      source: docs/research/sources/src-pg-basebackup.md
-    checks: [C-DAT-34]
   - id: J-DAT-15
     domain: data
     kind: new
@@ -1269,6 +1232,45 @@ jobs:
       method: recovery stops at the recovery target; verifying that no later transaction is present needs a query against the restored data
       source: docs/research/sources/src-pg-pitr.md
     checks: [C-DAT-32]
+  # -------------------------------------------------------------------- extensions
+  - id: J-DAT-33
+    domain: data
+    kind: new
+    outcome: prove a backup restores
+    action: report
+    provisional: [F-LAND-08]
+    who: operator
+    job: know my WAL archive is continuous and readable before I need to restore
+    trigger: archiving is enabled
+    done: a check walks the archived segments, reports gaps, unreadable segments and timeline switches
+    benchmark:
+      product: pgBackRest
+      does: manages WAL archive integrity as part of backup
+      source: docs/research/sources/src-tool-pgbackrest.md
+    edge: a continuity check across timelines, which a plain file listing cannot do (distinct from J-SRV-06 - J-DAT-33 checks archived WAL for gaps, J-SRV-06 predicts WAL volume)
+    sota:
+      method: timeline history files plus segment naming give the expected sequence; comparing it with the archive directory proves continuity
+      source: docs/research/sources/src-pg-pitr.md
+    checks: [C-DAT-33]
+  - id: J-DAT-34
+    domain: data
+    kind: new
+    outcome: prove a backup restores
+    action: recommend
+    provisional: [F-LAND-08]
+    who: operator with a large database
+    job: take an incremental backup and know the chain restores
+    trigger: a full base backup exists
+    done: an incremental backup is taken, the chain is combined, and a restore of the combined backup answers
+    benchmark:
+      product: pgBackRest
+      does: takes full, differential and incremental backups with retention
+      source: docs/research/sources/src-tool-pgbackrest.md
+    edge: the chain is tracked and verified as a whole (summaries present, checksum state constant), not just each piece (distinct from J-SRV-21 - J-DAT-34 verifies a backup chain, J-SRV-21 replays a start command)
+    sota:
+      method: pg_basebackup --incremental, pg_combinebackup to rebuild the chain, pg_verifybackup to check it
+      source: docs/research/sources/src-pg-basebackup.md
+    checks: [C-DAT-34]
   # -------------------------------------------------------------------- extensions
   - id: J-EXT-01
     domain: extensions
@@ -1684,6 +1686,7 @@ jobs:
       source: docs/research/sources/src-pg-alterextension.md
     checks: [C-EXT-24]
   # ----------------------------------------------------------------- testing
+  # -------------------------------------------------------------------- testing
   - id: J-TST-01
     domain: testing
     kind: improve
