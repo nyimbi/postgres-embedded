@@ -19,7 +19,7 @@
 
 ## Claim
 
-The pytest-postgresql tracker records a Windows pg_ctl discovery fix and a request for extra connect kwargs.
+The pytest-postgresql tracker records a Windows pg_ctl discovery fix beside maintenance traffic.
 
 ## Stop
 

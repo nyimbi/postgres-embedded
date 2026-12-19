@@ -34,7 +34,7 @@
 
 ## Claim
 
-pg_activity is a terminal monitor for PostgreSQL activity.
+pg_activity is a terminal monitor for PostgreSQL activity that lists blocking queries and can terminate or cancel backends.
 
 ## Stop
 

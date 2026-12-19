@@ -104,7 +104,7 @@ Rejected candidates, and why:
 
 ### server pool
 
-36 jobs in the target plus the following candidates:
+39 jobs in the target plus the following candidates:
 
 ```
 - MCP agent tool surface | technology push | rejected | no user evidence of the pain; named as cleverness by review
@@ -215,7 +215,7 @@ Rejected candidates, and why:
 
 ### testing pool
 
-29 jobs in the target plus the following candidates:
+30 jobs in the target plus the following candidates:
 
 ```
 - offline test mode | inversion | rejected | named as cleverness without pain evidence
@@ -252,7 +252,7 @@ Rejected candidates, and why:
 - unittest.TestCase instead of pytest | analogy | rejected | pytest is the documented interface
 ```
 
-This record is reconstructed from the run's own history (jobs written, merged, reclassified or rejected during the review rounds), not from a contemporaneous list: the research brief asks for a pool of 40 candidates per domain and this is the closest honest reconstruction. Pool sizes by domain: server 60, data 61, extensions 61, testing 60
+This record is reconstructed from the run's own history (jobs written, merged, reclassified or rejected during the review rounds), not from a contemporaneous list: the research brief asks for a pool of 40 candidates per domain and this is the closest honest reconstruction. Pool sizes by domain: server 64, data 61, extensions 61, testing 62
 
 ## Non-goals
 
@@ -311,7 +311,7 @@ The jobs are the generated index further down (one entry per target job, grouped
 
 **Technical.** `rows()` goes through `json_agg` (AGE's `agtype` has no JSON cast: documented). Backup/PITR live in `postgres_server.py`.
 
-### Point-in-time recovery and upgrades (J-DAT-04, J-DAT-05)
+### Point-in-time recovery and upgrades (J-DAT-04; J-DAT-05 has its own index entry)
 
 **What it does.** `archive_to()` enables WAL archiving (ALTER SYSTEM + restart), `basebackup()` takes a base backup, `restore_to_point()` replays to a target; `upgrade()` runs `pg_upgrade` against an old bindir.
 
@@ -677,7 +677,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-SRV-41 get line editing and history in the bundled psql**
   - Actor: developer using psql interactively. Trigger: an interactive psql session.
-  - Kind: improve (server); exists today (documented, not yet checked). Action: report.
+  - Kind: improve (server); partial: psql line editing is absent today (coverage-debt). Action: report.
   - Serves: work comfortably in the client - measure work comfortably in the client.
   - Acceptance: arrow keys edit, history persists across sessions, or the wheel states plainly that line editing is not included
   - Technical: the build flag and the test agree - either readline is enabled or the absence is asserted with a reason Benchmark psql from a system PostgreSQL (src-pg-app-psql.md); SOTA src-pg-app-psql.md; check C-SRV-41.
