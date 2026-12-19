@@ -617,7 +617,7 @@ jobs:
     done: the default is a documented stable locale (builtin C.UTF-8), stated in the start report; an inherited LANG is reported as an override the caller chose
     benchmark:
       product: PostgreSQL 18.6
-      does: inherits LANG for its locale, so sort order depends on the caller's environment
+      does: chooses the locale from its options (--locale, --lc-*), with no stable default
       source: docs/research/sources/src-pg-initdb.md
     edge: the locale actually in force is printed and recorded with the cluster, so a later glibc change is detectable (distinct from J-SRV-09 - 39 chooses and records the default locale, 09 detects a change that would invalidate indexes)
     outcome: minimise the chance of corrupting a data directory
@@ -635,13 +635,13 @@ jobs:
     done: the blocker's pid, user, SQL and age are shown, and cancel or terminate runs only after confirmation
     benchmark:
       product: PostgreSQL 18.6
-      does: offers pg_cancel_backend and pg_terminate_backend by pid, which the operator must find first
+      does: shows the locks held and awaited, leaving the operator to identify and end the blocker
       source: docs/research/sources/src-pg-locks-view.md
-    edge: the pid is resolved by the wait graph and the kill is a recommend-then-confirm action, audited
+    edge: the pid is resolved by the wait graph and the kill is a recommend-then-confirm action, audited (distinct from J-SRV-12 - 12 diagnoses the blocker, 40 ends it after confirmation)
     outcome: find the blocking query
     action: recommend
     sota:
-      method: pg_blocking_pids(pid) identifies who blocks a session, and pg_cancel_backend or pg_terminate_backend ends it
+      method: pg_locks shows held and awaited locks with pid and granted state, and pg_blocking_pids names the blockers
       source: docs/research/sources/src-pg-locks-view.md
     checks: [C-SRV-40]
   # -------------------------------------------------------------------- data
@@ -1243,9 +1243,10 @@ jobs:
       product: pgBackRest
       does: restores to a point in time from its archive, leaving the target's exactness to the operator
       source: docs/research/sources/src-tool-pgbackrest.md
-    edge: a before/after probe of the bad change, not only a timeline number
+    edge: a before/after probe of the bad change, not only a timeline number (distinct from J-DAT-28 - 28 finds the target, 32 proves the restore reached exactly it)
     outcome: recover to a point in time
     action: report
+    provisional: [F-LAND-08]
     sota:
       method: recovery stops at the recovery target; verifying that no later transaction is present needs a query against the restored data
       source: docs/research/sources/src-pg-pitr.md
@@ -1329,7 +1330,7 @@ jobs:
     done: a report lists the bytes per extension (library and share files)
     benchmark:
       product: PostgreSQL 18.6
-      does: installs extension files into a shared directory, with no per-extension accounting
+      does: installs extension files into its directory layout, with no per-extension accounting
       source: docs/research/sources/src-pg-createextension.md
     edge: attribution per extension from its control file's files, not a directory guess (distinct from J-EXT-09 - 05 reports disk per extension, 09 reduces vector storage)
     sota:
@@ -1656,11 +1657,12 @@ jobs:
       product: PostgreSQL 18.6
       does: ALTER EXTENSION ... UPDATE moves forward only, with no recorded previous state
       source: docs/research/sources/src-pg-alterextension.md
-    edge: the previous version and its script path are recorded before the upgrade so a downgrade is possible
+    edge: the previous version and its script path are recorded before the upgrade so a downgrade is possible (distinct from J-EXT-04 - 04 upgrades enabled extensions, 24 goes back after a bad upgrade)
     outcome: keep extensions working across upgrades
     action: recommend
+    provisional: [F-LAND-08]
     sota:
-      method: ALTER EXTENSION ... UPDATE TO can target any version reachable by an update path, including an older one if the script exists
+      method: ALTER EXTENSION ... UPDATE TO moves along an update path, and PostgreSQL provides no downward path by default, so a downgrade script must exist
       source: docs/research/sources/src-pg-alterextension.md
     checks: [C-EXT-24]
   # ----------------------------------------------------------------- testing
@@ -2179,6 +2181,7 @@ architecture:
     checksums and amcheck: src/postgres_embedded/server_diagnostics.py
     row security: src/postgres_embedded/server_auth.py
     major upgrade: src/postgres_embedded/server_upgrade.py
+    extension upgrade and downgrade: src/postgres_embedded/server_upgrade.py
   runtime_split_plan:
     order: [server_config.py, server_diagnostics.py, server_auth.py, server_data.py, server_runtime.py, server_backup.py, server_recovery.py, server_upgrade.py, server_cdc.py, server_disk.py, server_locale.py, server_metrics.py, server_versions.py, server_faults.py]
     moves:
@@ -2215,7 +2218,7 @@ architecture:
     postgres_server.py: 799
     server_backup.py: 500
     server_recovery.py: 400
-    server_upgrade.py: 350
+    server_upgrade.py: 400
     server_cdc.py: 250
     server_data.py: 400
     server_diagnostics.py: 500

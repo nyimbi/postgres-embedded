@@ -378,10 +378,10 @@ This record is reconstructed from the run's own history (jobs written, merged, r
 | J-SRV-35 | server | developer on Windows | get a working server on Windows, or a clear statement that it is unsupported | pip install on Windows | the wheel starts a server and runs a query, or the error names the platform and what is supported | planned (improve - documented as existing, not yet checked) | none yet (planned) | C-SRV-35 | P1 | J-SRV-35 | know why a start failed and what to do | Windows smoke: server starts and a query answers, or an explicit unsupported statement |
 | J-SRV-36 | server | developer creating a database | get UTF-8 for a new database by default instead of the platform encoding | a database is created on Windows | a new database is UTF-8 unless the caller asks otherwise, and the choice is reported | planned (improve - documented as existing, not yet checked) | none yet (planned) | C-SRV-36 | P1 | J-SRV-36 | get correct rows and types back | new databases created UTF-8 by default (target 100%); non-ASCII round-trip passes |
 | J-SRV-37 | server | developer starting many servers | start a server in milliseconds by cloning a pre-initialised cluster | repeated starts in a test suite | a cached cluster template is initialised once, cloned per start, and the clone is independent (a write does not leak) | planned (new capability) | none yet (planned) | C-SRV-37 | P1 | J-SRV-37 | minimise time to a ready server | warm start p95 in milliseconds versus a cold initdb start in seconds |
-| J-SRV-39 | server | developer relying on text ordering | get a stable default locale so sort order cannot change under me | a cluster is created | the default is a documented stable locale (builtin C.UTF-8), stated in the start report, or the inherited LANG is reported as the choice | planned (improve - documented as existing, not yet checked) | none yet (planned) | C-SRV-39 | P1 | J-SRV-39 | minimise the chance of corrupting a data directory | the locale actually in force is printed and recorded; a libc change is detectable |
-| J-SRV-40 | server | developer with a stuck query | end the session that blocks everyone else, after seeing who it is | a lock wait will not clear | the blocker's pid, user, SQL and age are shown, and cancel or terminate runs only after confirmation | planned (new capability) | none yet (planned) | C-SRV-40 | P0 | J-SRV-40 | find the blocking query | check C-SRV-40 passes |
-| J-DAT-32 | data | operator recovering from a mistake | know a point-in-time restore reached exactly the target, no more | a restore to a target time or LSN completed | the restored cluster's last commit is at or before the target and a probe shows the bad change is absent | planned (new capability) | none yet (planned) | C-DAT-32 | P0 | J-DAT-32 | recover to a point in time | check C-DAT-32 passes |
-| J-EXT-24 | extensions | operator after a bad extension upgrade | go back to the previous extension version when the new one breaks | an ALTER EXTENSION UPDATE made something fail | the downgrade target is named, its path exists, and the extension works again afterwards | planned (new capability) | none yet (planned) | C-EXT-24 | P0 | J-EXT-24 | keep extensions working across upgrades | check C-EXT-24 passes |
+| J-SRV-39 | server | developer relying on text ordering | get a stable default locale so sort order cannot change under me | a cluster is created | the default is a documented stable locale (builtin C.UTF-8), stated in the start report; an inherited LANG is reported as an override the caller chose | planned (improve - documented as existing, not yet checked) | none yet (planned) | C-SRV-39 | P1 | J-SRV-39 | minimise the chance of corrupting a data directory | the locale actually in force is printed and recorded; a libc change is detectable |
+| J-SRV-40 | server | developer with a stuck query | end the session that blocks everyone else, after seeing who it is | a lock wait will not clear | the blocker's pid, user, SQL and age are shown, and cancel or terminate runs only after confirmation | planned (new capability) | none yet (planned) | C-SRV-40 | P0 | J-SRV-40 | find the blocking query | blocker resolved by wait graph (target 100%); sessions terminated without confirmation (target 0) |
+| J-DAT-32 | data | operator recovering from a mistake | know a point-in-time restore reached exactly the target, no more | a restore to a target time or LSN completed | the restored cluster's last commit is at or before the target and a probe shows the bad change is absent | planned (new capability) | none yet (planned) | C-DAT-32 | P0 | J-DAT-32 | recover to a point in time | restored last commit at or before the target (target 100%); bad-change probe absent (target 1) |
+| J-EXT-24 | extensions | operator after a bad extension upgrade | go back to the previous extension version when the new one breaks | an ALTER EXTENSION UPDATE made something fail | the downgrade target is named, its path exists, and the extension works again afterwards | planned (new capability) | none yet (planned) | C-EXT-24 | P0 | J-EXT-24 | keep extensions working across upgrades | downgrade works again afterwards (target 1); downgrade paths found / needed |
 
 Target-only rows (no A- row above) are the jobs this run commits to that the product does not do yet. Priority there is provisional at domain level (data P0 because restore and loss live there; server, extensions and testing P1); the plan sets per-job priority.
 
@@ -822,9 +822,9 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
 - **J-SRV-40 end the session that blocks everyone else, after seeing who it is**
   - What it does: end the session that blocks everyone else, after seeing who it is
   - Kind: new (server). Status: missing today. Action class: recommend.
-  - Serves: find the blocking query - measure check C-SRV-40 passes.
+  - Serves: find the blocking query - measure blocker resolved by wait graph (target 100%); sessions terminated without confirmation (target 0).
   - Acceptance: the blocker's pid, user, SQL and age are shown, and cancel or terminate runs only after confirmation
-  - Edge: the pid is resolved by the wait graph and the kill is a recommend-then-confirm action, audited
+  - Edge: the pid is resolved by the wait graph and the kill is a recommend-then-confirm action, audited (distinct from J-SRV-12 - 12 diagnoses the blocker, 40 ends it after confirmation)
   - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark PostgreSQL 18.6 (src-pg-locks-view.md); SOTA src-pg-locks-view.md; check C-SRV-40.
 
@@ -1165,9 +1165,9 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
 - **J-DAT-32 know a point-in-time restore reached exactly the target, no more**
   - What it does: know a point-in-time restore reached exactly the target, no more
   - Kind: new (data). Status: missing today. Action class: report.
-  - Serves: recover to a point in time - measure check C-DAT-32 passes.
+  - Serves: recover to a point in time - measure restored last commit at or before the target (target 100%); bad-change probe absent (target 1).
   - Acceptance: the restored cluster's last commit is at or before the target and a probe shows the bad change is absent
-  - Edge: a before/after probe of the bad change, not only a timeline number
+  - Edge: a before/after probe of the bad change, not only a timeline number (distinct from J-DAT-28 - 28 finds the target, 32 proves the restore reached exactly it)
   - Does not: Not a query engine or an ORM: it runs PostgreSQL's own tools and does not reimplement SQL semantics.
   - Technical: benchmark pgBackRest (src-tool-pgbackrest.md); SOTA src-pg-pitr.md; check C-DAT-32.
 
@@ -1398,9 +1398,9 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
 - **J-EXT-24 go back to the previous extension version when the new one breaks**
   - What it does: go back to the previous extension version when the new one breaks
   - Kind: new (extensions). Status: missing today. Action class: recommend.
-  - Serves: keep extensions working across upgrades - measure check C-EXT-24 passes.
+  - Serves: keep extensions working across upgrades - measure downgrade works again afterwards (target 1); downgrade paths found / needed.
   - Acceptance: the downgrade target is named, its path exists, and the extension works again afterwards
-  - Edge: the previous version and its script path are recorded before the upgrade so a downgrade is possible
+  - Edge: the previous version and its script path are recorded before the upgrade so a downgrade is possible (distinct from J-EXT-04 - 04 upgrades enabled extensions, 24 goes back after a bad upgrade)
   - Does not: Not a package manager for arbitrary extensions: it manages the set the wheel carries.
   - Technical: benchmark PostgreSQL 18.6 (src-pg-alterextension.md); SOTA src-pg-alterextension.md; check C-EXT-24.
 
