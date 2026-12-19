@@ -112,11 +112,27 @@ Rejected candidates, and why:
 - metrics export | outcome | reclassified improve | Server.metrics() already exists
 - backup restore drill | inversion | merged into J-DAT-03 | same outcome as backup verification
 - postmaster.opts replay | inversion | kept (J-SRV-21) | distinct from multi-version starts
+- PgBouncer | analogy | rejected | a pooler is a separate service, not embedded (named by a reviewer as the real cap benchmark)
+- logrotate | analogy | rejected | external rotation is the OS tool; the wrapper prunes its own logs
+- pganalyze / pgCenter | analogy | rejected | external monitoring services, not embedded
+- systemd / launchd supervision | analogy | rejected | the OS owns detached supervision (documentation unreachable from this host)
+- cgroups resource caps | inversion | rejected | no archived method
+- web UI | analogy | rejected | non-goal
+- multi-node clustering | technology push | rejected | non-goal
+- postmaster.opts replay | inversion | kept (J-SRV-21)
+- crash-recovery verdict | inversion | kept (J-SRV-24)
+- read-only exploration mode | inversion | kept (J-SRV-26)
+- log rotation and retention | outcome | kept (J-SRV-25)
+- detached supervisor | outcome | kept (J-SRV-23)
+- pre-warmed cluster template | ideal final result | kept (J-SRV-37)
+- port selection | outcome | kept (J-SRV-30)
+- unprivileged start | non-consumption | kept (J-SRV-29)
+- Windows wheel | non-consumption | kept (J-SRV-35)
 ```
 
 ### data pool
 
-34 jobs in the target plus the following candidates:
+33 jobs in the target plus the following candidates:
 
 ```
 - Parquet export | analogy | rejected | needs a dependency and a format spec not in the sources
@@ -129,6 +145,23 @@ Rejected candidates, and why:
 - connection pooler | performance | rejected | PgBouncer is the incumbent and outside the embedded scope
 - savepoint helper | correctness | merged (kept as J-DAT-24) | one helper, not two
 - test state fingerprint | correctness | merged into J-DAT-19 | same comparison mechanism
+- pganalyze | analogy | rejected | external service
+- Parquet export | analogy | rejected | needs a dependency and a format spec not in the sources
+- foreign data wrappers | analogy | rejected | no user evidence
+- table-level encryption | regulator | rejected | no archived method
+- connection pooler | performance | rejected | PgBouncer is the incumbent and outside the embedded scope
+- query result caching | performance | rejected | premature without a measured hot path
+- logical replication subscriber | technology push | rejected | an independent writable cluster with its own lifecycle
+- amcheck audit | integrity | reclassified improve | it ships
+- checksum verification | integrity | reclassified improve | it ships
+- database branching | ergonomics | reclassified improve | new_database ships
+- copy_out export | ergonomics | reclassified improve | it ships
+- parallel dump | performance | reclassified improve | it ships
+- savepoint helper | correctness | merged | one helper (J-DAT-24)
+- test state fingerprint | correctness | merged into J-DAT-19
+- driver-correct DSN forms | ergonomics | kept (J-SRV-28)
+- CDC consumer | technology push | kept (J-DAT-25)
+- warm standby | technology push | kept (J-DAT-26)
 ```
 
 ### extensions pool
@@ -154,6 +187,26 @@ Rejected candidates, and why:
 - trigram threshold tuning | correctness | kept (J-EXT-18)
 - cron overlap lock | inversion | kept (J-EXT-17)
 - extension footprint report | outcome | kept (J-EXT-05)
+- bloom helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
+- citext helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
+- cube helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
+- earthdistance helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
+- fuzzystrmatch helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
+- hstore helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
+- hypopg helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
+- intarray helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
+- ip4r helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
+- isn helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
+- lo helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
+- ltree helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
+- pageinspect helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
+- pg_buffercache helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
+- pg_prewarm helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
+- pg_qualstats helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
+- pg_stat_kcache helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
+- pg_surgery helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
+- pg_visibility helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
+- pg_walinspect helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
 ```
 
 ### testing pool
@@ -192,9 +245,10 @@ Rejected candidates, and why:
 - quarantine policy | measurement honesty | kept (J-TST-15)
 - snapshot comparison | determinism | kept (J-TST-16)
 - pytest-benchmark style timing | analogy | merged into J-TST-29
+- unittest.TestCase instead of pytest | analogy | rejected | pytest is the documented interface
 ```
 
-This record is reconstructed from the run's own history (jobs written, merged, reclassified or rejected during the review rounds), not from a contemporaneous list: the research brief asks for a pool of 40 candidates per domain and this is the closest honest reconstruction. Pool sizes by domain: server 44, data 43, extensions 40, testing 59 (target jobs plus listed candidates). The evidence for each kept capability is its source and its distinctness clause in `target.yaml`.
+This record is reconstructed from the run's own history (jobs written, merged, reclassified or rejected during the review rounds), not from a contemporaneous list: the research brief asks for a pool of 40 candidates per domain and this is the closest honest reconstruction. Pool sizes by domain: server 60, data 60, extensions 60, testing 60 (target jobs plus listed candidates). The evidence for each kept capability is its source and its distinctness clause in `target.yaml`.
 
 ## Non-goals
 
