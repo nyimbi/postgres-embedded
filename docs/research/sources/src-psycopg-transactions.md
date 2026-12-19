@@ -17,6 +17,11 @@
 
 > The format in which the Xids are converted into strings passed to the database is the same as the one used by the PostgreSQL JDBC driver: this should allow interoperation between tools written in Python and in Java. For example a recovery tool written in Python would be able to recognize the components of transactions produced by a Java program.
 
+## Passage 3
+- locator: "line containing 'serialization' selected from the stored markdown"
+
+> isolation level are exposed to serialization
+
 ## Claim
 
 psycopg 3 manages transactions and supports savepoints and rollback.

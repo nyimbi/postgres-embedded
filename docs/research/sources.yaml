@@ -591,6 +591,7 @@ sources:
   cited_by:
   - J-EXT-04
   - J-EXT-23
+  - J-EXT-24
 - id: src-pg-amcheck
   title: 'PostgreSQL documentation: amcheck'
   publisher: PostgreSQL Global Development Group
@@ -802,7 +803,6 @@ sources:
   - J-SRV-18
   - J-SRV-20
   - J-SRV-21
-  - J-SRV-23
   - J-SRV-24
 - id: src-pg-declare
   title: 'PostgreSQL documentation: DECLARE'
@@ -981,6 +981,7 @@ sources:
   - pg_locks shows the locks held and awaited, with pid, lock mode, relation and granted state.
   cited_by:
   - J-SRV-12
+  - J-SRV-40
 - id: src-pg-logging
   title: 'PostgreSQL documentation: Logging Configuration'
   publisher: PostgreSQL Global Development Group
@@ -1107,6 +1108,7 @@ sources:
   - J-DAT-26
   - J-DAT-27
   - J-DAT-28
+  - J-DAT-32
   - J-SRV-14
 - id: src-pg-progress-reporting
   title: 'PostgreSQL documentation: Progress Reporting'
@@ -1413,6 +1415,7 @@ sources:
   - pgbench runs a scripted workload against PostgreSQL (TPC-B-like built-in) for benchmarking and stress.
   cited_by:
   - J-TST-30
+  - J-TST-38
 - id: src-pglite-about
   title: What is PGlite
   publisher: Electric SQL
@@ -1802,6 +1805,8 @@ sources:
   used_in: []
   claims:
   - Restart= makes systemd restart a service when it exits.
+  cited_by:
+  - J-SRV-23
 - id: src-testcontainers-docs
   title: Testcontainers PostgreSQL module
   publisher: Testcontainers / AtomicJar
@@ -1921,6 +1926,7 @@ sources:
   - J-DAT-21
   - J-DAT-27
   - J-DAT-28
+  - J-DAT-32
   - J-SRV-14
   - J-SRV-15
 - id: src-tool-pgbadger

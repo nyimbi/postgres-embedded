@@ -72,7 +72,7 @@ Importance (1-10) and satisfaction with today's alternatives (1-10) are **inferr
 
 ## Sourcing strategy
 
-Where the benchmark product is also the owner of the method - PostgreSQL for SQL semantics, row security, vacuum, COPY and shutdown; pgvector for vector indexing; pytest for fixtures - the `sota` and the benchmark cite the same document deliberately: it is the primary source for both, and splitting it would mean quoting a secondary summary instead of the specification. Where a separate technique source exists and is stronger (the HNSW paper, reciprocal rank fusion, Jepsen, the OSDI crash-consistency paper, the MCP specification, Prometheus exposition), that source is cited for the method and the product's own documentation for the benchmark. An automated guard re-points a method only when the new source supports it better than the old one; it rejected four such moves, which is why the shared-document count stays where it is.
+Where the benchmark product is also the owner of the method - PostgreSQL for SQL semantics, row security, vacuum, COPY and shutdown; pgvector for vector indexing; pytest for fixtures - the `sota` and the benchmark cite the same document deliberately: it is the primary source for both, and splitting it would mean quoting a secondary summary instead of the specification. Where a separate technique source exists and is stronger (reciprocal rank fusion, the OSDI crash-consistency paper, Prometheus exposition, Hypothesis, SQLancer, pgTAP), that source is cited for the method and the product's own documentation for the benchmark. An automated guard re-points a method only when the new source supports it better than the old one; it rejected four such moves, which is why the shared-document count stays where it is.
 
 ## Innovation record
 
@@ -379,6 +379,9 @@ This record is reconstructed from the run's own history (jobs written, merged, r
 | J-SRV-36 | server | developer creating a database | get UTF-8 for a new database by default instead of the platform encoding | a database is created on Windows | a new database is UTF-8 unless the caller asks otherwise, and the choice is reported | planned (improve - documented as existing, not yet checked) | none yet (planned) | C-SRV-36 | P1 | J-SRV-36 | get correct rows and types back | new databases created UTF-8 by default (target 100%); non-ASCII round-trip passes |
 | J-SRV-37 | server | developer starting many servers | start a server in milliseconds by cloning a pre-initialised cluster | repeated starts in a test suite | a cached cluster template is initialised once, cloned per start, and the clone is independent (a write does not leak) | planned (new capability) | none yet (planned) | C-SRV-37 | P1 | J-SRV-37 | minimise time to a ready server | warm start p95 in milliseconds versus a cold initdb start in seconds |
 | J-SRV-39 | server | developer relying on text ordering | get a stable default locale so sort order cannot change under me | a cluster is created | the default is a documented stable locale (builtin C.UTF-8), stated in the start report, or the inherited LANG is reported as the choice | planned (improve - documented as existing, not yet checked) | none yet (planned) | C-SRV-39 | P1 | J-SRV-39 | minimise the chance of corrupting a data directory | the locale actually in force is printed and recorded; a libc change is detectable |
+| J-SRV-40 | server | developer with a stuck query | end the session that blocks everyone else, after seeing who it is | a lock wait will not clear | the blocker's pid, user, SQL and age are shown, and cancel or terminate runs only after confirmation | planned (new capability) | none yet (planned) | C-SRV-40 | P0 | J-SRV-40 | find the blocking query | check C-SRV-40 passes |
+| J-DAT-32 | data | operator recovering from a mistake | know a point-in-time restore reached exactly the target, no more | a restore to a target time or LSN completed | the restored cluster's last commit is at or before the target and a probe shows the bad change is absent | planned (new capability) | none yet (planned) | C-DAT-32 | P0 | J-DAT-32 | recover to a point in time | check C-DAT-32 passes |
+| J-EXT-24 | extensions | operator after a bad extension upgrade | go back to the previous extension version when the new one breaks | an ALTER EXTENSION UPDATE made something fail | the downgrade target is named, its path exists, and the extension works again afterwards | planned (new capability) | none yet (planned) | C-EXT-24 | P0 | J-EXT-24 | keep extensions working across upgrades | check C-EXT-24 passes |
 
 Target-only rows (no A- row above) are the jobs this run commits to that the product does not do yet. Priority there is provisional at domain level (data P0 because restore and loss live there; server, extensions and testing P1); the plan sets per-job priority.
 
@@ -663,7 +666,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Acceptance: a detached supervisor keeps restarting the postmaster, and a stop command ends it cleanly
   - Edge: zero-configuration single node with a stop command and a status file (distinct from J-SRV-07 - 23 keeps the server running detached, 07 drains before a stop)
   - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
-  - Technical: benchmark pg_ctl (src-pg-ctl.md); SOTA src-pg-error-handling.md; check C-SRV-23.
+  - Technical: benchmark systemd (src-systemd-service.md); SOTA src-pg-error-handling.md; check C-SRV-23.
 
 
 - **J-SRV-24 know the server recovered safely before I trust it again**
@@ -731,7 +734,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Kind: improve (server). Status: exists today (documented, not yet checked). Action class: act.
   - Serves: minimise time to a ready server - measure port collisions (target 0); URI port equals the chosen port.
   - Acceptance: a free port is chosen (or the requested one used), reported in the URI, and a collision is explained
-  - Edge: the collision explanation names the process holding the port, not just "address in use"
+  - Edge: the collision explanation names the process holding the port, not just "address in use" (distinct from J-SRV-18 - 30 chooses a free port before start, 18 diagnoses a port already taken)
   - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark pgserver (src-issues-pgserver.md); SOTA n/a; check C-SRV-30.
 
@@ -810,10 +813,20 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - What it does: get a stable default locale so sort order cannot change under me
   - Kind: improve (server). Status: exists today (documented, not yet checked). Action class: recommend.
   - Serves: minimise the chance of corrupting a data directory - measure the locale actually in force is printed and recorded; a libc change is detectable.
-  - Acceptance: the default is a documented stable locale (builtin C.UTF-8), stated in the start report, or the inherited LANG is reported as the choice
+  - Acceptance: the default is a documented stable locale (builtin C.UTF-8), stated in the start report; an inherited LANG is reported as an override the caller chose
   - Edge: the locale actually in force is printed and recorded with the cluster, so a later glibc change is detectable (distinct from J-SRV-09 - 39 chooses and records the default locale, 09 detects a change that would invalidate indexes)
   - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
   - Technical: benchmark PostgreSQL 18.6 (src-pg-initdb.md); SOTA src-pg-locale.md; check C-SRV-39.
+
+
+- **J-SRV-40 end the session that blocks everyone else, after seeing who it is**
+  - What it does: end the session that blocks everyone else, after seeing who it is
+  - Kind: new (server). Status: missing today. Action class: recommend.
+  - Serves: find the blocking query - measure check C-SRV-40 passes.
+  - Acceptance: the blocker's pid, user, SQL and age are shown, and cancel or terminate runs only after confirmation
+  - Edge: the pid is resolved by the wait graph and the kill is a recommend-then-confirm action, audited
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process; its detached supervisor manages only the PostgreSQL server this package started.
+  - Technical: benchmark PostgreSQL 18.6 (src-pg-locks-view.md); SOTA src-pg-locks-view.md; check C-SRV-40.
 
 
 ### data
@@ -1149,6 +1162,16 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Technical: benchmark PostgreSQL 18.6 (src-pg-ctl.md); SOTA n/a; check C-DAT-31.
 
 
+- **J-DAT-32 know a point-in-time restore reached exactly the target, no more**
+  - What it does: know a point-in-time restore reached exactly the target, no more
+  - Kind: new (data). Status: missing today. Action class: report.
+  - Serves: recover to a point in time - measure check C-DAT-32 passes.
+  - Acceptance: the restored cluster's last commit is at or before the target and a probe shows the bad change is absent
+  - Edge: a before/after probe of the bad change, not only a timeline number
+  - Does not: Not a query engine or an ORM: it runs PostgreSQL's own tools and does not reimplement SQL semantics.
+  - Technical: benchmark pgBackRest (src-tool-pgbackrest.md); SOTA src-pg-pitr.md; check C-DAT-32.
+
+
 ### extensions
 
 
@@ -1167,7 +1190,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Kind: improve (extensions). Status: exists today (documented, not yet checked). Action class: act.
   - Serves: use vectors, graphs and text - measure recall@10 vs exact search; ANN index used in the plan (target yes).
   - Acceptance: nearest neighbours come back in order and an ANN index is used
-  - Edge: helpers that choose the index type, monitor the build and tune hybrid weights
+  - Edge: helpers that choose the index type, monitor the build and tune hybrid weights (distinct from J-EXT-06 - 02 is the vector store at all, 06 chooses its index and 07 watches the build)
   - Does not: Not a package manager for arbitrary extensions: it manages the set the wheel carries.
   - Technical: benchmark pgvectorscale (src-tool-pgvectorscale.md); SOTA n/a; check C-EXT-02.
 
@@ -1199,7 +1222,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Acceptance: a report lists the bytes per extension (library and share files)
   - Edge: attribution per extension from its control file's files, not a directory guess (distinct from J-EXT-09 - 05 reports disk per extension, 09 reduces vector storage)
   - Does not: Not a package manager for arbitrary extensions: it manages the set the wheel carries.
-  - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-createextension.md); SOTA src-pg-createextension.md; check C-EXT-05.
+  - Technical: benchmark PostgreSQL 18.6 (src-pg-createextension.md); SOTA src-pg-createextension.md; check C-EXT-05.
 
 
 - **J-EXT-06 choose the right vector index for my data size and query pattern**
@@ -1370,6 +1393,16 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Edge: the report is generated from the shipped script files, so it describes this wheel exactly, not a generic upstream (distinct from J-EXT-04 - 23 audits pruned update paths, 04 upgrades what is enabled)
   - Does not: Not a package manager for arbitrary extensions: it manages the set the wheel carries.
   - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-createextension.md); SOTA src-pg-alterextension.md; check C-EXT-23.
+
+
+- **J-EXT-24 go back to the previous extension version when the new one breaks**
+  - What it does: go back to the previous extension version when the new one breaks
+  - Kind: new (extensions). Status: missing today. Action class: recommend.
+  - Serves: keep extensions working across upgrades - measure check C-EXT-24 passes.
+  - Acceptance: the downgrade target is named, its path exists, and the extension works again afterwards
+  - Edge: the previous version and its script path are recorded before the upgrade so a downgrade is possible
+  - Does not: Not a package manager for arbitrary extensions: it manages the set the wheel carries.
+  - Technical: benchmark PostgreSQL 18.6 (src-pg-alterextension.md); SOTA src-pg-alterextension.md; check C-EXT-24.
 
 
 ### testing
@@ -1652,7 +1685,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Acceptance: WAL bytes before and after are compared, and a per-test budget fails the offender
   - Edge: a per-test WAL budget attributed to the test, not a global server counter (distinct from J-SRV-06 - 38 budgets WAL per test, 6 predicts WAL growth for the server's disk)
   - Does not: Not a test framework: it provides the database and fixtures, not assertions or runners.
-  - Technical: benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-wal-config.md); SOTA src-pg-wal-config.md; check C-TST-38.
+  - Technical: benchmark pgbench (src-pgbench.md); SOTA src-pg-wal-config.md; check C-TST-38.
 
 ## Out of scope for this run
 

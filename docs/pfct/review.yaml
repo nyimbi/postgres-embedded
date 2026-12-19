@@ -6,139 +6,104 @@ foundation:
   date: 2026-12-19
   verdict: not yet
   why: |
-    I judged the current tree on its own evidence, not the review rounds
-    behind it. I read target.yaml (2,206 lines), catalog.md (1,610), aim.md,
-    HANDOFF.md, findings.yaml, the 107-entry sources.yaml registry and the
-    extracts behind the claims I doubted; I re-ran the structural counts
-    (117 jobs; server 34 with 20 new, data 33/22, extensions 22/20, testing
-    28/20; ids unique; no duplicated job/trigger/done/edge text; every new job
-    has a sota; every cited source registered and archived). Web search was
-    unavailable in this session, so no competitor beyond the archive was
-    checked. This is a targeted audit, not all 110 extracts.
+    I judged the current tree on its own evidence. I read target.yaml (2,207
+    lines, 117 jobs), catalog.md, aim.md, findings.yaml, the 108-entry
+    sources.yaml registry and the extracts behind the claims I doubted; I
+    recounted the structure (117 jobs; server 34 with 20 new, data 33/22,
+    extensions 22/20, testing 28/20; all 82 new jobs carry a sota and a
+    distinctness clause; every cited source is registered). A competitor web
+    search returned engine noise rather than results, so no competitor beyond
+    the archive was checked; this is a targeted audit, not all 108 extracts.
 
-    What holds. The shape is complete and the domain cut is right: four
-    domains, each at or above min_new 20 by the domain field. The pain is
-    grounded in users' own words (pgserver #5, #7), and every need those
-    issues show - runtime dir, macOS Intel, Python 3.13, port choice, UTF-8
-    default, Windows - has a job (J-SRV-29/34/33/30/36/35). The catalog is deep:
-    segments, an importance/satisfaction outcome table, an innovation record
-    with honest rejections, and a feature entry per job with acceptance,
-    serving outcome, technical notes and edge. aim.md's IFR and its departure
-    from judgement lesson 1 are argued rather than hidden. The architecture
-    assigns an owner, a split order and a line budget to every new capability.
-    The recent fixes are real: J-SRV-37 now states the template-database vs
-    whole-cluster distinction (target.yaml:602), J-SRV-39 carries a
-    distinctness clause against J-SRV-09 (621), and the catalog pool lines
-    reconcile with the target (catalog.md:102/119/136/161 say 34/34/22/28, and
-    44/43/40/59 pool totals match the listed candidates).
+    What holds. The shape is right: four domains, each at or above min_new 20,
+    every need the pgserver issues show (runtime dir, macOS Intel, Python
+    3.13, port choice, UTF-8 default, Windows) mapped to a job. The catalog is
+    deep (segments, an importance/satisfaction table, an innovation record with
+    honest rejections), the pain is in users' own words, and the architecture
+    assigns an owner, split order and line budget to every new capability.
+    The changes since the last review are real and verified: aim.md:15-18 now
+    states the measured 5,411 lines over 14 modules and 2,984 for
+    postgres_server.py; J-SRV-23 (target.yaml:353-371) is benchmarked against
+    systemd with src-systemd-service archived and its Restart= passage in the
+    extract; J-SRV-32 (519-529) now cites the logging parameter
+    (log_parameter_max_length_on_error); J-DAT-14 (875-891) is benchmarked on
+    pgstattuple; J-TST-38 (2094-2111) on pgbench; F-LAND-08 is in the header
+    provisional list (target.yaml:5-7); J-SRV-10 and J-SRV-31 now carry
+    distinctness clauses; and src-pg-locale now lists J-SRV-39 in cited_by
+    while src-pg-collation no longer does.
 
     What must change before this is sound.
 
-    1. J-SRV-23 (target.yaml:352-370): the benchmark is pg_ctl, whose own
-       `does` text admits restart is left to the OS service manager. pg_ctl
-       cannot supervise, so it is the best-known, not the best. Benchmark the
-       real incumbent (systemd/launchd user services, or supervisord), and
-       cite src-tool-patroni for the edge's "Patroni needs a distributed
-       configuration store" claim - the source is archived and uncited.
+    1. J-SRV-39 (target.yaml:611-628) is still not right. Its done state (616)
+       accepts "or the inherited LANG is reported as the choice", which is
+       exactly the unstable case the job exists to remove; make the stable
+       default the required outcome and reporting the fallback. Its benchmark
+       (617-620) says "initdb inherits LANG", which is not in the archived
+       initdb extract (grep of src-pg-initdb.md finds no LANG); the passage
+       is in the stored markdown (md/src-pg-initdb.md:216), so append it.
 
-    2. J-DAT-14 (target.yaml:873-890): the done state and the priority are
-       mostly a report (dead tuples, last autovacuum, wraparound risk,
-       recommended action), but the only benchmark is pg_repack, which
-       removes bloat and reports nothing. Name pgstattuple for the report half
-       (archived as src-pg-pgstattuple.md, uncited) plus pg_stat_user_tables,
-       keeping pg_repack for the action, or narrow the job to the action.
+    2. J-DAT-11 (target.yaml:801-818): the psycopg benchmark (810-813) claims
+       it "raises the serialization error and leaves retrying to the caller",
+       but the archived cursors/transactions extract has no serialization
+       passage (grep of src-psycopg-transactions.md finds none); the text is
+       in the stored markdown (md/src-psycopg-transactions.md:388-395).
+       Append it or reword to what the extract shows.
 
-    3. J-DAT-01 (629-643) and J-DAT-05 (692-709): the psycopg 3 benchmark
-       claims "rows as Python objects with type metadata" and "column type
-       metadata through its cursors", but the archived cursors page has no
-       row-factory or type-metadata passage (grep of md/src-psycopg-cursors.md
-       finds only client/server-side cursor text). The right source is
-       already archived but uncited: src-tool-psycopg.md. Cite it, or reword
-       to what the cursors page shows.
+    3. J-DAT-05 (target.yaml:693-710): the benchmark (704) still describes
+       "row factories as a separate feature", which the archived cursors
+       extract does not show (it shows client/server cursors and result
+       metadata). Reword to the page's own vocabulary.
 
-    4. J-SRV-39 (610-627): the sota now cites src-pg-locale.md, but its two
-       selected passages quote environment-variable and translation text,
-       neither containing `builtin` or `C.UTF-8`; the method is in the stored
-       markdown (md/src-pg-locale.md:166-184, "the collation uses the code
-       point values only"). Re-select the extract passages. Relatedly, the
-       registry's cited_by is now stale: src-pg-collation still lists
-       J-SRV-39 and src-pg-locale lists none (sources.yaml), and catalog.md:762
-       still names src-pg-collation as J-SRV-39's SOTA.
+    4. J-SRV-32 (target.yaml:519-529): the benchmark's trailing clause "so a
+       password can reach the command line" (521) is not in the
+       src-pg-auth-password extract, which shows CREATE ROLE/ALTER ROLE and
+       the psql command. Drop the command-line claim or cite a source for it.
 
-    5. J-SRV-39's benchmark (617-620): "initdb inherits LANG" is not in the
-       archived initdb extract. It is in the stored markdown
-       (md/src-pg-initdb.md:216, "the locale is inherited from the environment
-       that initdb runs in"); append it. Its done state (616) also lets the
-       job pass by reporting the inherited LANG, which is the unstable case
-       the job exists to remove; make the stable default the required outcome.
+    5. J-EXT-05 (target.yaml:1285-1302) is benchmarked against the composite
+       "PostgreSQL's own tools (psql, pg_ctl, pg_dump)" for a job about bytes
+       per extension; none of those reads install size. Name the concrete
+       incumbent (pg_config --sharedir plus du, and the pg_extension catalog
+       that lists extensions without sizes).
 
-    6. J-DAT-11 (800-817): the serialization-failure retry passage is in the
-       stored psycopg transactions markdown (md/src-psycopg-transactions.md:
-       388-395) but not in the extract, so the benchmark is asserted, not
-       shown.
+    6. catalog.md:75 claims the HNSW paper and Jepsen are cited for their
+       methods, but neither appears in target.yaml (HNSW as a method cites
+       pgvector at target.yaml:1318; Jepsen is absent), though both are
+       archived (src-paper-hnsw.md, src-jepsen.md). Either cite them (the
+       HNSW paper is the stronger method source for J-EXT-06 than pgvector's
+       page) or correct the paragraph.
 
-    7. J-SRV-32 (511-528): the job is password leakage in errors and logs,
-       but the sota cites src-pg-auth-password.md, whose method (SCRAM,
-       hashed storage) is about transmission and storage, not logging. The
-       archived logging page documents the governing method
-       (`log_parameter_max_length` / `log_parameter_max_length_on_error`,
-       md/src-pg-logging.md:884-896) and is not cited. Re-point or add it, and
-       drop "so a password can reach the command line", which the auth
-       extract does not show.
+    7. The catalog's per-job non-goals remain templated: 117 entries carry one
+       of four identical sentences (34 "Not an OS service manager", 33 "Not a
+       query engine or an ORM", 28 "Not a test framework", 22 "Not a package
+       manager"). Judgement lesson 2 names templated fields as defects. State
+       each domain non-goal once in the preamble and keep a per-job line only
+       where there is a real boundary.
 
-    8. aim.md is stale against the checkout it claims to measure
-       (aim.md:16-19): `wc -l src/postgres_embedded/*.py` prints 5,411
-       physical lines over 14 modules, not 5,224, and postgres_server.py is
-       2,984 lines, not 2,869 (get_server's 157 lines does reproduce).
-       Re-measure or attribute the figures to RUN-LOG.
+    8. Weight still does not follow pain. The catalog's highest-opportunity
+       outcomes (catalog.md:52-71) carry few jobs - recover to a point in time
+       2, keep extensions working across upgrades 1, find the blocking query 1
+       - while "use PostgreSQL in pytest with no setup" carries 18. Server is
+       at exactly 20 new jobs (zero margin). Add one source-backed job under
+       PITR or extension-upgrade rather than relying on the margin.
 
-    9. the catalog's per-job non-goals are still templated: 117 entries carry
-       one of four identical sentences (34 "Not an OS service manager", 33
-       "Not a query engine or an ORM", 28 "Not a test framework", 22 "Not a
-       package manager", catalog.md:431 onward). Judgement lesson 2 names
-       templated fields as defects. State each domain non-goal once in the
-       preamble, and keep a per-job line only where there is a real boundary.
+    9. Registry hygiene: src-systemd-service has cited_by: null though
+       J-SRV-23 cites it, and src-pgbench lists only J-TST-30 though J-TST-38
+       now cites it. Regenerate cited_by.
 
-    10. target.yaml:5-6 lists only F-LAND-07 under `provisional`, while 13
-        jobs carry F-LAND-08, which findings.yaml records as unresolved. Add
-        it with its reason, or explain why the header is not a registry.
-
-    11. J-EXT-05 (1284-1301) and J-TST-38 (2093-2110) benchmark the composite
-        "PostgreSQL's own tools (psql, pg_ctl, pg_dump)"; neither size nor WAL
-        position is read with those. Name the concrete tools
-        (pg_config --sharedir plus du; pg_stat_wal / pg_waldump).
-
-    12. aim.md:81 claims every new job has a distinctness clause naming its
-        nearest sibling, but J-SRV-10 (186-203) and J-SRV-31 (493-510) have
-        none. Add the clauses (J-SRV-10 against J-SRV-09/39; J-SRV-31 against
-        J-SRV-03/18) or correct the claim. Two more overlaps want one:
-        J-SRV-30 (478-492) re-diagnoses the port collision J-SRV-18 owns
-        ("names the process holding the port"), and J-EXT-02 (1232-1246) is
-        the umbrella over J-EXT-06/07/09.
-
-    13. catalog.md:75 says the HNSW paper and Jepsen are cited for their
-        methods, but neither appears in target.yaml (both are archived:
-        src-paper-hnsw.md, src-jepsen.md). Either cite them (the HNSW paper is
-        the stronger method source for J-EXT-06 than pgvector's page) or
-        correct the paragraph.
-
-    14. Weight still does not follow pain. The catalog's highest-opportunity
-        outcomes (catalog.md:54-64) carry few jobs - recover to a point in
-        time 2, keep extensions working across upgrades 1, find the blocking
-        query 1 - while "use PostgreSQL in pytest with no setup" carries 18.
-        Server is at exactly 20 new jobs, a zero margin. Add one source-backed
-        job under PITR or extension-upgrade rather than relying on the margin.
+    Lower priority: J-SRV-30 (target.yaml:479-493) re-diagnoses the port
+    collision J-SRV-18 owns and J-EXT-02 (1233-1247) is the umbrella over
+    J-EXT-06/07/09/10; neither has a distinctness clause, and J-SRV-30's edge
+    ("names the process holding the port") duplicates J-SRV-18's done state.
 
     Scope note. Form, field presence, source resolution, domain counts and
     catalog/target ids were checked for every job; extracts were opened for
     the claims above. The remaining risk is a benchmark or sota sentence whose
-    source passage I did not open, most likely among the 11 jobs sharing the
-    composite "PostgreSQL's own tools" benchmark and the 7 sharing
-    "PostgreSQL 18.6", plus any competitor stronger than the archive shows
-    (no web search was possible here).
+    source passage I did not open, most likely among the jobs sharing the
+    composite "PostgreSQL's own tools" benchmark, plus any competitor stronger
+    than the archive shows (web search was noise in this session).
 
-    I would not yet bet the next six months on the target as written. The
-    aim, the domain cut, the capability set and the architecture hold; what
-    remains is two benchmark choices (1, 2), citation precision on six jobs
-    (3-7), stale catalog/registry/aim figures (4, 8, 13) and hygiene (9-12,
-    14).
+    I would not yet bet the next six months on the target as written. The aim,
+    the domain cut, the capability set and the architecture hold; what remains
+    is one job whose done state contradicts its purpose (1), citation
+    precision on four jobs (2-5), a false sourcing claim and templated fields
+    in the catalog (6-7), weight distribution (8) and registry hygiene (9).
