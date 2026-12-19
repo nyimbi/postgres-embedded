@@ -1049,7 +1049,7 @@ jobs:
       source: docs/research/sources/src-pg-dump.md
     edge: a full comparison (count plus per-table checksum) that names every differing table, not a spot check (distinct from J-DAT-08 - 19 verifies a whole restore, 8 restores a subset)
     sota:
-      method: pg_dump exports a database as SQL or an archive
+      method: compare row counts and a deterministic table checksum between source and target
       source: docs/research/sources/src-pg-dump.md
     checks: [C-DAT-19]
   - id: J-DAT-20
@@ -1297,7 +1297,7 @@ jobs:
     done: a clone is upgraded, the suite runs against it, and the report lists what broke, with the original untouched
     benchmark:
       product: pg_upgrade
-      does: runs --check for compatibility, but a full rehearsal still targets the original unless you copy it first
+      does: runs --check for compatibility, and clone mode leaves the old cluster usable, but no rehearsal runs the suite against the result
       source: docs/research/sources/src-pg-upgrade.md
     edge: the rehearsal restores the original on failure and compares the data afterwards (distinct from J-DAT-30 - 35 rehearses on a clone, 30 performs the upgrade; and from J-TST-34 - 35 is the operator's rehearsal, 34 is the wheel's CI test)
     outcome: move between PostgreSQL versions safely

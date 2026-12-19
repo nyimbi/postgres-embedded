@@ -35,7 +35,7 @@ archived product does it.
 | J-DAT-12 advisory locks | PostgreSQL provides session and transaction advisory locks | improve |
 | J-DAT-26 warm standby | PostgreSQL's hot standby is a documented feature | improve |
 
-That is 18 jobs, and five more moved under the same test (J-DAT-05, J-DAT-06, J-TST-24, J-TST-29, J-TST-36): 23 in total. A further eleven were moved to `gap` afterwards (J-DAT-16/18/20/21/25, J-SRV-12/21, J-EXT-12/22, J-TST-26/30), and every `improve` the gap audit records as `missing` became `gap` - 21 more. The final split is database 23 new / 31 improve / 20 gap and toolkit 25 / 12 / 17. The rest of the `new` set has a defensible claim (no archived product does it
+That is 18 jobs, and five more moved under the same test (J-DAT-05, J-DAT-06, J-TST-24, J-TST-29, J-TST-36): 23 in total. A further eleven were moved to `gap` afterwards (J-DAT-16/18/20/21/25, J-SRV-12/21, J-EXT-12/22, J-TST-26/30), and every `improve` the gap audit records as `missing` became `gap` - 21 more. The final split is database 21 new / 31 improve / 22 gap and toolkit 20 / 12 / 22. The rest of the `new` set has a defensible claim (no archived product does it
 as a wrapped, verified capability with the target's edge), but several of those are close calls
 (J-SRV-04 fault injection, J-SRV-05 metrics export, J-SRV-06 WAL budget, J-SRV-12 lock
 forensics, J-SRV-16 socket isolation, J-SRV-18 start forensics, J-SRV-24 crash verdict,

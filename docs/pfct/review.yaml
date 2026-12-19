@@ -9,96 +9,106 @@ foundation:
   verdict: not yet
   why: |
     What holds, re-measured rather than assumed. target.yaml parses with 128
-    unique jobs (database 74: 23 new / 31 improve / 20 gap; toolkit 54:
-    25 / 12 / 17), so both domains clear min_new 20 by count. catalog.md
-    carries the same 128 entries with the same kind counts; measures.yaml
-    covers every target job; the registry has 118 sources with unique ids,
-    96 of them cited, and recomputing cited_by from every benchmark and sota
-    reference gives zero mismatches; all 96 distinct sources the target
-    cites resolve to a registry entry and an archived extract; the pool
-    arithmetic is exact (database 74+62=136, toolkit 54+70=124); aim.md
-    (48 new, 23+25) and new-vs-market.md (23/31/20, 25/12/17) agree with
-    the target. F-LAND-07 stays an absence of documentation, honestly
-    labelled, and F-LAND-08 an unresolved thin-evidence finding.
+    unique jobs (database 74: 21 new / 31 improve / 22 gap; toolkit 54:
+    20 / 12 / 22). catalog.md carries the same 128 entries with the same kind
+    and domain for every one (0 mismatches, 0 duplicates). measures.yaml
+    covers exactly the 128 target jobs and no others (J-EXT-25 is gone). The
+    registry has 120 sources, all archived, each sha256 matching its archived
+    source; recomputing cited_by from every benchmark and sota reference gives
+    97 cited sources and zero mismatches, and all 97 references resolve to a
+    registry entry. The seven reclassifications named last round were applied
+    (J-DAT-08, J-EXT-03, J-EXT-04, J-EXT-17, J-TST-40, J-EXT-13 and J-DAT-19
+    are all `gap` now), J-SRV-45's benchmark is Vanna with a distinctness
+    clause against J-DAT-01, and J-DAT-35 carries distinctness against
+    J-DAT-30 and J-TST-34 plus a pg_upgrade sota. F-LAND-07 stays an absence
+    of documentation, honestly labelled, and F-LAND-08 an unresolved
+    thin-evidence finding.
 
     What must change before the verdict can be sound.
 
-    1. The `new` kind is still checked against the named benchmark, not the
-       market. These jobs are `new` although their own benchmark's `does`
-       already delivers the done state:
-       - J-DAT-08 (new): pg_restore is selective by design - the extract
-         says "The archive files also allow pg_restore to be selective
-         about what is restored" (src-pg-restore.md passage 3), and the job's
-         own benchmark text says the user must hand-write a list file. The
-         wrapper only generates the file: improve, benchmark pg_restore.
-       - J-EXT-03 (new): CREATE EXTENSION ... CASCADE resolves dependencies
-         (its benchmark and sota, src-pg-createextension.md).
-       - J-EXT-04 (new): ALTER EXTENSION ... UPDATE is the sweep, per its
-         benchmark and sota (src-pg-alterextension.md).
-       - J-EXT-17 (new): pg_cron already runs "only one instance of each
-         specific job at a time" and queues the next run
-         (src-cron-pgcron.md passage 1); the advisory-lock helper is the
-         wrapper step.
-       - J-TST-40 (new): pgBackRest takes and restores backups
-         (src-tool-pgbackrest.md); making it a fixture is the wrapper step.
-       - J-EXT-13 (new): PostGIS documents geometry and geography types with
-         their operators (src-geo-dbmanagement.md claim), and geography is
-         the metre-based distance type; the degree-based flag is the edge,
-         not the job.
-       - J-DAT-19 (new): per-table count and checksum comparison is what
-         data-diff or pg_comparator do; pg_dump is not the market for this
-         job. Archive a comparator or say in the benchmark `does` that the
-         comparison is the user's own work.
-       Reclassify each (improve or gap) or rewrite the job so the
-       no-product step is the job itself. Count first: reclassifying
-       J-DAT-08 and J-EXT-13 leaves database at 22, adding J-DAT-19 leaves
-       21, so the floor survives only item by item.
+    1. The kind-versus-benchmark test is still applied unevenly. aim.md:47
+       defines new as "no product does it", but these `new` jobs have a
+       benchmark that does the core of the job:
+       - J-SRV-45 (new): Vanna "generates SQL from natural language over a
+         schema, with retrieval over documented context" (src-tool-vanna.md,
+         Claim), so against Vanna it is at best improve or gap. Its extract
+         also fails the judgement-file rule that the benchmark show
+         doing/not-doing: both archived passages are chat-UI text (User
+         Resolver, streaming components), not SQL generation, so archive
+         Vanna's generation path or drop the benchmark. Its action is
+         `recommend` although it runs SQL, which action_policy classes as act.
+       - J-TST-37 (new) has the same shape as J-TST-40 (gap): pg_restore
+         restores the archive and the wrapper adds the count check and the
+         fixture. Either both are gap/improve or neither is.
+       - J-EXT-16 (new) reads pg_cron's job_run_details and adds overlap
+         detection, the shape that made J-EXT-17 a gap.
+       - J-DAT-27 (new) and J-DAT-33 (new) have benchmark `does` text
+         conceding that pgBackRest "owns the archive push and checks it" and
+         "manages WAL archive integrity". pgBackRest documents check, verify
+         and --archive-check, so if that text is true neither job is new
+         (reclassify), and if it is false the text needs a source.
+         J-DAT-33's timeline-crossing check is the only piece that could
+         survive; narrow its done state to that.
+       Write the core-versus-addition rule into aim.md, then re-judge the
+       list. Counts first: toolkit is at exactly 20 new, so moving J-TST-37
+       alone takes it to 19; database is at 21, so moving J-SRV-45 takes it
+       to 20 and J-DAT-27/33 below that. The two-domain cut is justified by
+       the floor, so it is justified only while the surviving `new` labels
+       are honest.
 
-    2. J-SRV-45's benchmark is still psql (target.yaml:709-712,
-       catalog.md:708), and psql does not do text-to-SQL, so beating it
-       proves nothing about the market. Archive and name a real comparator
-       (Vanna, Dataherald, Supabase's AI assistant, pgai) or record the
-       benchmark as unproven. Its nearest neighbour is not J-SRV-03 (a
-       start failure) but J-DAT-01 (run SQL) or J-SRV-41 (psql): pair the
-       distinctness clause with one of those. Its sota, CHASE-SQL
-       (src-paper-chasesql.md), is supported only by an abstract-only
-       extract and is no longer the newest method: XiYan-SQL
-       (arXiv 2411.08599) is a later BIRD-strong method - archive and cite
-       it, or state CHASE-SQL as the deliberate baseline.
+    2. J-DAT-19 (gap) still names pg_dump as its benchmark and sota, and
+       pg_dump does not compare (target.yaml:1047-1053: "export a consistent
+       snapshot, leaving any comparison to the user"). A gap needs the
+       competitor that does the job. Archive data-diff or pg_comparator, make
+       one the benchmark and the method (a per-table checksum join), or if no
+       product does it the honest kind is new.
 
-    3. J-DAT-35 still overlaps J-DAT-30 and J-TST-34 and still has no
-       distinctness clause (target.yaml:1302, catalog.md:1005), while
-       J-DAT-30's clause names J-TST-34 and J-SRV-17 but not J-DAT-35
-       (target.yaml:1254). Its sota restates the job ("a rehearsal runs it
-       against a copy") instead of citing the documented methods,
-       pg_upgrade --check and clone mode (src-pg-upgrade.md). Its catalog
-       non-goal is still the templated "Not an OS service manager:
-       systemd, compose or Kubernetes..." (catalog.md:1006), which is wrong
-       for an upgrade rehearsal. Name the step no product performs and
-       rewrite the non-goal.
+    3. J-DAT-35's benchmark `does` contradicts its own extract
+       (target.yaml:1300): it says "a full rehearsal still targets the
+       original unless you copy it first", but src-pg-upgrade.md passage 2
+       says clone mode "does not cause the old cluster to be unusable once
+       the new cluster is started". State what clone mode leaves undone (the
+       suite run, the report, the restore-on-failure) instead of claiming it
+       targets the original. Its non-goal (catalog.md:1006) is now "does not
+       do what J-DAT-30 does", which repeats the distinctness clause instead
+       of bounding scope; write a real non-goal (it does not upgrade the
+       original, it does not keep the rehearsed copy).
 
-    4. Stale records. measures.yaml still carries J-EXT-25 (line 67), which
-       is no longer a target job: 129 entries for 128 jobs, contradicting
-       its own note that it is per-job for every target job. gap-audit.md
-       still audits 126 jobs and its Counts table totals 126
-       (gap-audit.md:3,143); J-DAT-35 and J-SRV-45 have no status row.
-       Remove the measure and add the two rows (or record their status as
-       unknown).
+    4. J-SRV-45's sota is not the best-known method by date. XiYan-SQL is
+       arXiv 2411.08599 (2024) and its extract is abstract-only
+       (src-paper-xiyansql.md, Stop: "Abstract only"), the same defect the
+       CHASE-SQL citation had. The arXiv listing fetched this session shows
+       later text-to-SQL work (2612.10222, Dec 2026, reports 88.03% EX on
+       Spider through deterministic compilation without task-specific
+       training; CliGen 2612.20920, accepted AAAI 2027). Archive a dated
+       method and cite it, or state XiYan-SQL as a deliberate baseline and say
+       why.
 
-    5. Depth. 54 jobs carry an eight-part specification (4 in catalog.md,
-       30 in specifications.md, 20 in specifications-2.md); 74 carry only
-       the index entry, including J-DAT-35 and J-SRV-45. Write specs for
-       the highest-opportunity jobs first (gap-audit's ranked list), and
-       for those two.
+    5. Stale records contradict the target. aim.md:47 and aim.md:57 say 48
+       new jobs, "database holds 23 new capabilities and toolkit 25";
+       new-vs-market.md:38 says database 23/31/20 and toolkit 25/12/17.
+       target.yaml has 41 new (21 + 20) and 21/31/22 + 20/12/22; the two
+       documents predate the seven reclassifications. gap-audit.md:3 still
+       says 126 jobs, and its Counts table (gap-audit.md:144-146) totals 126
+       with database 72, although the two rows added at gap-audit.md:137-138
+       are both database jobs: it should read 128, database 74, all 28 done /
+       31 partial / 69 missing.
 
-    6. Domain cut. Two domains is below the brief's usual 3 to 8; the aim
-       discloses it and I accept it as a recorded risk. After the
-       reclassifications above, re-check that each domain still holds 20
-       honest `new` jobs before keeping the cut.
+    6. Depth is unchanged. 54 jobs carry the eight-part specification (50 in
+       specifications.md and specifications-2.md, the remainder in
+       catalog.md); 74 carry only the index entry, including J-SRV-45 and
+       J-DAT-35 and four of gap-audit's top ten (J-SRV-03, J-SRV-20,
+       J-SRV-32, J-DAT-04). Write those first.
 
-    Verdict: not yet. The evidence graph, the registry and the counts are in
-    good order, but seven `new` labels do not survive the market test their
-    own benchmarks state, J-SRV-45 is benchmarked against a product that
-    cannot do the job, and J-DAT-35 is an overlap with a templated non-goal
-    and no distinctness. Fix those, remove the stale J-EXT-25 measure, and
-    add the two gap-audit rows, and I would back the target.
+    7. Shape. 94 of the 128 catalog non-goals are the "does not do what
+       <neighbour> does" template (catalog.md), which is the templated-field
+       defect the judgement file names. J-DAT-34 has no distinctness clause
+       from J-DAT-03 although both are pgBackRest-backed
+       backup-and-prove-restore jobs.
+
+    Verdict: not yet. The evidence graph and the registry are sound, and the
+    last round's named reclassifications landed, but the kind test is still
+    uneven (J-SRV-45, J-TST-37, J-EXT-16, J-DAT-27, J-DAT-33), J-DAT-19's
+    gap has no comparator, J-DAT-35's benchmark text contradicts its extract,
+    J-SRV-45's sota is old and abstract-only, and aim.md, new-vs-market.md and
+    gap-audit.md still report the pre-reclassification counts.
