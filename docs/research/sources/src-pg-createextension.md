@@ -70,6 +70,11 @@
 
 > The name of the schema in which to install the extension's objects, given that the extension allows its contents to be relocated. The named schema must already exist. If not specified, and the extension's control file does not specify a schema either, the current default object creation schema is used.
 
+## Passage 11
+- locator: "line containing 'CREATE EXTENSION' selected from the stored markdown"
+
+> CREATE EXTENSION [ IF NOT EXISTS ][ WITH ] [ SCHEMA`extension_name`
+
 ## Claim
 
 CREATE EXTENSION loads an extension into a database, with CASCADE resolving dependencies and VERSION/UPDATE choosing the script.

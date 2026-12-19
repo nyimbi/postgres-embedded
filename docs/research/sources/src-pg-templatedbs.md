@@ -17,6 +17,11 @@
 
 > dump: the dump script should be restored in a pristine database to ensure that one recreates the correct contents of the dumped database, without conflicting with objects that might have been added to `template1`
 
+## Passage 3
+- locator: "line containing 'TEMPLATE' selected from the stored markdown"
+
+> , you can create a “pristine” user database (one where no user-defined objects exist and where the system objects have not been altered) that contains none of the site-local additions in `template1`
+
 ## Claim
 
 CREATE DATABASE ... TEMPLATE copies an existing database quickly, which is why test harnesses clone a template.

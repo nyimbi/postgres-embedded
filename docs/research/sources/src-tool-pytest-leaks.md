@@ -23,6 +23,11 @@
 
 > - Detects memory leaks by running py.test tests repeatedly and comparing total reference counts between the runs.
 
+## Passage 4
+- locator: "line containing 'leak' selected from the stored markdown"
+
+> Distributed under the terms of the MIT and PSF licenses, "pytest-leaks" is free and open source software.
+
 ## Claim
 
 pytest-leaks detects objects, file descriptors and threads that leak between tests.

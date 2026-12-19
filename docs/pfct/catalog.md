@@ -99,7 +99,7 @@ Rejected candidates, and why:
 
 ### server pool
 
-34 jobs in the target plus the following candidates:
+35 jobs in the target plus the following candidates:
 
 ```
 - MCP agent tool surface | technology push | rejected | no user evidence of the pain; named as cleverness by review
@@ -132,7 +132,7 @@ Rejected candidates, and why:
 
 ### data pool
 
-33 jobs in the target plus the following candidates:
+34 jobs in the target plus the following candidates:
 
 ```
 - Parquet export | analogy | rejected | needs a dependency and a format spec not in the sources
@@ -157,7 +157,7 @@ Rejected candidates, and why:
 - database branching | ergonomics | reclassified improve | new_database ships
 - copy_out export | ergonomics | reclassified improve | it ships
 - parallel dump | performance | reclassified improve | it ships
-- savepoint helper | correctness | merged | one helper (J-DAT-24)
+- savepoint helper | correctness | merged | one helper (J-DAT-24); the test-facing rollback fixture is a separate improve job, J-TST-05
 - test state fingerprint | correctness | merged into J-DAT-19
 - driver-correct DSN forms | ergonomics | kept (J-SRV-28)
 - CDC consumer | technology push | kept (J-DAT-25)
@@ -166,7 +166,7 @@ Rejected candidates, and why:
 
 ### extensions pool
 
-22 jobs in the target plus the following candidates:
+23 jobs in the target plus the following candidates:
 
 ```
 - split extension wheels | packaging | rejected | deferred until size complaints (non-goal)
@@ -187,26 +187,26 @@ Rejected candidates, and why:
 - trigram threshold tuning | correctness | kept (J-EXT-18)
 - cron overlap lock | inversion | kept (J-EXT-17)
 - extension footprint report | outcome | kept (J-EXT-05)
-- bloom helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
-- citext helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
-- cube helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
-- earthdistance helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
-- fuzzystrmatch helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
-- hstore helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
-- hypopg helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
-- intarray helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
-- ip4r helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
-- isn helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
-- lo helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
-- ltree helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
-- pageinspect helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
-- pg_buffercache helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
-- pg_prewarm helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
-- pg_qualstats helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
-- pg_stat_kcache helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
-- pg_surgery helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
-- pg_visibility helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
-- pg_walinspect helpers | technology push | rejected | generic extension management covers it; no job needs it specifically
+- bloom helpers | technology push | rejected | a single index type; the generic extension management already creates it
+- citext helpers | technology push | rejected | the case-insensitive search job benchmarks it and uses collations instead
+- cube helpers | technology push | rejected | multidimensional boxes with no job that needs them
+- earthdistance helpers | technology push | rejected | lat/long distance, which PostGIS serves better and is already in the stack
+- fuzzystrmatch helpers | technology push | rejected | string similarity, superseded by pg_trgm for the search job
+- hstore helpers | technology push | rejected | key-value columns that jsonb covers natively
+- hypopg helpers | technology push | rejected | hypothetical indexes would help the plan-regression job, but no archived method defines the workflow
+- intarray helpers | technology push | rejected | integer-array operators no job uses
+- ip4r helpers | technology push | rejected | IP range types no job uses
+- isn helpers | technology push | rejected | standard-number identifiers no job uses
+- lo helpers | technology push | rejected | large objects, while the product moves data by files and dumps
+- ltree helpers | technology push | rejected | label trees with no job that needs them
+- pageinspect helpers | technology push | rejected | low-level page reading, which amcheck covers for the integrity job
+- pg_buffercache helpers | technology push | rejected | buffer contents, useful but no job asks for it
+- pg_prewarm helpers | technology push | rejected | preloading, which the cluster template makes less relevant
+- pg_qualstats helpers | technology push | rejected | qual statistics, adjacent to pg_stat_statements which is kept
+- pg_stat_kcache helpers | technology push | rejected | kernel statistics, outside a portable wheel
+- pg_surgery helpers | technology push | rejected | heap repair after corruption, while the amcheck job reports rather than repairs
+- pg_visibility helpers | technology push | rejected | visibility map inspection, covered by amcheck's heap checks
+- pg_walinspect helpers | technology push | rejected | WAL inspection, adjacent to the recovery-target job which scans the archive
 ```
 
 ### testing pool
