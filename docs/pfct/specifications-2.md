@@ -139,3 +139,49 @@ Companion to `specifications.md`; merged into it after the next foundation revie
 - **Non-goals.** Does not install drivers.
 - **Technical design.** Quote and percent-encode per driver; `psycopg.connect`, `sqlalchemy.create_engine` and `dj_database_url`-style parsing for the tests.
 - **Open questions.** Which driver forms must work without the extra dependency installed?
+
+---
+
+## J-SRV-19 Change a setting, prove it took effect, and undo it if it did not
+
+- **The problem, with evidence.** A setting change can be silently ineffective (a misspelled name, a setting that needs a restart, a value rejected at reload), and the old value is gone once edited. `ALTER SYSTEM` writes `postgresql.auto.conf`; `SHOW` reads the effective value (archived settings page).
+- **The user and the moment.** An operator tuning `shared_buffers` or `max_connections` before a load.
+- **The experience.** `pg.reconfigure({"max_connections": 200})` snapshots the current effective values and the auto.conf, applies the change, reloads or restarts as the setting requires, reads the effective value back, and returns a change record (requested, effective, restart needed, previous). If the server fails to start, the snapshot is restored and the failure reported. Edge cases: a setting requiring a restart (declared), an invalid value (the server's error, nothing changed), a setting not visible in SHOW (named), concurrent edits to postgresql.conf outside the wrapper (reported as a conflict).
+- **Acceptance criteria.** The pre-change config is snapshotted, the setting applied, the effective value read back, and a failure restores the snapshot.
+- **The metric and target.** Effective value after apply = requested (target 100%); rollback restores the snapshot byte-identically (target 1).
+- **Non-goals.** Does not tune values for the user.
+- **Technical design.** `SHOW`/`pg_settings` (pending_restart), `ALTER SYSTEM SET`, `pg_reload_conf`, restart when needed, a rollback on failure.
+- **Open questions.** Should the snapshot live in the data directory or the runtime directory?
+
+## J-EXT-09 Cut vector storage without destroying search quality
+
+- **The problem, with evidence.** `float4` vectors dominate disk; pgvector offers `halfvec` and `bit` types that trade precision for size (archived pgvector page), but the recall loss is invisible unless measured.
+- **The user and the moment.** A developer whose vector table fills the disk.
+- **The experience.** `pg.quantization_report(table, column, k=10)` measures recall@k of halfvec and bit against the float4 baseline on sampled queries, reports the storage saving per option, and `pg.convert_vector_column(..., to="halfvec", confirm=True)` performs the additive migration (new column, backfill, index, swap) with the measured recall loss attached. Edge cases: too few rows to measure (reported), an existing index (rebuilt, time reported), binary quantization destroying recall (reported, not recommended).
+- **Acceptance criteria.** A quantization choice is offered with its measured recall loss.
+- **The metric and target.** Recall loss in percentage points at the chosen option, measured before the storage win is taken.
+- **Non-goals.** Does not change the embedding model.
+- **Technical design.** `halfvec(3)`/`bit(n)` casts, exact vs approximate ordering for recall, index rebuild per type.
+- **Open questions.** Is recall measured against exact float4 order the right ground truth after the model changes?
+
+## J-DAT-22 Clone a database quickly for an experiment or a test
+
+- **The problem, with evidence.** Dump and restore of a large database takes minutes; `CREATE DATABASE ... TEMPLATE` copies files quickly but needs no connections to the source (archived template-databases page).
+- **The user and the moment.** A developer needing two states of the same data at once.
+- **The experience.** `pg.clone_database(source, target)` chooses template cloning when the source is idle, else a dump/restore (announced), and returns which path it took and the seconds. Edge cases: an active source (dump path, said), an existing target (refused or dropped only with confirmation), a template with a different encoding (named).
+- **Acceptance criteria.** An independent copy exists and changes to it do not touch the original.
+- **The metric and target.** Writes to the copy visible in the original (target 0); clone time in seconds per path.
+- **Non-goals.** Does not clone across servers.
+- **Technical design.** `CREATE DATABASE target TEMPLATE source` when idle, `pg_dump -Fd | pg_restore -j` otherwise.
+- **Open questions.** What counts as idle enough for template cloning?
+
+## J-TST-30 Stress the server at a realistic concurrent load and keep the result
+
+- **The problem, with evidence.** A single-threaded timing says nothing about concurrency; pgbench provides a scripted workload with TPS and latency (archived pgbench page), but a result without the server's settings is not reproducible.
+- **The user and the moment.** An operator before a release, wanting a number to compare with the last one.
+- **The experience.** `pg.benchmark(clients=10, seconds=30, scale=1)` runs pgbench (init if needed), returns TPS, latency average and p95, and writes a record with the server settings (shared_buffers, fsync, max_connections), the machine, and the pgbench parameters. `pg.benchmark_history()` lists past records so a regression is visible.
+- **Acceptance criteria.** pgbench runs a workload at stated clients/duration, and latency and TPS are recorded with the settings.
+- **The metric and target.** TPS and p95 latency at stated parameters; the settings recorded with each result (target 100%).
+- **Non-goals.** Does not tune the server for the load.
+- **Technical design.** `pgbench -i -s N`, `pgbench -c C -T T -P`, parse the output; a YAML record per run.
+- **Open questions.** Which workload script should be the default (builtin or a custom one)?
