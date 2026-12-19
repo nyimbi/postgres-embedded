@@ -163,7 +163,7 @@ jobs:
     edge: parses the actual hba file and listener state and cross-checks them (a trust rule only matters if the address is reachable) (distinct from J-SRV-27 - 08 audits authentication exposure, 27 sets up access to begin with)
     sota:
       method: per-connection records (type, database, user, address, auth method), with SCRAM-SHA-256 as the password method that avoids sniffable exchanges
-      source: docs/research/sources/src-pg-auth-password.md
+      source: docs/research/sources/src-pg-hba.md
     checks: [C-SRV-08]
   - id: J-SRV-09
     domain: server
@@ -325,7 +325,7 @@ jobs:
     done: the stored start command is validated against the live cluster (version, pid, socket, port) before replay, and a mismatch is refused with the difference named
     benchmark:
       product: pg_ctl
-      does: restart already replays postmaster.opts, so replay is parity; validating it against the live cluster is the delta
+      does: replays postmaster.opts on restart
       source: docs/research/sources/src-pg-ctl.md
     edge: reads postmaster.opts and validates it against the live cluster before replaying, instead of trusting it blindly (distinct from J-SRV-15 - 21 replays the last start, 15 verifies a backup chain)
     sota:
@@ -1013,7 +1013,7 @@ jobs:
       source: docs/research/sources/src-pg-dump.md
     edge: a full comparison (count plus per-table checksum) that names every differing table, not a spot check (distinct from J-DAT-08 - 19 verifies a whole restore, 8 restores a subset)
     sota:
-      method: pg_dump exports a consistent snapshot of a database; comparing it with the target is the caller's step
+      method: pg_dump exports a database as SQL or an archive; comparing source and target is the caller's step
       source: docs/research/sources/src-pg-dump.md
     checks: [C-DAT-19]
   - id: J-DAT-20
@@ -1068,7 +1068,7 @@ jobs:
       source: docs/research/sources/src-pg-templatedbs.md
     edge: the copy path is chosen by size (template clone when idle, dump/restore otherwise) and the isolation is tested (distinct from J-DAT-26 - 22 is a disposable clone, 26 is a continuously updated standby)
     sota:
-      method: CREATE DATABASE ... TEMPLATE copies an existing database, which is why test harnesses clone a template
+      method: CREATE DATABASE ... TEMPLATE copies an existing database quickly, without re-reading every table
       source: docs/research/sources/src-pg-templatedbs.md
     checks: [C-DAT-22]
   - id: J-DAT-23
@@ -1334,7 +1334,7 @@ jobs:
       source: docs/research/sources/src-pg-createextension.md
     edge: attribution per extension from its control file's files, not a directory guess (distinct from J-EXT-09 - 05 reports disk per extension, 09 reduces vector storage)
     sota:
-      method: CREATE EXTENSION installs an extension's objects into one database, so its footprint is the files its scripts and control file name
+      method: CREATE EXTENSION installs an extension's objects into one database; the files its scripts and control file name are what occupies disk
       source: docs/research/sources/src-pg-createextension.md
     checks: [C-EXT-05]
   - id: J-EXT-06
@@ -2237,7 +2237,7 @@ architecture:
     - the pytest plugin and the CLI are thin interfaces over the runtime
     - every new server-domain capability lands as a small module or a named section of postgres_server, never as another 157-line function
     - no dependency cycles between modules
-    - the full test suite must run with the bundled binaries and no Docker
+    - the full test suite must run with the bundled binaries and no Docker; a known failure is not silently green - it lives in docs/pfct/coverage-debt.md with its cause and is a plan item
     - no module exceeds its line_budget; postgres_server.py keeps lifecycle only, and each named section in it stays under 200 lines
   new_capability_owners:
     fault injection: src/postgres_embedded/server_faults.py

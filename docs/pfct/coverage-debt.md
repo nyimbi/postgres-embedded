@@ -15,3 +15,4 @@ Sources of entries:
 - a technique precondition failure (for example, no SSH for lane 15; TECHNIQUES.md)
 - production evidence unavailable for a lane (Phase 2 degradation; VERIFY.md)
 -->
+| baseline | client ergonomics | standard | `test_psql_has_line_editing` fails: the wheel's psql is built `--without-readline` (pgbuild/Makefile:132) and `otool` cannot run on this host | enable readline in the build, or assert the absence with a documented reason; a plan item |
