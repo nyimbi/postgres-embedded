@@ -35,13 +35,13 @@ archived product does it.
 | J-DAT-12 advisory locks | PostgreSQL provides session and transaction advisory locks | improve |
 | J-DAT-26 warm standby | PostgreSQL's hot standby is a documented feature | improve |
 
-That is 18 jobs. The rest of the `new` set has a defensible claim (no archived product does it
+That is 18 jobs, and five more moved under the same test (typed results, streaming, property tests, performance gate, pool isolation): 23 in total. The rest of the `new` set has a defensible claim (no archived product does it
 as a wrapped, verified capability with the target's edge), but several of those are close calls
 (J-SRV-04 fault injection, J-SRV-05 metrics export, J-SRV-06 WAL budget, J-SRV-12 lock
 forensics, J-SRV-16 socket isolation, J-SRV-18 start forensics, J-SRV-24 crash verdict,
 J-SRV-17 side-by-side versions, J-SRV-28 DSN forms).
 
-## What reclassifying does to the floors
+## What reclassifying did to the floors (before the merge)
 
 | Domain | new today | after the 18 moves | floor |
 |---|---|---|---|

@@ -94,7 +94,6 @@ measures:
   J-SRV-32: credential-shaped strings in error and log for a hostile password (target 0)
   J-SRV-33: suite pass rate on the newest supported Python (target 100%)
   J-SRV-34: platforms classified start or unsupported with the triple named (target 100%)
-  J-SRV-35: 'Windows smoke: server starts and a query answers, or an explicit unsupported statement'
   J-SRV-36: new databases created UTF-8 by default (target 100%); non-ASCII round-trip passes
   J-SRV-37: 'warm start p95 in ms versus cold initdb in s (target: at least 5x faster)'
   J-SRV-39: the locale actually in force is printed and recorded; a libc change is detectable

@@ -104,7 +104,7 @@ Rejected candidates, and why:
 
 ### database pool
 
-73 jobs in the target plus the following candidates:
+72 jobs in the target plus the following candidates:
 
 ```
 - MCP agent tool surface | technology push | rejected | no user evidence of the pain; named as cleverness by review

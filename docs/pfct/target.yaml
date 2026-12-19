@@ -129,7 +129,7 @@ jobs:
     checks: [C-SRV-06]
   - id: J-SRV-07
     domain: database
-    kind: improve
+    kind: gap
     outcome: keep running without a babysitter
     action: act
     who: operator stopping a production-ish local server
@@ -184,7 +184,7 @@ jobs:
     checks: [C-SRV-09]
   - id: J-SRV-10
     domain: database
-    kind: improve
+    kind: gap
     outcome: get correct rows and types back
     action: act
     who: developer building search over user text
@@ -202,7 +202,7 @@ jobs:
     checks: [C-SRV-10]
   - id: J-SRV-12
     domain: database
-    kind: new
+    kind: gap
     outcome: find the blocking query
     action: report
     who: developer debugging a slow app
@@ -315,7 +315,7 @@ jobs:
     checks: [C-SRV-20]
   - id: J-SRV-21
     domain: database
-    kind: new
+    kind: gap
     outcome: minimise time to a ready server
     action: act
     who: developer returning to a server started earlier
@@ -351,7 +351,7 @@ jobs:
     checks: [C-SRV-22]
   - id: J-SRV-23
     domain: database
-    kind: improve
+    kind: gap
     outcome: keep running without a babysitter
     action: act
     provisional: [F-LAND-07]
@@ -407,7 +407,7 @@ jobs:
     checks: [C-SRV-25]
   - id: J-SRV-26
     domain: database
-    kind: improve
+    kind: gap
     outcome: configure access safely
     action: act
     who: developer exploring an untrusted database copy
@@ -611,7 +611,7 @@ jobs:
     checks: [C-SRV-39]
   - id: J-SRV-40
     domain: database
-    kind: improve
+    kind: gap
     who: developer with a stuck query
     job: end the session that blocks everyone else, after seeing who it is
     trigger: a lock wait will not clear
@@ -766,7 +766,7 @@ jobs:
 
   - id: J-DAT-05
     domain: database
-    kind: improve
+    kind: gap
     outcome: get correct rows and types back
     action: report
     who: developer querying AGE or another typed extension
@@ -784,7 +784,7 @@ jobs:
     checks: [C-DAT-05]
   - id: J-DAT-06
     domain: database
-    kind: improve
+    kind: gap
     outcome: get correct rows and types back
     action: act
     who: developer exporting a large table
@@ -892,7 +892,7 @@ jobs:
     checks: [C-DAT-11]
   - id: J-DAT-12
     domain: database
-    kind: improve
+    kind: gap
     outcome: coordinate concurrent work
     action: act
     who: developer coordinating two processes
@@ -964,7 +964,7 @@ jobs:
     checks: [C-DAT-15]
   - id: J-DAT-16
     domain: database
-    kind: new
+    kind: gap
     outcome: keep performance from regressing
     action: act
     who: developer tuning a slow app
@@ -1000,7 +1000,7 @@ jobs:
     checks: [C-DAT-17]
   - id: J-DAT-18
     domain: database
-    kind: new
+    kind: gap
     outcome: know the disk budget before it fills
     action: recommend
     who: operator with growing time-series data
@@ -1036,7 +1036,7 @@ jobs:
     checks: [C-DAT-19]
   - id: J-DAT-20
     domain: database
-    kind: new
+    kind: gap
     outcome: move data in and out safely
     action: act
     who: developer importing a CSV
@@ -1054,7 +1054,7 @@ jobs:
     checks: [C-DAT-20]
   - id: J-DAT-21
     domain: database
-    kind: new
+    kind: gap
     outcome: prove a backup restores
     action: recommend
     provisional: [F-LAND-08]
@@ -1128,7 +1128,7 @@ jobs:
 
   - id: J-DAT-25
     domain: database
-    kind: new
+    kind: gap
     outcome: move data in and out safely
     action: recommend
     who: developer feeding another system from the database
@@ -1146,7 +1146,7 @@ jobs:
     checks: [C-DAT-25]
   - id: J-DAT-26
     domain: database
-    kind: improve
+    kind: gap
     outcome: move data in and out safely
     action: act
     who: developer needing a read-only copy that keeps up
@@ -1486,7 +1486,7 @@ jobs:
     checks: [C-EXT-10]
   - id: J-EXT-11
     domain: toolkit
-    kind: improve
+    kind: gap
     outcome: use vectors, graphs and text
     action: act
     who: developer storing locations
@@ -1504,7 +1504,7 @@ jobs:
     checks: [C-EXT-11]
   - id: J-EXT-12
     domain: toolkit
-    kind: new
+    kind: gap
     outcome: use vectors, graphs and text
     action: report
     who: developer importing shapes
@@ -1558,7 +1558,7 @@ jobs:
     checks: [C-EXT-14]
   - id: J-EXT-15
     domain: toolkit
-    kind: improve
+    kind: gap
     outcome: use vectors, graphs and text
     action: recommend
     who: developer building cypher strings
@@ -1612,7 +1612,7 @@ jobs:
     checks: [C-EXT-17]
   - id: J-EXT-18
     domain: toolkit
-    kind: improve
+    kind: gap
     outcome: use vectors, graphs and text
     action: report
     who: developer writing a search box
@@ -1648,7 +1648,7 @@ jobs:
     checks: [C-EXT-19]
   - id: J-EXT-20
     domain: toolkit
-    kind: improve
+    kind: gap
     outcome: use vectors, graphs and text
     action: act
     who: developer bucketing points on a map
@@ -1666,7 +1666,7 @@ jobs:
     checks: [C-EXT-20]
   - id: J-EXT-22
     domain: toolkit
-    kind: new
+    kind: gap
     outcome: turn on what I need and know it works
     action: act
     who: developer reproducing an environment
@@ -1936,7 +1936,7 @@ jobs:
     checks: [C-TST-15]
   - id: J-TST-16
     domain: toolkit
-    kind: improve
+    kind: gap
     outcome: use PostgreSQL in pytest with no setup
     action: act
     who: developer changing SQL output
@@ -1972,7 +1972,7 @@ jobs:
     checks: [C-TST-19]
   - id: J-TST-24
     domain: toolkit
-    kind: improve
+    kind: gap
     outcome: trust my tests
     action: act
     who: developer testing SQL that must hold for all inputs
@@ -1990,7 +1990,7 @@ jobs:
     checks: [C-TST-24]
   - id: J-TST-25
     domain: toolkit
-    kind: improve
+    kind: gap
     outcome: trust my tests
     action: act
     who: developer trusting a test suite
@@ -2008,7 +2008,7 @@ jobs:
     checks: [C-TST-25]
   - id: J-TST-26
     domain: toolkit
-    kind: new
+    kind: gap
     outcome: trust my tests
     action: act
     who: developer hardening SQL generation
@@ -2026,7 +2026,7 @@ jobs:
     checks: [C-TST-26]
   - id: J-TST-27
     domain: toolkit
-    kind: improve
+    kind: gap
     outcome: trust my tests
     action: act
     who: developer testing triggers and policies
@@ -2062,7 +2062,7 @@ jobs:
     checks: [C-TST-28]
   - id: J-TST-29
     domain: toolkit
-    kind: improve
+    kind: gap
     outcome: keep performance from regressing
     action: act
     who: developer guarding performance
@@ -2080,7 +2080,7 @@ jobs:
     checks: [C-TST-29]
   - id: J-TST-30
     domain: toolkit
-    kind: new
+    kind: gap
     outcome: keep performance from regressing
     action: act
     who: operator preparing for load
@@ -2116,7 +2116,7 @@ jobs:
     checks: [C-TST-31]
   - id: J-TST-33
     domain: toolkit
-    kind: improve
+    kind: gap
     outcome: test my app against database failures
     action: act
     who: developer testing concurrency
@@ -2152,7 +2152,7 @@ jobs:
     checks: [C-TST-34]
   - id: J-TST-35
     domain: toolkit
-    kind: improve
+    kind: gap
     outcome: keep running without a babysitter
     action: report
     who: operator running many tests
@@ -2171,7 +2171,7 @@ jobs:
 
   - id: J-TST-36
     domain: toolkit
-    kind: improve
+    kind: gap
     outcome: run tests in parallel safely
     action: act
     who: developer with ORM tests
@@ -2255,6 +2255,7 @@ jobs:
     edge: the restore is a test fixture, so a broken backup fails the suite rather than a drill later (distinct from J-DAT-03 - 40 is a suite fixture, 03 is an operator's drill)
     outcome: trust my tests
     action: act
+    provisional: [F-LAND-08]
     sota:
       method: a backup is only proven by restoring it, which the test suite can do against a scratch database
       source: docs/research/sources/src-pg-pitr.md
