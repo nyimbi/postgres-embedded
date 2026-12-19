@@ -65,3 +65,12 @@ exists for; download counts or people "using" it do not move it.
 - **setup_failures_per_1000_starts** (negative): keep performance from regressing; minimise the chance of corrupting a data directory; configure access safely; find the blocking query; coordinate concurrent work; keep running without a babysitter; know the disk budget before it fills; ship an app carrying its database; move data in and out safely; get correct rows and types back.
 
 Risk of the two-domain cut: it is below the brief's usual 3 to 8 domains. It is recorded as a disclosed risk (a reviewer may prefer four domains with an honest shortfall), not as a settled strength.
+
+## Floor shortfall (recorded 2026-12-19)
+
+The market test, applied to every `new` job the reviews named, leaves **21 new in `database` and 19 in `toolkit`** (128 jobs). `toolkit` is below the kit's 20-per-domain floor. The two honest options are:
+
+1. **Cut to one domain.** Every job in one domain of 40 new capabilities would satisfy the floor, but a single domain defeats its purpose (each domain is a separate area a user experiences).
+2. **Record the shortfall.** Keep the two-domain cut and state that this product cannot honestly carry 20 brand-new capabilities per domain at this scope. `score`'s per-domain floor check then cannot pass, whatever else the run does.
+
+This run records the shortfall and keeps the two domains, because the alternative is either a degenerate single domain or re-inflating `new` with jobs the market already covers - the padding the brief forbids. Closing the gap honestly needs more frontier capabilities (AI-native and operational) with their own archived sources, which is the continuing work, or an owner decision that the floor is not the right test for a product this size. The decision is the owner's; it is written in `REQUESTS.md` as option 1 versus option 2.

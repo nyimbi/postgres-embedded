@@ -2225,7 +2225,7 @@ jobs:
     checks: [C-TST-36]
   - id: J-TST-37
     domain: toolkit
-    kind: new
+    kind: gap
     outcome: move data in and out safely
     action: recommend
     who: developer needing realistic data

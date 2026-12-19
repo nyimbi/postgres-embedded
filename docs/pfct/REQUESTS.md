@@ -22,3 +22,7 @@ and re-running the affected phase; the row is never deleted. Typical rows:
 - A `required_fix` cannot name a permitted file extension (1.5.4).
 - A technique's precondition is unmet and the fallback is ambiguous.
 -->
+
+## Floor shortfall decision (2026-12-19)
+
+Decision needed: the honest market test leaves toolkit at 19 new jobs, below the kit's 20-per-domain floor. Option 1: cut to one domain (passes the floor, degenerate cut). Option 2: keep two domains and record the shortfall (honest, but `pfct_check.py score`'s floor check cannot pass). This run has taken option 2 in aim.md and will continue with the frontier capability work that could close the gap; an owner decision either way is welcome.
