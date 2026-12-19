@@ -93,3 +93,49 @@ Companion to `specifications.md`; merged into it after the next foundation revie
 - **Non-goals.** Does not carry extension data (a dump does), and does not install extensions the wheel lacks.
 - **Technical design.** `pg_extension` joined with `pg_available_extension_versions`; `CREATE EXTENSION ... VERSION ... SCHEMA ...`.
 - **Open questions.** Should the manifest include the extension's schema ownership?
+
+---
+
+## J-EXT-13 Get distances in the units I mean, not degrees
+
+- **The problem, with evidence.** On a geometry column in SRID 4326, `ST_Distance` returns degrees, and a developer reads it as metres (archived PostGIS data-management page documents the geometry and geography types and their operators).
+- **The user and the moment.** A developer measuring "within 5 km" and getting 0.04 as an answer.
+- **The experience.** `pg.distance_check(table, geom_col, sample=100)` samples pairs, computes both a geometry distance and a geography distance (or a projected one), and reports the ratio and the CRS; a query helper `pg.distance_m(geom_a, geom_b)` returns metres for a geographic CRS by casting to geography (or transforming to the local UTM zone, chosen and stated). Edge cases: a projected CRS (units are the CRS's, reported), mixed SRIDs (refused with both named), points outside any UTM zone (geography fallback, stated).
+- **Acceptance criteria.** The query uses geography or a projected CRS, the units are stated in the result, and a degree-based distance is flagged.
+- **The metric and target.** Degree-based distances flagged (target 0 unflagged); unit label present in every result (target 100%).
+- **Non-goals.** Does not reproject stored data, and does not choose a CRS for the user silently.
+- **Technical design.** `ST_Distance(geography, geography)` or `ST_Transform` to the UTM zone from the centroid; `Find_SRID`/`ST_SRID` to read the CRS.
+- **Open questions.** Is geography distance accurate enough for the target's use, or is the projection worth the extra step?
+
+## J-TST-25 Know whether my tests would catch a bug, not just that they pass
+
+- **The problem, with evidence.** Coverage counts lines executed, not faults caught. Mutation testing changes the code and checks whether a test fails (archived mutmut README).
+- **The user and the moment.** A developer about to trust a green suite on the database helpers.
+- **The experience.** `pg.mutation_score(paths, timeout=...)` runs mutmut (or an equivalent) over the given modules, returns the score, the surviving mutants (file, line, mutation, the test that should have killed it), and refuses to run on a dirty tree. Edge cases: a mutant that makes the suite hang (timeout, counted as survived with a reason), a module with no tests (score 0, said), equivalent mutants (marked by the user, excluded).
+- **Acceptance criteria.** Mutations of the helper are killed by the tests, and survivors are listed.
+- **The metric and target.** Mutation score per helper (reported); surviving mutants (listed, each triaged).
+- **Non-goals.** Does not generate tests, and does not run in CI by default (too slow).
+- **Technical design.** mutmut's cache and results DB, a wrapper that maps mutants back to source lines, a pinned test command.
+- **Open questions.** Which timeout distinguishes "survived" from "hung"?
+
+## J-DAT-14 Know which tables are bloating and what to do
+
+- **The problem, with evidence.** Dead tuples accumulate; autovacuum may lag; the disk grows without data growth. `pgstattuple` measures dead tuples and free space (archived page), `pg_stat_user_tables` has the last autovacuum, and `age(datfrozenxid)` bounds wraparound (archived vacuum page).
+- **The user and the moment.** An operator whose data directory doubles in a month.
+- **The experience.** `pg.bloat_report(limit=20)` returns per table: live and dead tuple estimates, table and index bytes, last vacuum/autovacuum, wraparound age, and a ranked recommended action (`vacuum`, `analyze`, `reindex`, `repack`). `pg.run_bloat_action(table, action, confirm=True)` runs the chosen one and reports the before/after sizes. Edge cases: no pgstattuple extension (fall back to statistics estimates, said), a huge table (sampled, said), a table locked by a long transaction (the action waits with a lock timeout and reports the holder).
+- **Acceptance criteria.** A report lists dead tuples, last autovacuum, wraparound risk and the recommended action per table, and can run the action on request.
+- **The metric and target.** Tables ranked with an action (target 100%); wraparound age margin reported in millions of XIDs; bytes reclaimed after an action (measured).
+- **Non-goals.** Does not schedule vacuum (pg_cron does), and does not run a destructive action without confirmation.
+- **Technical design.** `pgstattuple` where available plus `pg_stat_user_tables`, `age(datfrozenxid)`; actions as VACUUM/ANALYZE/REINDEX (pg_repack named as the online alternative).
+- **Open questions.** Should the report also estimate the time an action would take from table size?
+
+## J-SRV-28 Get a connection string that is correct for my driver
+
+- **The problem, with evidence.** libpq accepts a URI, a keyword DSN and a socket host query parameter; SQLAlchemy accepts a different URL grammar (archived engine page), and a wrong form produces an obscure driver error.
+- **The user and the moment.** A developer wiring a new app or ORM to the embedded server.
+- **The experience.** `pg.get_uri(driver="psycopg")`, `pg.get_dsn()`, `pg.get_url(driver="sqlalchemy|django|asyncpg")` return the canonical forms, and `pg.test_connection(form)` actually connects with the matching driver when it is installed, reporting which one was used. Edge cases: a driver not installed (the string is returned, the test skipped with the reason), a socket path with spaces (percent-encoded for the URL forms, quoted for the DSN), a password containing special characters (encoded, with a test).
+- **Acceptance criteria.** The DSN/URI for each supported driver form is produced and actually used by that driver in a test.
+- **The metric and target.** Driver forms exercised by the real driver (target 5 of 5 when installed); encoding round-trips (target 100%).
+- **Non-goals.** Does not install drivers.
+- **Technical design.** Quote and percent-encode per driver; `psycopg.connect`, `sqlalchemy.create_engine` and `dj_database_url`-style parsing for the tests.
+- **Open questions.** Which driver forms must work without the extra dependency installed?
