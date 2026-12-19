@@ -209,3 +209,49 @@ Companion to `catalog.md`. Each specification covers one target job with: the pr
 - **Non-goals.** Does not restore (J-DAT-32) and does not parse WAL formats it does not know (named).
 - **Technical design.** `pg_waldump` output or a small WAL reader; the probe is executed on a scratch restore (reusing J-DAT-32's drill).
 - **Open questions.** Is scanning the WAL affordable for a week-long archive?
+
+---
+
+## J-SRV-17 Run clusters of different versions side by side
+
+- **The problem, with evidence.** A wheel upgrade changes the bundled PostgreSQL major. A data directory from the old version refuses to start under the new binaries (and vice versa), and today the user discovers this as a cryptic start failure. pg_upgrade needs both binary trees (archived pg_upgrade page).
+- **The user and the moment.** A developer who upgraded the wheel while a project's data directory was created by the previous one.
+- **The experience.** `pg.version_of(pgdata)` reports the cluster's `PG_VERSION` and whether this wheel's binaries can run it (`same major`, `older (upgrade needed)`, `newer (downgrade impossible - restore instead)`). `get_server()` on a mismatched directory raises `ClusterVersionMismatch(found, bundled, action)` before touching it, and `pg.upgrade_plan()` names the binaries needed. `get_server(allow_other_version=True)` starts it with the other binaries if they are present on the machine (`PG_OLD_BINDIR`-style). Edge cases: a directory with no PG_VERSION (not a cluster - J-SRV-20's case), a catalog-only directory, Windows path differences.
+- **Acceptance criteria.** Both versions run from their own binaries, and a planned upgrade path is named with its binaries.
+- **The metric and target.** Wrong-binary starts refused: 100%; version detection correct on a corpus of data directories: 100%.
+- **Non-goals.** Does not download old binaries (the wheel carries one version) and does not upgrade (J-DAT-30).
+- **Technical design.** Read `PG_VERSION`; compare the major with `build_info()`; locate other binaries by an explicit env var or a recorded path.
+- **Open questions.** Should the wheel ship the previous major as an optional extra for upgrades?
+
+## J-DAT-27 Know the archive command cannot corrupt the archive
+
+- **The problem, with evidence.** An archive command that overwrites an existing file, or returns zero when it failed, loses WAL silently: PostgreSQL then recycles the segment (archived PITR page, explicitly). The mistake is easy and invisible until a restore.
+- **The user and the moment.** An operator configuring `archive_to` (or inheriting a command from a tutorial).
+- **The experience.** `pg.check_archive_command(cmd)` runs the command twice in a sandbox against the same source file: the first writes, the second must refuse (non-zero or unchanged content); a deliberately failing source must return non-zero. It reports per property: `refuses overwrite`, `nonzero on failure`, `quotes paths`, with the observed exit codes. `archive_to` refuses to enable a command that fails the check unless `force=True` records the risk. Edge cases: the command writes elsewhere (the sandbox path is what is tested), a command that always returns 0 (reported, not trusted), a command needing a shell feature (run through the shell as the server would).
+- **Acceptance criteria.** The command is checked for overwrite refusal and a nonzero exit on failure, and a test simulates both.
+- **The metric and target.** Unsafe commands refused: 2 of 2 simulated (overwrite, always-zero).
+- **Non-goals.** Does not repair an archive already corrupted (J-SRV-14 reports gaps).
+- **Technical design.** A temp directory, a fake `%p`/`%f` expansion, two runs, content hashes before and after.
+- **Open questions.** Should the check also run periodically against the live archive?
+
+## J-EXT-18 Find rows despite typos
+
+- **The problem, with evidence.** `LIKE '%x%'` misses typos and cannot use an index; pg_trgm provides trigram similarity with GIN/GiST index support (archived pg_trgm page).
+- **The user and the moment.** A user typing a name into a search box, with one letter wrong.
+- **The experience.** `pg.fuzzy_search(table, column, term, threshold=...)` returns rows ranked by `similarity()`, with the threshold chosen from the score distribution of the candidates (reported) and a GIN trigram index created if absent (`create_index=True`). Edge cases: short terms (< 3 chars - trigrams useless, falls back with a note), a column with no index (offers to create it, measures the difference), a term matching everything (threshold raised, said).
+- **Acceptance criteria.** Fuzzy matches are returned ranked by similarity, with a threshold named.
+- **The metric and target.** Recall of typo'd queries against an exact-match ground truth: measured and reported; index used: yes.
+- **Non-goals.** Does not replace full-text search and does not change the column type (J-SRV-10's collation is the other route).
+- **Technical design.** `set_limit`/`similarity`, `%` operator with a GIN index, `EXPLAIN` to prove it.
+- **Open questions.** Is a per-query threshold better than a per-column one?
+
+## J-TST-24 Generate edge-case data instead of hand-writing three examples
+
+- **The problem, with evidence.** Hand-written test rows cover what the author imagined; property-based testing generates inputs and shrinks a failure to a minimal example (archived Hypothesis docs).
+- **The user and the moment.** A developer writing a test for a SQL constraint or a helper that must hold for any input.
+- **The experience.** `@pg_property` (a pytest marker) runs a test body with generated values typed by the column or the annotation, seeds the database with them inside a rolled-back transaction, and on failure prints the shrunk example as a reproducible seed and as an INSERT statement. Edge cases: an unshrinkable value (the raw example is shown), a database error (classified as a failure with the SQL), a generator that violates the schema (the property fails with the constraint name, which is the point).
+- **Acceptance criteria.** A property test runs generated inputs, and a counterexample is shrunk to a minimal failing row.
+- **The metric and target.** Counterexamples shrunk to minimal rows: 1 per failure; flaky generated tests: 0 (seeded).
+- **Non-goals.** Does not replace example-based tests and does not generate data for production.
+- **Technical design.** Hypothesis strategies derived from `information_schema` types; a fixture that wraps each example in a savepoint (J-TST-05).
+- **Open questions.** Which strategies are safe for every column type (e.g. money, ranges, arrays)?
