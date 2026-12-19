@@ -231,3 +231,49 @@ Companion to `specifications.md`; merged into it after the next foundation revie
 - **Non-goals.** Does not embed documents (the vector job does) and does not change the keyword analyser.
 - **Technical design.** Two ranked lists, RRF `sum(1/(k+rank))`, weighted score fusion, nDCG@k.
 - **Open questions.** Should k in RRF be tuned or fixed at 60?
+
+---
+
+## J-SRV-20 Recover from a half-initialised data directory
+
+- **The problem, with evidence.** A process killed during initdb leaves a directory that is neither empty nor a cluster; the server refuses it with a confusing error and users delete it by hand (possibly with data in it).
+- **The user and the moment.** A developer whose first start was interrupted, seeing "directory is not a database cluster".
+- **The experience.** `pg.start()` inspects the directory first: empty (init), complete (start), partial (no PG_VERSION, or PG_VERSION without a catalog, or a lock without a server) and either completes the init or re-initialises after moving the old contents to `<pgdata>.broken-<ts>` (never deleting), saying which. `pg.inspect_pgdata()` returns the classification with evidence. Edge cases: a directory with user files (never deleted, moved and reported), a PG_VERSION of another major (refused, upgrade path named), a live server (started), a read-only directory (named).
+- **Acceptance criteria.** The next start detects the partial init and either completes or re-inits, saying which.
+- **The metric and target.** Partial-init cases recovered with the action named (target 100%); data deleted without a move (target 0).
+- **Non-goals.** Does not upgrade a different major and does not delete user files.
+- **Technical design.** `PG_VERSION` presence and catalog check, an atomic rename of the broken tree, then initdb.
+- **Open questions.** Should the broken tree be kept forever or expire?
+
+## J-EXT-08 Migrate a vector column to a new dimension without losing the table
+
+- **The problem, with evidence.** Changing the embedding model changes the dimension; `ALTER COLUMN TYPE vector(n)` rewrites the table and every index under an exclusive lock (archived pgvector page documents vector types and indexes).
+- **The user and the moment.** A developer switching from a 768- to a 1024-dimension model with a live table.
+- **The experience.** `pg.vector_migration(table, column, new_dim, index="hnsw")` plans and executes: add a new column, backfill (batched, resumable), build the index concurrently, then swap the names in one transaction, reporting downtime per step. `plan_only=True` returns the plan with the estimated rewrite and index build time from the current size. Edge cases: rows with NULL embeddings (kept, counted), an index that cannot build concurrently (named), insufficient disk (checked before starting).
+- **Acceptance criteria.** The column is migrated with a plan that states the downtime, or a new column is filled beside the old one.
+- **The metric and target.** Downtime seconds stated and measured; rows backfilled 100%; index rebuild time.
+- **Non-goals.** Does not change the embedding model or delete the old column without confirmation.
+- **Technical design.** Batched `UPDATE ... WHERE id BETWEEN`, `CREATE INDEX CONCURRENTLY`, one `ALTER TABLE ... RENAME COLUMN` transaction.
+- **Open questions.** What batch size balances speed and bloat?
+
+## J-TST-12 Run the same tests with and without a system database service
+
+- **The problem, with evidence.** A CI run that only exercises the embedded server never checks it is equivalent to a stock one; GitHub Actions service containers are the documented way to attach a real database, and a matrix can run both (archived workflow syntax page).
+- **The user and the moment.** A maintainer deciding whether the embedded server can replace the service container.
+- **The experience.** `pg.ci_matrix_note()` writes, per CI leg, whether it used the embedded server or a service container and the PostgreSQL version; the test session records it in a small report the workflow can upload. Edge cases: a service container without a health check (named as flaky risk), different versions between legs (the report says which), the embedded leg on Windows and the container leg on Linux (matrix names them).
+- **Acceptance criteria.** The workflow declares a matrix and each leg states whether it used the embedded server or the service container.
+- **The metric and target.** Matrix legs and pass rate per leg (target 100%); the embedded and container results comparable (same suite, same version).
+- **Non-goals.** Does not provision containers (CI does).
+- **Technical design.** A matrix in the workflow, an env var read by the plugin, a JSON record per leg.
+- **Open questions.** Should the job fail when the two legs disagree on a test?
+
+## J-DAT-15 Catch a query plan regression before it hurts
+
+- **The problem, with evidence.** A new index, a minor upgrade or a statistics change can make a plan worse without failing a test. pgMustard analyses plans heuristically (archived project), and PostgreSQL's EXPLAIN shows estimated versus actual rows - the estimate error is the signal.
+- **The user and the moment.** A developer after a schema or version change, asking "did this query get worse?".
+- **The experience.** `pg.plan_baseline(queries, path)` records `EXPLAIN (FORMAT JSON, ANALYZE, BUFFERS)` per query; `pg.plan_diff(path)` reports changed plan nodes, the estimate error factor (actual/estimated rows), and the time and buffer deltas, ranked. Edge cases: a query that fails now (reported as broken, not removed), nondeterministic plans (compared structurally), a missing baseline (recorded, not failed).
+- **Acceptance criteria.** Plans for a saved query set are captured before and after, and a changed plan is reported with both plans.
+- **The metric and target.** Plan changes reported with both plans; estimate error factor per changed query; regressions ranked first.
+- **Non-goals.** Does not tune the queries or the server.
+- **Technical design.** EXPLAIN JSON parsed to a node tree, a structural diff, a baseline file keyed by query hash.
+- **Open questions.** Which node changes are noise (row estimate jitter) versus signal (scan type, join order)?
