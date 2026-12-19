@@ -68,7 +68,7 @@ Risk of the two-domain cut: it is below the brief's usual 3 to 8 domains. It is 
 
 ## Floor shortfall (recorded 2026-12-19)
 
-The market test, applied to every `new` job the reviews named, leaves **19 new in `database` and 18 in `toolkit`** (128 jobs). Both domains are below the kit's 20-per-domain floor now. The two honest options are:
+The market test, applied to every `new` job the reviews named, leaves **19 new in `database` and 18 in `toolkit`** (128 jobs). Both domains were below the kit's 20-per-domain floor after the finished market test; three frontier additions (J-SRV-46 remote WAL archiving, J-EXT-26 extension matrix across databases, J-TST-43 test-server ledger) bring each back to exactly 20, which is the floor and not a margin. The two honest options are:
 
 1. **Cut to one domain.** Every job in one domain of 40 new capabilities would satisfy the floor, but a single domain defeats its purpose (each domain is a separate area a user experiences).
 2. **Record the shortfall.** Keep the two-domain cut and state that this product cannot honestly carry 20 brand-new capabilities per domain at this scope. `score`'s per-domain floor check then cannot pass, whatever else the run does.

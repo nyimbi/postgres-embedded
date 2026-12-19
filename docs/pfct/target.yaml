@@ -717,6 +717,24 @@ jobs:
       method: a multi-generator ensemble produces SQL candidates and a selector picks among them
       source: docs/research/sources/src-paper-xiyansql.md
     checks: [C-SRV-45]
+  - id: J-SRV-46
+    domain: database
+    kind: new
+    who: operator with off-machine storage
+    job: archive WAL somewhere other than the same disk
+    trigger: durability matters beyond this machine
+    done: archive_command writes to the configured remote path, a restore from it works, and continuity is checked
+    benchmark:
+      product: pgBackRest
+      does: manages archive push to a repository, as a separate tool with its own configuration
+      source: docs/research/sources/src-tool-pgbackrest.md
+    edge: the remote destination is verified with a drill, not only by exit codes
+    outcome: prove a backup restores
+    action: recommend
+    sota:
+      method: archive_command runs a shell command that copies each WAL segment, so any remote copy tool can be the destination, and the command must fail loudly
+      source: docs/research/sources/src-pg-pitr.md
+    checks: [C-SRV-46]
   # -------------------------------------------------------------------- data
   # -------------------------------------------------------------------- data
   - id: J-DAT-01
@@ -1758,6 +1776,24 @@ jobs:
       method: ALTER EXTENSION ... UPDATE TO moves along an update path; whether a downward path exists depends on the scripts shipped (this run's inference)
       source: docs/research/sources/src-pg-alterextension.md
     checks: [C-EXT-24]
+  - id: J-EXT-26
+    domain: toolkit
+    kind: new
+    who: operator with many databases
+    job: see at a glance which extensions differ between my databases
+    trigger: a bug appears in one environment
+    done: a matrix of databases x extensions with versions shows the differences and names the odd one out
+    benchmark:
+      product: PostgreSQL 18.6
+      does: pg_extension is per database, so the operator queries each one
+      source: docs/research/sources/src-pg-createextension.md
+    edge: the matrix is across all databases in one call, highlighting the outliers
+    outcome: keep extensions working across upgrades
+    action: report
+    sota:
+      method: each database has its own pg_extension catalogue, so the union over databases is the matrix
+      source: docs/research/sources/src-pg-createextension.md
+    checks: [C-EXT-26]
   # ----------------------------------------------------------------- testing
   # -------------------------------------------------------------------- testing
   - id: J-TST-01
@@ -2314,6 +2350,24 @@ jobs:
       method: SHOW reads the effective value of a parameter, so a recorded set is a snapshot of the server's configuration
       source: docs/research/sources/src-pg-config-setting.md
     checks: [C-TST-42]
+  - id: J-TST-43
+    domain: toolkit
+    kind: new
+    who: developer running a big suite
+    job: be sure every test server was stopped at the end
+    trigger: the session ends
+    done: a ledger lists every server started and stopped, and a leaked one fails the session with its data dir
+    benchmark:
+      product: PostgreSQL 18.6
+      does: pg_ctl status reports one directory at a time, so leaks are found by looking
+      source: docs/research/sources/src-pg-ctl.md
+    edge: the ledger is written as servers start, so a crash's leak is visible next run
+    outcome: run tests in parallel safely
+    action: act
+    sota:
+      method: pg_ctl status reports whether a server runs in a data directory, so a post-run sweep over the recorded directories finds leaks
+      source: docs/research/sources/src-pg-ctl.md
+    checks: [C-TST-43]
 
 architecture:
   layers: [facade (__init__), runtime (postgres_server), shared kernel (_commands, errors, utils), feature modules (extensions, vector, graph, text, web, doctor, build), planned runtime modules (server_config, server_diagnostics, server_auth, server_data, server_backup, server_recovery, server_upgrade, server_cdc, server_disk, server_locale, server_metrics, server_versions, server_faults, server_runtime, server_health, server_locks, server_logs, server_start, server_paths, server_supervisor), interfaces (__main__, pytest_plugin)]

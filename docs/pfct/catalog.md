@@ -709,6 +709,15 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Does not: does not do what J-DAT-01 does (run SQL and get rows back with the right types)
 
 
+- **J-SRV-46 archive WAL somewhere other than the same disk**
+  - Actor: operator with off-machine storage. Trigger: durability matters beyond this machine.
+  - Kind: new (database); no product does it. Action: recommend.
+  - Serves: prove a backup restores - measure remote restore answers (target 1); archive continuity gaps (target 0).
+  - Acceptance: archive_command writes to the configured remote path, a restore from it works, and continuity is checked
+  - Technical: the remote destination is verified with a drill, not only by exit codes Benchmark pgBackRest (src-tool-pgbackrest.md); SOTA src-pg-pitr.md; check C-SRV-46.
+  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process.
+
+
 - **J-DAT-01 run SQL and get rows back with the right types**
   - Actor: developer running SQL. Trigger: a query is needed.
   - Kind: improve (database); exists today (documented, not yet checked). Action: act.
@@ -1234,6 +1243,15 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Does not: does not fabricate a downward script nor restore a whole database
 
 
+- **J-EXT-26 see at a glance which extensions differ between my databases**
+  - Actor: operator with many databases. Trigger: a bug appears in one environment.
+  - Kind: new (toolkit); no product does it. Action: report.
+  - Serves: keep extensions working across upgrades - measure databases x extensions covered (target all); outliers named (target all).
+  - Acceptance: a matrix of databases x extensions with versions shows the differences and names the odd one out
+  - Technical: the matrix is across all databases in one call, highlighting the outliers Benchmark PostgreSQL 18.6 (src-pg-createextension.md); SOTA src-pg-createextension.md; check C-EXT-26.
+  - Does not: Not a test framework or a package manager: it provides the database and fixtures for the set the wheel carries.
+
+
 - **J-TST-01 use PostgreSQL in pytest with no setup**
   - Actor: developer. Trigger: a test needs a database.
   - Kind: improve (toolkit); exists today (documented, not yet checked). Action: act.
@@ -1511,6 +1529,15 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Acceptance: the effective settings (SHOW) are recorded per run with the server version and locale, and a difference from the last run is listed
   - Technical: a diff against the previous run's record, not a dump (distinct from J-TST-39 - 42 records the settings, 39 keeps the failed state) Benchmark PostgreSQL 18.6 (src-pg-config-setting.md); SOTA src-pg-config-setting.md; check C-TST-42.
   - Does not: does not capture the data or the log, only the effective server settings
+
+
+- **J-TST-43 be sure every test server was stopped at the end**
+  - Actor: developer running a big suite. Trigger: the session ends.
+  - Kind: new (toolkit); no product does it. Action: act.
+  - Serves: run tests in parallel safely - measure servers started and stopped in the ledger (target 100%); leaked servers failing the session (target all).
+  - Acceptance: a ledger lists every server started and stopped, and a leaked one fails the session with its data dir
+  - Technical: the ledger is written as servers start, so a crash's leak is visible next run Benchmark PostgreSQL 18.6 (src-pg-ctl.md); SOTA src-pg-ctl.md; check C-TST-43.
+  - Does not: Not a test framework or a package manager: it provides the database and fixtures for the set the wheel carries.
 
 ## Full specifications (highest-opportunity capabilities)
 

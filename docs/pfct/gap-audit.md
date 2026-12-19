@@ -137,6 +137,10 @@ Importance and satisfaction scores in the ranking come from `catalog.md`'s outco
 | J-SRV-45 | ask the database a question in my own words and get SQL I can see and run read-only | **missing** | no NL-to-SQL surface (grep) | grounded generation with a read-only guard |
 | J-DAT-35 | rehearse the upgrade on a copy before touching the real cluster | **partial** | pg_upgrade --check and clone mode are documented; no rehearsal workflow in the wrapper | a cloned rehearsal with a suite run |
 
+| J-SRV-46 | archive WAL somewhere other than the same disk | **partial** | archive_to exists for a local path | no remote destination verification |
+| J-EXT-26 | see which extensions differ between my databases | **missing** | no cross-database matrix (grep) | the matrix |
+| J-TST-43 | be sure every test server was stopped | **partial** | reap/stale_servers exist | no per-session ledger |
+
 ## Counts
 
 | domain | done | partial | missing | total |

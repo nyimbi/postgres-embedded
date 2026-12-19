@@ -913,6 +913,7 @@ sources:
   - J-EXT-03
   - J-EXT-05
   - J-EXT-22
+  - J-EXT-26
   - J-TST-19
 - id: src-pg-ctl
   title: 'PostgreSQL documentation: pg_ctl'
@@ -941,6 +942,7 @@ sources:
   - J-SRV-21
   - J-SRV-24
   - J-SRV-43
+  - J-TST-43
 - id: src-pg-declare
   title: 'PostgreSQL documentation: DECLARE'
   publisher: PostgreSQL Global Development Group
@@ -1246,6 +1248,7 @@ sources:
   - J-DAT-28
   - J-DAT-32
   - J-DAT-33
+  - J-SRV-46
   - J-TST-40
 - id: src-pg-progress-reporting
   title: 'PostgreSQL documentation: Progress Reporting'
@@ -2124,6 +2127,7 @@ sources:
   - J-DAT-32
   - J-DAT-33
   - J-DAT-34
+  - J-SRV-46
   - J-TST-40
 - id: src-tool-pgbadger
   title: pgBadger README
