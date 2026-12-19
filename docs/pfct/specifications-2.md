@@ -277,3 +277,71 @@ Companion to `specifications.md`; merged into it after the next foundation revie
 - **Non-goals.** Does not tune the queries or the server.
 - **Technical design.** EXPLAIN JSON parsed to a node tree, a structural diff, a baseline file keyed by query hash.
 - **Open questions.** Which node changes are noise (row estimate jitter) versus signal (scan type, join order)?
+
+---
+
+## J-SRV-42 Review what destructive actions the wrapper has taken
+
+- **Problem and evidence.** A data directory or backup can disappear through a wrapper call, and the server log shows SQL, not the wrapper's own actions (PostgreSQL logs statements and errors; the wrapper's confirmations are separate).
+- **User and moment.** An operator after something was deleted, asking what happened and who confirmed it.
+- **Experience.** `pg.action_trail(days=7)` returns records `{time, action, target, confirmed, actor_user, before, after}` from a JSONL ledger under the runtime directory, newest first, filterable by action. Destructive actions append before and after entries. Edge cases: no ledger (explicit "nothing recorded yet"), a truncated line (skipped with a count), a target outside the data dir (recorded as given).
+- **Acceptance.** A chronological trail lists every destructive action with time, actor, command, confirmation and before/after summary.
+- **Metric and target.** Destructive actions present in the trail / actions taken: 100%.
+- **Non-goals.** Does not undo an action and does not record read-only calls.
+- **Technical design.** A `_ledger()` helper called by delete/restore/prune paths; append-only JSONL; a lock for concurrent writers.
+- **Open questions.** Should the ledger be part of the backup so it survives the data dir?
+
+## J-SRV-43 Refuse to start a data directory that is not the one I think
+
+- **Problem and evidence.** A copied or stale directory starts silently under pg_ctl, which only knows the path it was given (archived pg_ctl page); pg_controldata prints the cluster's system identifier and state.
+- **User and moment.** A developer with two similar data directories, or a moved cluster.
+- **Experience.** On init, a small `PFCT_CLUSTER_ID` file records a UUID. On start, the id is read and compared with the expected one (from the server handle or an argument); a mismatch raises `WrongCluster(expected, found, path)`. `pg.cluster_id(pgdata)` reports it, and `pg.adopt_cluster(pgdata, confirm=True)` records a new expectation after a move. Edge cases: an old cluster without an id (reported as unknown, adopted on confirmation), a copied directory (same id - the warning names the copy), a path that is a symlink (the real path is reported).
+- **Acceptance.** A mismatched identity is refused with both identities named, and a moved cluster still starts after adoption.
+- **Metric and target.** Wrong-directory starts refused: 100%.
+- **Non-goals.** Does not use the PostgreSQL system identifier as the tag (it is not stable across `initdb`).
+- **Technical design.** A UUID file in the data dir; compare at `get_server`; adopt writes it.
+- **Open questions.** Should the tag also be checked by the CLI?
+
+## J-DAT-11 Retry a serialization failure correctly instead of crashing
+
+- **Problem and evidence.** Under SERIALIZABLE, PostgreSQL aborts a transaction with a serialization failure that the client must retry (archived transaction-isolation page: the transaction must be retried from the beginning).
+- **User and moment.** A developer using serializable isolation for a booking or counter, seeing an occasional error under load.
+- **Experience.** `with pg.retrying(isolation="serializable", attempts=5):` runs the block, catching only the serialization failure SQLSTATE (40001) and the deadlock one (40P01) where documented, with exponential backoff and jitter, and re-raises anything else immediately. It reports attempts used. Edge cases: a non-retryable error inside (propagated at once), exhaustion (raises `RetriesExhausted(attempts, last_error)` with the history), a nested transaction (refused, one level).
+- **Acceptance.** The transaction is retried with backoff up to a bound, and the final outcome is reported.
+- **Metric and target.** Non-serialization errors retried: 0; retries before success bounded by the argument.
+- **Non-goals.** Does not decide the isolation level for the user.
+- **Technical design.** Catch by `sqlstate`, backoff `min(cap, base * 2**n) * random`, a fresh transaction per attempt.
+- **Open questions.** Should the backoff be capped by a deadline instead of attempts?
+
+## J-EXT-05 Know which extension costs me disk
+
+- **Problem and evidence.** The wheel carries 57 extensions; their libraries and share files vary in size, and the extension's control file names the script and objects it installs (archived CREATE EXTENSION page), but nothing attributes bytes per extension.
+- **User and moment.** An operator deciding which extension to drop from a custom build, or why the install is large.
+- **Experience.** `pg.extension_footprint()` returns per extension `{name, library_bytes, share_bytes, total_bytes, installed_in: [dbs]}` by mapping the files named in the control file and SQL scripts to the extension, and a total that reconciles with the size of the install tree (unattributed bytes reported). Edge cases: an extension with no library (SQL-only), a shared library used by two extensions (attributed once, said), a file not claimed by any extension (unattributed bucket).
+- **Acceptance.** A report lists the bytes per extension (library and share files).
+- **Metric and target.** Attributed bytes / install-tree bytes reported; unattributed bucket named.
+- **Non-goals.** Does not delete files and does not decide what to prune.
+- **Technical design.** Parse `*.control` and `*.sql` for MODULE_PATHNAME references, `os.stat` the files, sum.
+- **Open questions.** Should the report include extension-specific data sizes (e.g. PostGIS's share)?
+
+## J-TST-38 Notice a test that generates far more WAL than it should
+
+- **Problem and evidence.** A test that bulk-writes generates WAL, and `max_wal_size` bounds what accumulates between checkpoints (archived WAL configuration page) - but nothing attributes WAL to a test.
+- **User and moment.** A developer whose suite got slow or whose disk filled during tests.
+- **Experience.** A `pg_wal_budget` fixture records the WAL position before and after each test, attributes the bytes to the test, and fails one over a budget (`--pg-wal-budget=50MB`), listing the offenders at session end. Edge cases: a test that crashes the server (position unknown - reported, not attributed), parallel workers (per worker), a checkpoint during the test (the difference is still WAL generated, explained).
+- **Acceptance.** WAL bytes before and after are compared, and a per-test budget fails the offender.
+- **Metric and target.** Offenders over budget named: all.
+- **Non-goals.** Does not tune `max_wal_size` and does not measure time (J-TST-29).
+- **Technical design.** `pg_current_wal_lsn()` before/after, `pg_wal_lsn_diff`, per test node id.
+- **Open questions.** What default budget is sane for a test suite?
+
+## J-TST-42 Know the server settings in force for each test run
+
+- **Problem and evidence.** A test failure that depends on a non-default `shared_buffers`, locale or `fsync` is not reproducible elsewhere, and `SHOW` reads one setting at a time (archived settings page).
+- **User and moment.** A developer debugging "passes locally, fails in CI".
+- **Experience.** The plugin writes `settings.json` per run: every `pg_settings` row that differs from the compiled default, plus the server version, locale and platform, and diffs it against the previous run's file, printing the differences at session start. Edge cases: first run (records, no diff), a setting changed mid-run (listed with the time), a huge settings list (only non-defaults kept).
+- **Acceptance.** The effective settings are recorded per run with the server version and locale, and a difference from the last run is listed.
+- **Metric and target.** Settings recorded per run: 1 file; differences listed: all.
+- **Non-goals.** Does not change any setting.
+- **Technical design.** `SELECT name, setting, source FROM pg_settings WHERE setting <> boot_val`, written to the runtime dir keyed by run id.
+- **Open questions.** Should the record be attached to the failure report (J-TST-39)?
