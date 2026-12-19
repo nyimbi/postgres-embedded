@@ -301,3 +301,49 @@ Companion to `catalog.md`. Each specification covers one target job with: the pr
 - **Non-goals.** Does not parallelize a query and does not cache rows.
 - **Technical design.** `DECLARE ... CURSOR` plus `FETCH FORWARD n` (or psycopg's named cursor), inside a transaction, with a context manager that closes on exit.
 - **Open questions.** Should the default batch be sized from the row width?
+
+---
+
+## J-DAT-13 Restrict rows by role without hand-writing every WHERE clause
+
+- **The problem, with evidence.** Multi-tenant or multi-role access is enforced today by WHERE clauses in every query; one forgotten clause leaks rows. PostgreSQL's row security (archived RLS page) enforces policies in the server, but the user must write each policy and remember FORCE for the owner.
+- **The user and the moment.** A developer adding a second role to an app that already queries a table.
+- **The experience.** `pg.enable_rls(table, column="tenant_id", roles=["app"])` enables RLS, forces it for the owner, and creates select/insert/update/delete policies comparing the column with `current_setting('app.tenant', true)`; `pg.set_tenant(value)` sets the session value; `pg.rls_matrix(table, roles)` returns a role x verb table of visible row counts for a seeded dataset. Edge cases: a table without the column (refused, naming it), an existing policy (kept, listed), a superuser bypass (documented, and the matrix shows it), a policy that references a missing setting (rows disappear - the matrix catches it as 0).
+- **Acceptance criteria.** RLS is enabled with policies for select/insert/update/delete and a test per role proves the filter.
+- **The metric and target.** Policy verbs covered: 4 of 4; rows visible per role in the matrix: exactly as seeded.
+- **Non-goals.** Does not manage roles (J-SRV-27) and does not decide the tenant model.
+- **Technical design.** `ALTER TABLE ... ENABLE/FORCE ROW LEVEL SECURITY`, `CREATE POLICY ... USING/WITH CHECK`, a `set_config` per session.
+- **Open questions.** Is `current_setting` per connection the right mechanism under a connection pool?
+
+## J-EXT-06 Choose the right vector index for my data size and query pattern
+
+- **The problem, with evidence.** pgvector offers IVFFlat and HNSW; HNSW has better speed-recall but slower builds and more memory (archived pgvector page), while pgvectorscale adds DiskANN for larger sets. A wrong choice is a slow query or a long build.
+- **The user and the moment.** A developer whose vector table crossed the size where exact search became slow.
+- **The experience.** `pg.vector_index_advisor(table, column, k=10)` samples queries, measures exact search, then builds a candidate index (HNSW with defaults, or IVFFlat with lists ~ sqrt(rows), or suggests DiskANN when pgvectorscale is present) on a scratch copy, measures recall@k and p95 latency for each, and returns a recommendation with the numbers and the parameters. Edge cases: a table too small for ANN (recommends exact), no scratch space (measures on the real table in a transaction and rolls back), a dimension mismatch (refused).
+- **Acceptance criteria.** A recommendation with reasoning and a measured recall/latency comparison.
+- **The metric and target.** Recall@k at fixed k for the recommended index versus exact: measured and stated; p95 latency reported.
+- **Non-goals.** Does not build the index for the user without confirmation, and does not tune beyond the measured candidates.
+- **Technical design.** `EXPLAIN ANALYZE` on sample queries, `CREATE INDEX` in a transaction or a scratch copy, recall computed against exact ordering.
+- **Open questions.** How many sample queries are enough for a stable recall estimate?
+
+## J-TST-29 Fail the build when a query gets slower, not when it is slow
+
+- **The problem, with evidence.** A regression is relative: a query that takes 200 ms may be fine or terrible depending on the baseline for that machine. pytest-benchmark times over repetitions and reports statistics (archived docs), but the baseline and the comparison are the user's work.
+- **The user and the moment.** A developer changing a hot path, before merging.
+- **The experience.** `@pytest.mark.pg_bench(baseline=".bench/pg.json")` runs the query N times, compares the median and p95 with the stored baseline (per machine class, keyed by CPU and PG version), and fails when the regression exceeds a stated factor (default 1.25) with noise accounted (the confidence interval must not overlap the baseline). `--pg-bench-update` records a new baseline deliberately. Edge cases: no baseline (records it, does not fail), a machine class mismatch (skips with a reason), a query that varies wildly (reports the variance and fails on instability, not on a false regression).
+- **Acceptance criteria.** A benchmark runs, statistics are compared with a stored baseline, and a regression beyond the noise fails.
+- **The metric and target.** p95 per guarded query versus baseline; false positives across three identical runs: 0.
+- **Non-goals.** Does not profile or explain the query (J-DAT-15) and does not run in production.
+- **Technical design.** pytest-benchmark's statistics or a small local timer, a JSON baseline keyed by machine, a tolerance with an interval test.
+- **Open questions.** Should the baseline live in the repository (shared) or per machine?
+
+## J-DAT-26 Run a warm standby of my local database for read queries
+
+- **The problem, with evidence.** Readers compete with writers on one server. PostgreSQL can stream WAL to a standby made from a base backup (archived PITR page describes the warm standby). Setting it up needs base backup, recovery configuration, and a start with hot_standby.
+- **The user and the moment.** A developer or small operator with a read-heavy app and a laptop with one server.
+- **The experience.** `pg.standby(pgdata2, port=...)` creates a standby from the primary's base backup, configures streaming (or archived WAL when streaming is unavailable), starts it read-only, and returns a handle with `lag_bytes()` and `wait_catch_up(timeout)`. `standby.promote()` makes it writable (confirm=True). Edge cases: the primary unreachable (falls back to archive replay, said), the standby behind (lag reported), the standby's own disk full (named), two standbys (each own dir/port).
+- **Acceptance criteria.** A standby from a base backup streams WAL, stays current, and serves read-only queries.
+- **The metric and target.** Lag in bytes/seconds while serving reads; read queries answered on the standby: 1.
+- **Non-goals.** Does not provide HA failover (Patronis' job), and does not split reads automatically in the app.
+- **Technical design.** `pg_basebackup`, `primary_conninfo`, `standby.signal`, `hot_standby=on`, a port and socket per standby.
+- **Open questions.** Should a read-query helper route automatically, and by what rule?
