@@ -2019,3 +2019,19 @@ def test_blockers_lists_orphaned_clusters(tmp_path, monkeypatch):
     (orphan / '.handle_pids.json').write_text(json.dumps([999999999]))
     entries = postgres_embedded.blockers()
     assert any(str(orphan) in entry['detail'] for entry in entries)
+
+
+def test_a_failed_command_does_not_expose_the_password(tmp_postgres):
+    """J-SRV-32: the error and the server log hold no credential."""
+    secret = 'hunter2-SECRET'
+    with pytest.raises(postgres_embedded.PsqlError) as caught:
+        tmp_postgres.set_password('no_such_role', secret)
+    error = caught.value
+    assert secret not in str(error)
+    assert secret not in repr(error)
+    assert secret not in str(error.cmd)
+    assert 'psql' in str(error.cmd)            # still identifies the command
+    assert secret not in tmp_postgres.log_text()
+    # the API itself is untouched: it still hands out a working connection
+    # string (this cluster uses trust auth, so it has no password to carry)
+    assert tmp_postgres.get_uri().startswith('postgresql://')

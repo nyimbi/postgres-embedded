@@ -12,6 +12,7 @@ All notable changes to this project. The format follows
 - The durable profile no longer forces `locale='C'`.
 
 ### Added
+- Credential redaction: `psql()`'s `PsqlError` and the generated command callables no longer carry a password in `.cmd` or in log lines (`utils.redact`, `utils.redact_args`), and `set_password()` suppresses statement logging for its own command, which PostgreSQL would otherwise write to the server log when it fails.
 - `ServerStartError` (a `RuntimeError`): a failed init, start or readiness now names the phase (`initdb`, `start`, `readiness`), the cause class (permissions, port in use, stale pid or live postmaster, shared memory exhausted, missing binaries) and the next action, instead of relaying `CalledProcessError` with the postgres argument list.
 - `blockers(pgdata=None, port=None)`: a read-only report naming what would stop a start (live postmaster, stale `postmaster.pid`, socket lock, busy port, orphaned throwaway clusters) with the exact safe action. `doctor()` gained a `blockers` check.
 - Every extension recipe now has its own directory with a `README.md` (what the extension is, when to use it, a step-by-step account of the recipe, gotchas) and a `recipe.py` with step-by-step comments. Recipes can set `CONFIG` for server settings; `pg_logicalinspect` now runs against a logical server.

@@ -42,7 +42,7 @@ from .errors import (
 from .extensions import get_extension_create_name
 from .utils import (
     DiskList, PostmasterInfo, find_suitable_port, find_suitable_socket_dir,
-    process_is_running,
+    process_is_running, redact_args,
 )
 
 if platform.system() != 'Windows':
@@ -1056,7 +1056,8 @@ class PostgresServer:
                                 text=True, encoding='utf-8', errors='replace',
                                 env={**os.environ, 'PGCLIENTENCODING': 'UTF8'})
         if check and result.returncode != 0:
-            raise PsqlError(result.returncode, args, result.stdout, result.stderr)
+            raise PsqlError(result.returncode, redact_args(args),
+                            result.stdout, result.stderr)
         return result.stdout
 
     def connect(self, database : Optional[str] = None, *, driver : Optional[str] = None, **kwargs):
@@ -1650,7 +1651,11 @@ class PostgresServer:
 
     def set_password(self, name : str, password : str) -> None:
         """Set a role's password. ``ALTER ROLE <name> PASSWORD :'password'``."""
-        self.psql(f"ALTER ROLE {_quote_ident(name)} PASSWORD :'password';",
+        # log_min_error_statement defaults to ERROR, so a failing statement is
+        # written to the server log -- and this statement carries the password.
+        # Suppress it for this one command; the session ends either way.
+        self.psql(f"set log_min_error_statement = panic;"
+                  f" ALTER ROLE {_quote_ident(name)} PASSWORD :'password';",
                   variables={'password': password}, on_error_stop=True)
 
     def hba_lines(self) -> List[str]:

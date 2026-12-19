@@ -1,8 +1,9 @@
 from pathlib import Path
-from typing import Callable, Dict, List, Optional
+from typing import Callable, Dict, Iterable, List, Optional
 from urllib.parse import quote
 import subprocess
 import json
+import re
 import logging
 import hashlib
 import socket
@@ -302,3 +303,35 @@ def find_suitable_port(address : Optional[str] = None) -> int:
     port = sock.getsockname()[1]
     sock.close()
     return port
+
+
+#: A connection URI with a password: keep the user and the host, mask the rest.
+_URI_PASSWORD_RE = re.compile(r'(?i)\b(postgres(?:ql)?(?:\+\w+)?://[^:/@\s]+:)([^@\s]+)(@)')
+#: ``key=value`` (or ``key: value``) for keys that name a credential.
+_SECRET_KEY_RE = re.compile(
+    r'(?i)\b(pgpassword|password|passwd|pwd|secret|token)\b(\s*[=:]\s*)(\'[^\']*\'|"[^"]*"|[^\s,;)]+)')
+
+
+def redact(text : str) -> str:
+    """Mask credentials in a string bound for a log or an exception.
+
+    Handles the two shapes this package produces: a connection URI with a
+    password, and ``key=value`` pairs whose key names a credential
+    (``password``, ``passwd``, ``pwd``, ``secret``, ``token``, any case).
+    Ordinary settings such as ``port=5432`` are left alone.
+
+    >>> redact('psql -v password=hunter2 -d postgresql://u:hunter2@/db')
+    "psql -v password=*** -d postgresql://u:***@/db"
+    """
+    if not text:
+        return text
+    text = _URI_PASSWORD_RE.sub(lambda m: f'{m.group(1)}***{m.group(3)}', str(text))
+    return _SECRET_KEY_RE.sub(lambda m: f'{m.group(1)}{m.group(2)}***', text)
+
+
+def redact_args(argv : Iterable[object]) -> List[str]:
+    """Apply :func:`redact` to every element of an argument list.
+
+    The length is preserved so a sanitised argv still reads like a command.
+    """
+    return [redact(str(element)) for element in argv]

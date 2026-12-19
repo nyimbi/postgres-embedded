@@ -17,6 +17,16 @@ tablespace stored inside the cluster. If `postgresql.auto.conf` mentions the
 old path, for example an archive directory inside it, it logs a warning so you
 can update that setting.
 
+**Credentials in errors and logs.** Passwords never appear in an exception or
+a log line this package writes: command lines are redacted (URI passwords and
+`password=`/`PGPASSWORD=`/`token=` values) before they are logged or attached to
+`PsqlError.cmd`, and `set_password()` turns off statement logging for its own
+command so PostgreSQL does not record the failing `ALTER ROLE` in the server
+log. `get_uri()` and `get_dsn()` still return a working connection string, by
+design. If you enable `log_statement = 'all'` yourself, PostgreSQL will log the
+statements you send, passwords included; that is your setting, not this
+package's.
+
 **A start that fails.** `ServerStartError` carries `.phase` (`initdb`,
 `start` or `readiness`), `.cause` and `.action`, and its message states all
 three. The cause is classified from the server log and the pg_ctl output:

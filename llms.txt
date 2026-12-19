@@ -296,6 +296,7 @@ Read these before designing around the package.
 10. **`psql()` raises `PsqlError` on SQL errors by default.** `PsqlError` subclasses `EmbeddedPostgresError` and `subprocess.CalledProcessError`; its `str()` omits the command line (which holds the URI). `on_error_stop=False` restores the old behaviour (error on stderr, exit 0). `check=False` never raises.
 11. **`connect()` needs a driver**; install the `connect` or `test` extra.
 12. **A source checkout must be built.** Import works without binaries, but every call that starts a server raises `FileNotFoundError` with a "run `make`" hint until the tree exists.
+Errors and logs never carry a password: `PsqlError.cmd` and every logged command line are redacted (`utils.redact`), while `get_uri()`/`get_dsn()` still return a working string.
 Errors: `EmbeddedPostgresError` is the base; `ServerStartError` (RuntimeError, with
 `.phase`, `.cause`, `.action`), `NotBuiltError` (FileNotFoundError),
 `ExtensionNotBundledError` and `PortInUseError` (ValueError),

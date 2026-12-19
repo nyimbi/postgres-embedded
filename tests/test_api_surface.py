@@ -471,3 +471,38 @@ def test_doctor_reports_blockers():
     from postgres_embedded import doctor
     results = doctor(start=False)
     assert any(result['check'] == 'blockers' for result in results)
+
+
+# -- credential redaction (J-SRV-32) -----------------------------------------
+
+@pytest.mark.parametrize('secret,text', [
+    ('hunter2', "psql -v password=hunter2 -d postgres"),
+    ('hunter2', "PGPASSWORD=hunter2"),
+    ('hunter2', "password: hunter2"),
+    ('hunter2', "postgresql://postgres:hunter2@/postgres?host=/tmp"),
+    ('hunter2', "postgresql+psycopg2://postgres:hunter2@localhost:5432/db"),
+    ('hunter2', "token='hunter2', secret=hunter2"),
+])
+def test_redact_hides_passwords_and_uris(secret, text):
+    from postgres_embedded.utils import redact
+    cleaned = redact(text)
+    assert secret not in cleaned
+    assert '***' in cleaned
+
+
+@pytest.mark.parametrize('text', [
+    'max_connections=100', 'port=5432', 'pgdata=/tmp/abc',
+    'could not bind IPv4 address "127.0.0.1": Address already in use',
+])
+def test_redact_leaves_ordinary_text_alone(text):
+    from postgres_embedded.utils import redact
+    assert redact(text) == text
+
+
+def test_redact_args_keeps_the_shape():
+    from postgres_embedded.utils import redact_args
+    argv = ['psql', '-v', 'password=hunter2', '-d', 'postgresql://u:hunter2@/db']
+    cleaned = redact_args(argv)
+    assert cleaned[0] == 'psql' and cleaned[1] == '-v'
+    assert all('hunter2' not in element for element in cleaned)
+    assert len(cleaned) == len(argv)

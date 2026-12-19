@@ -17,6 +17,8 @@ import sys
 import tempfile
 from typing import Callable, List, Optional
 
+from .utils import redact_args
+
 POSTGRES_BIN_PATH = Path(__file__).parent / "pginstall" / "bin"
 
 _logger = logging.getLogger('postgres_embedded')
@@ -91,10 +93,13 @@ def create_command_function(pg_exe_name: str) -> Callable:
             args = ['-D', str(pgdata)] + args
 
         full_command_line = [str(POSTGRES_BIN_PATH / pg_exe_name)] + args
+        # The argv can carry a password (-v password=..., or a URI with one):
+        # it is logged and attached to exceptions only in redacted form.
+        safe_command_line = redact_args(full_command_line)
 
         with tempfile.TemporaryFile('w+') as stdout, tempfile.TemporaryFile('w+') as stderr:
             try:
-                _logger.info("Running commandline:\n%s\nwith kwargs: `%s`", full_command_line, kwargs)
+                _logger.info("Running commandline:\n%s\nwith kwargs: `%s`", safe_command_line, kwargs)
                 # NB: capture_output=True, as well as using stdout=subprocess.PIPE and stderr=subprocess.PIPE
                 # can cause this call to hang, even with a time-out depending on the command, (pg_ctl)
                 # so we use two temporary files instead
@@ -105,15 +110,17 @@ def create_command_function(pg_exe_name: str) -> Callable:
                 output = stdout.read()
                 error = stderr.read()
                 _logger.info("Successful postgres command %s with kwargs: `%s`\nstdout:\n%s\n---\nstderr:\n%s\n---\n",
-                            result.args, kwargs, output, error)
+                            safe_command_line, kwargs, output, error)
             except subprocess.CalledProcessError as err:
                 stdout.seek(0)
                 stderr.seek(0)
                 output = stdout.read()
                 error = stderr.read()
                 _logger.error("Failed postgres command %s with kwargs: `%s`:\nerror:\n%s\nstdout:\n%s\n---\nstderr:\n%s\n---\n",
-                            err.args, kwargs, str(err), output,  error)
-                raise err
+                            safe_command_line, kwargs, err.returncode, output,  error)
+                # Same type, same return code, but the argv on it is redacted.
+                raise subprocess.CalledProcessError(
+                    err.returncode, safe_command_line, output, error) from err
 
         return output
 
