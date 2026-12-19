@@ -109,6 +109,7 @@ is worse.
 | src-testcontainers-docs | e058ad9d7234c1c5 | 24770 | T2 | vendor_blog | 0.35 | raw/src-testcontainers-docs.html | src-testcontainers-docs.md | competitive-landscape |
 | src-testcontainers-pypi | 094add2a1a27096a | 102036 | T2 | oss | 0.6 | raw/src-testcontainers-pypi.json | src-testcontainers-pypi.md | competitive-landscape |
 | src-tool-chaostoolkit | 2e9392b70e78cd87 | 275387 | T2 | repo | 0.3 | raw/src-tool-chaostoolkit.html | src-tool-chaostoolkit.md | competitive-landscape |
+| src-tool-datadiff | cfe66bff133a32c1 | 224553 | T2 | repo | 0.3 | raw/src-tool-datadiff.html | src-tool-datadiff.md | competitive-landscape |
 | src-tool-debezium | 6cbe80b2eb555c55 | 471149 | T2 | repo | 0.3 | raw/src-tool-debezium.html | src-tool-debezium.md | competitive-landscape |
 | src-tool-paradedb | 18be89e534c0452b | 385628 | T2 | repo | 0.3 | raw/src-tool-paradedb.html | src-tool-paradedb.md | competitive-landscape |
 | src-tool-patroni | 5d1fcbcbcadc076a | 350467 | T2 | repo | 0.3 | raw/src-tool-patroni.html | src-tool-patroni.md | competitive-landscape |
