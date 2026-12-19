@@ -27,6 +27,8 @@ themselves.
   in-process idea in the JS ecosystem with a single connection. No competitor documents
   backup-with-restore, PITR, upgrade or supervision.
 
+**Where the new capabilities come from (decision 2026-12-19).** The reviews keep showing that parity jobs are not new: a capability the benchmark already does cannot count. The answer is not to merge domains until a floor passes, it is to aim past parity - the IFR above - with capabilities no product offers: AI-native database help (grounded natural-language querying with read-only execution, anomaly detection over the server's own metrics, policy test generation, index advice from the planner's own statistics) and operational depth (restore-proven backup catalogues, upgrade rehearsal in a clone, log-driven failure replay, remote WAL archiving). Each needs its own archived SOTA source and a distinctness clause, and each is judged by the same market test as the rest. The two-domain cut stands until enough of them exist to justify four again.
+
 ## The edge we are building
 
 1. **The stack in one process.** The extension set (PostGIS, AGE, pgvector, h3, pg_cron, ...) is
