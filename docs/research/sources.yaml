@@ -395,7 +395,6 @@ sources:
   - J-SRV-30
   - J-SRV-33
   - J-SRV-34
-  - J-SRV-35
   - J-SRV-36
 - id: src-issues-pytest-postgresql
   title: dbfixtures/pytest-postgresql issue tracker (GitHub API)

@@ -64,9 +64,9 @@ Three of four domains fall below the floor. The options:
    evidence behind each, say so in the catalog with what the research found, rather than
    padding"), and accept that `score`'s floor check cannot pass.
 
-## Decision taken
+## Decision taken (applied 2026-12-19)
 
-Option 3 is recorded, not applied yet: the reclassification (18 jobs) plus a domain re-cut or
+The reclassification was applied (18 jobs, then five more under the same test), and the domains were merged into two (`database`, `toolkit`) to keep the floor honest. The earlier note read: the reclassification (18 jobs) plus a domain re-cut or
 backfill is a single large change, and applying half of it would leave the target inconsistent.
 The next step is to apply the reclassification together with option 2's re-cut (or an agreed
 backfill list), then re-run the foundation review on the result. Until then, `target.yaml`

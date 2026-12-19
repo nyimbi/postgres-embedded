@@ -8,7 +8,7 @@ provisional:
 
 domains:  # product domains from the catalog, mapped from the code dissection
   - {id: database, name: the PostgreSQL server and the data it manages}
-  - {id: toolkit, name: extensions, testing and shipping ergonomics}
+  - {id: toolkit, name: "extensions, testing and shipping ergonomics"}
 ui: false       # a library, CLI and pytest plugin: no screen
 landing: false  # distributed through PyPI/GitHub, not sold through a page
 
@@ -20,9 +20,9 @@ pain:
   evidence: docs/research/sources/src-issues-pgserver.md
 
 domain_rationale:
-  database: "the server process and its operations plus the data and its lifecycle (merged: neither half could honestly carry 20 brand-new capabilities alone)"
+  database: "one user object - the PostgreSQL server and the data it manages - seen by one actor (the developer or operator embedding it). Merged with the server operations because they act on the same object; the floor is a consequence, not the reason."
 
-  toolkit: "the extension surface plus testing and distribution ergonomics (merged for the same reason)"
+  toolkit: "the same actor (a Python developer) at the other moments of the job: enabling what the wheel carries, and proving an app in tests and CI. Merged because both are the wheel's surrounding surface rather than the database itself; the floor is a consequence, not the reason."
 
 jobs:
   # -------------------------------------------------------------------- server
@@ -545,34 +545,18 @@ jobs:
     domain: database
     kind: improve
     who: developer on macOS 14 Intel
-    job: start the server on my platform, or get a clear unsupported-platform error
+    job: start the server on my platform (macOS Intel, Windows), or get a clear unsupported-platform error
     trigger: initdb fails on start
     done: either the server starts, or the error names the platform triple and the supported ones
     benchmark:
       product: pgserver
-      does: a user reported initdb failing on macOS 14.4 Intel (issue #6)
+      does: users reported initdb failing on macOS 14.4 Intel (issue #6) and broken Windows builds (issue #11)
       source: docs/research/sources/src-issues-pgserver.md
     edge: the platform is checked before initdb, so the error is a platform statement, not a raw command dump
     outcome: know why a start failed and what to do
     action: report
     provisional: [F-LAND-08]
     checks: [C-SRV-34]
-  - id: J-SRV-35
-    domain: database
-    kind: improve
-    who: developer on Windows
-    job: get a working server on Windows, or a clear statement that it is unsupported
-    trigger: pip install on Windows
-    done: the wheel starts a server and runs a query, or the error names the platform and what is supported
-    benchmark:
-      product: pgserver
-      does: Windows builds were reported broken (issue #11)
-      source: docs/research/sources/src-issues-pgserver.md
-    edge: the platform support is asserted by a smoke test on the wheel, not by a classifier entry
-    outcome: know why a start failed and what to do
-    action: report
-    provisional: [F-LAND-08]
-    checks: [C-SRV-35]
   - id: J-SRV-36
     domain: database
     kind: improve
@@ -782,7 +766,7 @@ jobs:
 
   - id: J-DAT-05
     domain: database
-    kind: new
+    kind: improve
     outcome: get correct rows and types back
     action: report
     who: developer querying AGE or another typed extension
@@ -800,7 +784,7 @@ jobs:
     checks: [C-DAT-05]
   - id: J-DAT-06
     domain: database
-    kind: new
+    kind: improve
     outcome: get correct rows and types back
     action: act
     who: developer exporting a large table
@@ -1988,7 +1972,7 @@ jobs:
     checks: [C-TST-19]
   - id: J-TST-24
     domain: toolkit
-    kind: new
+    kind: improve
     outcome: trust my tests
     action: act
     who: developer testing SQL that must hold for all inputs
@@ -2078,7 +2062,7 @@ jobs:
     checks: [C-TST-28]
   - id: J-TST-29
     domain: toolkit
-    kind: new
+    kind: improve
     outcome: keep performance from regressing
     action: act
     who: developer guarding performance
@@ -2187,7 +2171,7 @@ jobs:
 
   - id: J-TST-36
     domain: toolkit
-    kind: new
+    kind: improve
     outcome: run tests in parallel safely
     action: act
     who: developer with ORM tests

@@ -619,22 +619,13 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Does not: does not pin a Python version; it declares the range it tests
 
 
-- **J-SRV-34 start the server on my platform, or get a clear unsupported-platform error**
+- **J-SRV-34 start the server on my platform (macOS Intel, Windows), or get a clear unsupported-platform error**
   - Actor: developer on macOS 14 Intel. Trigger: initdb fails on start.
   - Kind: improve (database); exists today (documented, not yet checked). Action: report.
   - Serves: know why a start failed and what to do - measure platforms classified start or unsupported with the triple named (target 100%).
   - Acceptance: either the server starts, or the error names the platform triple and the supported ones
   - Technical: the platform is checked before initdb, so the error is a platform statement, not a raw command dump Benchmark pgserver (src-issues-pgserver.md); SOTA n/a; check C-SRV-34.
   - Does not: does not emulate a platform it cannot run on
-
-
-- **J-SRV-35 get a working server on Windows, or a clear statement that it is unsupported**
-  - Actor: developer on Windows. Trigger: pip install on Windows.
-  - Kind: improve (database); exists today (documented, not yet checked). Action: report.
-  - Serves: know why a start failed and what to do - measure Windows smoke: server starts and a query answers, or an explicit unsupported statement.
-  - Acceptance: the wheel starts a server and runs a query, or the error names the platform and what is supported
-  - Technical: the platform support is asserted by a smoke test on the wheel, not by a classifier entry Benchmark pgserver (src-issues-pgserver.md); SOTA n/a; check C-SRV-35.
-  - Does not: does not provide a Windows service wrapper
 
 
 - **J-SRV-36 get UTF-8 for a new database by default instead of the platform encoding**
@@ -747,7 +738,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-DAT-05 read results whose column types have no JSON cast**
   - Actor: developer querying AGE or another typed extension. Trigger: a query returns agtype or a custom type.
-  - Kind: new (database); missing today. Action: report.
+  - Kind: improve (database); exists today (documented, not yet checked). Action: report.
   - Serves: get correct rows and types back - measure typed fallbacks succeeding / unsupported types encountered; named errors (target 100%).
   - Acceptance: the value comes back typed (text or binary decoded), or a named UnsupportedTypeError says which type and what to use instead
   - Technical: a typed fallback path chosen from the cursor description, not a global switch (distinct from J-DAT-23 - 05 reads result types, 23 writes an export format) Benchmark psycopg 3 (src-psycopg-adapt.md); SOTA src-pg-copy.md; check C-DAT-05.
@@ -756,7 +747,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-DAT-06 stream a huge result without holding it in memory**
   - Actor: developer exporting a large table. Trigger: the result is larger than RAM.
-  - Kind: new (database); missing today. Action: act.
+  - Kind: improve (database); exists today (documented, not yet checked). Action: act.
   - Serves: get correct rows and types back - measure peak RSS while streaming M rows (target flat within 10%).
   - Acceptance: rows arrive in bounded chunks and memory stays flat
   - Technical: a chunked iterator on the Server API with the cursor closed on error (distinct from J-DAT-05 - 06 streams a large result, 05 types a result) Benchmark psycopg 3 (src-psycopg-cursors.md); SOTA src-pg-declare.md; check C-DAT-06.
@@ -1353,7 +1344,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-TST-24 generate edge-case data instead of hand-writing three examples**
   - Actor: developer testing SQL that must hold for all inputs. Trigger: a query or constraint must be correct for any input.
-  - Kind: new (toolkit); missing today. Action: act.
+  - Kind: improve (toolkit); exists today (documented, not yet checked). Action: act.
   - Serves: trust my tests - measure counterexamples shrunk to minimal rows (target 1 per failure); inputs tried.
   - Acceptance: a property test runs generated inputs, and a counterexample is shrunk to a minimal failing row
   - Technical: generated values respect the schema's types, and the shrunk counterexample is inserted into the report as SQL (distinct from J-TST-25 - 24 generates inputs for a property, 25 measures whether tests would catch a mutant) Benchmark Hypothesis (src-hypothesis.md); SOTA src-hypothesis.md; check C-TST-24.
@@ -1398,7 +1389,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-TST-29 fail the build when a query gets slower, not when it is slow**
   - Actor: developer guarding performance. Trigger: a change touches a hot path.
-  - Kind: new (toolkit); missing today. Action: act.
+  - Kind: improve (toolkit); exists today (documented, not yet checked). Action: act.
   - Serves: keep performance from regressing - measure p95 per guarded query vs stored baseline; regressions beyond noise (target detected).
   - Acceptance: a benchmark runs, statistics are compared with a stored baseline, and a regression beyond the noise fails
   - Technical: the baseline is per machine class, so a laptop is not compared with CI (distinct from J-TST-30 - 29 fails on a regression, 30 reports a load) Benchmark pytest-benchmark (src-pytest-benchmark.md); SOTA src-pytest-benchmark.md; check C-TST-29.
@@ -1452,7 +1443,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-TST-36 choose pooling that cannot leak state between tests**
   - Actor: developer with ORM tests. Trigger: an engine is shared or created per test.
-  - Kind: new (toolkit); missing today. Action: act.
+  - Kind: improve (toolkit); exists today (documented, not yet checked). Action: act.
   - Serves: run tests in parallel safely - measure connections surviving a test (target 0); pool class asserted.
   - Acceptance: the pool class is right for the test (NullPool or a rolled-back connection), and a test proves no connection survives
   - Technical: the choice is asserted by a leak test, not left to the user's memory (distinct from J-TST-04 - 36 isolates connections per test, 04 isolates servers per worker) Benchmark SQLAlchemy (src-sqlalchemy-engine.md); SOTA src-sqlalchemy-engine.md; check C-TST-36.

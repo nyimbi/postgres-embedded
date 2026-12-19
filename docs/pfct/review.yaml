@@ -2,143 +2,159 @@
 # Verdicts are judgements, so each carries its reasoning.
 
 foundation:
-  reviewer: fresh foundation reviewer (SubQ Savant 1.4 Free), independent of the author; judged afresh on 2026-12-19 from target.yaml, catalog.md, aim.md, specifications.md, specifications-2.md, gap-audit.md, measures.yaml, non_goals.yaml, docs/research and the repository at HEAD, without reusing an earlier round's list
+  reviewer: fresh foundation reviewer (SubQ Savant 1.4 Free), independent of the author; judged afresh on 2026-12-19 from target.yaml, catalog.md, aim.md, specifications.md, specifications-2.md, gap-audit.md, new-vs-market.md, measures.yaml, docs/research (notes, sources registry, archived extracts, findings.yaml) and the repository at HEAD (6364c24), without reusing an earlier round's list
   date: 2026-12-19
   verdict: not yet
   why: |
-    What holds. target.yaml has 127 jobs (server 39, data 34, extensions 23,
-    testing 31), unique ids, exactly one unique check each (C-<DOMAIN>-<nn>),
-    every required field, and 25 distinct outcomes matching the 25 rows of
-    catalog.md's outcome table. measures.yaml has one entry per job. Every
-    benchmark and sota source path exists, is registered in sources.yaml, and
-    lists its job in cited_by; all 114 registered sources are archived and
-    their raw bytes hash-match the registry. The aim, the four-domain cut and
-    the module-split architecture are right: the extension stack plus a proven
-    operations lifecycle is the documented differentiator
-    (docs/research/competitive-landscape/SYNTHESIS.md), the north star
-    measures user value rather than activity, A1-A4 each carry a test, and the
-    30+ full specifications are genuinely deep (experience with edge cases,
-    acceptance, metric, non-goals, technical design, open questions). F-LAND-07
-    and F-LAND-08 are declared with their limits.
+    What holds. target.yaml has 127 jobs, unique ids, 127 unique checks,
+    every required field, 25 distinct outcomes, and a benchmark with an
+    existing archived source on every job and a sota on every new one;
+    measures.yaml has exactly one entry per job (checked by script). All 114
+    registered sources are archived and their raw bytes hash-match
+    sources.yaml, and every benchmark and sota source is registered and names
+    its job in cited_by. The kinds are 65 new, 60 improve, 2 gap: database 33
+    new / 39 improve / 1 gap, toolkit 32 new / 21 improve / 1 gap, so the
+    20-new floor is met arithmetically. The 18 reclassifications are right:
+    each benchmark's documentation does show the job (pg_ctl smart shutdown,
+    citext and nondeterministic collations, systemd Restart= and start limits,
+    logrotate, default_transaction_read_only, pg_activity terminate, PostGIS
+    GiST, AGE parameters, pg_trgm, h3-pg, pytest-snapshot, mutmut, pgTAP,
+    pytest-leaks, advisory locks, hot standby). The aim's differentiator -
+    the extension stack plus a proven operations lifecycle - is the documented
+    one (docs/research/competitive-landscape/SYNTHESIS.md), F-LAND-07 and
+    F-LAND-08 are declared and carried by every job under the four
+    highest-opportunity outcomes, the north star measures user value, A1-A4
+    each carry a test, the 30+ specifications are deep, and the catalog's
+    generated job index is correctly regenerated (127 entries, 73 database,
+    54 toolkit).
 
     What must change.
-    1. `new` is defined against this product, not against the market, and the
-       floor does not survive the kit's definition. aim.md:44-45 says "A `new`
-       job counts when the capability is absent; the gap audit's `partial`
-       means some of it exists". The kit defines new as "no product does it"
-       (prompts/product.md:86, :98; schemas/target.example.yaml:23), and this
-       review asks that no benchmark already offer it. Many `new` jobs state in
-       `done` exactly what the named benchmark documents:
-       - server: J-SRV-26 (410-427) read-only sessions - PostgreSQL offers SET
-         TRANSACTION READ ONLY / default_transaction_read_only (the benchmark
-         text says "edit postgresql.conf or run SET by hand"); J-SRV-25
-         (392-409) rotation plus retention - logrotate does both; J-SRV-23
-         (354-372) restart-on-exit supervision - systemd Restart=; J-SRV-40
-         (630-647) show the blocker then terminate - pg_activity terminates and
-         cancels interactively; J-SRV-07 (132-149) refuse-new-then-drain -
-         pg_ctl -m smart (src-pg-ctl.md Passage 4); J-SRV-10 (187-204)
-         nondeterministic collation - PostgreSQL's own CREATE COLLATION
-         (src-pg-collation.md); J-SRV-44 (702-719) restart backoff and limits -
-         systemd start limits.
-       - extensions: J-EXT-11 (1505-1522) GiST index used by EXPLAIN -
-         PostGIS; J-EXT-20 (1667-1684) h3 cell assignment - h3-pg; J-EXT-15
-         (1577-1594) bound cypher parameters - AGE, as the job's own benchmark
-         text states; J-EXT-18 (1631-1648) similarity ranking with a GIN index
-         - pg_trgm.
-       - testing: J-TST-16 (1955-1972) snapshot compare and accept -
-         pytest-snapshot; J-TST-25 (2009-2026) mutation score and survivors -
-         mutmut; J-TST-27 (2045-2062) TAP assertions read by the runner -
-         pgTAP; J-TST-33 (2135-2152) deterministic interleaving - PostgreSQL's
-         isolationtester (src/test/isolation), which is also the strongest
-         benchmark for that job and is absent from the target; J-TST-35
-         (2171-2188) refcount leak detection - pytest-leaks.
-       Even the most conservative reclassification (J-SRV-25, 26, 40; J-EXT-15,
-       20; J-TST-16, 25, 27, 33) leaves extensions at 19, server at 17 and
-       testing at 16, below the floor of 20. For each job either move the
-       differentiator into `done` so the stated capability is not already
-       offered, or reclassify it improve/gap and rebalance the domain. The
-       aim.md rule must be reconciled with the kit, not restated.
-    2. J-DAT-31 (target.yaml:1256-1270): the benchmark says "the server reads
-       its configuration and tablespace links from the data directory at
-       start" and cites src-pg-ctl.md, which contains neither "tablespace" nor
-       that claim (grep, extract and stored markdown). Cite
-       src-pg-error-handling.md (it follows tablespace symlinks in the data
-       directory) or src-tool-pgbackrest.md, or reword to pg_ctl's documented
-       start from a data directory (-D).
-    3. J-EXT-22 (1685-1702): bare PostgreSQL recreating extensions by hand is
-       not the strongest benchmark. dbdev (Supabase) and pig (pgsty) are
-       extension package managers, found by search on 2026-12-19. Archive one
-       and benchmark against it; the export-a-live-set-with-versions edge may
-       survive, and that is the test. J-EXT-01's extension inventory should also
-       name a real inventory (pg_available_extensions, or pig/dbdev) rather
-       than embedded-postgres.
-    4. J-SRV-34 (546-561) and J-SRV-35 (562-577) are one job - start on my
+    1. The domain cut. Two domains: database (73 jobs, 33 new) and toolkit
+       (54 jobs, 32 new). Merging is a legitimate floor remedy in shape - the
+       floor is per domain and the owner's lesson 1 says re-cut rather than
+       pad - and `database` (the server process plus the data it manages) is
+       one user object. `toolkit` is not: extensions (a RAG developer tuning
+       pgvector) and testing ergonomics (a pytest author under xdist) share
+       no user, moment or method, which is the brief's test for a domain to
+       split. The rationale (target.yaml:22-25, aim.md:55) says the halves
+       were merged "for the same reason" - the floor - not because users
+       experience them as one area, and no segment evidence is offered.
+       Separately, target.yaml:11
+       `- {id: toolkit, name: extensions, testing and shipping ergonomics}`
+       is malformed YAML: it parses as name `extensions` plus a stray key
+       `testing and shipping ergonomics`. Decide one: (a) justify two domains
+       from the segment table and fix line 11, or (b) keep a three- or
+       four-domain cut and record the honest shortfall in the catalog as the
+       brief allows (new-vs-market.md option 3), instead of cutting domains
+       until the floor clears.
+    2. The reclassification stopped where the merge became possible, not
+       where the method stopped finding market-covered jobs.
+       new-vs-market.md:38-42 asserts the rest has a "defensible claim", but
+       the same test - does the benchmark already deliver the done state? -
+       also passes for:
+       - J-DAT-05 (:783-800): psycopg 3 returns a type it has no adapter for
+         as text, which is the done state ("text or binary decoded"); the
+         named error is the edge.
+       - J-DAT-06 (:801-818): psycopg's server-side cursors already fetch in
+         bounded batches with flat memory.
+       - J-TST-24 (:1989-2006): Hypothesis already generates inputs and
+         shrinks a counterexample to a minimal case.
+       - J-TST-29 (:2079-2096): pytest-benchmark already has compare mode
+         against stored results (src-pytest-benchmark.md passage 9); only the
+         fail threshold is not archived.
+       - J-TST-36 (:2188-2205): the job's own benchmark text says SQLAlchemy
+         offers NullPool, and the done state is a test asserting the choice.
+       Each is the same "benchmark does the core, the edge is integration"
+       pattern that moved J-TST-16, J-TST-25 and J-TST-35. Reclassifying them
+       leaves database at 31 and toolkit at 28, so the floor still holds: this
+       is not an argument against the merge, it is an argument that 18 is an
+       arbitrary stopping point. Either reclassify them or state the rule that
+       keeps them new when it moved the others.
+    3. aim.md:44-45 still defines `new` against the product: "A `new` job
+       counts when the capability is absent; the gap audit's `partial` means
+       some of it exists". The kit defines new as no product does it, and the
+       18 moves exist because that reading was wrong. Rewrite the sentence to
+       the market definition; as written the aim licenses the next
+       product-relative count.
+    4. aim.md:18 says "25 of the repository's 232 commits"; HEAD is 237
+       (git rev-list --count HEAD). Lesson 20: a count that moves with every
+       commit is stale by construction - drop it or pin it to a sha.
+    5. catalog.md:253 still reports "Pool sizes by domain: server 64, data 61,
+       extensions 61, testing 62" - the four retired domains. Record the pools
+       for the current cut, or say the merge combined them. The generated
+       index above it is correct, so this is the one stale line.
+    6. new-vs-market.md:67-73 "Decision taken" still says option 3 is recorded
+       and "target.yaml keeps its current kinds and this page is the evidence
+       for the pending change", but target.yaml now applies option 2 (18
+       reclassified, two domains). Update the page or the target; a reader of
+       the evidence would conclude nothing changed.
+    7. Benchmarks that are not the strongest for their job:
+       - J-EXT-22 (:1683-1700) is benchmarked against PostgreSQL 18.6
+         recreating extensions by hand. pig (pgsty) and dbdev (Supabase) are
+         PostgreSQL extension package managers (search 2026-12-19). Archive
+         one and benchmark against it; the export-a-live-set-with-versions
+         edge is then the test of whether the job stays new.
+       - J-EXT-01 (:1328-1342) names embedded-postgres as the inventory
+         benchmark, but the incumbent for "which extensions does this build
+         carry" is the server's own catalogue (pg_available_extensions, which
+         the product already reads, specifications.md:265) or pig/dbdev.
+       - J-TST-33 (:2133-2150) names PostgreSQL 18.6 with "several sessions
+         opened by hand". PostgreSQL's isolationtester (src/test/isolation) is
+         the tool that does deterministic interleaving; name it as the
+         benchmark.
+    8. J-SRV-34 (:544-559) and J-SRV-35 (:560-575) are one job - start on my
        platform, or get a clear unsupported-platform error - split by platform
-       (macOS 14 Intel, Windows), in the same outcome. That is owner lesson 1
-       (quota padding by splitting one capability). Merge them, keeping both
-       platforms in the acceptance line.
-    5. J-TST-13 (1901-1918): the edge names CIBW_TEST, which is absent from
-       both the extract and the stored markdown of src-cibuildwheel.md; the
-       markdown supports only that cibuildwheel "runs your library's tests
-       against the wheel-installed version". Reword, or extend the extract from
-       the configuration page so the archive contains the passage.
-    6. J-SRV-27 (428-442): the hba step was removed from the method but remains
-       in `edge` ("the wrapper writes the hba line") and in measures.yaml ("hba
-       lines matched"), while src-pg-hba.md is archived and uncited. Cite it or
-       drop the hba step from both.
-    7. aim.md does not address the owner judgement lessons after the first
-       five. Two bear on this target now. Lesson 20 (verify your own counts):
-       aim.md:18 says "25 of the repository's 231 commits"; HEAD has 232, and a
-       total that changes with every commit is stale by construction - drop it
-       or pin it to a sha. Lesson 29 (string-matching tests are extraction
-       debt): J-SRV-41's test is an otool source-text check that fails without
-       the Xcode SDK (gap-audit.md), so its edge should require a test that does
-       not depend on otool.
-    8. Smaller repairs:
-       - Multi-part benchmark names: J-SRV-08 "pg_hba.conf and psql", J-SRV-42
-         "PostgreSQL's own tools (psql, pg_ctl, pg_dump)". Name one product or
-         the concrete incumbent.
-       - Measures with no target (measures.yaml): J-SRV-37, J-EXT-10, J-DAT-09,
-         J-DAT-15, J-DAT-16. A metric without a target cannot pass or fail.
-       - J-EXT-12 (1523-1540): ST_IsValidReason is quoted only from a See-also
-         cross-reference in src-geo-stisvalid.md. Archive its own page, or say
-         the reason comes from ST_IsValid's NOTICE.
-       - J-SRV-36 (578-592): "Windows defaults to its own encoding" is this
-         run's inference; src-issues-pgserver.md archives issue #2 as a header
-         only. Label it or archive the issue body.
-       - Action class: J-SRV-09 is `report`, yet its specification includes
-         reindex_affected(confirm=True); J-SRV-18 is `report`, yet its
-         specification includes start(force_clean=True) removing a stale pid.
-         Under action_policy a report changes nothing: move the mutation out,
-         or set the job's action to recommend/act.
-       - Architecture: server_runtime.py (400-line budget) owns socket
-         isolation, opts replay, partial-init, detached supervision, preflight,
-         cluster template, destructive trail and backoff; server_diagnostics.py
-         (500) owns health, log parsing, lock and start-failure forensics, crash
-         verdict, checksums, amcheck, bloat, slow-log ranking and log retention.
-         Split along capability lines (for example a logs module and a forensics
-         module) or the god component is only relocated.
+       (macOS 14 Intel, Windows). Merge them, keeping both platforms in the
+       acceptance line (owner lesson 1).
+    9. Citation and measure repairs:
+       - J-SRV-27 (:426-440) has "the wrapper writes the hba line" in edge and
+         "hba lines matched" in measures.yaml:88, while src-pg-hba.md is
+         archived and cited only by J-SRV-08. Cite it or drop the hba step
+         from both.
+       - J-SRV-42 (:664-681) names "PostgreSQL's own tools (psql, pg_ctl,
+         pg_dump)" as one benchmark product; name one product or the concrete
+         incumbent.
+       - J-DAT-31 (:1254-1268): "the server reads its configuration and pid
+         file from the data directory" cites src-pg-ctl.md, whose stored
+         passage supports the pid file and -D but not "configuration". Reword
+         to what pg_ctl documents, or cite a configuration source.
+       - J-DAT-29 (:1219-1236) names "pg_stat_activity (PostgreSQL 18.6)";
+         the schema wants a product, not a view with a parenthetical - say
+         PostgreSQL 18.6 and let `does` name the view.
+       - Kind semantics: the schema defines improve as "does it today, must
+         do it better" and gap as "competitors do it, we do not". Fifteen of
+         the 18 reclassified jobs are `missing` in gap-audit.md, so under the
+         schema they are `gap`, not `improve`; say which reading the target
+         uses.
+    10. Architecture: server_runtime.py (budget 400 lines) is assigned socket
+        isolation, postmaster.opts replay, partial-init detection, detached
+        supervision, startup preflight, cluster template, the destructive-action
+        trail and restart backoff; server_diagnostics.py (500) carries ten
+        capabilities. The split relocates the god component instead of cutting
+        it along capability lines. Name a concrete split (for example a logs
+        module for parsing and retention and a forensics module for locks,
+        start failures and crash verdicts) and keep each budget honest.
 
     Residual risk, already disclosed: the pain rests on the pgserver tracker
     and one pg_ctl comment corpus; most jobs cite vendor documentation;
-    importance and satisfaction are inferred, not surveyed; adoption and
-    pricing are unestablished (F-LAND-08). The operations buyer remains an
+    importance and satisfaction are inferred, not surveyed, and adoption and
+    pricing are unestablished (F-LAND-08); the operations buyer remains an
     assumption.
 
     Scope note. I read target.yaml end to end, catalog.md, aim.md, both
-    specification files, gap-audit.md, measures.yaml, non_goals.yaml,
-    findings.yaml, the landscape README and SYNTHESIS, the owner judgement
-    file, and the repository at HEAD; I recomputed the job, domain, kind,
-    outcome and gap-audit counts, and I matched each benchmark and sota claim
-    against its cited extract, checking key identifiers and content words
-    against the extract and stored markdown. I did not re-open all 114
-    extracts line by line, so other paraphrase gaps may remain; the ones named
-    are confirmed.
+    specification files, gap-audit.md, new-vs-market.md, measures.yaml,
+    findings.yaml, the sources registry, the landscape SYNTHESIS, the owner
+    judgement file, README.md and HANDOFF.md; I recomputed the job, domain,
+    kind, outcome, check, measure and source counts by script and hash-checked
+    all 114 raw archives. I matched the specific extract claims I name against
+    their stored markdown (pg_ctl, hba, auth-password, ST_IsValid,
+    pytest-benchmark); I did not reopen all 114 extracts line by line, so
+    other paraphrase gaps may remain.
 
-    Verdict: not yet. The aim, the domain cut, the 127-job set and the
-    architecture are right, but the `new` classification is inconsistent with
-    the kit's definition and the floor may not survive it, J-DAT-31's
-    benchmark claim is not in its source, J-EXT-22 is benchmarked against the
-    wrong incumbent, J-SRV-34/35 is one job split in two, and several method,
-    measure and action-class details still need repair before I would bet six
-    months on it.
+    Verdict: not yet. The aim, the direction and the 18 reclassifications are
+    right, but the two-domain cut is a floor device rather than an evidenced
+    user cut (database is defensible, toolkit is a residual bucket whose YAML
+    name is malformed), the same market test would move at least five more
+    jobs, aim.md still states the old product-relative definition of `new`
+    and a stale commit count, the evidence page contradicts the applied
+    decision, and three benchmarks are still not the strongest for their job.
