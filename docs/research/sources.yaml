@@ -158,7 +158,6 @@ sources:
   - embedded-postgres ships contrib modules alongside pgvector
   - embedded-postgres is built without OpenSSL for localhost or socket use
   cited_by:
-  - J-EXT-01
   - J-SRV-01
   - J-TST-03
 - id: src-faker
@@ -389,6 +388,8 @@ sources:
   claims:
   - The isolation tester runs concurrent SQL sessions against specific interleavings to test isolation
     behaviour.
+  cited_by:
+  - J-TST-33
 - id: src-issues-pgserver
   title: orm011/pgserver issue tracker (GitHub API)
   publisher: pgserver users and maintainer
@@ -829,6 +830,7 @@ sources:
   - CREATE EXTENSION loads an extension into a database, with CASCADE resolving dependencies and VERSION/UPDATE
     choosing the script.
   cited_by:
+  - J-EXT-01
   - J-EXT-03
   - J-EXT-05
   - J-EXT-22
@@ -1430,7 +1432,6 @@ sources:
   - Autovacuum reclaims dead tuples and prevents transaction-ID wraparound; bloat is its visible cost.
   cited_by:
   - J-DAT-14
-  - J-DAT-29
 - id: src-pg-wal-config
   title: 'PostgreSQL documentation: WAL Configuration'
   publisher: PostgreSQL Global Development Group

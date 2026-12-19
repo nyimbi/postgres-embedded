@@ -85,7 +85,7 @@ measures:
   J-SRV-24: crash cases with recovery reported and the checkpoint named (target 3 of 3)
   J-SRV-25: days of log retained; segments pruned (measured)
   J-SRV-26: writes rejected (target 100%); selects succeeding (target 100%)
-  J-SRV-27: role connections succeeding (target 1); hba lines matched (target 1)
+  J-SRV-27: role connections succeeding (target 1); password set and usable (target 1)
   J-SRV-28: driver forms exercised by the real driver (target 5 of 5)
   J-SRV-29: unprivileged starts when the default runtime dir is unwritable (target 1); directory reason
     reported (target 1)

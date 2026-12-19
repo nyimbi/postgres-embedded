@@ -387,7 +387,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-SRV-04 make the database fail on purpose at a chosen moment and prove the app survives it**
   - Actor: developer testing an application's failure handling. Trigger: the app must be tested against database crashes.
-  - Kind: new (database); missing today. Action: act.
+  - Kind: new (database); no product does it. Action: act.
   - Serves: test my app against database failures - measure injection points that produce the documented error and recover (target 3 of 3).
   - Acceptance: the server dies at the chosen point (start, mid-query, checkpoint), the app sees the documented error, and recovery succeeds
   - Technical: named injection points tied to the lifecycle (not random kills), a steady-state assertion around each, and a recorded recovery verdict (distinct from J-SRV-24 - 04 injects a failure on purpose, J-SRV-24 reconstructs one after the fact) Benchmark Chaos Toolkit (src-tool-chaostoolkit.md); SOTA src-chaos-principles.md; check C-SRV-04.
@@ -405,7 +405,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-SRV-06 know before the disk fills whether WAL growth will exhaust it**
   - Actor: operator. Trigger: a long transaction or a busy load runs.
-  - Kind: new (database); missing today. Action: report.
+  - Kind: new (database); no product does it. Action: report.
   - Serves: know the disk budget before it fills - measure predicted WAL ceiling vs actual peak error (target <= 10%); warning margin in MB.
   - Acceptance: an advisor reports the checkpoint-based WAL ceiling (max_wal_size), current WAL usage, and a warning with the margin left
   - Technical: predicts from the server's own settings (checkpoint_timeout, max_wal_size) and measured WAL rate rather than a static disk check (distinct from J-DAT-33 - 06 predicts WAL growth from settings, J-DAT-33 proves the archive is continuous) Benchmark postgres_exporter (src-tool-postgres-exporter.md); SOTA src-pg-wal-config.md; check C-SRV-06.
@@ -414,7 +414,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-SRV-07 stop the server without cutting off work in flight**
   - Actor: operator stopping a production-ish local server. Trigger: cleanup or stop is requested while sessions are open.
-  - Kind: improve (database); exists today (documented, not yet checked). Action: act.
+  - Kind: gap (database); a competitor does it, we do not. Action: act.
   - Serves: keep running without a babysitter - measure seconds from stop request to server gone; sessions cut before the timeout (target 0).
   - Acceptance: new connections are refused, existing sessions finish (bounded by a timeout), then the server stops
   - Technical: the smart-to-fast sequence as one call, with the wait observed and the escalated mode reported (distinct from J-SRV-23 - 07 drains connections before a stop, 23 keeps the server running) Benchmark pg_ctl (src-pg-ctl.md); SOTA src-pg-shutdown.md; check C-SRV-07.
@@ -423,7 +423,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-SRV-08 know my authentication setup is unsafe before someone else connects**
   - Actor: developer exposing the server beyond loopback. Trigger: the server listens on a non-loopback host.
-  - Kind: new (database); missing today. Action: report.
+  - Kind: new (database); no product does it. Action: report.
   - Serves: configure access safely - measure unsafe facts reported per unsafe fixture (target 100%).
   - Acceptance: a report names trust-auth exposure, missing password encryption and weak hba rules, with the exact lines
   - Technical: parses the actual hba file and listener state and cross-checks them (a trust rule only matters if the address is reachable) (distinct from J-SRV-27 - 08 audits authentication exposure, 27 sets up access to begin with) Benchmark PostgreSQL 18.6 (src-pg-hba.md); SOTA src-pg-hba.md; check C-SRV-08.
@@ -432,7 +432,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-SRV-09 know whether a locale or collation change will silently invalidate my text indexes**
   - Actor: operator upgrading a wheel. Trigger: a new version or a platform libc upgrade is installed.
-  - Kind: new (database); missing today. Action: recommend.
+  - Kind: new (database); no product does it. Action: recommend.
   - Serves: minimise the chance of corrupting a data directory - measure affected indexes named / affected indexes present (target 100%).
   - Acceptance: a check compares the cluster's provider/locale against the current default and names affected indexes before any upgrade
   - Technical: a before-upgrade comparison of the collation actually stored per database against the new default, with EXISTS queries over pg_index using text types (distinct from J-SRV-10 - 09 detects a silent collation hazard, 10 enables a collation feature) Benchmark pg_upgrade (src-pg-upgrade.md); SOTA src-pg-collation.md; check C-SRV-09.
@@ -441,7 +441,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-SRV-10 search case-insensitively without LOWER() indexes everywhere**
   - Actor: developer building search over user text. Trigger: a text column must match regardless of case.
-  - Kind: improve (database); exists today (documented, not yet checked). Action: act.
+  - Kind: gap (database); a competitor does it, we do not. Action: act.
   - Serves: get correct rows and types back - measure case-insensitive matches through the collation (target 100%).
   - Acceptance: a nondeterministic collation exists in the database and a query using it matches across case
   - Technical: one call creates the nondeterministic collation and an index, and a test proves the index is used by the query (distinct from J-SRV-09 - 10 enables case-insensitive matching, 09 detects when a collation change breaks indexes) Benchmark citext (src-pg-citext.md); SOTA src-pg-collation.md; check C-SRV-10.
@@ -450,7 +450,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-SRV-12 find which query is blocking which, and who holds the lock**
   - Actor: developer debugging a slow app. Trigger: a query hangs.
-  - Kind: new (database); missing today. Action: report.
+  - Kind: gap (database); a competitor does it, we do not. Action: report.
   - Serves: find the blocking query - measure root blocker named correctly in staged lock scenarios (target 100%).
   - Acceptance: a report shows the blocked pid, its wait event, the blocking pid, the lock, and the SQL of both
   - Technical: one call that names the root blocker and shows each participant's SQL, which the function alone does not give (distinct from J-SRV-18 - 12 finds the query blocker, 18 a start blocker) Benchmark pg_activity (src-tool-pgactivity.md); SOTA src-pg-locks-view.md; check C-SRV-12.
@@ -459,7 +459,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-SRV-16 keep each server's sockets apart and clean up the ones nobody owns**
   - Actor: developer running several servers on one machine. Trigger: two servers start, or a process dies leaving a socket dir.
-  - Kind: new (database); missing today. Action: act.
+  - Kind: new (database); no product does it. Action: act.
   - Serves: keep running without a babysitter - measure orphan socket dirs found after a kill (target 1 of 1); socket collisions (target 0).
   - Acceptance: each server has its own socket directory; orphaned directories from dead servers are identified and removable
   - Technical: a path-length-safe per-server directory plus ownership detection (both this run's design on top of the documented setting) (distinct from J-SRV-18 - 16 allocates an isolated socket dir, 18 diagnoses a collision) Benchmark PostgreSQL 18.6 (src-pg-runtime-config.md); SOTA src-pg-runtime-config.md; check C-SRV-16.
@@ -477,7 +477,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-SRV-18 find out which lock, pid or port is blocking me and what to do**
   - Actor: developer whose server will not start. Trigger: start fails.
-  - Kind: new (database); missing today. Action: recommend.
+  - Kind: new (database); no product does it. Action: recommend.
   - Serves: know why a start failed and what to do - measure blocked-resource classes named correctly across 4 injected cases (target 100%).
   - Acceptance: the report names the blocking resource (stale postmaster.pid, live postmaster, port in use, socket in use) and the exact safe action
   - Technical: distinguishes a stale pid from a live one by probing the process, and a port from a socket, with a decision per case (distinct from J-SRV-12 - 18 explains why a start failed, 12 why a query waits) Benchmark pg_ctl (src-pg-ctl.md); SOTA src-pg-ctl.md; check C-SRV-18.
@@ -495,7 +495,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-SRV-20 recover from a half-initialised data directory instead of a confusing failure**
   - Actor: developer after a crash during first start. Trigger: a process dies during initdb.
-  - Kind: new (database); missing today. Action: recommend.
+  - Kind: new (database); no product does it. Action: recommend.
   - Serves: minimise the chance of corrupting a data directory - measure partial-init cases recovered with the action named (target 100%).
   - Acceptance: the next start detects the partial init (no PG_VERSION or a lock without server) and either completes or re-inits, saying which
   - Technical: a completeness test for a cluster directory before trusting it, with an explicit, logged re-init instead of silent deletion (distinct from J-SRV-24 - 20 recovers a half-initialised directory, 24 reports crash recovery) Benchmark pg_ctl (src-pg-ctl.md); SOTA src-paper-crashconsistency.md; check C-SRV-20.
@@ -504,7 +504,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-SRV-21 restart a server exactly as it was last started**
   - Actor: developer returning to a server started earlier. Trigger: the process was restarted or the machine rebooted.
-  - Kind: new (database); missing today. Action: act.
+  - Kind: gap (database); a competitor does it, we do not. Action: act.
   - Serves: minimise time to a ready server - measure replayed start equal to the previous command line (target 100%).
   - Acceptance: the stored start command is validated against the live cluster (version, pid, socket, port) before replay, and a mismatch is refused with the difference named
   - Technical: reads postmaster.opts and validates it against the live cluster before replaying, instead of trusting it blindly (distinct from J-DAT-34 - 21 replays the last start, J-DAT-34 verifies a backup chain) Benchmark pg_ctl (src-pg-ctl.md); SOTA src-pg-ctl.md; check C-SRV-21.
@@ -516,13 +516,13 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Kind: improve (database); exists today (documented, not yet checked). Action: act.
   - Serves: keep running without a babysitter - measure connections refused past the cap with a named error; admin connection still succeeds (target 1).
   - Acceptance: past a configured cap, new connections fail with a named error and the current count, while existing work continues
-  - Technical: a named error carrying the current count before the connection is attempted, where the server's own error is generic Benchmark PostgreSQL 18.6 (max_connections) (src-pg-runtime-config.md); SOTA src-pg-runtime-config.md; check C-SRV-22.
+  - Technical: a named error carrying the current count before the connection is attempted, where the server's own error is generic Benchmark PostgreSQL 18.6 (src-pg-runtime-config.md); SOTA src-pg-runtime-config.md; check C-SRV-22.
   - Does not: does not provide admission control for other services
 
 
 - **J-SRV-23 keep the server supervised even when my Python process exits**
   - Actor: operator of a long-running single-node service. Trigger: the embedding process dies.
-  - Kind: improve (database); exists today (documented, not yet checked). Action: act.
+  - Kind: gap (database); a competitor does it, we do not. Action: act.
   - Serves: keep running without a babysitter - measure restarts after kills; seconds for the stop command to end the supervisor (target <= 5).
   - Acceptance: a detached supervisor keeps restarting the postmaster, and a stop command ends it cleanly
   - Technical: zero-configuration single node with a stop command and a status file (distinct from J-SRV-07 - 23 keeps the server running detached, 07 drains before a stop) Benchmark systemd (src-systemd-service.md); SOTA src-pg-error-handling.md; check C-SRV-23.
@@ -531,7 +531,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-SRV-24 know the server recovered safely before I trust it again**
   - Actor: operator after an unclean stop or power loss. Trigger: the process was killed or the machine crashed.
-  - Kind: new (database); missing today. Action: report.
+  - Kind: new (database); no product does it. Action: report.
   - Serves: minimise the chance of corrupting a data directory - measure crash cases with recovery reported and the checkpoint named (target 3 of 3).
   - Acceptance: the server starts, recovery is reported (whether it ran, the last checkpoint, the outcome), and a query answers
   - Technical: a recovery verdict read from the log and the server state, not a raw log dump (distinct from J-SRV-20 - 24 reports recovery after a crash, 20 repairs a partial init) Benchmark pg_ctl (src-pg-ctl.md); SOTA src-pg-ctl.md; check C-SRV-24.
@@ -549,7 +549,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-SRV-26 open a database read-only so nothing I type can change it**
   - Actor: developer exploring an untrusted database copy. Trigger: a dump from somewhere else must be inspected.
-  - Kind: improve (database); exists today (documented, not yet checked). Action: act.
+  - Kind: gap (database); a competitor does it, we do not. Action: act.
   - Serves: configure access safely - measure writes rejected (target 100%); selects succeeding (target 100%).
   - Acceptance: the session rejects writes with the server's own error, while selects work
   - Technical: the mode is enforced at start (default_transaction_read_only) and reported by the server, not a client-side convention (distinct from J-SRV-08 - 26 enforces read-only exploration, 08 audits authentication) Benchmark PostgreSQL 18.6 (src-pg-config-setting.md); SOTA src-pg-config-setting.md; check C-SRV-26.
@@ -559,15 +559,15 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 - **J-SRV-27 create a role, set its password and let it connect**
   - Actor: administrator. Trigger: access must be restricted to a role.
   - Kind: improve (database); exists today (documented, not yet checked). Action: act.
-  - Serves: configure access safely - measure role connections succeeding (target 1); hba lines matched (target 1).
+  - Serves: configure access safely - measure role connections succeeding (target 1); password set and usable (target 1).
   - Acceptance: the role exists, a password is set, and a real connection as that role succeeds
-  - Technical: the wrapper writes the hba line and proves it by connecting as the role Benchmark PostgreSQL 18.6 (src-pg-auth-password.md); SOTA n/a; check C-SRV-27.
+  - Technical: the wrapper sets the password and proves the connection as that role, so the hba line is verified by trying it Benchmark PostgreSQL 18.6 (src-pg-auth-password.md); SOTA n/a; check C-SRV-27.
   - Does not: does not manage a directory service or external IdP (local roles only)
 
 
 - **J-SRV-28 get a connection string that is correct for my driver, not just for psql**
   - Actor: developer wiring a driver or ORM. Trigger: the app connects with psycopg, SQLAlchemy or libpq.
-  - Kind: new (database); missing today. Action: report.
+  - Kind: new (database); no product does it. Action: report.
   - Serves: minimise time to a ready server - measure driver forms exercised by the real driver (target 5 of 5).
   - Acceptance: the DSN/URI for each supported driver form is produced and actually used by that driver in a test
   - Technical: every generated form is exercised by the real driver, not only by a string comparison (distinct from J-SRV-16 - 28 builds driver-correct connection strings, 16 isolates the socket those strings reach) Benchmark SQLAlchemy (src-sqlalchemy-engine.md); SOTA src-sqlalchemy-engine.md; check C-SRV-28.
@@ -657,7 +657,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-SRV-40 end the session that blocks everyone else, after seeing who it is**
   - Actor: developer with a stuck query. Trigger: a lock wait will not clear.
-  - Kind: improve (database); exists today (documented, not yet checked). Action: recommend.
+  - Kind: gap (database); a competitor does it, we do not. Action: recommend.
   - Serves: find the blocking query - measure blocker resolved by wait graph (target 100%); sessions terminated without confirmation (target 0).
   - Acceptance: the blocker's pid, user, SQL and age are shown; after confirmation the session ends and the waiting query proceeds or fails
   - Technical: the pid is resolved by the wait graph automatically, and the kill is a recommend-then-confirm action with an audit record (in pg_activity the operator selects the backend) (distinct from J-SRV-12 - 12 diagnoses the blocker, 40 ends it after confirmation) Benchmark pg_activity (src-tool-pgactivity.md); SOTA src-pg-locks-view.md; check C-SRV-40.
@@ -675,16 +675,16 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-SRV-42 review what destructive actions the wrapper has taken**
   - Actor: operator after something was deleted. Trigger: a data directory or backup disappeared.
-  - Kind: new (database); missing today. Action: report.
+  - Kind: new (database); no product does it. Action: report.
   - Serves: minimise the chance of corrupting a data directory - measure destructive actions present in the trail / actions taken (target 100%).
   - Acceptance: a chronological trail lists every destructive action with time, actor, command, confirmation and before/after summary
-  - Technical: one trail over the wrapper's actions (not the server's SQL), readable without the log format (distinct from J-SRV-32 - 42 reviews what happened, 32 prevents a secret from being written) Benchmark PostgreSQL's own tools (psql, pg_ctl, pg_dump) (src-pg-logging.md); SOTA src-pg-logging.md; check C-SRV-42.
+  - Technical: one trail over the wrapper's actions (not the server's SQL), readable without the log format (distinct from J-SRV-32 - 42 reviews what happened, 32 prevents a secret from being written) Benchmark PostgreSQL 18.6 (src-pg-logging.md); SOTA src-pg-logging.md; check C-SRV-42.
   - Does not: does not do what J-SRV-32 does (be sure no password appears in an error message or log line)
 
 
 - **J-SRV-43 refuse to start a data directory that is not the one I think**
   - Actor: developer with several data directories. Trigger: a stale path or a copied directory.
-  - Kind: new (database); missing today. Action: report.
+  - Kind: new (database); no product does it. Action: report.
   - Serves: minimise the chance of corrupting a data directory - measure wrong-directory starts refused (target 100%).
   - Acceptance: an identity tag written at init is checked on start, and a mismatch is refused with both identities named
   - Technical: the tag survives copies and is not the path (so a moved cluster still starts) (distinct from J-SRV-20 - 43 refuses the wrong cluster, 20 repairs a half-initialised one) (the identity tag itself is this run's design) Benchmark pg_ctl (src-pg-ctl.md); SOTA src-pg-ctl.md; check C-SRV-43.
@@ -714,7 +714,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Kind: improve (database); exists today (documented, not yet checked). Action: recommend.
   - Serves: move data in and out safely - measure restored row counts equal to source (target 100% of tables).
   - Acceptance: a dump restores into a fresh database and the row counts match
-  - Technical: the wrapper pairs the right format with the right parallelism and verifies the restored row counts (distinct from J-DAT-07 - 02 is the general dump/restore, 07 parallelizes it and 19 verifies it) Benchmark pg_dump / pg_restore (src-pg-dump.md); SOTA n/a; check C-DAT-02.
+  - Technical: the wrapper pairs the right format with the right parallelism and verifies the restored row counts (distinct from J-DAT-07 - 02 is the general dump/restore, 07 parallelizes it and 19 verifies it) Benchmark pg_dump (src-pg-dump.md); SOTA n/a; check C-DAT-02.
   - Does not: does not do what J-DAT-07 does (dump and restore in parallel)
 
 
@@ -729,7 +729,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-DAT-04 restore to a point in time on Windows**
   - Actor: operator on Windows. Trigger: a bad change happened on a Windows install.
-  - Kind: gap (database); missing today (competitors have it). Action: recommend.
+  - Kind: gap (database); a competitor does it, we do not. Action: recommend.
   - Serves: recover to a point in time - measure Windows coverage: executed or an unexecuted entry naming the harness (target: no silent claim).
   - Acceptance: archive_to and restore_to_point work on Windows, or the limitation is stated where the user reads it
   - Technical: the wrapper's POSIX-only commands are replaced by cross-platform equivalents Benchmark PostgreSQL 18.6 on Windows (src-pg-pitr.md); SOTA n/a; check C-DAT-04.
@@ -738,7 +738,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-DAT-05 read results whose column types have no JSON cast**
   - Actor: developer querying AGE or another typed extension. Trigger: a query returns agtype or a custom type.
-  - Kind: improve (database); exists today (documented, not yet checked). Action: report.
+  - Kind: gap (database); a competitor does it, we do not. Action: report.
   - Serves: get correct rows and types back - measure typed fallbacks succeeding / unsupported types encountered; named errors (target 100%).
   - Acceptance: the value comes back typed (text or binary decoded), or a named UnsupportedTypeError says which type and what to use instead
   - Technical: a typed fallback path chosen from the cursor description, not a global switch (distinct from J-DAT-23 - 05 reads result types, 23 writes an export format) Benchmark psycopg 3 (src-psycopg-adapt.md); SOTA src-pg-copy.md; check C-DAT-05.
@@ -747,7 +747,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-DAT-06 stream a huge result without holding it in memory**
   - Actor: developer exporting a large table. Trigger: the result is larger than RAM.
-  - Kind: improve (database); exists today (documented, not yet checked). Action: act.
+  - Kind: gap (database); a competitor does it, we do not. Action: act.
   - Serves: get correct rows and types back - measure peak RSS while streaming M rows (target flat within 10%).
   - Acceptance: rows arrive in bounded chunks and memory stays flat
   - Technical: a chunked iterator on the Server API with the cursor closed on error (distinct from J-DAT-05 - 06 streams a large result, 05 types a result) Benchmark psycopg 3 (src-psycopg-cursors.md); SOTA src-pg-declare.md; check C-DAT-06.
@@ -759,13 +759,13 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Kind: improve (database); exists today (documented, not yet checked). Action: recommend.
   - Serves: move data in and out safely - measure wall time at -j N versus -j 1 (speedup measured); restore correctness after parallel restore.
   - Acceptance: the dump runs with N jobs in directory format and restores with N jobs
-  - Technical: format and job flags chosen together (parallel dump requires directory format), refusing impossible combinations (distinct from J-DAT-19 - 07 moves data fast, 19 proves the move was exact) Benchmark pg_dump / pg_restore (src-pg-dump.md); SOTA src-pg-dump.md; check C-DAT-07.
+  - Technical: format and job flags chosen together (parallel dump requires directory format), refusing impossible combinations (distinct from J-DAT-19 - 07 moves data fast, 19 proves the move was exact) Benchmark pg_dump (src-pg-dump.md); SOTA src-pg-dump.md; check C-DAT-07.
   - Does not: does not do what J-DAT-19 does (know a migration moved all the data and exactly the data)
 
 
 - **J-DAT-08 restore only the objects I choose**
   - Actor: developer restoring into a live database. Trigger: a partial recovery is needed.
-  - Kind: new (database); missing today. Action: recommend.
+  - Kind: new (database); no product does it. Action: recommend.
   - Serves: move data in and out safely - measure objects created equal to the list file (target exact); extra objects (target 0).
   - Acceptance: a list file selects objects, and the restore creates exactly them
   - Technical: a generated list file from table names, with the exact-object assertion (distinct from J-DAT-19 - 08 restores a chosen subset, 19 verifies the whole) Benchmark pg_restore (src-pg-restore.md); SOTA src-pg-restore.md; check C-DAT-08.
@@ -792,7 +792,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-DAT-11 retry a serialization failure correctly instead of crashing**
   - Actor: developer using serializable isolation. Trigger: the server aborts a transaction with a serialization failure.
-  - Kind: new (database); missing today. Action: recommend.
+  - Kind: new (database); no product does it. Action: recommend.
   - Serves: get correct rows and types back - measure retries before success <= bound; non-serialization errors retried (target 0).
   - Acceptance: the transaction is retried with backoff up to a bound, and the final outcome is reported
   - Technical: retries only the documented serialization SQLSTATE, never general errors, with a bounded attempt count (distinct from J-DAT-24 - 11 retries a serialization failure, 24 rolls back part of one transaction) Benchmark psycopg 3 (src-psycopg-transactions.md); SOTA src-pg-transaction-iso.md; check C-DAT-11.
@@ -801,7 +801,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-DAT-12 take a named lock that my database releases for me**
   - Actor: developer coordinating two processes. Trigger: two workers must not run a job twice.
-  - Kind: improve (database); exists today (documented, not yet checked). Action: act.
+  - Kind: gap (database); a competitor does it, we do not. Action: act.
   - Serves: coordinate concurrent work - measure locks released at exit (target 100%); leaked locks after a crash (measured).
   - Acceptance: a named advisory lock is held for the transaction or session and released on exit
   - Technical: context-manager scoping with the key namespace documented, and the lock level (shared/exclusive, session/transaction) chosen explicitly (distinct from J-DAT-13 - 12 takes a named lock, 13 filters rows by role) Benchmark PostgreSQL 18.6 (src-pg-advisory-lock.md); SOTA src-pg-advisory-lock.md; check C-DAT-12.
@@ -810,7 +810,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-DAT-13 restrict rows by role without hand-writing every WHERE clause**
   - Actor: developer building multi-user data access. Trigger: more than one principal reads a table.
-  - Kind: new (database); missing today. Action: recommend.
+  - Kind: new (database); no product does it. Action: recommend.
   - Serves: configure access safely - measure policy verbs covered (target 4 of 4); rows visible per role matrix (target exact).
   - Acceptance: RLS is enabled with policies for select/insert/update/delete and a test per role proves the filter
   - Technical: a helper that enables RLS and creates a policy per verb, with a matrix test showing each role sees exactly its rows (distinct from J-DAT-12 - 13 filters rows by role, 12 coordinates two processes) Benchmark PostgreSQL row security (src-pg-rls.md); SOTA src-pg-rls.md; check C-DAT-13.
@@ -819,7 +819,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-DAT-14 know which tables are bloating and what to do**
   - Actor: operator. Trigger: disk usage grows without data growth.
-  - Kind: new (database); missing today. Action: act.
+  - Kind: new (database); no product does it. Action: act.
   - Serves: know the disk budget before it fills - measure tables ranked with a recommended action; wraparound age margin in millions of XIDs.
   - Acceptance: a report lists dead tuples, last autovacuum, wraparound risk and the recommended action per table, and can run the action on request
   - Technical: ranks by cost-recovery, names the action (vacuum, analyze, reindex) and explains it (distinct from J-DAT-29 - 14 ranks bloat, 29 finds the transaction blocking its reclamation), and can run the recommended action on request (pg_repack-style) Benchmark pg_repack (src-tool-pgrepack.md); SOTA src-pg-vacuum.md; check C-DAT-14.
@@ -828,7 +828,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-DAT-15 catch a query plan regression before it hurts**
   - Actor: developer after a wheel upgrade. Trigger: a new version or a new index.
-  - Kind: new (database); missing today. Action: act.
+  - Kind: new (database); no product does it. Action: act.
   - Serves: keep performance from regressing - measure plan changes reported with both plans (target: every changed query); estimate error factor.
   - Acceptance: plans for a saved query set are captured before and after, and a changed plan is reported with both plans
   - Technical: a stored plan fingerprint per query, diffed across versions, with the row-estimate error named (distinct from J-DAT-16 - 15 compares query plans across versions, 16 ranks statements from the log) Benchmark pgMustard (src-tool-pgmustard.md); SOTA src-pg-explain.md; check C-DAT-15.
@@ -837,7 +837,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-DAT-16 turn the slow-query log into a ranked list of what to fix**
   - Actor: developer tuning a slow app. Trigger: log_min_duration_statement has collected entries.
-  - Kind: new (database); missing today. Action: act.
+  - Kind: gap (database); a competitor does it, we do not. Action: act.
   - Serves: keep performance from regressing - measure statements grouped; share of total time in the top 10 (reported, target: top 10 <= 80% of time).
   - Acceptance: a report ranks statements by total time, groups them by normalized form, and names the worst
   - Technical: parses the actual log format the server emits, normalizes parameters, and separates count from duration (distinct from J-DAT-15 - 16 ranks log statements, 15 detects a plan regression) Benchmark pgBadger (src-tool-pgbadger.md); SOTA src-pg-logging.md; check C-DAT-16.
@@ -846,7 +846,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-DAT-17 manage replication slots so WAL does not grow without bound**
   - Actor: operator with logical consumers. Trigger: a logical consumer exists.
-  - Kind: new (database); missing today. Action: recommend.
+  - Kind: new (database); no product does it. Action: recommend.
   - Serves: know the disk budget before it fills - measure retained WAL bytes per slot; abandoned slots dropped after confirmation (target 1).
   - Acceptance: a report lists slots with retained WAL, lag and active state, and can drop an abandoned slot after confirming it
   - Technical: names the slot responsible for retained WAL before the disk fills, with the safe-drop confirmation (distinct from J-DAT-25 - this job manages slot retention; J-DAT-25 consumes the change stream) Benchmark PostgreSQL 18.6 (src-pg-logical-decoding.md); SOTA src-pg-replication-slots-view.md; check C-DAT-17.
@@ -855,7 +855,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-DAT-18 keep the database small by dropping old data cheaply**
   - Actor: operator with growing time-series data. Trigger: data older than a retention window exists.
-  - Kind: new (database); missing today. Action: recommend.
+  - Kind: gap (database); a competitor does it, we do not. Action: recommend.
   - Serves: know the disk budget before it fills - measure space freed in MB after dropping a partition; dead tuples left (target 0).
   - Acceptance: old partitions are dropped in one statement and the space is really freed
   - Technical: a retention helper that requires a partitioned table and refuses a plain DELETE path, with space measured after (distinct from J-DAT-21 - 18 drops old table partitions, 21 deletes old backups) Benchmark pg_partman (src-tool-pgpartman.md); SOTA src-pg-partitioning.md; check C-DAT-18.
@@ -864,16 +864,16 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-DAT-19 know a migration moved all the data and exactly the data**
   - Actor: developer migrating between environments. Trigger: a dump loaded into a new database.
-  - Kind: new (database); missing today. Action: report.
+  - Kind: new (database); no product does it. Action: report.
   - Serves: move data in and out safely - measure tables with matching count and checksum (target 100%); mismatches named (target 0).
   - Acceptance: per-table row counts and checksums match the source, and a mismatch names the table
-  - Technical: a full comparison (count plus per-table checksum) that names every differing table, not a spot check (distinct from J-DAT-08 - 19 verifies a whole restore, 8 restores a subset) Benchmark pg_dump / pg_restore (src-pg-dump.md); SOTA src-pg-dump.md; check C-DAT-19.
+  - Technical: a full comparison (count plus per-table checksum) that names every differing table, not a spot check (distinct from J-DAT-08 - 19 verifies a whole restore, 8 restores a subset) Benchmark pg_dump (src-pg-dump.md); SOTA src-pg-dump.md; check C-DAT-19.
   - Does not: does not do what J-DAT-08 does (restore only the objects I choose)
 
 
 - **J-DAT-20 load a CSV with the right column types without hand-writing a schema**
   - Actor: developer importing a CSV. Trigger: a CSV must become a table.
-  - Kind: new (database); missing today. Action: act.
+  - Kind: gap (database); a competitor does it, we do not. Action: act.
   - Serves: move data in and out safely - measure columns inferred correctly on a sample set (target 100%); load errors (target 0).
   - Acceptance: a CREATE TABLE with inferred types and a COPY that loads it, with a preview before the load
   - Technical: inference limited to a closed type set with a preview and a refusal to coerce ambiguous columns silently (distinct from J-DAT-23 - 20 imports a CSV, 23 exports one) Benchmark pgloader (src-tool-pgloader.md); SOTA src-pg-copy.md; check C-DAT-20.
@@ -882,7 +882,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-DAT-21 keep only the useful backups without breaking the chains that still restore**
   - Actor: operator with a backup history. Trigger: the archive grows.
-  - Kind: new (database); missing today. Action: recommend.
+  - Kind: gap (database); a competitor does it, we do not. Action: recommend.
   - Serves: prove a backup restores - measure retained chains that still restore (target 100%); bytes deleted.
   - Acceptance: old backups beyond a policy are removed only when no retained incremental depends on them
   - Technical: dependency-aware retention over the chain, refusing to delete an anchor that a kept incremental needs (distinct from J-DAT-27 - 21 deletes backups safely, 27 checks the archive is continuous) Benchmark pgBackRest (src-tool-pgbackrest.md); SOTA src-pg-basebackup.md; check C-DAT-21.
@@ -909,7 +909,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-DAT-24 nest transactions safely**
   - Actor: developer using a savepoint-heavy workflow. Trigger: part of a transaction may fail without aborting all of it.
-  - Kind: new (database); missing today. Action: act.
+  - Kind: new (database); no product does it. Action: act.
   - Serves: test my app against database failures - measure inner rollback leaves the outer commit (target 1); rows after rollback equal the savepoint state.
   - Acceptance: a savepoint rolls back the inner part and the outer transaction commits
   - Technical: a context manager that emits SAVEPOINT / ROLLBACK TO / RELEASE and keeps the outer transaction alive (distinct from J-DAT-11 - 24 nests inside a transaction, 11 retries a whole one) Benchmark psycopg 3 (src-psycopg-transactions.md); SOTA src-pg-savepoint.md; check C-DAT-24.
@@ -918,7 +918,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-DAT-25 consume database changes as a stream instead of polling**
   - Actor: developer feeding another system from the database. Trigger: another service must react to rows changing.
-  - Kind: new (database); missing today. Action: recommend.
+  - Kind: gap (database); a competitor does it, we do not. Action: recommend.
   - Serves: move data in and out safely - measure changes streamed and acknowledged; retained WAL bounded (target: no growth across idle periods).
   - Acceptance: a logical slot streams inserts/updates/deletes, the consumer acknowledges them, and the slot's retained WAL stays bounded
   - Technical: acknowledgement and retained-WAL accounting are visible, so an abandoned consumer cannot fill the disk silently (distinct from J-DAT-17 - 25 consumes changes, 17 accounts for their retention) Benchmark Debezium (src-tool-debezium.md); SOTA src-pg-logical-decoding.md; check C-DAT-25.
@@ -927,7 +927,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-DAT-26 run a warm standby of my local database for read queries**
   - Actor: developer needing a read-only copy that keeps up. Trigger: readers should not compete with writers.
-  - Kind: improve (database); exists today (documented, not yet checked). Action: act.
+  - Kind: gap (database); a competitor does it, we do not. Action: act.
   - Serves: move data in and out safely - measure lag in bytes/seconds while serving reads; query answers (target 1).
   - Acceptance: a standby from a base backup streams WAL, stays current, and serves read-only queries
   - Technical: the standby is managed through the same lifecycle (start, stop, catch-up reported) (distinct from J-DAT-22 - 26 keeps a standby current, 22 clones once) Benchmark PostgreSQL 18.6 (src-pg-pitr.md); SOTA src-pg-pitr.md; check C-DAT-26.
@@ -936,7 +936,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-DAT-27 know my archive_command cannot corrupt the archive before I rely on it**
   - Actor: operator configuring archiving. Trigger: archive_to is configured.
-  - Kind: new (database); missing today. Action: report.
+  - Kind: new (database); no product does it. Action: report.
   - Serves: prove a backup restores - measure unsafe archive commands refused (target 2 of 2 simulated: overwrite, always-zero).
   - Acceptance: the command is checked for overwrite refusal and for a nonzero exit on failure, and a test simulates both
   - Technical: a behavioural test (it runs the command against an existing file and a failing copy) rather than a string check (distinct from J-DAT-28 - 27 checks the archive, 28 finds a recovery target in it) Benchmark pgBackRest (src-tool-pgbackrest.md); SOTA src-pg-pitr.md; check C-DAT-27.
@@ -945,7 +945,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-DAT-28 find the exact recovery target (time or LSN) just before the bad change**
   - Actor: operator recovering from a mistake. Trigger: someone dropped a table an hour ago.
-  - Kind: new (database); missing today. Action: report.
+  - Kind: new (database); no product does it. Action: report.
   - Serves: recover to a point in time - measure candidate targets around the bad transaction (reported); restore to the chosen one (target 1).
   - Acceptance: candidate targets are shown from WAL/archive contents with what happened around them, and one can be chosen for restore
   - Technical: the target is derived from what the WAL actually contains, not from the operator's memory (distinct from J-DAT-27 - 28 finds a target, 27 proves the archive is whole) Benchmark pgBackRest (src-tool-pgbackrest.md); SOTA src-pg-pitr.md; check C-DAT-28.
@@ -954,10 +954,10 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-DAT-29 find the transaction that blocks vacuum and space reclamation**
   - Actor: operator whose disk will not shrink. Trigger: dead tuples do not go away.
-  - Kind: new (database); missing today. Action: report.
+  - Kind: new (database); no product does it. Action: report.
   - Serves: know the disk budget before it fills - measure xmin holders named (target 100%); blocking age in seconds.
   - Acceptance: the oldest xmin holder is named with its SQL, age and duration, and the consequence is stated
-  - Technical: names the specific backend holding the xmin horizon instead of only reporting bloat (distinct from J-DAT-14 - 29 names who blocks vacuum, 14 reports what is bloated) (the horizon inference is this run's design) Benchmark pg_stat_activity (PostgreSQL 18.6) (src-pg-vacuum.md); SOTA src-pg-monitoring-stats.md; check C-DAT-29.
+  - Technical: names the specific backend holding the xmin horizon instead of only reporting bloat (distinct from J-DAT-14 - 29 names who blocks vacuum, 14 reports what is bloated) (the horizon inference is this run's design) Benchmark PostgreSQL 18.6 (src-pg-monitoring-stats.md); SOTA src-pg-monitoring-stats.md; check C-DAT-29.
   - Does not: does not do what J-DAT-14 does (know which tables are bloating and what to do)
 
 
@@ -975,13 +975,13 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Kind: improve (database); exists today (documented, not yet checked). Action: recommend.
   - Serves: minimise the chance of corrupting a data directory - measure content hash before = after (target 100%); paths it cannot rewrite named (target 0 silent).
   - Acceptance: the cluster runs from the new path with identical content, or a refusal names the stored path it cannot rewrite
-  - Technical: a pre-move inventory of stored absolute paths and a checked move with a content comparison Benchmark PostgreSQL 18.6 (src-pg-ctl.md); SOTA n/a; check C-DAT-31.
+  - Technical: a pre-move inventory of stored absolute paths and a checked move with a content comparison, refusing when a path cannot be rewritten Benchmark PostgreSQL 18.6 (src-pg-ctl.md); SOTA n/a; check C-DAT-31.
   - Does not: does not change the cluster's version or content
 
 
 - **J-DAT-32 know a point-in-time restore reached exactly the target, no more**
   - Actor: operator recovering from a mistake. Trigger: a restore to a target time or LSN completed.
-  - Kind: new (database); missing today. Action: report.
+  - Kind: new (database); no product does it. Action: report.
   - Serves: recover to a point in time - measure restored last commit at or before the target (target 100%); bad-change probe absent (target 1).
   - Acceptance: the restored cluster's last commit is at or before the target and a probe shows the bad change is absent
   - Technical: a before/after probe of the bad change, not only a timeline number (distinct from J-DAT-28 - 28 finds the target, 32 proves the restore reached exactly it) Benchmark pgBackRest (src-tool-pgbackrest.md); SOTA src-pg-pitr.md; check C-DAT-32.
@@ -990,7 +990,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-DAT-33 know my WAL archive is continuous and readable before I need to restore**
   - Actor: operator. Trigger: archiving is enabled.
-  - Kind: new (database); missing today. Action: report.
+  - Kind: new (database); no product does it. Action: report.
   - Serves: prove a backup restores - measure archive gaps reported (target 0 unexplained); timeline switches listed.
   - Acceptance: a check walks the archived segments, reports gaps, unreadable segments and timeline switches
   - Technical: a continuity check across timelines, which a plain file listing cannot do (distinct from J-SRV-06 - J-DAT-33 checks archived WAL for gaps, J-SRV-06 predicts WAL volume) Benchmark pgBackRest (src-tool-pgbackrest.md); SOTA src-pg-pitr.md; check C-DAT-33.
@@ -1014,7 +1014,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Kind: improve (toolkit); exists today (documented, not yet checked). Action: act.
   - Serves: turn on what I need and know it works - measure extensions listed (target 57); create+verify success rate (target 100% of enabled).
   - Acceptance: the extension is listed, created, and reported installed with its version
-  - Technical: a full inventory of 57 extensions with versions and a create/verify pair, not one bundled extension Benchmark embedded-postgres (src-embedded-postgres-pypi.md); SOTA n/a; check C-EXT-01.
+  - Technical: a full inventory of 57 extensions with versions and a create/verify pair, not one bundled extension Benchmark PostgreSQL 18.6 (src-pg-createextension.md); SOTA n/a; check C-EXT-01.
   - Does not: does not build extensions the wheel lacks
 
 
@@ -1029,7 +1029,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-EXT-03 enable an extension whose dependencies are missing, and understand the failure**
   - Actor: developer enabling an extension with prerequisites. Trigger: CREATE EXTENSION fails on a dependency.
-  - Kind: new (toolkit); missing today. Action: act.
+  - Kind: new (toolkit); no product does it. Action: act.
   - Serves: turn on what I need and know it works - measure missing prerequisites named (target 100%); final set after CASCADE reported.
   - Acceptance: the missing prerequisites are named and CASCADE resolves them, with the resulting set reported
   - Technical: a pre-flight dependency report before the attempt, and the final set listed after (distinct from J-EXT-22 - 03 resolves dependencies at creation, 22 reproduces an exact set elsewhere) Benchmark CREATE EXTENSION (src-pg-createextension.md); SOTA src-pg-createextension.md; check C-EXT-03.
@@ -1038,7 +1038,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-EXT-04 upgrade every enabled extension to the new scripts and know which cannot**
   - Actor: operator after a wheel upgrade. Trigger: the wheel changed.
-  - Kind: new (toolkit); missing today. Action: recommend.
+  - Kind: new (toolkit); no product does it. Action: recommend.
   - Serves: keep extensions working across upgrades - measure enabled extensions at target version (target 100%) or named un-upgradable with a reason.
   - Acceptance: each enabled extension is at its target version or named as un-upgradable with the reason
   - Technical: a matrix of enabled vs available versions across every database, not just the default one (distinct from J-EXT-23 - 04 upgrades enabled extensions, 23 audits which update paths pruning removed) Benchmark ALTER EXTENSION UPDATE (src-pg-alterextension.md); SOTA src-pg-alterextension.md; check C-EXT-04.
@@ -1047,7 +1047,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-EXT-05 know which extension costs me disk**
   - Actor: operator. Trigger: the install is large.
-  - Kind: new (toolkit); missing today. Action: report.
+  - Kind: new (toolkit); no product does it. Action: report.
   - Serves: know the disk budget before it fills - measure bytes per extension attributed; unattributed bytes (target 0).
   - Acceptance: a report lists the bytes per extension (library and share files)
   - Technical: attribution per extension from its control file's files, not a directory guess (distinct from J-EXT-09 - 05 reports disk per extension, 09 reduces vector storage) (this run's design) Benchmark PostgreSQL 18.6 (src-pg-createextension.md); SOTA src-pg-createextension.md; check C-EXT-05.
@@ -1056,7 +1056,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-EXT-06 choose the right vector index for my data size and query pattern**
   - Actor: developer with a vector table. Trigger: the table grows past exact-search speed.
-  - Kind: new (toolkit); missing today. Action: act.
+  - Kind: new (toolkit); no product does it. Action: act.
   - Serves: use vectors, graphs and text - measure recall@10 and p95 latency for the recommended index vs exact search; parameters stated.
   - Acceptance: a recommendation (HNSW vs IVFFlat, parameters) with the reasoning and a measured recall/latency comparison
   - Technical: measures recall against exact search on the user's own data before recommending, and weighs DiskANN (pgvectorscale) against HNSW/IVFFlat for the user's data size (distinct from J-EXT-07 - 06 chooses an ANN index, 07 watches its build) Benchmark pgvectorscale (src-tool-pgvectorscale.md); SOTA src-paper-hnsw.md; check C-EXT-06.
@@ -1065,7 +1065,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-EXT-07 see an ANN index build progress and know whether it is stuck**
   - Actor: developer waiting on an index build. Trigger: CREATE INDEX ... USING hnsw runs long.
-  - Kind: new (toolkit); missing today. Action: report.
+  - Kind: new (toolkit); no product does it. Action: report.
   - Serves: use vectors, graphs and text - measure build phase and rows done reported (target: readable at any sample); stuck detection lag.
   - Acceptance: progress (phase, rows done) is reported or a reason it cannot be is given
   - Technical: separates "building" from "waiting on a lock" from "idle" using server state (distinct from J-EXT-06 - 07 monitors the build, 06 chooses the index) Benchmark pgvector (src-vec-pgvector.md); SOTA src-pg-progress-reporting.md; check C-EXT-07.
@@ -1074,7 +1074,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-EXT-08 migrate a vector column to a new dimension without losing the table**
   - Actor: developer who changed the embedding model. Trigger: the new model outputs a different size.
-  - Kind: new (toolkit); missing today. Action: act.
+  - Kind: new (toolkit); no product does it. Action: act.
   - Serves: use vectors, graphs and text - measure downtime seconds stated; rows backfilled = 100%; index rebuild time.
   - Acceptance: the column is altered with a plan that states the downtime, or a new column is filled beside the old one
   - Technical: a staged plan (new column, backfill, index, swap) with the index rebuild cost measured (distinct from J-EXT-09 - 08 changes vector dimension, 09 changes vector precision) Benchmark pgvector (src-vec-pgvector.md); SOTA src-vec-pgvector.md; check C-EXT-08.
@@ -1083,7 +1083,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-EXT-09 cut vector storage without destroying search quality**
   - Actor: developer with too many embeddings. Trigger: the vector table dominates disk.
-  - Kind: new (toolkit); missing today. Action: act.
+  - Kind: new (toolkit); no product does it. Action: act.
   - Serves: use vectors, graphs and text - measure recall loss in percentage points at the chosen quantization (measured before the storage win).
   - Acceptance: a quantization choice (halfvec, bit) is offered with its measured recall loss
   - Technical: the recall loss is measured on the user's data before the storage win is taken (distinct from J-EXT-08 - 09 changes precision, 08 changes dimension) Benchmark pgvector (src-vec-pgvector.md); SOTA src-vec-pgvector.md; check C-EXT-09.
@@ -1092,7 +1092,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-EXT-10 know whether my keyword or my vector side is winning, and tune the blend**
   - Actor: developer tuning hybrid search. Trigger: hybrid results feel wrong.
-  - Kind: new (toolkit); missing today. Action: report.
+  - Kind: new (toolkit); no product does it. Action: report.
   - Serves: use vectors, graphs and text - measure nDCG on a labelled set (reported); rank contribution per side (target: both sides non-zero).
   - Acceptance: a report shows each side's rank contribution and a blended ranking with a stated fusion rule
   - Technical: the fusion rule is explicit (RRF vs weighted) and the weights are derived from measured contribution (distinct from J-EXT-19 - 10 tunes hybrid ranking weights, 19 diffs statement statistics) Benchmark ParadeDB (src-tool-paradedb.md); SOTA src-paper-rrf.md; check C-EXT-10.
@@ -1101,7 +1101,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-EXT-11 know which spatial index to build and whether it is being used**
   - Actor: developer storing locations. Trigger: geometry queries get slow.
-  - Kind: improve (toolkit); exists today (documented, not yet checked). Action: act.
+  - Kind: gap (toolkit); a competitor does it, we do not. Action: act.
   - Serves: use vectors, graphs and text - measure GiST index used in the plan for the target query (target yes); seq scans (target 0).
   - Acceptance: a GiST index exists, EXPLAIN shows it used for the query, and the operator class matches the operator
   - Technical: checks index usage in the actual plan, not only its existence (distinct from J-EXT-13 - 11 picks the spatial index, 13 gets the units right) Benchmark PostGIS (src-geo-dbmanagement.md); SOTA src-geo-dbmanagement.md; check C-EXT-11.
@@ -1110,7 +1110,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-EXT-12 find invalid geometries before they break spatial queries**
   - Actor: developer importing shapes. Trigger: data arrives from a file.
-  - Kind: new (toolkit); missing today. Action: report.
+  - Kind: gap (toolkit); a competitor does it, we do not. Action: report.
   - Serves: use vectors, graphs and text - measure invalid geometries listed with reasons (target all); repaired explicitly (target all accepted).
   - Acceptance: invalid rows are listed with the validity reason and can be repaired explicitly
   - Technical: a full-table audit with per-row reasons and an explicit repair list, not an auto-fix (distinct from J-EXT-13 - 12 audits geometry validity, 13 measures distances) Benchmark PostGIS (src-geo-stisvalid.md); SOTA src-geo-stisvalid.md; check C-EXT-12.
@@ -1119,7 +1119,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-EXT-13 get distances in the units I mean, not degrees**
   - Actor: developer measuring distances. Trigger: a distance query returns a strange small number.
-  - Kind: new (toolkit); missing today. Action: act.
+  - Kind: new (toolkit); no product does it. Action: act.
   - Serves: use vectors, graphs and text - measure distance units stated; degree-based distances flagged (target 0).
   - Acceptance: the query uses geography or a projected CRS, the units are stated in the result, and a degree-based distance is flagged
   - Technical: a check that flags degree-based distance on a geographic CRS and suggests the right operator (distinct from J-EXT-12 - 13 measures in the right units, 12 repairs invalid shapes) Benchmark PostGIS (src-geo-dbmanagement.md); SOTA src-geo-dbmanagement.md; check C-EXT-13.
@@ -1128,7 +1128,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-EXT-14 discover the labels and properties my graph actually has**
   - Actor: developer querying a graph. Trigger: an AGE graph exists.
-  - Kind: new (toolkit); missing today. Action: report.
+  - Kind: new (toolkit); no product does it. Action: report.
   - Serves: use vectors, graphs and text - measure labels, edge labels and property keys with counts (target: all discovered).
   - Acceptance: labels, edge labels and property keys are listed with counts
   - Technical: a discovery call over the graph's own catalogue rather than a written-down schema (distinct from J-EXT-15 - 14 discovers the graph schema, 15 passes values into cypher safely) Benchmark Apache AGE (src-age-docs.md); SOTA src-age-docs.md; check C-EXT-14.
@@ -1137,7 +1137,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-EXT-15 pass user values into cypher without injection**
   - Actor: developer building cypher strings. Trigger: a user supplies a value.
-  - Kind: improve (toolkit); exists today (documented, not yet checked). Action: recommend.
+  - Kind: gap (toolkit); a competitor does it, we do not. Action: recommend.
   - Serves: use vectors, graphs and text - measure injection attempt treated as data (target 100%); executed fragments (target 0).
   - Acceptance: the value is a bound parameter, and a test with a quote and a comment proves it is data
   - Technical: a parameterized cypher helper with an injection regression test, which the AGE examples do not show (distinct from J-EXT-14 - 15 parameterizes cypher, 14 discovers its labels) Benchmark Apache AGE (src-age-docs.md); SOTA src-age-docs.md; check C-EXT-15.
@@ -1146,7 +1146,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-EXT-16 see whether my cron jobs ran, failed or overlapped**
   - Actor: operator with scheduled jobs. Trigger: a job is late or wrong.
-  - Kind: new (toolkit); missing today. Action: report.
+  - Kind: new (toolkit); no product does it. Action: report.
   - Serves: turn on what I need and know it works - measure jobs with run history; overlaps flagged (target 100% of overlapping intervals).
   - Acceptance: a report lists each job with its last runs, outcomes and duration, and flags overlaps
   - Technical: overlap detection by comparing run intervals per job, which the history view alone does not name (distinct from J-EXT-17 - 16 observes cron runs, 17 prevents overlapping runs) Benchmark pg_cron (src-cron-pgcron.md); SOTA src-cron-pgcron.md; check C-EXT-16.
@@ -1155,7 +1155,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-EXT-17 stop a cron job from running twice at once**
   - Actor: operator scheduling a long job. Trigger: a job outlives its interval.
-  - Kind: new (toolkit); missing today. Action: recommend.
+  - Kind: new (toolkit); no product does it. Action: recommend.
   - Serves: turn on what I need and know it works - measure delayed run reported (target 1); concurrent runs observed (target 0, pg_cron serializes).
   - Acceptance: a delayed run is reported with its reason, and an optional advisory lock guards the job body
   - Technical: a lock helper around the scheduled SQL, with the skip recorded where the operator sees it (distinct from J-EXT-16 - 17 locks a job against overlap, 16 reports what ran; an advisory lock inside the job body is this run's addition) Benchmark pg_cron (src-cron-pgcron.md); SOTA src-cron-pgcron.md; check C-EXT-17.
@@ -1164,7 +1164,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-EXT-18 find rows despite typos**
   - Actor: developer writing a search box. Trigger: a user mistypes a name.
-  - Kind: improve (toolkit); exists today (documented, not yet checked). Action: report.
+  - Kind: gap (toolkit); a competitor does it, we do not. Action: report.
   - Serves: use vectors, graphs and text - measure recall of typo'd queries vs exact, with the threshold named; index used (target yes).
   - Acceptance: fuzzy matches are returned ranked by similarity, with a threshold named
   - Technical: a ranked similarity with a GIN index able to serve the operator, not a full scan (distinct from J-EXT-10 - 18 fuzzy text search, 10 fuses vector and keyword rankings) Benchmark pg_trgm (src-pg-trgm.md); SOTA src-pg-trgm.md; check C-EXT-18.
@@ -1173,7 +1173,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-EXT-19 compare statement statistics before and after a change**
   - Actor: developer tuning queries. Trigger: an optimisation is attempted.
-  - Kind: new (toolkit); missing today. Action: report.
+  - Kind: new (toolkit); no product does it. Action: report.
   - Serves: keep performance from regressing - measure top movers by total time between snapshots; statements matched across restarts.
   - Acceptance: a snapshot of pg_stat_statements is taken, the change applied, another snapshot taken, and the top movers reported
   - Technical: a normalized diff (calls, total time, rows) that survives server restarts and parameter changes (distinct from J-EXT-10 - 19 diffs statement stats, 10 tunes a ranking) Benchmark pg_stat_statements (src-pg-stat-statements.md); SOTA src-pg-stat-statements.md; check C-EXT-19.
@@ -1182,7 +1182,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-EXT-20 group points into hexagonal cells for aggregation and indexing**
   - Actor: developer bucketing points on a map. Trigger: a map has too many points.
-  - Kind: improve (toolkit); exists today (documented, not yet checked). Action: act.
+  - Kind: gap (toolkit); a competitor does it, we do not. Action: act.
   - Serves: use vectors, graphs and text - measure points per cell at the chosen resolution; h3 index used (target yes).
   - Acceptance: points are assigned an h3 cell at a chosen resolution, aggregated per cell, and the h3 index is used by the query
   - Technical: a resolution advisor from the expected points-per-cell, and an index on the h3 column (distinct from J-EXT-11 - 20 buckets points hexagonally, 11 advises the spatial index) Benchmark h3-pg (src-h3-api.md); SOTA src-h3-api.md; check C-EXT-20.
@@ -1191,7 +1191,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-EXT-22 recreate exactly this extension set, with versions, somewhere else**
   - Actor: developer reproducing an environment. Trigger: a colleague or CI must match my database.
-  - Kind: new (toolkit); missing today. Action: act.
+  - Kind: gap (toolkit); a competitor does it, we do not. Action: act.
   - Serves: turn on what I need and know it works - measure extensions reproduced elsewhere / manifest entries (target 100%); impossible ones named (target all).
   - Acceptance: a manifest of enabled extensions and versions is exported, and applying it elsewhere reproduces the set or names the impossible ones
   - Technical: versions are pinned per database and the apply step reports mismatches instead of failing midway (distinct from J-EXT-03 - 22 reproduces a set, 03 resolves what creating it needs) Benchmark PostgreSQL 18.6 (src-pg-createextension.md); SOTA src-pg-createextension.md; check C-EXT-22.
@@ -1200,7 +1200,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-EXT-23 know which extension upgrade paths this wheel's prune mode removed**
   - Actor: operator of the wheel. Trigger: a PRUNE_MODE is chosen at build time.
-  - Kind: new (toolkit); missing today. Action: report.
+  - Kind: new (toolkit); no product does it. Action: report.
   - Serves: keep extensions working across upgrades - measure update targets unreachable due to pruning (listed per extension).
   - Acceptance: a report lists, per extension, the update scripts present and the target versions unreachable because of pruning
   - Technical: the report is generated from the shipped script files, so it describes this wheel exactly, not a generic upstream (distinct from J-EXT-04 - 23 audits pruned update paths, 04 upgrades what is enabled) Benchmark PostgreSQL 18.6 (src-pg-alterextension.md); SOTA src-pg-alterextension.md; check C-EXT-23.
@@ -1209,7 +1209,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-EXT-24 go back to the previous extension version when the new one breaks**
   - Actor: operator after a bad extension upgrade. Trigger: an ALTER EXTENSION UPDATE made something fail.
-  - Kind: new (toolkit); missing today. Action: recommend.
+  - Kind: new (toolkit); no product does it. Action: recommend.
   - Serves: keep extensions working across upgrades - measure downgrade works again afterwards (target 1); downgrade paths found / needed.
   - Acceptance: the downgrade target is named, its path exists, and the extension works again afterwards
   - Technical: the previous version and its script path are recorded before the upgrade so a downgrade is possible (distinct from J-EXT-04 - 04 upgrades enabled extensions, 24 goes back after a bad upgrade) Benchmark PostgreSQL 18.6 (src-pg-alterextension.md); SOTA src-pg-alterextension.md; check C-EXT-24.
@@ -1236,7 +1236,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-TST-04 give every xdist worker its own isolated server**
   - Actor: developer with a parallel suite. Trigger: pytest -n auto.
-  - Kind: new (toolkit); missing today. Action: act.
+  - Kind: new (toolkit); no product does it. Action: act.
   - Serves: run tests in parallel safely - measure workers running concurrently at -n 4; cross-worker collisions (target 0); orphan servers after (target 0).
   - Acceptance: N workers run concurrently, each with its own data dir and sockets, and no cross-worker interference
   - Technical: isolation derived from the worker id, with orphan cleanup after a worker dies (distinct from J-TST-14 - 04 gives each worker its own server, 14 balances which tests each worker runs) Benchmark pytest-postgresql (src-pytest-postgresql-pypi.md); SOTA src-pytest-xdist.md; check C-TST-04.
@@ -1290,7 +1290,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-TST-12 run the same tests with and without a system database service and know which path is exercised**
   - Actor: maintainer of CI. Trigger: CI has a service-container option.
-  - Kind: new (toolkit); missing today. Action: act.
+  - Kind: new (toolkit); no product does it. Action: act.
   - Serves: use PostgreSQL in pytest with no setup - measure matrix legs (embedded vs service) and pass rate per leg (target 100%).
   - Acceptance: the workflow declares a matrix and each leg states whether it used the embedded server or the service container
   - Technical: the matrix proves the embedded server is equivalent to a stock server on the same suite, a differential test (distinct from J-TST-13 - 12 compares the embedded server with a stock one, 13 proves the built wheel installs) Benchmark GitHub Actions (src-gha-services.md); SOTA src-gha-services.md; check C-TST-12.
@@ -1308,7 +1308,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-TST-14 split the suite across workers by measured duration, not by file count**
   - Actor: developer with long tests. Trigger: parallel runs finish unevenly.
-  - Kind: gap (toolkit); missing today (competitors have it). Action: act.
+  - Kind: gap (toolkit); a competitor does it, we do not. Action: act.
   - Serves: run tests in parallel safely - measure makespan at -n N vs even split (tolerance stated); worker imbalance.
   - Acceptance: a shard map from recorded durations balances the workers within a stated tolerance
   - Technical: durations recorded from this suite, re-balanced on request, with the makespan reported before and after (distinct from J-TST-04 - 14 balances tests across workers, 04 isolates their servers) Benchmark pytest-split (src-tool-pytest-split.md); SOTA src-tool-pytest-split.md; check C-TST-14.
@@ -1317,7 +1317,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-TST-15 quarantine a flaky test without hiding a real bug**
   - Actor: developer with an intermittently failing test. Trigger: a test fails and passes on re-run.
-  - Kind: new (toolkit); missing today. Action: recommend.
+  - Kind: new (toolkit); no product does it. Action: recommend.
   - Serves: use PostgreSQL in pytest with no setup - measure quarantined tests with recorded history; expiry date.
   - Acceptance: the test is marked, its history recorded, and its database state reset between attempts
   - Technical: the quarantine list carries evidence (attempts, failure texts) and expires (distinct from J-TST-35 - 15 marks an individual flaky test, 35 measures resource growth over cycles) Benchmark pytest-rerunfailures (src-pytest-rerunfailures.md); SOTA src-pytest-rerunfailures.md; check C-TST-15.
@@ -1326,7 +1326,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-TST-16 catch an unintended change in a query's result shape or values**
   - Actor: developer changing SQL output. Trigger: a query or schema changes.
-  - Kind: improve (toolkit); exists today (documented, not yet checked). Action: act.
+  - Kind: gap (toolkit); a competitor does it, we do not. Action: act.
   - Serves: use PostgreSQL in pytest with no setup - measure snapshot diffs accepted or rejected (target: every diff reviewed); silent updates (target 0).
   - Acceptance: the result is snapshotted and a diff shows exactly what changed, to be accepted or rejected
   - Technical: deterministic normalization (ordered rows, stable types) so the snapshot diff is meaningful (distinct from J-DAT-19 - 16 snapshots a query's output in a test, 19 compares two databases after a migration) Benchmark pytest-snapshot (src-pytest-snapshot.md); SOTA src-pytest-snapshot.md; check C-TST-16.
@@ -1344,7 +1344,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-TST-24 generate edge-case data instead of hand-writing three examples**
   - Actor: developer testing SQL that must hold for all inputs. Trigger: a query or constraint must be correct for any input.
-  - Kind: improve (toolkit); exists today (documented, not yet checked). Action: act.
+  - Kind: gap (toolkit); a competitor does it, we do not. Action: act.
   - Serves: trust my tests - measure counterexamples shrunk to minimal rows (target 1 per failure); inputs tried.
   - Acceptance: a property test runs generated inputs, and a counterexample is shrunk to a minimal failing row
   - Technical: generated values respect the schema's types, and the shrunk counterexample is inserted into the report as SQL (distinct from J-TST-25 - 24 generates inputs for a property, 25 measures whether tests would catch a mutant) Benchmark Hypothesis (src-hypothesis.md); SOTA src-hypothesis.md; check C-TST-24.
@@ -1353,7 +1353,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-TST-25 know whether my tests would catch a bug, not just that they pass**
   - Actor: developer trusting a test suite. Trigger: a database helper is well tested by count.
-  - Kind: improve (toolkit); exists today (documented, not yet checked). Action: act.
+  - Kind: gap (toolkit); a competitor does it, we do not. Action: act.
   - Serves: trust my tests - measure mutation score per helper; surviving mutants listed.
   - Acceptance: mutations of the helper are killed by the tests, and survivors are listed
   - Technical: mutation score per helper, with the surviving mutants shown as concrete missed bugs (distinct from J-TST-24 - 25 scores test strength, 24 generates the inputs) Benchmark mutmut (src-mutmut.md); SOTA src-mutmut.md; check C-TST-25.
@@ -1362,7 +1362,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-TST-26 find wrong results in my query layer by comparing against an oracle**
   - Actor: developer hardening SQL generation. Trigger: a query builder or migration generates SQL.
-  - Kind: new (toolkit); missing today. Action: act.
+  - Kind: gap (toolkit); a competitor does it, we do not. Action: act.
   - Serves: trust my tests - measure oracle disagreements found and minimized queries; false positives.
   - Acceptance: generated SQL runs against the server, and a disagreement between oracles is reported with the query
   - Technical: oracles suited to a real server (ternary logic, differential against a simpler model), not random text (distinct from J-TST-24 - 26 fuzzes SQL against oracles, 24 generates values for one property) Benchmark SQLancer (src-sqlancer.md); SOTA src-sqlancer.md; check C-TST-26.
@@ -1371,7 +1371,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-TST-27 assert database behaviour from inside the database**
   - Actor: developer testing triggers and policies. Trigger: a trigger, constraint or RLS policy must be proven.
-  - Kind: improve (toolkit); exists today (documented, not yet checked). Action: act.
+  - Kind: gap (toolkit); a competitor does it, we do not. Action: act.
   - Serves: trust my tests - measure TAP assertions read by the runner (target 100%); unparsed output (target 0).
   - Acceptance: TAP assertions run in SQL and their results are read by the test runner
   - Technical: the assertion runs in the same transaction as the behaviour, so it sees what the server sees (distinct from J-TST-05 - 27 asserts inside the database, 05 rolls the test back) Benchmark pgTAP (src-pgtap.md); SOTA src-pgtap.md; check C-TST-27.
@@ -1380,7 +1380,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-TST-28 pin the clock so now() and timestamps are reproducible**
   - Actor: developer testing time-dependent data. Trigger: a test depends on the current time.
-  - Kind: new (toolkit); missing today. Action: act.
+  - Kind: new (toolkit); no product does it. Action: act.
   - Serves: determinism for my tests - measure tests stable across a real date change (target 100%); clock sources pinned (target 2: client and SQL).
   - Acceptance: the Python clock is frozen and the timestamp injected into SQL is fixed, so the same assertions pass tomorrow
   - Technical: both clocks (Python and the SQL session's) are pinned consistently (distinct from J-TST-33 - 28 pins time, 33 interleaves two connections) Benchmark freezegun (src-freezegun.md); SOTA src-pg-functions-datetime.md; check C-TST-28.
@@ -1389,7 +1389,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-TST-29 fail the build when a query gets slower, not when it is slow**
   - Actor: developer guarding performance. Trigger: a change touches a hot path.
-  - Kind: improve (toolkit); exists today (documented, not yet checked). Action: act.
+  - Kind: gap (toolkit); a competitor does it, we do not. Action: act.
   - Serves: keep performance from regressing - measure p95 per guarded query vs stored baseline; regressions beyond noise (target detected).
   - Acceptance: a benchmark runs, statistics are compared with a stored baseline, and a regression beyond the noise fails
   - Technical: the baseline is per machine class, so a laptop is not compared with CI (distinct from J-TST-30 - 29 fails on a regression, 30 reports a load) Benchmark pytest-benchmark (src-pytest-benchmark.md); SOTA src-pytest-benchmark.md; check C-TST-29.
@@ -1398,7 +1398,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-TST-30 stress the server at a realistic concurrent load and keep the result**
   - Actor: operator preparing for load. Trigger: before a release.
-  - Kind: new (toolkit); missing today. Action: act.
+  - Kind: gap (toolkit); a competitor does it, we do not. Action: act.
   - Serves: keep performance from regressing - measure TPS and p95 latency at stated clients/duration, with server settings recorded.
   - Acceptance: pgbench runs a workload at stated clients/duration, and latency and TPS are recorded with the settings
   - Technical: the embedded server's settings are recorded with the numbers, so a result can be reproduced (distinct from J-TST-29 - 30 measures a load, 29 gates it) Benchmark pgbench (src-pgbench.md); SOTA src-pgbench.md; check C-TST-30.
@@ -1407,7 +1407,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-TST-31 seed a database with plausible, referentially valid data**
   - Actor: developer needing realistic data. Trigger: a demo or a test needs volume.
-  - Kind: new (toolkit); missing today. Action: act.
+  - Kind: new (toolkit); no product does it. Action: act.
   - Serves: realistic data for my tests - measure rows per locale generated; FK violations (target 0); seed reproduces the dataset (target exact).
   - Acceptance: rows are generated per locale and inserted respecting foreign keys, with the seed recorded for reproducibility
   - Technical: referential integrity is enforced during generation, and the seed reproduces the dataset exactly (distinct from J-TST-37 - 31 generates data, 37 loads real data) Benchmark Faker (src-faker.md); SOTA src-faker.md; check C-TST-31.
@@ -1416,16 +1416,16 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-TST-33 reproduce a race between two connections deterministically**
   - Actor: developer testing concurrency. Trigger: a counter or a booking must be safe under concurrency.
-  - Kind: improve (toolkit); exists today (documented, not yet checked). Action: act.
+  - Kind: gap (toolkit); a competitor does it, we do not. Action: act.
   - Serves: test my app against database failures - measure interleavings run; conflicting outcomes observed (target exactly 1 per case).
   - Acceptance: two sessions interleave at a controlled point, and exactly one of the conflicting outcomes happens
-  - Technical: a barrier between the two sessions, not a sleep, and the interleaving is stated in the test (distinct from J-TST-28 - 33 interleaves two connections, 28 pins the clock) Benchmark PostgreSQL 18.6 (src-pg-transaction-iso.md); SOTA src-pg-transaction-iso.md; check C-TST-33.
+  - Technical: a barrier between the two sessions, not a sleep, and the interleaving is stated in the test (distinct from J-TST-28 - 33 interleaves two connections, 28 pins the clock) Benchmark PostgreSQL isolation tester (src-isolationtester.md); SOTA src-pg-transaction-iso.md; check C-TST-33.
   - Does not: does not do what J-TST-28 does (pin the clock so now() and timestamps are reproducible)
 
 
 - **J-TST-34 prove an upgrade from the previous wheel keeps a user's data and tests green**
   - Actor: maintainer of the wheel. Trigger: a new wheel is released.
-  - Kind: new (toolkit); missing today. Action: recommend.
+  - Kind: new (toolkit); no product does it. Action: recommend.
   - Serves: move between PostgreSQL versions safely - measure old-wheel cluster upgraded (target 1); suite pass rate after (target 100%); data comparison (target exact).
   - Acceptance: a cluster created by the old version is upgraded, the suite runs against it, and the data matches
   - Technical: the old wheel is installed from a release, not from the source tree, so the test exercises the real upgrade path (distinct from J-DAT-30 - 34 tests the upgrade path from the previous wheel, 30 performs an upgrade) Benchmark pg_upgrade (src-pg-upgrade.md); SOTA src-pg-upgrade.md; check C-TST-34.
@@ -1434,7 +1434,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-TST-35 know the plugin does not leak processes, file descriptors or shared memory over a long run**
   - Actor: operator running many tests. Trigger: hundreds of server start/stop cycles.
-  - Kind: improve (toolkit); exists today (documented, not yet checked). Action: report.
+  - Kind: gap (toolkit); a competitor does it, we do not. Action: report.
   - Serves: keep running without a babysitter - measure fd, process and SysV deltas after N cycles (target flat within noise).
   - Acceptance: reference-count growth across soak cycles is reported, and fd, process and SysV segment counts are sampled alongside
   - Technical: the resources are counted across cycles, with the postmaster count asserted after each (distinct from J-TST-15 - 35 measures resources over cycles, 15 quarantines one flaky test) Benchmark pytest-leaks (src-tool-pytest-leaks.md); SOTA src-tool-pytest-leaks.md; check C-TST-35.
@@ -1443,7 +1443,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-TST-36 choose pooling that cannot leak state between tests**
   - Actor: developer with ORM tests. Trigger: an engine is shared or created per test.
-  - Kind: improve (toolkit); exists today (documented, not yet checked). Action: act.
+  - Kind: gap (toolkit); a competitor does it, we do not. Action: act.
   - Serves: run tests in parallel safely - measure connections surviving a test (target 0); pool class asserted.
   - Acceptance: the pool class is right for the test (NullPool or a rolled-back connection), and a test proves no connection survives
   - Technical: the choice is asserted by a leak test, not left to the user's memory (distinct from J-TST-04 - 36 isolates connections per test, 04 isolates servers per worker) Benchmark SQLAlchemy (src-sqlalchemy-engine.md); SOTA src-sqlalchemy-engine.md; check C-TST-36.
@@ -1452,7 +1452,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-TST-37 load a real dump into the test database before the suite**
   - Actor: developer needing realistic data. Trigger: fixtures must match production shapes.
-  - Kind: new (toolkit); missing today. Action: recommend.
+  - Kind: new (toolkit); no product does it. Action: recommend.
   - Serves: move data in and out safely - measure restored row counts vs the archive (target 100%); restore time.
   - Acceptance: a custom-format archive restores into the test database and the row counts match the archive's
   - Technical: the wrapper verifies the restored counts against the archive instead of trusting the exit code (distinct from J-DAT-02 - 37 loads a realistic dump for tests, 2 is the general dump/restore) Benchmark pg_restore (src-pg-restore.md); SOTA src-pg-restore.md; check C-TST-37.
@@ -1461,7 +1461,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-TST-38 notice a test that generates far more WAL than it should**
   - Actor: developer tuning a busy test. Trigger: a test does a bulk write.
-  - Kind: new (toolkit); missing today. Action: act.
+  - Kind: new (toolkit); no product does it. Action: act.
   - Serves: know the disk budget before it fills - measure WAL bytes per test vs budget; offenders named (target all over budget).
   - Acceptance: WAL bytes before and after are compared, and a per-test budget fails the offender
   - Technical: a per-test WAL budget attributed to the test, not a global server counter (distinct from J-SRV-06 - 38 budgets WAL per test, 6 predicts WAL growth for the server's disk) Benchmark pgbench (src-pgbench.md); SOTA src-pg-wal-config.md; check C-TST-38.
@@ -1479,7 +1479,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-TST-40 prove inside the suite that a backup of the test database restores**
   - Actor: developer trusting the test database. Trigger: a test depends on backup/restore.
-  - Kind: new (toolkit); missing today. Action: act.
+  - Kind: new (toolkit); no product does it. Action: act.
   - Serves: trust my tests - measure restore-proof tests passing (target 1); row-count probe equal (target exact).
   - Acceptance: the suite takes a backup, restores it into a scratch database and compares a row-count probe
   - Technical: the restore is a test fixture, so a broken backup fails the suite rather than a drill later (distinct from J-DAT-03 - 40 is a suite fixture, 03 is an operator's drill) Benchmark pgBackRest (src-tool-pgbackrest.md); SOTA src-pg-pitr.md; check C-TST-40.
@@ -1488,7 +1488,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-TST-42 know the server settings in force for each test run**
   - Actor: developer reproducing a run. Trigger: a test result must be reproduced elsewhere.
-  - Kind: new (toolkit); missing today. Action: act.
+  - Kind: new (toolkit); no product does it. Action: act.
   - Serves: trust my tests - measure settings recorded per run (target 1); differences from the last run listed (target all).
   - Acceptance: the effective settings (SHOW) are recorded per run with the server version and locale, and a difference from the last run is listed
   - Technical: a diff against the previous run's record, not a dump (distinct from J-TST-39 - 42 records the settings, 39 keeps the failed state) Benchmark PostgreSQL 18.6 (src-pg-config-setting.md); SOTA src-pg-config-setting.md; check C-TST-42.

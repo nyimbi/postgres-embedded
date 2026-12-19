@@ -36,7 +36,7 @@ Importance and satisfaction scores in the ranking come from `catalog.md`'s outco
 | J-SRV-32 | be sure no password appears in an error message or log line | **partial** | utils.redact/redact_args; PsqlError.cmd redacted; set_password suppresses statement logging; but _commands logs the full psql argv and a password passed as a psql variable appears there and in CalledProcessError; tests::test_a_failed_command_does_not_expose_the_password, test_redact_hides_passwords_and_uris | |
 | J-SRV-33 | run on the Python versions my app supports | **partial** | requires-python = ">=3.9" | the suite runs on one Python version in CI; the range is not exercised |
 | J-SRV-34 | start the server on my platform, or get a clear unsupported-platform error | **done** | tests::test_unknown_platform_is_refused, test_platform_table_names_every_release_asset |  |
-| J-SRV-35 | get a working server on Windows, or a clear statement that it is unsupported | **done** | Windows CI lane green; tests::test_windows_binaries_need_nothing_from_path |  |
+
 | J-SRV-36 | get UTF-8 for a new database by default instead of the platform encoding | **partial** | initdb is run with --encoding=utf8 | no test that a newly created database is UTF-8 and no report of the choice |
 | J-SRV-37 | start a server in milliseconds by cloning a pre-initialised cluster | **done** | initdb cache; tests::test_throwaway_clusters_come_from_the_initdb_cache, test_initdb_cache_bypass, test_test_profile_turns_off_durability |  |
 | J-SRV-39 | get a stable default locale so sort order cannot change under me | **done** | tests::test_default_cluster_uses_builtin_c_utf8, test_locale_args_table |  |
