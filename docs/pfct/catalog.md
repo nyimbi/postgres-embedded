@@ -705,8 +705,8 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Kind: new (database); no product does it. Action: recommend.
   - Serves: get correct rows and types back - measure generated SQL shown before execution (target 100%); writes attempted under the read-only guard (target 0).
   - Acceptance: a question becomes SQL with the schema grounded, the SQL is shown, and it runs read-only with the rows
-  - Technical: the generated SQL is shown before it runs and executed under a read-only transaction, with the schema it used (distinct from J-SRV-03 - 45 turns a question into SQL, 3 explains a start failure) Benchmark psql (src-pg-app-psql.md); SOTA src-paper-chasesql.md; check C-SRV-45.
-  - Does not: does not do what J-SRV-03 does (know why the server did not start, from the error, without reading logs)
+  - Technical: the generated SQL is shown before it runs and executed under a read-only transaction, with the schema it used (distinct from J-DAT-01 - 45 turns a question into SQL, 1 runs SQL the user wrote) Benchmark Vanna (src-tool-vanna.md); SOTA src-paper-xiyansql.md; check C-SRV-45.
+  - Does not: does not do what J-DAT-01 does (run SQL and get rows back with the right types)
 
 
 - **J-DAT-01 run SQL and get rows back with the right types**
@@ -774,7 +774,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-DAT-08 restore only the objects I choose**
   - Actor: developer restoring into a live database. Trigger: a partial recovery is needed.
-  - Kind: new (database); no product does it. Action: recommend.
+  - Kind: gap (database); a competitor does it, we do not. Action: recommend.
   - Serves: move data in and out safely - measure objects created equal to the list file (target exact); extra objects (target 0).
   - Acceptance: a list file selects objects, and the restore creates exactly them
   - Technical: a generated list file from table names, with the exact-object assertion (distinct from J-DAT-19 - 08 restores a chosen subset, 19 verifies the whole) Benchmark pg_restore (src-pg-restore.md); SOTA src-pg-restore.md; check C-DAT-08.
@@ -873,7 +873,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-DAT-19 know a migration moved all the data and exactly the data**
   - Actor: developer migrating between environments. Trigger: a dump loaded into a new database.
-  - Kind: new (database); no product does it. Action: report.
+  - Kind: gap (database); a competitor does it, we do not. Action: report.
   - Serves: move data in and out safely - measure tables with matching count and checksum (target 100%); mismatches named (target 0).
   - Acceptance: per-table row counts and checksums match the source, and a mismatch names the table
   - Technical: a full comparison (count plus per-table checksum) that names every differing table, not a spot check (distinct from J-DAT-08 - 19 verifies a whole restore, 8 restores a subset) Benchmark pg_dump (src-pg-dump.md); SOTA src-pg-dump.md; check C-DAT-19.
@@ -1002,8 +1002,8 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
   - Kind: gap (database); a competitor does it, we do not. Action: recommend.
   - Serves: move between PostgreSQL versions safely - measure rehearsals reporting breakage before the real upgrade (target 100%); changes to the original during a rehearsal (target 0).
   - Acceptance: a clone is upgraded, the suite runs against it, and the report lists what broke, with the original untouched
-  - Technical: the rehearsal restores the original on failure and compares the data afterwards Benchmark pg_upgrade (src-pg-upgrade.md); SOTA src-pg-upgrade.md; check C-DAT-35.
-  - Does not: Not an OS service manager: systemd, compose or Kubernetes own the machine-level process.
+  - Technical: the rehearsal restores the original on failure and compares the data afterwards (distinct from J-DAT-30 - 35 rehearses on a clone, 30 performs the upgrade; and from J-TST-34 - 35 is the operator's rehearsal, 34 is the wheel's CI test) Benchmark pg_upgrade (src-pg-upgrade.md); SOTA src-pg-upgrade.md; check C-DAT-35.
+  - Does not: does not do what J-DAT-30 does (upgrade a major version with my data)
 
 
 - **J-DAT-33 know my WAL archive is continuous and readable before I need to restore**
@@ -1047,7 +1047,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-EXT-03 enable an extension whose dependencies are missing, and understand the failure**
   - Actor: developer enabling an extension with prerequisites. Trigger: CREATE EXTENSION fails on a dependency.
-  - Kind: new (toolkit); no product does it. Action: act.
+  - Kind: gap (toolkit); a competitor does it, we do not. Action: act.
   - Serves: turn on what I need and know it works - measure missing prerequisites named (target 100%); final set after CASCADE reported.
   - Acceptance: the missing prerequisites are named and CASCADE resolves them, with the resulting set reported
   - Technical: a pre-flight dependency report before the attempt, and the final set listed after (distinct from J-EXT-22 - 03 resolves dependencies at creation, 22 reproduces an exact set elsewhere) Benchmark CREATE EXTENSION (src-pg-createextension.md); SOTA src-pg-createextension.md; check C-EXT-03.
@@ -1056,7 +1056,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-EXT-04 upgrade every enabled extension to the new scripts and know which cannot**
   - Actor: operator after a wheel upgrade. Trigger: the wheel changed.
-  - Kind: new (toolkit); no product does it. Action: recommend.
+  - Kind: gap (toolkit); a competitor does it, we do not. Action: recommend.
   - Serves: keep extensions working across upgrades - measure enabled extensions at target version (target 100%) or named un-upgradable with a reason.
   - Acceptance: each enabled extension is at its target version or named as un-upgradable with the reason
   - Technical: a matrix of enabled vs available versions across every database, not just the default one (distinct from J-EXT-23 - 04 upgrades enabled extensions, 23 audits which update paths pruning removed) Benchmark ALTER EXTENSION UPDATE (src-pg-alterextension.md); SOTA src-pg-alterextension.md; check C-EXT-04.
@@ -1137,7 +1137,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-EXT-13 get distances in the units I mean, not degrees**
   - Actor: developer measuring distances. Trigger: a distance query returns a strange small number.
-  - Kind: new (toolkit); no product does it. Action: act.
+  - Kind: gap (toolkit); a competitor does it, we do not. Action: act.
   - Serves: use vectors, graphs and text - measure distance units stated; degree-based distances flagged (target 0).
   - Acceptance: the query uses geography or a projected CRS, the units are stated in the result, and a degree-based distance is flagged
   - Technical: a check that flags degree-based distance on a geographic CRS and suggests the right operator (distinct from J-EXT-12 - 13 measures in the right units, 12 repairs invalid shapes) Benchmark PostGIS (src-geo-dbmanagement.md); SOTA src-geo-dbmanagement.md; check C-EXT-13.
@@ -1173,7 +1173,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-EXT-17 stop a cron job from running twice at once**
   - Actor: operator scheduling a long job. Trigger: a job outlives its interval.
-  - Kind: new (toolkit); no product does it. Action: recommend.
+  - Kind: gap (toolkit); a competitor does it, we do not. Action: recommend.
   - Serves: turn on what I need and know it works - measure delayed run reported (target 1); concurrent runs observed (target 0, pg_cron serializes).
   - Acceptance: a delayed run is reported with its reason, and an optional advisory lock guards the job body
   - Technical: a lock helper around the scheduled SQL, with the skip recorded where the operator sees it (distinct from J-EXT-16 - 17 locks a job against overlap, 16 reports what ran; an advisory lock inside the job body is this run's addition) Benchmark pg_cron (src-cron-pgcron.md); SOTA src-cron-pgcron.md; check C-EXT-17.
@@ -1497,7 +1497,7 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, `meas
 
 - **J-TST-40 prove inside the suite that a backup of the test database restores**
   - Actor: developer trusting the test database. Trigger: a test depends on backup/restore.
-  - Kind: new (toolkit); no product does it. Action: act.
+  - Kind: gap (toolkit); a competitor does it, we do not. Action: act.
   - Serves: trust my tests - measure restore-proof tests passing (target 1); row-count probe equal (target exact).
   - Acceptance: the suite takes a backup, restores it into a scratch database and compares a row-count probe
   - Technical: the restore is a test fixture, so a broken backup fails the suite rather than a drill later (distinct from J-DAT-03 - 40 is a suite fixture, 03 is an operator's drill) Benchmark pgBackRest (src-tool-pgbackrest.md); SOTA src-pg-pitr.md; check C-TST-40.

@@ -548,8 +548,7 @@ sources:
   claims:
   - CHASE-SQL generates multiple SQL candidates and selects among them with preference optimization, improving
     text-to-SQL accuracy.
-  cited_by:
-  - J-SRV-45
+  cited_by: []
 - id: src-paper-crashconsistency
   title: 'All File Systems Are Not Created Equal: On the Complexity of Crafting Crash-Consistent Applications
     (OSDI''14)'
@@ -631,6 +630,25 @@ sources:
     rank-learning methods.
   cited_by:
   - J-EXT-10
+- id: src-paper-xiyansql
+  title: 'XiYan-SQL: A Multi-Generator Ensemble Framework for Text-to-SQL (arXiv 2411.08599)'
+  publisher: Gao et al.
+  url: https://arxiv.org/abs/2411.08599
+  fetched: '2026-12-19'
+  tier: T1
+  kind: analyst
+  publisher_sells: false
+  credibility: 0.85
+  stale: false
+  archive: docs/research/sources/src-paper-xiyansql.md
+  raw: docs/research/sources/raw/src-paper-xiyansql.html
+  markdown: docs/research/sources/md/src-paper-xiyansql.md
+  sha256: cd50d42c34af94ff5fecab67574e7895da84cb1cbe05e08291bfb387d327c768
+  used_in: []
+  claims:
+  - XiYan-SQL ensembles multiple SQL generators to improve text-to-SQL accuracy.
+  cited_by:
+  - J-SRV-45
 - id: src-pg-advisory-lock
   title: 'PostgreSQL documentation: Explicit Locking'
   publisher: PostgreSQL Global Development Group
@@ -710,7 +728,6 @@ sources:
   - psql offers line editing and command history in interactive use.
   cited_by:
   - J-SRV-41
-  - J-SRV-45
 - id: src-pg-auth-password
   title: 'PostgreSQL documentation: Password Authentication'
   publisher: PostgreSQL Global Development Group
@@ -2338,6 +2355,26 @@ sources:
   - Toxiproxy simulates network conditions and failures (latency, errors, timeouts) between an app and
     its dependencies.
   cited_by: []
+- id: src-tool-vanna
+  title: Vanna README
+  publisher: Vanna AI
+  url: https://github.com/vanna-ai/vanna
+  fetched: '2026-12-19'
+  tier: T2
+  kind: repo
+  publisher_sells: false
+  credibility: 0.3
+  stale: false
+  archive: docs/research/sources/src-tool-vanna.md
+  raw: docs/research/sources/raw/src-tool-vanna.html
+  markdown: docs/research/sources/md/src-tool-vanna.md
+  sha256: 8ccc42fcb10df37d4f15a92b1f4836d0f62ef205d974e51e948dbb1e9b2a78aa
+  used_in: []
+  claims:
+  - Vanna generates SQL from natural language over a database's schema and can run it, with RAG over documented
+    context.
+  cited_by:
+  - J-SRV-45
 - id: src-vec-pgvector
   title: pgvector README
   publisher: pgvector project

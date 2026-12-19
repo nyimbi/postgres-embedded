@@ -39,6 +39,7 @@ is worse.
 | src-paper-dinsql | 1e322a6be62bc1a1 | 41588 | T1 | analyst | 0.85 | raw/src-paper-dinsql.html | src-paper-dinsql.md | competitive-landscape |
 | src-paper-hnsw | 516f3b519e8617d5 | 43100 | T1 | analyst | 0.85 | raw/src-paper-hnsw.html | src-paper-hnsw.md | competitive-landscape |
 | src-paper-rrf | 5c1f9f1fe0d80f67 | 66196 | T1 | analyst | 0.85 | raw/src-paper-rrf.pdf | src-paper-rrf.md | competitive-landscape |
+| src-paper-xiyansql | cd50d42c34af94ff | 43871 | T1 | analyst | 0.85 | raw/src-paper-xiyansql.html | src-paper-xiyansql.md | competitive-landscape |
 | src-pg-advisory-lock | c49b2a8269cd0b24 | 47034 | T1 | regulator | 0.9 | raw/src-pg-advisory-lock.html | src-pg-advisory-lock.md | competitive-landscape |
 | src-pg-alterextension | c9f168ed4487a39b | 24303 | T1 | regulator | 0.9 | raw/src-pg-alterextension.html | src-pg-alterextension.md | competitive-landscape |
 | src-pg-amcheck | f7eaa6fa3bdc1fe3 | 38307 | T1 | regulator | 0.9 | raw/src-pg-amcheck.html | src-pg-amcheck.md | competitive-landscape |
@@ -124,4 +125,5 @@ is worse.
 | src-tool-pytest-repeat | f0424bc8f8915f40 | 241940 | T2 | repo | 0.3 | raw/src-tool-pytest-repeat.html | src-tool-pytest-repeat.md | competitive-landscape |
 | src-tool-pytest-split | 0d0585c84fd6ae93 | 277954 | T2 | repo | 0.3 | raw/src-tool-pytest-split.html | src-tool-pytest-split.md | competitive-landscape |
 | src-tool-toxiproxy | bb77d65afa1a9849 | 473304 | T2 | repo | 0.3 | raw/src-tool-toxiproxy.html | src-tool-toxiproxy.md | competitive-landscape |
+| src-tool-vanna | 8ccc42fcb10df37d | 354099 | T2 | repo | 0.3 | raw/src-tool-vanna.html | src-tool-vanna.md | competitive-landscape |
 | src-vec-pgvector | e83fdc5ade4b181b | 675820 | T2 | repo | 0.3 | raw/src-vec-pgvector.html | src-vec-pgvector.md | competitive-landscape |

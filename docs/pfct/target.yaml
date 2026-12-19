@@ -707,15 +707,15 @@ jobs:
     trigger: I do not remember the schema or the SQL
     done: a question becomes SQL with the schema grounded, the SQL is shown, and it runs read-only with the rows
     benchmark:
-      product: psql
-      does: the user writes the SQL by hand
-      source: docs/research/sources/src-pg-app-psql.md
-    edge: the generated SQL is shown before it runs and executed under a read-only transaction, with the schema it used (distinct from J-SRV-03 - 45 turns a question into SQL, 3 explains a start failure)
+      product: Vanna
+      does: generates SQL from natural language over a schema, with retrieval over documented context
+      source: docs/research/sources/src-tool-vanna.md
+    edge: the generated SQL is shown before it runs and executed under a read-only transaction, with the schema it used (distinct from J-DAT-01 - 45 turns a question into SQL, 1 runs SQL the user wrote)
     outcome: get correct rows and types back
     action: recommend
     sota:
-      method: multi-path reasoning generates SQL candidates, and preference-optimized selection picks among them
-      source: docs/research/sources/src-paper-chasesql.md
+      method: a multi-generator ensemble produces SQL candidates and a selector picks among them
+      source: docs/research/sources/src-paper-xiyansql.md
     checks: [C-SRV-45]
   # -------------------------------------------------------------------- data
   # -------------------------------------------------------------------- data
@@ -838,7 +838,7 @@ jobs:
     checks: [C-DAT-07]
   - id: J-DAT-08
     domain: database
-    kind: new
+    kind: gap
     outcome: move data in and out safely
     action: recommend
     who: developer restoring into a live database
@@ -1036,7 +1036,7 @@ jobs:
     checks: [C-DAT-18]
   - id: J-DAT-19
     domain: database
-    kind: new
+    kind: gap
     outcome: move data in and out safely
     action: report
     who: developer migrating between environments
@@ -1299,11 +1299,11 @@ jobs:
       product: pg_upgrade
       does: runs --check for compatibility, but a full rehearsal still targets the original unless you copy it first
       source: docs/research/sources/src-pg-upgrade.md
-    edge: the rehearsal restores the original on failure and compares the data afterwards
+    edge: the rehearsal restores the original on failure and compares the data afterwards (distinct from J-DAT-30 - 35 rehearses on a clone, 30 performs the upgrade; and from J-TST-34 - 35 is the operator's rehearsal, 34 is the wheel's CI test)
     outcome: move between PostgreSQL versions safely
     action: recommend
     sota:
-      method: pg_upgrade requires both binary trees and upgrades a data directory in place; a rehearsal runs it against a copy
+      method: pg_upgrade upgrades a data directory in place with both binary trees present, and offers --check and clone mode for a dry look
       source: docs/research/sources/src-pg-upgrade.md
     checks: [C-DAT-35]
   - id: J-DAT-33
@@ -1377,7 +1377,7 @@ jobs:
     checks: [C-EXT-02]
   - id: J-EXT-03
     domain: toolkit
-    kind: new
+    kind: gap
     outcome: turn on what I need and know it works
     action: act
     who: developer enabling an extension with prerequisites
@@ -1395,7 +1395,7 @@ jobs:
     checks: [C-EXT-03]
   - id: J-EXT-04
     domain: toolkit
-    kind: new
+    kind: gap
     outcome: keep extensions working across upgrades
     action: recommend
     provisional: [F-LAND-08]
@@ -1558,7 +1558,7 @@ jobs:
     checks: [C-EXT-12]
   - id: J-EXT-13
     domain: toolkit
-    kind: new
+    kind: gap
     outcome: use vectors, graphs and text
     action: act
     who: developer measuring distances
@@ -1630,7 +1630,7 @@ jobs:
     checks: [C-EXT-16]
   - id: J-EXT-17
     domain: toolkit
-    kind: new
+    kind: gap
     outcome: turn on what I need and know it works
     action: recommend
     who: operator scheduling a long job
@@ -2279,7 +2279,7 @@ jobs:
     checks: [C-TST-39]
   - id: J-TST-40
     domain: toolkit
-    kind: new
+    kind: gap
     who: developer trusting the test database
     job: prove inside the suite that a backup of the test database restores
     trigger: a test depends on backup/restore

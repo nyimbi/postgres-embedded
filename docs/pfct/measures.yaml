@@ -64,8 +64,6 @@ measures:
     all)
   J-EXT-23: update targets unreachable due to pruning (listed per extension)
   J-EXT-24: downgrade works again afterwards (target 1); downgrade paths found / needed
-  J-EXT-25: policy cases generated / policies present (target 100%); wrong-visibility cases failing as
-    they should (target 100%)
   J-SRV-01: p95 seconds from call to a connectable URI; postmasters after stop = 0
   J-SRV-02: postmasters while two processes hold handles = 1; after the last release = 0
   J-SRV-03: share of injected failure classes whose error names phase, cause and next action (target 100%)

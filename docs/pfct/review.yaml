@@ -4,150 +4,101 @@
 # Written once before building starts, by a reviewer given only the archived evidence
 # (prompts/foundation.md), and again whenever target.yaml changes.
 foundation:
-  reviewer: fresh foundation reviewer (SubQ Savant 1.4 Free), independent of the author and of every earlier round; judged the current tree at HEAD 775c647 on 2026-12-19 from target.yaml, catalog.md, aim.md, specifications.md, specifications-2.md, gap-audit.md, new-vs-market.md, measures.yaml, docs/research (registry, extracts, findings), the owner judgement file and the repository
+  reviewer: fresh foundation reviewer (SubQ Savant 1.4 Free), independent of the author and of every earlier round; judged the current tree on 2026-12-19 from target.yaml, catalog.md, aim.md, specifications.md, specifications-2.md, gap-audit.md, new-vs-market.md, measures.yaml, docs/research (registry, extracts, findings) and the repository
   date: 2026-12-19
   verdict: not yet
   why: |
-    What holds, re-measured rather than assumed at HEAD 775c647. target.yaml
-    parses with 129 unique jobs and no repeated job or done text (database 74:
-    24 new / 31 improve / 19 gap; toolkit 55: 26 / 12 / 17), so both domains
-    clear min_new 20 by count. measures.yaml has one entry per job (129).
-    catalog.md carries 129 entries with no duplicate id, and its kind counts
-    (50 new / 43 improve / 36 gap) match target.yaml exactly. The registry has
-    117 sources with unique ids; every archive exists and its sha256 matches
-    the raw bytes; all 96 distinct sources the target cites resolve to a
-    registry entry and an archived extract; recomputing cited_by from every
-    benchmark and sota reference gives zero mismatches (96 cited, 21 uncited by
-    design). 111 jobs carry a sota. The three frontier sources exist and say
-    what is claimed of them where checked: src-pg-rls documents per-command
-    policies for each role, src-pg-upgrade documents --check and clone mode,
-    and src-paper-dinsql documents decomposition into sub-problems with
-    self-correction. The pgserver issue extract carries the #5/#7 pain quotes
-    and #2/#6/#8/#11, each mapped to a job.
+    What holds, re-measured rather than assumed. target.yaml parses with 128
+    unique jobs (database 74: 23 new / 31 improve / 20 gap; toolkit 54:
+    25 / 12 / 17), so both domains clear min_new 20 by count. catalog.md
+    carries the same 128 entries with the same kind counts; measures.yaml
+    covers every target job; the registry has 118 sources with unique ids,
+    96 of them cited, and recomputing cited_by from every benchmark and sota
+    reference gives zero mismatches; all 96 distinct sources the target
+    cites resolve to a registry entry and an archived extract; the pool
+    arithmetic is exact (database 74+62=136, toolkit 54+70=124); aim.md
+    (48 new, 23+25) and new-vs-market.md (23/31/20, 25/12/17) agree with
+    the target. F-LAND-07 stays an absence of documentation, honestly
+    labelled, and F-LAND-08 an unresolved thin-evidence finding.
 
-    What must change.
+    What must change before the verdict can be sound.
 
-    1. The three frontier jobs have no distinctness clause, which aim.md:30
-       explicitly promises for them ("Each needs its own archived SOTA source
-       and a distinctness clause"). No job anywhere in target.yaml references
-       J-SRV-45, J-EXT-25 or J-DAT-35, and their edge fields carry no
-       "distinct from" text (target.yaml:713, :1302, :1772), unlike almost
-       every other capability. Add the clause against the nearest job, or
-       fold them.
+    1. The `new` kind is still checked against the named benchmark, not the
+       market. These jobs are `new` although their own benchmark's `does`
+       already delivers the done state:
+       - J-DAT-08 (new): pg_restore is selective by design - the extract
+         says "The archive files also allow pg_restore to be selective
+         about what is restored" (src-pg-restore.md passage 3), and the job's
+         own benchmark text says the user must hand-write a list file. The
+         wrapper only generates the file: improve, benchmark pg_restore.
+       - J-EXT-03 (new): CREATE EXTENSION ... CASCADE resolves dependencies
+         (its benchmark and sota, src-pg-createextension.md).
+       - J-EXT-04 (new): ALTER EXTENSION ... UPDATE is the sweep, per its
+         benchmark and sota (src-pg-alterextension.md).
+       - J-EXT-17 (new): pg_cron already runs "only one instance of each
+         specific job at a time" and queues the next run
+         (src-cron-pgcron.md passage 1); the advisory-lock helper is the
+         wrapper step.
+       - J-TST-40 (new): pgBackRest takes and restores backups
+         (src-tool-pgbackrest.md); making it a fixture is the wrapper step.
+       - J-EXT-13 (new): PostGIS documents geometry and geography types with
+         their operators (src-geo-dbmanagement.md claim), and geography is
+         the metre-based distance type; the degree-based flag is the edge,
+         not the job.
+       - J-DAT-19 (new): per-table count and checksum comparison is what
+         data-diff or pg_comparator do; pg_dump is not the market for this
+         job. Archive a comparator or say in the benchmark `does` that the
+         comparison is the user's own work.
+       Reclassify each (improve or gap) or rewrite the job so the
+       no-product step is the job itself. Count first: reclassifying
+       J-DAT-08 and J-EXT-13 leaves database at 22, adding J-DAT-19 leaves
+       21, so the floor survives only item by item.
 
-    2. J-EXT-25 duplicates J-DAT-13. J-DAT-13's edge is already "a helper that
-       enables RLS and creates a policy per verb, with a matrix test showing
-       each role sees exactly its rows" (target.yaml:942), and the innovation
-       record says the RLS role matrix was merged into J-DAT-13 because "the
-       helper owns the matrix" (catalog.md:222). J-EXT-25 is that same matrix
-       as a generator. Either make it a component of J-DAT-13, or distinguish
-       it (introspecting policies the user wrote, not the helper's own) and
-       update the pool record.
+    2. J-SRV-45's benchmark is still psql (target.yaml:709-712,
+       catalog.md:708), and psql does not do text-to-SQL, so beating it
+       proves nothing about the market. Archive and name a real comparator
+       (Vanna, Dataherald, Supabase's AI assistant, pgai) or record the
+       benchmark as unproven. Its nearest neighbour is not J-SRV-03 (a
+       start failure) but J-DAT-01 (run SQL) or J-SRV-41 (psql): pair the
+       distinctness clause with one of those. Its sota, CHASE-SQL
+       (src-paper-chasesql.md), is supported only by an abstract-only
+       extract and is no longer the newest method: XiYan-SQL
+       (arXiv 2411.08599) is a later BIRD-strong method - archive and cite
+       it, or state CHASE-SQL as the deliberate baseline.
 
-    3. J-DAT-35 overlaps J-TST-34 and J-DAT-30. J-TST-34's done state is
-       already "a cluster created by the old version is upgraded, the suite
-       runs against it, and the data matches"; J-DAT-35 adds "on a clone" and
-       "a report". The archived pg_upgrade page documents clone mode ("Clone
-       mode provides the same speed and disk space advantages but does not
-       cause the old cluster to be unusable once the new cluster is started",
-       src-pg-upgrade passage 2), so a non-destructive upgrade is already a
-       pg_upgrade feature. Name the step no product performs (automatic
-       restore-on-failure plus a data comparison plus a per-breakage report)
-       and distinguish it from J-TST-34, or merge.
+    3. J-DAT-35 still overlaps J-DAT-30 and J-TST-34 and still has no
+       distinctness clause (target.yaml:1302, catalog.md:1005), while
+       J-DAT-30's clause names J-TST-34 and J-SRV-17 but not J-DAT-35
+       (target.yaml:1254). Its sota restates the job ("a rehearsal runs it
+       against a copy") instead of citing the documented methods,
+       pg_upgrade --check and clone mode (src-pg-upgrade.md). Its catalog
+       non-goal is still the templated "Not an OS service manager:
+       systemd, compose or Kubernetes..." (catalog.md:1006), which is wrong
+       for an upgrade rehearsal. Name the step no product performs and
+       rewrite the non-goal.
 
-    4. J-SRV-45 cites the wrong source and a weak benchmark. The benchmark
-       product is psql but its source is src-pg-copy.md, the COPY page
-       (target.yaml:712); the psql page is already archived as
-       src-pg-app-psql.md (J-SRV-41). More importantly psql does not do
-       text-to-SQL at all, so beating it proves nothing: the real comparators
-       are text-to-SQL assistants (Vanna, Dataherald, Supabase's AI assistant,
-       pgai), none archived. Archive one, or record the benchmark as unproven
-       instead of naming psql.
+    4. Stale records. measures.yaml still carries J-EXT-25 (line 67), which
+       is no longer a target job: 129 entries for 128 jobs, contradicting
+       its own note that it is per-job for every target job. gap-audit.md
+       still audits 126 jobs and its Counts table totals 126
+       (gap-audit.md:3,143); J-DAT-35 and J-SRV-45 have no status row.
+       Remove the measure and add the two rows (or record their status as
+       unknown).
 
-    5. J-SRV-45's SOTA is stale. DIN-SQL (arXiv 2304.11015, 2023) is no longer
-       the best known. CHASE-SQL (arXiv 2410.01943, 2024) uses divide-and-
-       conquer decomposition with multi-agent candidate generation and
-       preference-optimized selection, and XiYan-SQL is later still. Archive
-       and cite the current method, or say why DIN-SQL is the deliberate
-       baseline.
+    5. Depth. 54 jobs carry an eight-part specification (4 in catalog.md,
+       30 in specifications.md, 20 in specifications-2.md); 74 carry only
+       the index entry, including J-DAT-35 and J-SRV-45. Write specs for
+       the highest-opportunity jobs first (gap-audit's ranked list), and
+       for those two.
 
-    6. J-EXT-25's benchmark claim is not in its source. src-pgtap.md's extract
-       is mostly licence text and install notes; it supports "TAP-emitting
-       assertion functions" (its own Claim) but not "assertions are written
-       by hand for each case" (target.yaml:1770). The source's credibility is
-       0.3, the lowest in the registry. Use a source that documents pgTAP
-       usage, or reword to what the extract supports.
+    6. Domain cut. Two domains is below the brief's usual 3 to 8; the aim
+       discloses it and I accept it as a recorded risk. After the
+       reclassifications above, re-check that each domain still holds 20
+       honest `new` jobs before keeping the cut.
 
-    7. J-DAT-35's sota is not a method: "pg_upgrade requires both binary trees
-       and upgrades a data directory in place; a rehearsal runs it against a
-       copy" (target.yaml:1306-1307) restates the job. Cite the documented
-       methods (--check, --clone) and label the wrapper's rehearsal as this
-       run's design. J-EXT-25's sota ("a matrix over roles and verbs is the
-       test set", target.yaml:1776) is likewise inference presented as SOTA;
-       the RLS page documents policies, not a test method.
-
-    8. The three new catalog entries carry templated non-goals. The "Does not"
-       lines are fallback boilerplate and wrong for the job: J-SRV-45 and
-       J-DAT-35 both say "Not an OS service manager: systemd, compose or
-       Kubernetes own the machine-level process" (catalog.md:709, :1006) and
-       J-EXT-25 says "Not a test framework or a package manager..."
-       (catalog.md:1243). Every other entry's non-goal is derived from its
-       distinctness pair, which is the missing clause again. Write real
-       non-goals per job.
-
-    9. Counts are stale across the supporting documents, so the record no
-       longer matches the target:
-       - aim.md:47 says "47 new jobs" (actual 50); aim.md:57 says "database
-         holds 22 new capabilities and toolkit 25" (actual 24 and 26).
-       - new-vs-market.md:38 says "database 22 new / 31 improve / 19 gap and
-         toolkit 25 / 12 / 17" (actual 24/31/19 and 26/12/17), and its
-         "23 in total" analysis predates the three frontier jobs.
-       - gap-audit.md:3 audits 126 jobs and its Counts table totals 126
-         (gap-audit.md:143); J-SRV-45, J-EXT-25 and J-DAT-35 have no status
-         row, so whether they are done, partial or missing is unrecorded.
-       - catalog.md:107 and :177 say "72 jobs in the target" and "54 jobs"
-         (actual 74 and 55), and the pool/innovation record lists none of the
-         three new candidates.
-
-    10. Kind against the target's own definition still does not hold.
-        aim.md:47 defines improve as "what exists in some form, including the
-        gap audit's partial", yet these ten jobs are `new` while gap-audit
-        records them partial: J-SRV-09, J-SRV-16, J-SRV-18, J-SRV-20,
-        J-SRV-24, J-SRV-28, J-EXT-03, J-EXT-14, J-TST-34, J-TST-37.
-        Reclassify them, or change the definition. Separately, these remain
-        `new` whose own benchmark already performs the core of the done state:
-        J-DAT-08 (pg_restore -L is selective restore), J-EXT-03 (CREATE
-        EXTENSION ... CASCADE resolves dependencies), J-EXT-04 (ALTER
-        EXTENSION UPDATE), J-EXT-17 (pg_cron serialises the next run),
-        J-TST-40 (pgBackRest takes and restores backups). The wrapper step is
-        an improve of the experience under the kit's "no product does it"
-        rule, not a new capability.
-
-    11. Depth. 54 jobs carry a full eight-part specification (4 in
-        catalog.md, 30 in specifications.md, 20 in specifications-2.md); 75
-        have only the generated index entry, including the three new jobs.
-        Where written, the specifications are strong (J-SRV-08, J-DAT-25,
-        J-EXT-07). Write specs for the highest-opportunity jobs first
-        (gap-audit's build list: J-SRV-03, J-SRV-18, J-SRV-20, J-SRV-24,
-        J-SRV-32, J-DAT-28, J-DAT-04, J-DAT-33) plus J-SRV-45, J-EXT-25 and
-        J-DAT-35, or record an explicit accepted scope decision.
-
-    Residual risk, disclosed. F-LAND-07 (competitors document no backup/PITR/
-    upgrade/supervision) is inferred from absence of documentation, not proof
-    of absence. F-LAND-08 (user evidence thin) is unresolved. Importance and
-    satisfaction are inferred, not surveyed. Two domains is below the brief's
-    usual 3 to 8; the 2026-12-19 decision keeps the cut and aims past parity,
-    which is a defensible choice but still a disclosed risk, not a settled
-    strength. The benchmark check is still limited to the archive; a stronger
-    comparator outside it (e.g. a text-to-SQL assistant for J-SRV-45) is a
-    lead to archive, not a proven change.
-
-    Verdict: not yet. The 129-job set, the registry, the catalog/target
-    agreement, the extension stack and most evidence links are sound, and the
-    three frontier jobs point in the right direction. But none of the three is
-    finished as a capability: no distinctness clause, two overlap an existing
-    job, one cites the wrong benchmark source, one's SOTA is two years stale,
-    one's benchmark claim is absent from a 0.3-credibility source, and all
-    three carry templated non-goals and no specification - while the
-    supporting documents still count 126 jobs and 47 new. Resolve these and I
-    would back the target.
+    Verdict: not yet. The evidence graph, the registry and the counts are in
+    good order, but seven `new` labels do not survive the market test their
+    own benchmarks state, J-SRV-45 is benchmarked against a product that
+    cannot do the job, and J-DAT-35 is an overlap with a templated non-goal
+    and no distinctness. Fix those, remove the stale J-EXT-25 measure, and
+    add the two gap-audit rows, and I would back the target.

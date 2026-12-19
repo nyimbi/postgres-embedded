@@ -134,6 +134,9 @@ Importance and satisfaction scores in the ranking come from `catalog.md`'s outco
 | J-TST-40 | prove inside the suite that a backup of the test database restores | **missing** | no restore fixture (grep) | restore drill as a fixture |
 | J-TST-42 | know the server settings in force for each test run | **missing** | no settings record (grep) | no per-run diff |
 
+| J-SRV-45 | ask the database a question in my own words and get SQL I can see and run read-only | **missing** | no NL-to-SQL surface (grep) | grounded generation with a read-only guard |
+| J-DAT-35 | rehearse the upgrade on a copy before touching the real cluster | **partial** | pg_upgrade --check and clone mode are documented; no rehearsal workflow in the wrapper | a cloned rehearsal with a suite run |
+
 ## Counts
 
 | domain | done | partial | missing | total |
