@@ -1687,6 +1687,54 @@ One entry per target job, grouped by domain. Generated from `target.yaml`, the j
   - Does not: does not do what J-SRV-06 does (know before the disk fills whether WAL growth will exhaust it)
   - Technical: benchmark pgbench (src-pgbench.md); SOTA src-pg-wal-config.md; check C-TST-38.
 
+## Full specifications (highest-opportunity capabilities)
+
+The entries above are the index (one line per job, generated). These are the full specifications for the highest-opportunity jobs, in the order a reader should meet them; the rest get theirs as the run reaches them.
+
+### J-DAT-03 Prove a backup restores
+
+- **The problem, with evidence.** A backup that has never been restored is a file, not a backup. The product verifies a manifest (`verify_backup`) but the only real proof is executing a restore; the archived pgBackRest documentation sells restore as its own step, and the PostgreSQL docs say a base backup is useless without the WAL that follows it.
+- **The user and the moment.** An operator, minutes before a risky migration, wanting to know the safety net exists - not after the migration failed.
+- **The experience, step by step.** `pg.backup()` writes an archive; `pg.restore_drill()` restores it into a scratch cluster, starts it, runs a caller-supplied consistency query (default: `select 1` plus the table count of the source), stops and deletes the scratch cluster, and returns a verdict with the target LSN and elapsed seconds. Edge cases: no archive (fail: nothing to drill), corrupt archive (fail naming the first bad segment), scratch cluster cannot start (fail with the start error, archive kept), disk too small (fail before copying, with the needed bytes). Nothing is deleted that the drill did not create.
+- **Acceptance criteria.** The backup verifies and a restored server answers a consistency query (target.yaml J-DAT-03 `done`).
+- **The metric and target.** Restores executed per backup taken: 100%.
+- **Non-goals.** Does not repair a bad backup, does not keep the restored cluster, and does not replace pgBackRest for production retention.
+- **Technical design.** Base backup plus archived WAL into a temporary cluster (`basebackup`, `archive_to`, `restore_to_point` machinery); a scratch data dir and socket dir under the server's runtime directory; the verdict is an object with `ok`, `target_lsn`, `seconds`, `error`.
+- **Open questions.** Should the drill run automatically after every backup (cost: a full restore) or on request? Should it be skipped when the archive is on a different filesystem?
+
+### J-SRV-03 Know why a start failed and what to do
+
+- **The problem, with evidence.** A failed start today surfaces as a raw command dump (the archived pgserver issue #6 shows an initdb traceback as the user's first contact). pg_ctl reports per-operation errors with no cause class.
+- **The user and the moment.** A developer on a fresh machine whose first `get_server()` fails, with a wall of subprocess output and no idea whether the problem is permissions, a port, a stale pid or missing binaries.
+- **The experience.** On failure, one error object: `phase` (initdb | start | readiness), `cause` (permissions | port_in_use | stale_pid | live_server | missing_binaries | shared_memory | locale | unknown), the next action in words, and the evidence lines that led to it. Edge cases: the log is unreadable (cause unknown, evidence says so), two causes at once (primary plus secondary list), the server started but readiness timed out (phase readiness, probe result attached).
+- **Acceptance criteria.** The error names phase, cause class and next action.
+- **The metric.** Share of injected failure classes whose error names phase and cause: 100% (one check per class).
+- **Non-goals.** Does not repair the failure (except where PostgreSQL itself recovers, like crash recovery); does not hide the raw log (it points to it).
+- **Technical design.** Read the log tail and the process state; classify with ordered rules; a `StartFailure` error class in the error taxonomy. The owner implemented a first version in `98b10fc`.
+- **Open questions.** Which cause classes can be injected deterministically in a test on macOS?
+
+### J-EXT-04 Upgrade every enabled extension and know which cannot
+
+- **The problem, with evidence.** A wheel upgrade can move an extension's script set; `ALTER EXTENSION ... UPDATE` needs an update path from the installed version, and the wheel's prune mode can remove scripts. Nothing tells the user which extensions are stuck.
+- **The user and the moment.** An operator who just installed a new wheel, with databases from the old one, needing to know before their app hits a missing function.
+- **The experience.** `pg.extension_upgrade_report()` lists, per database, every enabled extension with installed and available versions and one of: `current`, `upgradable to X`, `no path from Y (scripts pruned or missing)`. `pg.upgrade_extensions(dry_run=True)` returns the same list; `dry_run=False` executes the updates and re-reports. Edge cases: a database nobody can connect to (reported, not skipped silently), an extension whose update fails (recorded with the server's error, the rest continue), a database with an extension the wheel no longer carries (named as orphaned).
+- **Acceptance criteria.** Each enabled extension is at its target version or named as un-upgradable with the reason.
+- **The metric.** Enabled extensions at target version after upgrade: 100%, or named with a reason.
+- **Non-goals.** Does not install extensions the wheel does not carry, does not downgrade (J-EXT-24 owns that), and does not modify a database it was not given.
+- **Technical design.** `pg_extension` vs `pg_available_extension_versions` per database; `ALTER EXTENSION ... UPDATE` per extension in a transaction; a report object per database.
+- **Open questions.** Should the default be dry-run or execute? How to treat a database in the cluster that is in recovery?
+
+### J-DAT-04 Restore to a point in time on Windows
+
+- **The problem, with evidence.** PITR is POSIX-tested only (HANDOFF open item); `archive_to` writes a shell `archive_command`, and the Windows command syntax differs (the PostgreSQL docs give the `copy` form).
+- **The user and the moment.** A Windows developer who lost a table and is told the feature exists but does not work there.
+- **The experience.** `archive_to` chooses the platform's command form and quotes it correctly; `restore_to_point` works or raises a named unsupported-platform error before touching anything. Edge cases: a path with spaces (quoted), a path with a drive letter (the Windows escape), a target the archive cannot reach (named gap).
+- **Acceptance criteria.** Executed on Windows, or an unexecuted entry naming the harness (HANDOFF's CI Windows lane).
+- **The metric.** Windows coverage: executed, or an unexecuted entry naming the harness - no silent claim.
+- **Non-goals.** Does not add TLS or a Windows service wrapper.
+- **Technical design.** The `archive_command` is a shell command; on Windows `copy "%p" "C:\\archive\\%f"` (doubled backslashes, the docs' example). The restore command reads from the same directory. Tests use a temp path with a space.
+- **Open questions.** Does the Windows CI lane have enough disk for a PITR drill?
+
 ## Out of scope for this run
 
 - **MCP agent surface, fixture-graph validation, offline test mode.** Considered as new capabilities and dropped from this run: no user evidence shows the pain (the foundation reviewer named them as cleverness), so they wait for evidence rather than shipping on plausibility.
