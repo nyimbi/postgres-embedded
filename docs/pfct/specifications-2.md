@@ -185,3 +185,49 @@ Companion to `specifications.md`; merged into it after the next foundation revie
 - **Non-goals.** Does not tune the server for the load.
 - **Technical design.** `pgbench -i -s N`, `pgbench -c C -T T -P`, parse the output; a YAML record per run.
 - **Open questions.** Which workload script should be the default (builtin or a custom one)?
+
+---
+
+## J-SRV-04 Make the database fail on purpose and prove the app survives
+
+- **The problem, with evidence.** Applications are rarely tested against a database that dies mid-query; a `kill -9` in a shell script has no steady-state assertion and no reproducibility (archived Principles of Chaos Engineering: define a steady-state hypothesis, inject real-world events, measure).
+- **The user and the moment.** A developer whose app must handle a database restart (a laptop sleep, a crash) and who has only happy-path tests.
+- **The experience.** `with pg.fault("kill_at_checkpoint"):` or `pg.inject_fault("kill_postmaster", when="mid_query")` kills the postmaster at a named point; the caller's code runs and must observe the documented exception (`OperationalError`), then `pg.recover()` restarts and reports the recovery verdict. Named points: `start`, `mid_query`, `checkpoint`, `crash` (immediate stop). Edge cases: the fault fires while a transaction is open (the transaction is gone - asserted), the app retries and succeeds after recovery, the fault never fires (the context manager reports it, so a test cannot pass vacuously).
+- **Acceptance criteria.** The server dies at the chosen point, the app sees the documented error, and recovery succeeds.
+- **The metric and target.** Injection points that produce the documented error and recover (target 3 of 3); silent non-injection (target 0).
+- **Non-goals.** Does not simulate network partitions or disk corruption (Toxiproxy and OSDI-style tools do), and never runs against a production directory.
+- **Technical design.** `pg_ctl -m immediate stop` or a `kill -9` of the postmaster pid at a hook point, a marker file written by the hook, a recovery start with a probe query.
+- **Open questions.** Should the injected fault be recorded as an event in the server log for later analysis?
+
+## J-SRV-24 Know the server recovered safely before I trust it again
+
+- **The problem, with evidence.** After a crash the server replays WAL to a consistent state, but the user sees a wall of log lines and cannot tell whether recovery completed or stopped at corruption (archived crash-consistency paper: assumptions are often wrong, so recovery must be checked empirically).
+- **The user and the moment.** An operator after a power loss or a `kill -9`, before letting the app reconnect.
+- **The experience.** `pg.start_and_verify()` starts the server, parses the recovery lines, and returns `{recovered: bool, last_checkpoint: LSN, replay_end: LSN | None, outcome: "complete" | "stopped" | "failed", detail}` plus a probe query result. `pg.recovery_report()` reads the log of the last start. Edge cases: a normal start (recovered true, nothing replayed), recovery stopped at corruption (outcome stopped, the offending LSN named, and the server is left stopped), archive replay needed but the archive incomplete (named gap, points at J-DAT-33).
+- **Acceptance criteria.** The server starts, recovery is reported (whether it ran, the last checkpoint, the outcome), and a query answers.
+- **The metric and target.** Crash cases with recovery reported and the checkpoint named (target 3 of 3).
+- **Non-goals.** Does not repair corruption: it reports, and the restore jobs recover.
+- **Technical design.** Parse `redo starts at`, `last completed transaction was at log time`, `redo done` lines; `pg_controldata` for the state; a probe `SELECT 1`.
+- **Open questions.** Which log lines are stable across PostgreSQL minors?
+
+## J-DAT-29 Find the transaction that blocks vacuum and space reclamation
+
+- **The problem, with evidence.** Dead tuples cannot be reclaimed while an older transaction can still see them; `pg_stat_activity` exposes each backend's transaction start and xmin (archived monitoring page), but the reasoning from them to "who blocks vacuum" is left to the operator.
+- **The user and the moment.** An operator whose table is bloated and whose `VACUUM` reclaims nothing.
+- **The experience.** `pg.vacuum_blockers()` computes the xmin horizon from `pg_stat_activity` (plus `pg_prepared_xacts`, replication slots and standby feedback where present), and lists each backend holding it back with pid, user, state, age in seconds and SQL; it names the oldest and explains the consequence (dead tuples not removable below that xmin). `pg.end_blocker(pid, confirm=True)` is the confirmed action. Edge cases: a prepared transaction (listed, with the action to commit/rollback), a logical slot holding WAL and xmin (listed with J-DAT-17's report), no blocker (explicit "vacuum is not blocked; the table may simply be small").
+- **Acceptance criteria.** The oldest xmin holder is named with its SQL, age and duration, and the consequence is stated.
+- **The metric and target.** Xmin holders named (target 100%); blocking age in seconds reported; false "not blocked" verdicts (target 0).
+- **Non-goals.** Does not terminate without confirmation and does not run VACUUM FULL.
+- **Technical design.** `pg_stat_activity.backend_xmin`, `xact_start`, `pg_prepared_xacts`, `pg_replication_slots.xmin`, `pg_stat_get_db_xact_commit`-style helpers where present; the horizon as the minimum.
+- **Open questions.** Does a hot standby's feedback appear on the primary reliably enough to report?
+
+## J-EXT-10 Tune the hybrid search blend with evidence
+
+- **The problem, with evidence.** Hybrid search merges a keyword ranking and a vector ranking; the weights decide which wins, and a fixed 50/50 is never revisited. Reciprocal rank fusion (SIGIR 2009) is a standard rule that is robust to incomparable scores.
+- **The user and the moment.** A developer whose search results "feel wrong" and who cannot say which side is at fault.
+- **The experience.** `pg.hybrid_report(queries, labels)` runs both sides, shows each side's rank contribution (how often each side's top-k is in the relevant set), and evaluates RRF (k=60) against weighted fusion for a grid of weights, reporting nDCG per rule. `pg.hybrid_search(q, weights=..., rule="rrf")` then applies the chosen rule. Edge cases: one side returning nothing (the other ranks, said), a query with no labels (excluded from nDCG, said), the vector side unavailable (keyword only, said).
+- **Acceptance criteria.** A report shows each side's rank contribution and a blended ranking with a stated fusion rule.
+- **The metric and target.** nDCG on a labelled set (reported); rank contribution per side (target both non-zero).
+- **Non-goals.** Does not embed documents (the vector job does) and does not change the keyword analyser.
+- **Technical design.** Two ranked lists, RRF `sum(1/(k+rank))`, weighted score fusion, nDCG@k.
+- **Open questions.** Should k in RRF be tuned or fixed at 60?
