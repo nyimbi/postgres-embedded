@@ -246,6 +246,29 @@ Rejected candidates, and why:
 
 This record is reconstructed from the run's own history (jobs written, merged, reclassified or rejected during the review rounds), not from a contemporaneous list: the research brief asks for a pool of 40 candidates per domain and this is the closest honest reconstruction. Pool size: product 261
 
+### Discipline applied (2026-12-21, from the innovation deep research)
+
+The eight steps of `docs/research/innovation-discipline/INNOVATION-REPORT.md` mapped to this run's record:
+
+| Step | Where it lives here | State |
+|---|---|---|
+| Frame before searching | aim.md (positioning, IFR, north star, assumptions) | done |
+| Generate across lenses | the pools below, per domain, with the lens on each candidate | done (reconstructed, not contemporaneous) |
+| Ground in prior art (products and patents) | target.yaml benchmark/sota per job; J-SRV-47 saves patents with claims; sources registry | partly - patents are a target job, not yet a saved corpus |
+| Assess novelty from retrieval, not judgement | the market test (new-vs-market.md) and the gap audit | done, judgement-assisted |
+| Resolve contradictions | the resolved entries below | partly |
+| Select by opportunity | the outcome table's importance x satisfaction and per-job priorities | done (inferred scores) |
+| Adversarial pass | the foundation reviews, 85+ rounds, each naming padding | done |
+| Machine-checked record | validate / verify / research gates | done |
+
+Resolved contradictions (from the pools):
+
+- savepoint helper: one helper (J-DAT-24) for application code, a separate rollback fixture (J-TST-05) for tests - merged at first, then re-separated by the market test (a helper is not a fixture).
+- logical replication vs warm standby: a subscriber is an independent writable cluster with its own lifecycle; a standby is a read-only copy of the same lineage (J-DAT-26 kept).
+- hba rules vs roles: J-SRV-27 manages roles and verifies a connection; J-SRV-08 audits the exposure the rules create - different moments, both kept.
+
+Not yet applied: a contemporaneous pool (this one is reconstructed), a saved patent corpus with claims per idea (J-SRV-47 is the job that will build it), and a measured test of whether the loop improves candidate quality.
+
 ## Non-goals
 
 - A TLS-enabled build (the current wheel is `--without-openssl`; a build project with its own review).
