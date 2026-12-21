@@ -68,13 +68,15 @@ CPython from 3.9 up without a per-version build.
 |---|---|---|---|---|---|
 | Linux x86_64 | `manylinux_2_28_x86_64` | glibc 2.28 | 25.4 MB | 75 MB | full suite |
 | Linux aarch64 | `manylinux_2_28_aarch64` | glibc 2.28 | 24.7 MB | 96 MB | full suite |
-| Linux armv7l | `manylinux_2_31_armv7l` | glibc 2.31 | 23.0 MB | 64 MB | smoke test only |
+| Linux armv7l | `manylinux_2_31_armv7l` | glibc 2.31 | 23.0 MB | 64 MB | smoke test only; bundles PostgreSQL 18.6 |
 | macOS arm64 | `macosx_11_0_arm64` | macOS 11 | 21.9 MB | 71 MB | full suite, plus a real 17 to 18 upgrade |
 | macOS x86_64 | `macosx_11_0_x86_64` | macOS 11 | 23.2 MB | 69 MB | full suite |
 | Windows AMD64 | `win_amd64` | 64-bit Windows | 32.4 MB | 98 MB | full suite |
 
 Download sizes are the v18.6.3 release assets (PostgreSQL 18.6); CI prints the
-19.0 numbers per platform. Installed sizes are what CI
+19.0 numbers per platform. The armv7l wheel is the exception to the 19.0
+migration: 32-bit ARM keeps PostgreSQL 18.6, so that wheel carries 57
+extensions rather than 58. Installed sizes are what CI
 measured in a fresh venv, which is what an image layer costs. The Linux tags
 name the manylinux image each wheel was built in, so pip refuses a wheel on an
 older glibc instead of installing one that fails when the server loads. Alpine
@@ -639,7 +641,7 @@ hosts must reach it, put a TLS-terminating proxy or an SSH tunnel in front.
 
 ## Extensions
 
-58 extensions ship in every wheel:
+58 extensions ship in every wheel built for PostgreSQL 19 (57 on the armv7l wheel, which stays on 18.6):
 
 | group | extensions |
 |---|---|

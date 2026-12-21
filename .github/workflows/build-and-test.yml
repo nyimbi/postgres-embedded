@@ -31,17 +31,23 @@ jobs:
             arch: x86_64
             deployment-target: ""
             platform-tag: manylinux_2_28_x86_64
+            pg-machine: ""
           - os: ubuntu-24.04-arm
             arch: aarch64
             deployment-target: ""
             platform-tag: manylinux_2_28_aarch64
+            pg-machine: ""
           # 32-bit ARM built natively on the arm64 runner (the kernel runs
           # 32-bit containers without emulation). Experimental in cibuildwheel.
           - os: ubuntu-24.04-arm
             arch: armv7l
             deployment-target: ""
             platform-tag: manylinux_2_31_armv7l
+            # 32-bit ARM stays on PostgreSQL 18.6 (pgbuild/Makefile);
+            # stated here rather than inferred from uname in the container.
+            pg-machine: armv7l
           - os: macos-latest
+            pg-machine: ""
             arch: arm64
             deployment-target: "11.0"
             platform-tag: ""
@@ -49,10 +55,12 @@ jobs:
             # Only this lane pays for it; the prefix is cached between runs.
             old-bindir: "pg-old/install/bin"
           - os: macos-15-intel
+            pg-machine: ""
             arch: x86_64
             deployment-target: "11.0"
             platform-tag: ""
           - os: windows-2022
+            pg-machine: ""
             arch: AMD64
             deployment-target: ""
             platform-tag: ""
@@ -61,6 +69,7 @@ jobs:
       # Empty for non-Linux; setup.py ignores it unless the platform is Linux.
       CIBW_ENVIRONMENT: >-
         PG_MANYLINUX_TAG=${{ matrix.platform-tag }}
+        PG_MACHINE=${{ matrix.pg-machine }}
         PG_OLD_BINDIR=${{ matrix.old-bindir && format('{0}/{1}', github.workspace, matrix.old-bindir) || '' }}
       # PostgreSQL >= 17 needs Bison and Flex even from a release tarball. On
       # Windows they come from winflexbison (installed below) under these names;

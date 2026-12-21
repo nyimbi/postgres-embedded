@@ -90,6 +90,10 @@ endef
 # the version we ship; full = everything upstream installed.
 PRUNE_MODE ?= upgradable
 
+.PHONY: print-versions
+print-versions:
+	@echo "machine=$(PG_MACHINE) postgres=$(POSTGRES_VERSION) age=$(AGE_REF) rum=$(RUM_PIN)"
+
 .PHONY: all
 all: postgres pgvector age pgxs-exts postgis pgrouting h3 pg_uuidv7
 	# Migration scripts for versions this package never shipped cannot run
@@ -99,7 +103,22 @@ all: postgres pgvector age pgxs-exts postgis pgrouting h3 pg_uuidv7
 	$(call linux_relink)
 
 ### postgres
-POSTGRES_VERSION := 19.0
+# The machine this build targets. uname inside the 32-bit armv7l container
+# reports armv7l; PG_MACHINE=armv7l forces that branch on any host for testing.
+PG_MACHINE ?= $(shell uname -m)
+
+# 32-bit ARM stays on PostgreSQL 18.6 (the owner's requirement). Everything
+# else builds 19.0. The extensions follow: AGE and rum have different working
+# refs per major, and pg_stash_advice only exists in 19's contrib.
+ifeq ($(PG_MACHINE),armv7l)
+POSTGRES_VERSION ?= 18.6
+AGE_REF ?= PG18/v1.8.0-rc0
+RUM_PIN ?= 1.3.15
+else
+POSTGRES_VERSION ?= 19.0
+AGE_REF ?= PG19/v1.8.0-rc0
+RUM_PIN ?= c341a57
+endif
 POSTGRES_URL := https://ftp.postgresql.org/pub/source/v$(POSTGRES_VERSION)/postgresql-$(POSTGRES_VERSION).tar.gz
 POSTGRES_SRC := postgresql-$(POSTGRES_VERSION)
 POSTGRES_BLD := $(POSTGRES_SRC)
@@ -223,7 +242,7 @@ pgvector: postgres $(INSTALL_PREFIX)/lib/vector.so
 ### Apache AGE (graph extension, openCypher)
 # AGE tracks PostgreSQL majors by branch name (PG18/...) rather than
 # release tags; 1.8.0 for PG18 is still rc upstream -- bump deliberately.
-AGE_REF := PG19/v1.8.0-rc0
+AGE_REF ?= PG19/v1.8.0-rc0
 AGE_DIR := age-src
 
 # AGE's parser generation needs a GNU bison (>= 3): Apple's bundled
@@ -371,7 +390,7 @@ $(eval $(call pgxs_ext,pg_stat_kcache,powa-team/pg_stat_kcache,REL2_3_2,pg_stat_
 # behind a header) and no release carries them; upstream master builds
 # against 19 cleanly. Replace the pin with a tag once one ships.
 rum_DIR := rum-src
-RUM_PIN := c341a57
+RUM_PIN ?= c341a57
 rum-src/Makefile:
 	git clone https://github.com/postgrespro/rum.git rum-src
 	git -C rum-src checkout -q $(RUM_PIN)
