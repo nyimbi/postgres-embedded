@@ -92,13 +92,17 @@ PRUNE_MODE ?= upgradable
 
 .PHONY: print-versions
 print-versions:
-	@echo "machine=$(PG_MACHINE) postgres=$(POSTGRES_VERSION) age=$(AGE_REF) rum=$(RUM_PIN)"
+	@echo "machine=$(PG_MACHINE) requested=$(PG_MAJOR_REQUEST) major=$(PG_MAJOR) postgres=$(POSTGRES_VERSION) age=$(AGE_REF) rum=$(RUM_PIN)"
 
 .PHONY: all
 all: postgres pgvector age pgxs-exts postgis pgrouting h3 pg_uuidv7
 	# Migration scripts for versions this package never shipped cannot run
 	# against a cluster it created; they are a third of share/extension.
 	$(or $(PYTHON),python3) $(CURDIR)/prune_install.py --root $(INSTALL_PREFIX) --mode $(PRUNE_MODE)
+	# What was bundled and why, for postgres_embedded.version_choice().
+	printf '{\n  "postgres_version": "%s",\n  "major": %s,\n  "requested": "%s",\n  "machine": "%s"\n}\n' \
+		'$(POSTGRES_VERSION)' '$(PG_MAJOR)' '$(PG_MAJOR_REQUEST)' '$(PG_MACHINE)' \
+		> $(INSTALL_PREFIX)/.version-choice.json
 	$(call strip_binaries)
 	$(call linux_relink)
 
@@ -107,18 +111,34 @@ all: postgres pgvector age pgxs-exts postgis pgrouting h3 pg_uuidv7
 # reports armv7l; PG_MACHINE=armv7l forces that branch on any host for testing.
 PG_MACHINE ?= $(shell uname -m)
 
-# 32-bit ARM stays on PostgreSQL 18.6 (the owner's requirement). Everything
-# else builds 19.0. The extensions follow: AGE and rum have different working
-# refs per major, and pg_stash_advice only exists in 19's contrib.
-ifeq ($(PG_MACHINE),armv7l)
+# Which PostgreSQL to bundle: auto (default), 18 or 19.
+#   auto: 18 on 32-bit ARM (armv7l), 19 everywhere else.
+#   PG_MAJOR=18|19 builds that one explicitly, on any machine.
+# The extensions follow the major: AGE and rum have different working refs per
+# major, and pg_stash_advice only exists in 19's contrib.
+PG_MAJOR_REQUEST ?= auto
+ifeq ($(PG_MAJOR_REQUEST),auto)
+  ifeq ($(PG_MACHINE),armv7l)
+    PG_MAJOR := 18
+  else
+    PG_MAJOR := 19
+  endif
+else
+  PG_MAJOR := $(PG_MAJOR_REQUEST)
+endif
+
+ifeq ($(PG_MAJOR),18)
 POSTGRES_VERSION ?= 18.6
 AGE_REF ?= PG18/v1.8.0-rc0
 RUM_PIN ?= 1.3.15
-else
+else ifeq ($(PG_MAJOR),19)
 POSTGRES_VERSION ?= 19.0
 AGE_REF ?= PG19/v1.8.0-rc0
 RUM_PIN ?= c341a57
+else
+$(error PG_MAJOR must be auto, 18 or 19, got '$(PG_MAJOR)')
 endif
+
 POSTGRES_URL := https://ftp.postgresql.org/pub/source/v$(POSTGRES_VERSION)/postgresql-$(POSTGRES_VERSION).tar.gz
 POSTGRES_SRC := postgresql-$(POSTGRES_VERSION)
 POSTGRES_BLD := $(POSTGRES_SRC)

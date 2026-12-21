@@ -123,6 +123,30 @@ else the build stops with a message that names both variables, rather than
 installing a package that cannot start a server.
 
 
+## Choosing PostgreSQL 18 or 19
+
+The build picks a line automatically, and an explicit choice overrides it:
+
+| Situation | Bundled |
+|---|---|
+| 32-bit ARM (`armv7l`) | PostgreSQL 18.6 |
+| every other platform | PostgreSQL 19.0 |
+
+`version_choice()` reports what a wheel carries and why:
+
+```python
+>>> postgres_embedded.version_choice()
+{'postgres_version': '19.0', 'major': '19', 'requested': 'auto', 'machine': 'arm64',
+ 'reason': 'PostgreSQL 19.0: the default for 64-bit platforms.',
+ 'alternative': 'For the 18 line, install an 18 wheel (pip install "postgres-embedded==18.6.*") ...'}
+```
+
+To choose explicitly:
+
+- **Building from source**: `make PG_MAJOR=18` or `PG_MAJOR=19` (the extensions follow: AGE and rum use different refs per major). `make -C pgbuild print-versions` shows the result.
+- **Installing**: pick the release of that line, `pip install "postgres-embedded==18.6.*"` or `"==19.0.*"`.
+- **Installing from git**: `POSTGRES_EMBEDDED_PG_MAJOR=18` (a major) or `=18.6.3` (an exact release) picks which release's binaries are fetched for your platform. `POSTGRES_EMBEDDED_BINARIES_URL` still wins over both.
+
 ## Quick start
 
 A throwaway cluster, created under the system temp directory and deleted when

@@ -1,5 +1,5 @@
 from ._commands import *
-from .build import build_info, capabilities, pg_config, pgxs_env
+from .build import build_info, capabilities, pg_config, pgxs_env, version_choice
 from .errors import (
     BackupVerificationError, EmbeddedPostgresError, ExtensionNotBundledError, MigrationError, NotBuiltError, PortInUseError, PsqlError,
     ServerStartError, UpgradeRequiredError,

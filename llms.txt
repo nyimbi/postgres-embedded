@@ -10,7 +10,8 @@ version and `docs/affordances.md` holds design rationale.
 
 - Distribution: `postgres-embedded`. Import: `postgres_embedded`. Requires Python >= 3.9.
 - One wheel per platform, tag `py3-none-<platform>`: Linux x86_64 / aarch64 / armv7l, macOS 11+ arm64 / x86_64, Windows AMD64.
-- Bundles PostgreSQL 19.0 and 58 extensions -- except the armv7l wheel, which stays on PostgreSQL 18.6 with 57 (no pg_stash_advice). Nothing is compiled at install time; the binaries are in the wheel.
+- Bundles PostgreSQL 19.0 and 58 extensions -- except the armv7l wheel, which stays on PostgreSQL 18.6 with 57 (no pg_stash_advice).
+- The choice is automatic by platform and can be overridden: `PG_MAJOR=18|19` at build time, `POSTGRES_EMBEDDED_PG_MAJOR=18|19` (or an exact version) when installing from git, or the release line on PyPI. `postgres_embedded.version_choice()` returns the version, the reason and how to get the other line. Nothing is compiled at install time; the binaries are in the wheel.
 - The server is a **real out-of-process postmaster**, reached over a Unix socket (POSIX) or `127.0.0.1` (Windows). It is not in-process like SQLite, and it is not a downloader; the binaries are already there.
 - Download 22 to 32 MB; installed 64 to 98 MB depending on platform (the Windows wheel
   is the largest).

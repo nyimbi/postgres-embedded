@@ -134,3 +134,16 @@ def test_a_wheel_built_from_a_tree_without_binaries_contains_them(tmp_path):
         info = archive.getinfo('postgres_embedded/pginstall/bin/postgres')
         assert (info.external_attr >> 16) & 0o111 or os.name == 'nt'
         assert 'postgres_embedded/postgres_server.py' in names
+
+
+def test_version_from_tags_picks_the_newest_on_that_major():
+    tags = ['v19.0.0', 'v18.6.5', 'v19.0.1', 'v17.9', 'v18.7.0-rc1']
+    assert fb._version_from_tags(tags, '19') == '19.0.1'
+    # pre-release tags are skipped: only numeric versions are installable
+    assert fb._version_from_tags(tags, '18') == '18.6.5'
+    assert fb._version_from_tags(tags, '16') is None
+
+
+def test_binary_version_honours_an_exact_override():
+    assert fb.binary_version('19.0.0', {'POSTGRES_EMBEDDED_PG_MAJOR': '18.6.3'}) == '18.6.3'
+    assert fb.binary_version('19.0.0', {}) == '19.0.0'

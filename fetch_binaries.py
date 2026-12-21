@@ -14,6 +14,7 @@ import base64
 import csv
 import hashlib
 import io
+import json
 import os
 import platform
 import shutil
@@ -40,8 +41,9 @@ _TAGS = {
 }
 
 _HINT = ('Set POSTGRES_EMBEDDED_BINARIES_URL to a release wheel (an https:// URL or a '
-         'path) to use that one, or POSTGRES_EMBEDDED_NO_FETCH=1 to build the Python '
-         'layer alone and run `make` in pgbuild/ for the binaries.')
+         'path), or POSTGRES_EMBEDDED_PG_MAJOR=18|19 to pick that PostgreSQL line, or '
+         'POSTGRES_EMBEDDED_NO_FETCH=1 to build the Python layer alone and run `make` '
+         'in pgbuild/ for the binaries.')
 
 
 class FetchError(RuntimeError):
@@ -62,6 +64,48 @@ def wheel_source(version : str, system : str, machine : str, env : Mapping[str, 
         return override
     name = wheel_name(version, system, machine)
     return f'https://github.com/{REPO}/releases/download/v{version}/{name}'
+
+
+def _version_from_tags(tags, major : str):
+    """Highest version among release tags on the given PostgreSQL major."""
+    wanted = []
+    for tag in tags:
+        tag = tag.lstrip('v')
+        parts = tag.split('.')
+        if len(parts) >= 2 and parts[0] == str(major):
+            try:
+                wanted.append((tuple(int(part) for part in parts), tag))
+            except ValueError:
+                continue
+    return max(wanted)[1] if wanted else None
+
+
+def _release_version_for_major(major : str) -> str:
+    """Resolve a PostgreSQL major to the newest release tag that carries it."""
+    request = urllib.request.Request(
+        f'https://api.github.com/repos/{REPO}/releases?per_page=100',
+        headers={'Accept': 'application/vnd.github+json'})
+    with urllib.request.urlopen(request, timeout=60) as response:
+        tags = [entry['tag_name'] for entry in json.load(response)]
+    version = _version_from_tags(tags, major)
+    if version is None:
+        raise FetchError(f'no release carries PostgreSQL {major}. {_HINT}')
+    return version
+
+
+def binary_version(tree_version : str, env : Mapping[str, str]) -> str:
+    """The release whose binaries to use for this tree.
+
+    ``POSTGRES_EMBEDDED_PG_MAJOR`` may be a full version (``18.6.3``, used as
+    is) or a major (``18``, resolved against the release list). Without it the
+    tree's own version is used.
+    """
+    wanted = (env.get('POSTGRES_EMBEDDED_PG_MAJOR') or '').strip()
+    if not wanted:
+        return tree_version
+    if '.' in wanted:
+        return wanted
+    return _release_version_for_major(wanted)
 
 
 def _major_minor(version : str) -> str:
@@ -174,6 +218,9 @@ def ensure(root : Path, build_lib : Path, version : str, *, editable : bool,
         return 'skipped'
 
     system, machine = platform.system(), platform.machine()
+    # A user may ask for the other PostgreSQL line; the wheel then comes from
+    # that release, and is validated against it rather than the tree version.
+    version = binary_version(version, env)
     source = wheel_source(version, system, machine, env)
     target = Path(root) / 'src' if editable else Path(build_lib)
     target.mkdir(parents=True, exist_ok=True)
