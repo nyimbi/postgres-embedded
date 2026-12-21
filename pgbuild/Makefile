@@ -99,7 +99,7 @@ all: postgres pgvector age pgxs-exts postgis pgrouting h3 pg_uuidv7
 	$(call linux_relink)
 
 ### postgres
-POSTGRES_VERSION := 18.6
+POSTGRES_VERSION := 19.0
 POSTGRES_URL := https://ftp.postgresql.org/pub/source/v$(POSTGRES_VERSION)/postgresql-$(POSTGRES_VERSION).tar.gz
 POSTGRES_SRC := postgresql-$(POSTGRES_VERSION)
 POSTGRES_BLD := $(POSTGRES_SRC)
@@ -223,7 +223,7 @@ pgvector: postgres $(INSTALL_PREFIX)/lib/vector.so
 ### Apache AGE (graph extension, openCypher)
 # AGE tracks PostgreSQL majors by branch name (PG18/...) rather than
 # release tags; 1.8.0 for PG18 is still rc upstream -- bump deliberately.
-AGE_REF := PG18/v1.8.0-rc0
+AGE_REF := PG19/v1.8.0-rc0
 AGE_DIR := age-src
 
 # AGE's parser generation needs a GNU bison (>= 3): Apple's bundled
@@ -366,7 +366,20 @@ $(eval $(call pgxs_ext,pg_stat_kcache,powa-team/pg_stat_kcache,REL2_3_2,pg_stat_
 # WIN32RES= — rum puts $(WIN32RES) in OBJS, but PGXS provides no win32ver.rc
 # rule, so the Windows PGXS build dies on a missing win32ver.rc. Empty is
 # harmless on other platforms.
-$(eval $(call pgxs_ext,rum,postgrespro/rum,1.3.15,rum,USE_PGXS=1 WIN32RES=))
+# rum: pinned to a master commit. The 1.3.15 tag predates the PG19 fixes
+# (Pointer became void*, Int8GetDatum was removed, MinimalTupleData moved
+# behind a header) and no release carries them; upstream master builds
+# against 19 cleanly. Replace the pin with a tag once one ships.
+rum_DIR := rum-src
+RUM_PIN := c341a57
+rum-src/Makefile:
+	git clone https://github.com/postgrespro/rum.git rum-src
+	git -C rum-src checkout -q $(RUM_PIN)
+$(INSTALL_PREFIX)/share/extension/rum.control: rum-src/Makefile $(PG_BIN)
+	unset MAKELEVEL && unset MAKEFLAGS && unset MFLAGS \
+		&& $(MAKE) -C rum-src PG_CONFIG=$(INSTALL_PREFIX)/bin/pg_config USE_PGXS=1 WIN32RES= \
+		&& $(MAKE) -C rum-src install PG_CONFIG=$(INSTALL_PREFIX)/bin/pg_config USE_PGXS=1 WIN32RES=
+	$(call macos_relink)
 $(eval $(call pgxs_ext,semver,theory/pg-semver,v0.43.0,semver))
 $(eval $(call pgxs_ext,pgtap,theory/pgtap,v1.3.4,pgtap))
 $(eval $(call pgxs_ext,pg_partman,pgpartman/pg_partman,v5.5.1,pg_partman))

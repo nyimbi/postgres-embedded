@@ -5,7 +5,7 @@ Until then, download the wheel for your platform from
 [GitHub Releases](https://github.com/nyimbi/postgres-embedded/releases):
 
 ```console
-pip install postgres_embedded-18.6.4-py3-none-macosx_11_0_arm64.whl
+pip install postgres_embedded-<version>-py3-none-macosx_11_0_arm64.whl
 ```
 
 One wheel per platform, tagged `py3-none-<platform>`, so it works on every

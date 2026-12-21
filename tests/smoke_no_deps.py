@@ -33,7 +33,10 @@ def main() -> int:
     with postgres_embedded.get_server(pgdata) as server:
         version = server.psql("select version();")
         print(version.strip())
-        if "PostgreSQL 18." not in version:
+        # Compare against the major these binaries report, not a literal:
+        # this file runs on every platform and must survive a major bump.
+        expected_major = postgres_embedded.pg_config('version').replace('PostgreSQL', '').strip().split('.')[0]
+        if f"PostgreSQL {expected_major}." not in version:
             print("unexpected server version", file=sys.stderr)
             return 1
         # Extension discovery is pure control-file reading, and on the 32-bit

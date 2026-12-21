@@ -5,7 +5,7 @@ $ python -m postgres_embedded --print-uri          # start a throwaway server, p
 postgresql://postgres:@/postgres?host=/var/folders/...
 
 $ python -m postgres_embedded ./pgdata --database app --json
-{"uri": "...", "pgdata": "...", "pid": 12345, "database": "app", "version": "18.6"}
+{"uri": "...", "pgdata": "...", "pid": 12345, "database": "app", "version": "19.0"}
 
 $ eval "$(python -m postgres_embedded --env)"      # export PGHOST, PGPORT, ...
 $ psql -c 'select 1'

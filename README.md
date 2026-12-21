@@ -1,6 +1,6 @@
 # postgres-embedded
 
-A real PostgreSQL 18.6 server, installed with pip. The wheel carries the
+A real PostgreSQL 19.0 server, installed with pip. The wheel carries the
 server, the client tools, contrib, PostGIS, pgRouting, h3, pgvector, Apache AGE,
 pg_cron and the rest of a 57-extension set, already compiled. A small Python
 layer runs `initdb`, starts the server, hands you a connection URI, and covers
@@ -73,7 +73,8 @@ CPython from 3.9 up without a per-version build.
 | macOS x86_64 | `macosx_11_0_x86_64` | macOS 11 | 23.2 MB | 69 MB | full suite |
 | Windows AMD64 | `win_amd64` | 64-bit Windows | 32.4 MB | 98 MB | full suite |
 
-Download sizes are the v18.6.3 release assets. Installed sizes are what CI
+Download sizes are the v18.6.3 release assets (PostgreSQL 18.6); CI prints the
+19.0 numbers per platform. Installed sizes are what CI
 measured in a fresh venv, which is what an image layer costs. The Linux tags
 name the manylinux image each wheel was built in, so pip refuses a wheel on an
 older glibc instead of installing one that fails when the server loads. Alpine
@@ -440,7 +441,7 @@ app starts `get_server()` in its lifespan. Run the recipe tests with
 
 ### Extension recipes
 
-Each of the 57 bundled extensions has its own short recipe, a real task with
+Each of the 58 bundled extensions has its own short recipe, a real task with
 assertions on the result: fuzzy search with `pg_trgm`, no-overlap bookings with
 `btree_gist`, nearest-neighbour search with `vector`, routing with `pgrouting`,
 scheduled jobs with `pg_cron`, and so on. They live in
@@ -513,7 +514,7 @@ $ python -m postgres_embedded --print-uri          # start a throwaway server, p
 postgresql://postgres:@/postgres?host=/var/folders/...
 
 $ python -m postgres_embedded ./pgdata --database app --json
-{"uri": "...", "pgdata": "...", "pid": 12345, "database": "app", "version": "18.6"}
+{"uri": "...", "pgdata": "...", "pid": 12345, "database": "app", "version": "19.0"}
 
 $ eval "$(python -m postgres_embedded --env)"      # export PGHOST, PGPORT, ...
 $ psql -c 'select 1'
@@ -638,7 +639,7 @@ hosts must reach it, put a TLS-terminating proxy or an SSH tunnel in front.
 
 ## Extensions
 
-57 extensions ship in every wheel:
+58 extensions ship in every wheel:
 
 | group | extensions |
 |---|---|
@@ -646,14 +647,14 @@ hosts must reach it, put a TLS-terminating proxy or an SSH tunnel in front.
 | Vectors and search | `vector` (pgvector) 0.8.6, `rum` 1.3, `pg_trgm`, `fuzzystrmatch`, `unaccent`, `dict_int`, `dict_xsyn`, `bloom` |
 | Graph | `age` (Apache AGE, openCypher) 1.8.0 |
 | Scheduling and partitioning | `pg_cron` 1.6, `pg_partman` 5.5.1 |
-| Observability and tuning | `pg_stat_statements`, `pg_stat_kcache` 2.3.2, `pg_qualstats` 2.1.4, `hypopg` 1.4.6, `pg_buffercache`, `pg_prewarm`, `pgstattuple`, `pgrowlocks`, `pg_visibility`, `pg_freespacemap`, `pageinspect`, `pg_walinspect`, `pg_logicalinspect`, `amcheck`, `pg_surgery` |
+| Observability and tuning | `pg_stat_statements`, `pg_stash_advice` (PG19: stashed planner advice), `pg_stat_kcache` 2.3.2, `pg_qualstats` 2.1.4, `hypopg` 1.4.6, `pg_buffercache`, `pg_prewarm`, `pgstattuple`, `pgrowlocks`, `pg_visibility`, `pg_freespacemap`, `pageinspect`, `pg_walinspect`, `pg_logicalinspect`, `amcheck`, `pg_surgery` |
 | Types | `citext`, `hstore`, `ltree`, `isn`, `seg`, `ip4r` 2.0, `semver` 0.43.0, `pg_uuidv7` 1.8, `intarray`, `btree_gin`, `btree_gist`, `lo` |
 | Data access | `postgres_fdw`, `file_fdw`, `dblink`, `tablefunc`, `intagg`, `tsm_system_rows`, `tsm_system_time` |
 | Triggers | `autoinc`, `insert_username`, `moddatetime`, `refint`, `tcn` |
 | Testing | `pgtap` 1.3.4 |
 | Languages | `plpgsql` |
 
-Unversioned entries are PostgreSQL 18.6 contrib. Not included: PL/Python,
+Unversioned entries are PostgreSQL 19.0 contrib (Age comes from its PG19 branch; rum from a pinned master commit). Not included: PL/Python,
 PL/Perl, PL/Tcl, TimescaleDB, Citus, and the PostGIS raster, topology, SFCGAL,
 address standardizer and tiger geocoder components.
 
@@ -794,7 +795,7 @@ already deterministic, so the profile no longer changes it.
 
 ```python
 pg.health()
-# {'running': True, 'ready': True, 'pid': 123, 'port': 5432, 'version': '18.6',
+# {'running': True, 'ready': True, 'pid': 123, 'port': 5432, 'version': '19.0',
 #  'uptime_seconds': 86400, 'connections': 4, 'disk_free_mb': 51234,
 #  'disk_used_percent': 61.2, 'log_size_mb': 3.4}
 pg.check_disk(threshold=90)    # {'path': ..., 'free_mb': ..., 'used_percent': ..., 'ok': True}
@@ -905,7 +906,7 @@ It refuses a running server, a missing `old_bindir`, and a same-major
 "upgrade". It copies rather than links, so the old cluster stays usable if you
 abandon the attempt, matches the new cluster's checksum setting to the old one
 (`pg_upgrade` requires that), and uses a short socket directory so a deep data
-path cannot overflow the socket length limit. CI runs a real 17.9 to 18.6
+path cannot overflow the socket length limit. CI runs a real 17.9 to 19.0
 upgrade on every push.
 
 Upgrading the *wheel* within a major (18.6.3 to 18.6.4, say) needs no data
@@ -952,7 +953,7 @@ cache. With `start=True` it also starts a throwaway server and creates the
 --doctor` prints a table, and `--json` prints JSON:
 
 ```
-OK    binaries           PostgreSQL 18.6 at ...
+OK    binaries           PostgreSQL 19.0 at ...
 WARN  stale servers      4 throwaway server(s) outlived their process
       hint: postgres_embedded.reap() stops and deletes them
 ```

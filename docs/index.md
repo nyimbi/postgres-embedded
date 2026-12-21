@@ -1,6 +1,6 @@
 # postgres-embedded
 
-A real PostgreSQL 18.6 server, installed with pip. The wheel carries the
+A real PostgreSQL 19.0 server, installed with pip. The wheel carries the
 server, the client tools, contrib, PostGIS, pgRouting, h3, pgvector, Apache AGE,
 pg_cron and the rest of a 57-extension set, already compiled. A small Python
 layer runs `initdb`, starts the server, hands you a connection URI, and covers

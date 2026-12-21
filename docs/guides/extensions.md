@@ -1,6 +1,6 @@
 # Extensions
 
-57 extensions ship in every wheel:
+58 extensions ship in every wheel:
 
 | group | extensions |
 |---|---|
@@ -15,7 +15,7 @@
 | Testing | `pgtap` 1.3.4 |
 | Languages | `plpgsql` |
 
-Unversioned entries are PostgreSQL 18.6 contrib. Not included: PL/Python,
+Unversioned entries are PostgreSQL 19.0 contrib. Not included: PL/Python,
 PL/Perl, PL/Tcl, TimescaleDB, Citus, and the PostGIS raster, topology, SFCGAL,
 address standardizer and tiger geocoder components.
 

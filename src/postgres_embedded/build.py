@@ -82,7 +82,7 @@ def build_info() -> Dict[str, object]:
     """
     postgres_version = None
     if PG_CONFIG_BIN.exists():
-        # "PostgreSQL 18.6" -> "18.6"
+        # "PostgreSQL 19.0" -> "19.0"
         postgres_version = _run_pg_config('version').replace('PostgreSQL', '').strip() or None
 
     return {
@@ -114,6 +114,6 @@ def capabilities() -> Dict[str, object]:
         'preload_required': [name for name in
                              ('pg_cron', 'pg_stat_statements', 'pg_stat_kcache', 'pg_qualstats')
                              if name in extensions],
-        # PostgreSQL 18 enables data checksums at initdb by default.
+        # PostgreSQL 18 and later enable data checksums at initdb by default.
         'data_checksums_default': True,
     }

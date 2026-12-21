@@ -10,7 +10,7 @@ version and `docs/affordances.md` holds design rationale.
 
 - Distribution: `postgres-embedded`. Import: `postgres_embedded`. Requires Python >= 3.9.
 - One wheel per platform, tag `py3-none-<platform>`: Linux x86_64 / aarch64 / armv7l, macOS 11+ arm64 / x86_64, Windows AMD64.
-- Bundles PostgreSQL 18.6 and 57 extensions. Nothing is compiled at install time; the binaries are in the wheel.
+- Bundles PostgreSQL 19.0 and 58 extensions. Nothing is compiled at install time; the binaries are in the wheel.
 - The server is a **real out-of-process postmaster**, reached over a Unix socket (POSIX) or `127.0.0.1` (Windows). It is not in-process like SQLite, and it is not a downloader; the binaries are already there.
 - Download 22 to 32 MB; installed 64 to 98 MB depending on platform (the Windows wheel
   is the largest).
@@ -20,7 +20,7 @@ version and `docs/affordances.md` holds design rationale.
 - Wheels are published on GitHub Releases (github.com/nyimbi/postgres-embedded/
   releases); PyPI publication is pending. `pip install` from a git checkout
   installs the Python layer only -- the binaries are a build artifact.
-- Package version mirrors PostgreSQL: `18.6.x` = PostgreSQL 18.6, `x` counts packaging revisions.
+- Package version mirrors PostgreSQL: `19.0.x` = PostgreSQL 19.0, `x` counts packaging revisions (the tree currently declares 18.6.5 until the owner sets the release number).
 
 ## Install
 
@@ -311,9 +311,9 @@ and `RuntimeError`.
 13. **Do not fork after `get_server()`.** Handles and the inter-process lock are per-process; create the server after forking or in a supervisor process.
 14. **Upgrading the wheel under a running server replaces mapped binaries.** Stop first. A package-version stamp in `pgdata` logs a warning on the next start if it changed.
 
-## Bundled extensions (57)
+## Bundled extensions (58)
 
-PostgreSQL contrib (`amcheck` `autoinc` `bloom` `btree_gin` `btree_gist` `citext` `cube` `dblink` `dict_int` `dict_xsyn` `earthdistance` `file_fdw` `fuzzystrmatch` `hstore` `insert_username` `intagg` `intarray` `isn` `lo` `ltree` `moddatetime` `pageinspect` `pg_buffercache` `pg_freespacemap` `pg_logicalinspect` `pg_prewarm` `pg_stat_statements` `pg_surgery` `pg_trgm` `pg_visibility` `pg_walinspect` `pgrowlocks` `pgstattuple` `postgres_fdw` `refint` `seg` `tablefunc` `tcn` `tsm_system_rows` `tsm_system_time` `unaccent`), `plpgsql` (installed in every database by default), plus:
+PostgreSQL contrib (`amcheck` `autoinc` `bloom` `btree_gin` `btree_gist` `citext` `cube` `dblink` `dict_int` `dict_xsyn` `earthdistance` `file_fdw` `fuzzystrmatch` `hstore` `insert_username` `intagg` `intarray` `isn` `lo` `ltree` `moddatetime` `pageinspect` `pg_buffercache` `pg_freespacemap` `pg_logicalinspect` `pg_prewarm` `pg_stat_statements` `pg_stash_advice` `pg_surgery` `pg_trgm` `pg_visibility` `pg_walinspect` `pgrowlocks` `pgstattuple` `postgres_fdw` `refint` `seg` `tablefunc` `tcn` `tsm_system_rows` `tsm_system_time` `unaccent`), `plpgsql` (installed in every database by default), plus:
 
 - **PostGIS 3.6.4** (vector core: no raster, topology, SFCGAL, address standardizer or tiger), **pgRouting 3.8.0**, **h3 4.5.0**, GEOS 3.14, PROJ 9.6. `ST_Transform` works because `proj.db` ships; PROJ grids (~775 MB) do not.
 - **pgvector 0.8.6**, **Apache AGE 1.8.0** (openCypher), **pg_cron 1.6**, **pg_partman**, **pg_uuidv7**, `hypopg`, `pg_qualstats`, `pg_stat_kcache`, `rum`, `ip4r`, `semver`, `pgtap`.

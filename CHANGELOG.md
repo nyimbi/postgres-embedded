@@ -3,6 +3,23 @@
 All notable changes to this project. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased (PostgreSQL 19.0)
+
+The bundled server moves from PostgreSQL 18.6 to 19.0. The package version for
+this tree is the owner's release decision; the scheme in
+`docs/reference/versioning.md` makes it 19.0.x.
+
+### Changed (behaviour)
+
+- PostgreSQL 19.0 is bundled (was 18.6). `get_server()` and every helper now run 19; a cluster created by 18.x needs `upgrade()` or a dump and restore.
+- Apache AGE builds from its `PG19/v1.8.0-rc0` tag, the PG19 branch upstream publishes (the 1.8.0 release targets PG15 and PG18).
+- `rum` is pinned to the upstream `master` commit `c341a57` instead of the 1.3.15 tag: 1.3.15 does not compile against 19 (`Pointer` became `void *`, `Int8GetDatum` was removed, `MinimalTupleData` moved behind a header) and no release carries the fixes. Replace the pin when a tag does.
+- `pg_stash_advice`, new in 19's contrib, ships: 58 extensions in every wheel. It has a recipe like the others.
+
+### Fixed
+
+- The bundled library set is rebuilt from a clean install prefix. A stale 18-built `libpgrouting` had survived an incremental build and failed at `CREATE EXTENSION pgrouting` with "Server is version 19, library is version 18".
+
 ## 18.6.5 (unreleased)
 
 ### Changed (behaviour)

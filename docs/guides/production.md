@@ -18,7 +18,7 @@ already deterministic, so the profile no longer changes it.
 
 ```python
 pg.health()
-# {'running': True, 'ready': True, 'pid': 123, 'port': 5432, 'version': '18.6',
+# {'running': True, 'ready': True, 'pid': 123, 'port': 5432, 'version': '19.0',
 #  'uptime_seconds': 86400, 'connections': 4, 'disk_free_mb': 51234,
 #  'disk_used_percent': 61.2, 'log_size_mb': 3.4}
 pg.check_disk(threshold=90)    # {'path': ..., 'free_mb': ..., 'used_percent': ..., 'ok': True}
@@ -129,7 +129,7 @@ It refuses a running server, a missing `old_bindir`, and a same-major
 "upgrade". It copies rather than links, so the old cluster stays usable if you
 abandon the attempt, matches the new cluster's checksum setting to the old one
 (`pg_upgrade` requires that), and uses a short socket directory so a deep data
-path cannot overflow the socket length limit. CI runs a real 17.9 to 18.6
+path cannot overflow the socket length limit. CI runs a real 17.9 to 19.0
 upgrade on every push.
 
 Upgrading the *wheel* within a major (18.6.3 to 18.6.4, say) needs no data
