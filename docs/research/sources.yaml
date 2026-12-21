@@ -531,6 +531,208 @@ sources:
   - mutmut mutates source and reports which mutations the tests failed to kill, measuring test strength.
   cited_by:
   - J-TST-25
+- id: src-paper-1709.08481
+  title: A Methodology for the Selection of Requirement Elicitation Techniques
+  publisher: the authors
+  url: https://arxiv.org/abs/1709.08481
+  fetched: '2026-12-21'
+  tier: T1
+  kind: analyst
+  publisher_sells: false
+  credibility: 0.85
+  stale: false
+  archive: docs/research/sources/src-paper-1709.08481.md
+  raw: docs/research/sources/raw/src-paper-1709.08481.html
+  markdown: docs/research/sources/md/src-paper-1709.08481.md
+  sha256: 3bc0eaa913800b5ca9e100335330a6d344ec7b226c20f47a54f6d35cab93eb70
+  used_in: []
+  claims:
+  - See the claims ledger.
+  cited_by: []
+- id: src-paper-2411.15560
+  title: Do LLMs Agree on the Creativity Evaluation of Alternative Uses?
+  publisher: the authors
+  url: https://arxiv.org/abs/2411.15560
+  fetched: '2026-12-21'
+  tier: T1
+  kind: analyst
+  publisher_sells: false
+  credibility: 0.85
+  stale: false
+  archive: docs/research/sources/src-paper-2411.15560.md
+  raw: docs/research/sources/raw/src-paper-2411.15560.html
+  markdown: docs/research/sources/md/src-paper-2411.15560.md
+  sha256: df7728a5c5b96eb99ea2f87b9371eca7c3f644aba91ba44191b085650eb40b70
+  used_in: []
+  claims:
+  - See the claims ledger.
+  cited_by: []
+- id: src-paper-2412.17596
+  title: Evaluating LLMs' Divergent Thinking Capabilities for Scientific Idea Generation with Minimal
+    Context
+  publisher: the authors
+  url: https://arxiv.org/abs/2412.17596
+  fetched: '2026-12-21'
+  tier: T1
+  kind: analyst
+  publisher_sells: false
+  credibility: 0.85
+  stale: false
+  archive: docs/research/sources/src-paper-2412.17596.md
+  raw: docs/research/sources/raw/src-paper-2412.17596.html
+  markdown: docs/research/sources/md/src-paper-2412.17596.md
+  sha256: de682579111cefb98b5a7a47a690fd47b9ab078520e830e941cd72c077ac98d0
+  used_in: []
+  claims:
+  - See the claims ledger.
+  cited_by: []
+- id: src-paper-2501.06956
+  title: Patent Novelty Assessment Accelerating Innovation and Patent Prosecution
+  publisher: the authors
+  url: https://arxiv.org/abs/2501.06956
+  fetched: '2026-12-21'
+  tier: T1
+  kind: analyst
+  publisher_sells: false
+  credibility: 0.85
+  stale: false
+  archive: docs/research/sources/src-paper-2501.06956.md
+  raw: docs/research/sources/raw/src-paper-2501.06956.html
+  markdown: docs/research/sources/md/src-paper-2501.06956.md
+  sha256: 07bba9035ecc79dc97b8874084118f849ca707ae966f986eca2621e34fa2a997
+  used_in: []
+  claims:
+  - See the claims ledger.
+  cited_by:
+  - J-SRV-47
+- id: src-paper-2506.22026
+  title: Literature-Grounded Novelty Assessment of Scientific Ideas
+  publisher: the authors
+  url: https://arxiv.org/abs/2506.22026
+  fetched: '2026-12-21'
+  tier: T1
+  kind: analyst
+  publisher_sells: false
+  credibility: 0.85
+  stale: false
+  archive: docs/research/sources/src-paper-2506.22026.md
+  raw: docs/research/sources/raw/src-paper-2506.22026.html
+  markdown: docs/research/sources/md/src-paper-2506.22026.md
+  sha256: 8b369673a57595a794ad10281e5ee36ba0f3530442e985e7471f96f3730eef65
+  used_in: []
+  claims:
+  - See the claims ledger.
+  cited_by: []
+- id: src-paper-2507.01717
+  title: 'Agent Ideate: A Framework for Product Idea Generation from Patents Using Agentic AI'
+  publisher: the authors
+  url: https://arxiv.org/abs/2507.01717
+  fetched: '2026-12-21'
+  tier: T1
+  kind: analyst
+  publisher_sells: false
+  credibility: 0.85
+  stale: false
+  archive: docs/research/sources/src-paper-2507.01717.md
+  raw: docs/research/sources/raw/src-paper-2507.01717.html
+  markdown: docs/research/sources/md/src-paper-2507.01717.md
+  sha256: 979abd1676f4a04d38959c6f91b0ce1ac14f6bd68994891470dfed76bb237468
+  used_in: []
+  claims:
+  - See the claims ledger.
+  cited_by: []
+- id: src-paper-2510.20844
+  title: 'TrustResearcher: Automating Knowledge-Grounded and Transparent Research Ideation with Multi-Agent
+    Collaboration'
+  publisher: the authors
+  url: https://arxiv.org/abs/2510.20844
+  fetched: '2026-12-21'
+  tier: T1
+  kind: analyst
+  publisher_sells: false
+  credibility: 0.85
+  stale: false
+  archive: docs/research/sources/src-paper-2510.20844.md
+  raw: docs/research/sources/raw/src-paper-2510.20844.html
+  markdown: docs/research/sources/md/src-paper-2510.20844.md
+  sha256: 6b5618937d1d4b528d745701a39e3d3a8e81a37b50cfd0d2590619f798bfaac4
+  used_in: []
+  claims:
+  - See the claims ledger.
+  cited_by: []
+- id: src-paper-2511.07448
+  title: 'Large Language Models for Scientific Idea Generation: A Creativity-Centered Survey'
+  publisher: the authors
+  url: https://arxiv.org/abs/2511.07448
+  fetched: '2026-12-21'
+  tier: T1
+  kind: analyst
+  publisher_sells: false
+  credibility: 0.85
+  stale: false
+  archive: docs/research/sources/src-paper-2511.07448.md
+  raw: docs/research/sources/raw/src-paper-2511.07448.html
+  markdown: docs/research/sources/md/src-paper-2511.07448.md
+  sha256: 5b6b90cd0dc59620c010d30a8b81ae071043c2cf590634d57f90c7b5761ffd86
+  used_in: []
+  claims:
+  - See the claims ledger.
+  cited_by: []
+- id: src-paper-2511.13626
+  title: 'CreBench: Human-Aligned Creativity Evaluation from Idea to Process to Product'
+  publisher: the authors
+  url: https://arxiv.org/abs/2511.13626
+  fetched: '2026-12-21'
+  tier: T1
+  kind: analyst
+  publisher_sells: false
+  credibility: 0.85
+  stale: false
+  archive: docs/research/sources/src-paper-2511.13626.md
+  raw: docs/research/sources/raw/src-paper-2511.13626.html
+  markdown: docs/research/sources/md/src-paper-2511.13626.md
+  sha256: 247f756074fcbfa6983ea5b0457e1ae35daeffb7b98e882988767c5d68c304c0
+  used_in: []
+  claims:
+  - See the claims ledger.
+  cited_by: []
+- id: src-paper-2602.06054
+  title: 'Novelty Reviewer: A Large-Scale Dataset and Model for Reviewer-Aligned Novelty Assessment'
+  publisher: the authors
+  url: https://arxiv.org/abs/2602.06054
+  fetched: '2026-12-21'
+  tier: T1
+  kind: analyst
+  publisher_sells: false
+  credibility: 0.85
+  stale: false
+  archive: docs/research/sources/src-paper-2602.06054.md
+  raw: docs/research/sources/raw/src-paper-2602.06054.html
+  markdown: docs/research/sources/md/src-paper-2602.06054.md
+  sha256: 33ff033ac736899c317120f0bf6aa061094ee669f10466e37aa0fd3ae5f06979
+  used_in: []
+  claims:
+  - See the claims ledger.
+  cited_by: []
+- id: src-paper-2602.23656
+  title: 'TRIZ-RAGNER: A Retrieval-Augmented Large Language Model for TRIZ-Aware Named Entity Recognition
+    in Patent-Based Contradiction Mining'
+  publisher: the authors
+  url: https://arxiv.org/abs/2602.23656
+  fetched: '2026-12-21'
+  tier: T1
+  kind: analyst
+  publisher_sells: false
+  credibility: 0.85
+  stale: false
+  archive: docs/research/sources/src-paper-2602.23656.md
+  raw: docs/research/sources/raw/src-paper-2602.23656.html
+  markdown: docs/research/sources/md/src-paper-2602.23656.md
+  sha256: 667641c356bdcef9ca0cdd0ce23cbe4e6818e52220da1262d17a2ac347b86e27
+  used_in: []
+  claims:
+  - See the claims ledger.
+  cited_by: []
 - id: src-paper-annbench
   title: 'ANN-Benchmarks: A Benchmarking Tool for Approximate Nearest Neighbor Algorithms (arXiv 1807.05614)'
   publisher: the authors
@@ -669,6 +871,25 @@ sources:
   - XiYan-SQL ensembles multiple SQL generators to improve text-to-SQL accuracy.
   cited_by:
   - J-SRV-45
+- id: src-patent-us11044554b2
+  title: US11044554B2 - Auto-provisioning of wireless speaker devices (Google Patents rendering)
+  publisher: Google Patents
+  url: https://patents.google.com/patent/US11044554B2/en
+  fetched: '2026-12-21'
+  tier: T1
+  kind: regulator
+  publisher_sells: false
+  credibility: 0.9
+  stale: false
+  archive: docs/research/sources/src-patent-us11044554b2.md
+  raw: docs/research/sources/raw/src-patent-us11044554b2.html
+  markdown: docs/research/sources/md/src-patent-us11044554b2.md
+  sha256: 031c0dd7c22afaf55fcbce4c4560f55f10cb77fc9dc8a1ac9715f2c80c5e8a14
+  used_in: []
+  claims:
+  - A patent is readable online by number, with its abstract, claims and assignee.
+  cited_by:
+  - J-SRV-47
 - id: src-pg-advisory-lock
   title: 'PostgreSQL documentation: Explicit Locking'
   publisher: PostgreSQL Global Development Group

@@ -1,42 +1,125 @@
 schema_version: 1
 findings:
-  - id: F-LAND-01
-    statement: pgserver ships PostgreSQL binaries as Python wheels plus a management layer aimed at root-less, container and Colab environments
-    sources: [src-pgserver-pypi, src-pgserver-github]
-    strength: reported
-    status: supported
-  - id: F-LAND-02
-    statement: embedded-postgres is an early fork of pgserver targeting current PostgreSQL with contrib modules, built without OpenSSL for localhost or socket use
-    sources: [src-embedded-postgres-pypi, src-embedded-postgres-github]
-    strength: reported
-    status: supported
-  - id: F-LAND-03
-    statement: pytest-postgresql manages a PostgreSQL process per session or attaches to one, and clones a template database per test for speed, assuming a PostgreSQL installation
-    sources: [src-pytest-postgresql-pypi, src-pytest-postgresql-github]
-    strength: reported
-    status: supported
-  - id: F-LAND-04
-    statement: testcontainers-python provides throwaway PostgreSQL instances through Docker containers with a SQLAlchemy-compatible connection URL
-    sources: [src-testcontainers-docs, src-testcontainers-pypi]
-    strength: reported
-    status: supported
-  - id: F-LAND-05
-    statement: PGlite embeds PostgreSQL as WASM in JavaScript runtimes with pgvector and PostGIS, limited to a single user and connection
-    sources: [src-pglite-about, src-pglite-github, src-simon-pglite]
-    strength: reported
-    status: supported
-  - id: F-LAND-06
-    statement: PostgreSQL documents continuous archiving plus WAL replay as the mechanism for point-in-time recovery, distinct from logical dumps
-    sources: [src-pg-pitr]
-    strength: reported
-    status: supported
-  - id: F-LAND-07
-    statement: no archived source documents backup-with-restore, PITR, major-version upgrade or supervision in any competing embedded-PostgreSQL product (pgserver, embedded-postgres, PGlite and Testcontainers pages were read; absence of documentation, not proof of absence)
-    sources: [src-pgserver-pypi, src-embedded-postgres-pypi, src-pytest-postgresql-pypi, src-testcontainers-pypi, src-pglite-about, src-issues-pgserver]
-    strength: inferred
-    status: supported
-  - id: F-LAND-08
-    statement: user evidence is thin - one issue tracker (pgserver) and one GitHub search corpus are cited by jobs, and a second tracker (pytest-postgresql) is archived but not cited
-    sources: [src-issues-pgserver, src-gh-search-pgbackrest-restore]
-    strength: inferred
-    status: unresolved
+- id: F-LAND-01
+  statement: pgserver ships PostgreSQL binaries as Python wheels plus a management layer aimed at root-less, container and
+    Colab environments
+  sources:
+  - src-pgserver-pypi
+  - src-pgserver-github
+  strength: reported
+  status: supported
+- id: F-LAND-02
+  statement: embedded-postgres is an early fork of pgserver targeting current PostgreSQL with contrib modules, built without
+    OpenSSL for localhost or socket use
+  sources:
+  - src-embedded-postgres-pypi
+  - src-embedded-postgres-github
+  strength: reported
+  status: supported
+- id: F-LAND-03
+  statement: pytest-postgresql manages a PostgreSQL process per session or attaches to one, and clones a template database
+    per test for speed, assuming a PostgreSQL installation
+  sources:
+  - src-pytest-postgresql-pypi
+  - src-pytest-postgresql-github
+  strength: reported
+  status: supported
+- id: F-LAND-04
+  statement: testcontainers-python provides throwaway PostgreSQL instances through Docker containers with a SQLAlchemy-compatible
+    connection URL
+  sources:
+  - src-testcontainers-docs
+  - src-testcontainers-pypi
+  strength: reported
+  status: supported
+- id: F-LAND-05
+  statement: PGlite embeds PostgreSQL as WASM in JavaScript runtimes with pgvector and PostGIS, limited to a single user and
+    connection
+  sources:
+  - src-pglite-about
+  - src-pglite-github
+  - src-simon-pglite
+  strength: reported
+  status: supported
+- id: F-LAND-06
+  statement: PostgreSQL documents continuous archiving plus WAL replay as the mechanism for point-in-time recovery, distinct
+    from logical dumps
+  sources:
+  - src-pg-pitr
+  strength: reported
+  status: supported
+- id: F-LAND-07
+  statement: no archived source documents backup-with-restore, PITR, major-version upgrade or supervision in any competing
+    embedded-PostgreSQL product (pgserver, embedded-postgres, PGlite and Testcontainers pages were read; absence of documentation,
+    not proof of absence)
+  sources:
+  - src-pgserver-pypi
+  - src-embedded-postgres-pypi
+  - src-pytest-postgresql-pypi
+  - src-testcontainers-pypi
+  - src-pglite-about
+  - src-issues-pgserver
+  strength: inferred
+  status: supported
+- id: F-LAND-08
+  statement: user evidence is thin - one issue tracker (pgserver) and one GitHub search corpus are cited by jobs, and a second
+    tracker (pytest-postgresql) is archived but not cited
+  sources:
+  - src-issues-pgserver
+  - src-gh-search-pgbackrest-restore
+  strength: inferred
+  status: unresolved
+- id: F-INNO-01
+  statement: Novelty judgement is the least reliable step of review because prior-work comparisons are incomplete
+  sources:
+  - src-paper-2602.06054
+  strength: reported
+  status: supported
+- id: F-INNO-02
+  statement: Scientific ideation is open-ended and multi-objective, requiring novelty together with soundness
+  sources:
+  - src-paper-2511.07448
+  strength: reported
+  status: supported
+- id: F-INNO-03
+  statement: LLM judges of creativity disagree across models, so one judge is not a measurement
+  sources:
+  - src-paper-2411.15560
+  strength: reported
+  status: supported
+- id: F-INNO-04
+  statement: Human-aligned creativity evaluation considers idea, process and product, not the idea alone
+  sources:
+  - src-paper-2511.13626
+  strength: reported
+  status: supported
+- id: F-INNO-05
+  statement: TRIZ contradiction mining over patents is a structured inventive method that rule-based systems handle poorly
+  sources:
+  - src-paper-2602.23656
+  strength: reported
+  status: supported
+- id: F-INNO-06
+  statement: Patent claims define the inventive aspect, so a saved patent must keep its claims
+  sources:
+  - src-paper-2501.06956
+  strength: reported
+  status: supported
+- id: F-INNO-07
+  statement: Patents can seed product ideas through agentic mining
+  sources:
+  - src-paper-2507.01717
+  strength: reported
+  status: supported
+- id: F-INNO-08
+  statement: Transparent ideation orchestration is needed for researchers to control and trust the output
+  sources:
+  - src-paper-2510.20844
+  strength: reported
+  status: supported
+- id: F-INNO-09
+  statement: Literature-grounded novelty checking reduces the subjectivity of manual novelty review
+  sources:
+  - src-paper-2506.22026
+  strength: reported
+  status: supported

@@ -709,6 +709,15 @@ One entry per target job. Generated from `target.yaml`, `measures.yaml` and `non
   - Does not: Not an OS service manager, a test framework or a package manager: it provides an embedded PostgreSQL and its fixtures.
 
 
+- **J-SRV-47 keep the prior art I found (products and patents) with the idea, so a later reader can check it**
+  - Actor: developer innovating on this product. Trigger: an idea is proposed.
+  - Kind: new; no product does it. Action: act.
+  - Serves: trust my tests - measure ideas with saved prior art (products and patents with claims) / ideas proposed (target 100%); links without a saved document (target 0).
+  - Acceptance: each idea has a prior-art list with product documents and patent numbers whose claims are saved under docs/research/patents/, each with its URL and hash
+  - Technical: the claims are saved with the number and the query that found them, not only a link Benchmark Google Patents (src-patent-us11044554b2.md); SOTA src-paper-2501.06956.md; check C-SRV-47.
+  - Does not: Not an OS service manager, a test framework or a package manager: it provides an embedded PostgreSQL and its fixtures.
+
+
 - **J-DAT-01 run SQL and get rows back with the right types**
   - Actor: developer running SQL. Trigger: a query is needed.
   - Kind: improve; exists today (documented, not yet checked). Action: act.

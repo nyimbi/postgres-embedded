@@ -739,6 +739,24 @@ jobs:
       method: archive_command runs a shell command that copies each WAL segment, so any remote copy tool can be the destination, and the command must fail loudly
       source: docs/research/sources/src-pg-pitr.md
     checks: [C-SRV-46]
+  - id: J-SRV-47
+    domain: product
+    kind: new
+    who: developer innovating on this product
+    job: keep the prior art I found (products and patents) with the idea, so a later reader can check it
+    trigger: an idea is proposed
+    done: each idea has a prior-art list with product documents and patent numbers whose claims are saved under docs/research/patents/, each with its URL and hash
+    benchmark:
+      product: Google Patents
+      does: searches and displays patents, one page at a time
+      source: docs/research/sources/src-patent-us11044554b2.md
+    edge: the claims are saved with the number and the query that found them, not only a link
+    outcome: trust my tests
+    action: act
+    sota:
+      method: patent claims define the inventive aspect, so a saved patent keeps its claims
+      source: docs/research/sources/src-paper-2501.06956.md
+    checks: [C-SRV-47]
   # -------------------------------------------------------------------- data
   # -------------------------------------------------------------------- data
   - id: J-DAT-01

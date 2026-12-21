@@ -108,6 +108,8 @@ measures:
   J-SRV-45: generated SQL shown before execution (target 100%); writes attempted under the read-only guard
     (target 0)
   J-SRV-46: remote restore answers (target 1); archive continuity gaps (target 0)
+  J-SRV-47: ideas with saved prior art (products and patents with claims) / ideas proposed (target 100%);
+    links without a saved document (target 0)
   J-TST-01: seconds to a first test database; setup failures (target 0)
   J-TST-03: clean-machine install success (target 1); app starts its server (target 1)
   J-TST-04: workers running concurrently at -n 4; cross-worker collisions (target 0); orphan servers after
