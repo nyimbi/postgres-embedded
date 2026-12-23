@@ -2035,3 +2035,26 @@ def test_a_failed_command_does_not_expose_the_password(tmp_postgres):
     # the API itself is untouched: it still hands out a working connection
     # string (this cluster uses trust auth, so it has no password to carry)
     assert tmp_postgres.get_uri().startswith('postgresql://')
+
+
+@pytest.mark.skipif(platform.system() == 'Windows', reason='SysV shared memory is POSIX')
+def test_cleanup_after_a_killed_postmaster_releases_its_segment(tmp_path):
+    """A SIGKILLed postmaster cannot free its segment; cleanup must.
+
+    macOS allows 32 SysV segments for the whole machine, so a suite that
+    crashes servers would otherwise fill every slot.
+    """
+    import os
+    import signal
+    import time
+    from postgres_embedded import postgres_server as module
+
+    pg = postgres_embedded.get_server(tmp_path / 'pgdata')
+    segment = pg.get_postmaster_info().shmget_id
+    if segment is None:
+        pg.cleanup()
+        pytest.skip('this platform does not report the segment id')
+    os.kill(pg.get_pid(), signal.SIGKILL)
+    time.sleep(0.5)
+    pg.cleanup()
+    assert segment not in [entry['id'] for entry in module._shm_segments()]

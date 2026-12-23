@@ -787,10 +787,13 @@ class PostgresServer:
 
     def _stop_locked(self) -> None:
         info = self._postmaster_info
-        if info is not None and info.process is not None and info.process.is_running():
+        was_running = info is not None and info.process is not None and info.process.is_running()
+        stopped_cleanly = True
+        if was_running:
             try:
                 pg_ctl(['-w', 'stop'], pgdata=self.pgdata, user=self.system_user)
             except subprocess.CalledProcessError:
+                stopped_cleanly = False
                 # somehow the server is already stopped.
                 _logger.warning("pg_ctl stop failed, killing pid %s instead", info.pid)
                 info.process.terminate()
@@ -802,6 +805,11 @@ class PostgresServer:
                     info.process.kill()
         if info is not None:
             self._last_postmaster_info = info
+            # A postmaster that was already dead, or that had to be killed,
+            # cannot mark its shared-memory segment for removal; do it here,
+            # or the slots fill up over a long test run (macOS allows 32).
+            if info.shmget_id is not None and not (was_running and stopped_cleanly):
+                _release_dead_segment(info.shmget_id)
         self._postmaster_info = None
 
     def ensure_pgdata_inited(self) -> None:
@@ -2732,6 +2740,29 @@ def _mark_segment_for_removal(segment_id : int) -> bool:
     libc = ctypes.CDLL(None, use_errno=True)
     IPC_RMID = 0  # same value in Linux and BSD/macOS <sys/ipc.h>
     return libc.shmctl(int(segment_id), IPC_RMID, None) == 0
+
+
+def _release_dead_segment(segment_id : Optional[int], *, timeout : float = 2.0) -> bool:
+    """Free one segment once nothing is attached and its owner is gone.
+
+    Called after a postmaster that did not stop cleanly: it could not mark its
+    own segment for removal, and a few of those exhaust the machine's limit
+    (macOS allows 32). Waits briefly for children to detach, and only touches a
+    segment whose creating and last-acting pids are dead.
+    """
+    if segment_id is None or platform.system() == 'Windows':
+        return False
+    deadline = time.monotonic() + timeout
+    while True:
+        segment = next((entry for entry in _shm_segments() if entry['id'] == segment_id), None)
+        if segment is None:
+            return False
+        if (segment['nattch'] == 0 and not psutil.pid_exists(segment['cpid'])
+                and not psutil.pid_exists(segment['lpid'])):
+            return _mark_segment_for_removal(segment_id)
+        if time.monotonic() >= deadline:
+            return False
+        time.sleep(0.05)
 
 
 def reap_shared_memory() -> List[int]:
