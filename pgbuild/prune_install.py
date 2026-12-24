@@ -93,6 +93,32 @@ def check_invariant(versions, keep, drop):
             if ext in versions and f'{ext}--{versions[ext]}.sql' not in kept]
 
 
+def _strip_echo_lines(extension_dir, *, dry_run):
+    """Remove leading BOMs and psql \\echo lines from extension scripts.
+
+    PostgreSQL blanks a leading \\echo itself (extension.c), but only when it
+    is at the very start of the text: a BOM, as some Windows builds emit, or a
+    CRLF defeats the match and CREATE EXTENSION then dies with a syntax error
+    at "echo". The lines are instructions for humans running the script by
+    hand, so dropping them changes nothing the server executes.
+    """
+    changed = 0
+    for path in sorted(extension_dir.glob('*.sql')):
+        raw = path.read_bytes()
+        cleaned = raw
+        if cleaned.startswith(b'\xef\xbb\xbf'):
+            cleaned = cleaned[3:]
+        lines = cleaned.split(b'\n')
+        kept = [line for line in lines if not line.lstrip().startswith(b'\\echo')]
+        if len(kept) != len(lines):
+            cleaned = b'\n'.join(kept)
+        if cleaned != raw:
+            changed += 1
+            if not dry_run:
+                path.write_bytes(cleaned)
+    return changed
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--root', default='src/postgres_embedded/pginstall',
@@ -132,6 +158,10 @@ def main(argv=None):
     for ext, size in sorted(per_ext.items(), key=lambda kv: -kv[1]):
         count = sum(1 for path in drop if path.name.startswith(ext + '--'))
         print(f'  {ext:<16} -{count:>3} file(s)  -{size / 1e6:5.1f} MB')
+
+    stripped = _strip_echo_lines(extension_dir, dry_run=args.dry_run)
+    if stripped:
+        print(f'prune: removed psql-only \\echo lines (and any BOM) from {stripped} script(s)')
 
     if args.dry_run:
         return 0

@@ -1960,6 +1960,8 @@ def test_extension_scripts_have_no_control_characters():
 
 # -- start-failure forensics (J-SRV-03, J-SRV-18) ---------------------------
 
+@pytest.mark.skipif(platform.system() == 'Windows',
+                    reason='chmod does not make a directory unwritable for an Administrator')
 def test_start_failure_names_phase_cause_and_action(tmp_path):
     data = tmp_path / 'pgdata'
     with postgres_embedded.get_server(data, cleanup_mode='stop'):

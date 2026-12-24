@@ -2742,6 +2742,23 @@ def _mark_segment_for_removal(segment_id : int) -> bool:
     return libc.shmctl(int(segment_id), IPC_RMID, None) == 0
 
 
+def _pid_is_dead(pid : int) -> bool:
+    """True when a pid is gone or is a zombie awaiting reaping.
+
+    pid_exists() is True for a zombie, and a SIGKILLed postmaster whose parent
+    (pg_ctl) has exited is reparented to init and often sits as a zombie,
+    which would otherwise block shared-memory reaping forever.
+    """
+    try:
+        process = psutil.Process(pid)
+    except (psutil.NoSuchProcess, psutil.AccessDenied, ValueError):
+        return True
+    try:
+        return process.status() == psutil.STATUS_ZOMBIE
+    except (psutil.NoSuchProcess, psutil.AccessDenied):
+        return True
+
+
 def _release_dead_segment(segment_id : Optional[int], *, timeout : float = 2.0) -> bool:
     """Free one segment once nothing is attached and its owner is gone.
 
@@ -2757,8 +2774,8 @@ def _release_dead_segment(segment_id : Optional[int], *, timeout : float = 2.0) 
         segment = next((entry for entry in _shm_segments() if entry['id'] == segment_id), None)
         if segment is None:
             return False
-        if (segment['nattch'] == 0 and not psutil.pid_exists(segment['cpid'])
-                and not psutil.pid_exists(segment['lpid'])):
+        if (segment['nattch'] == 0 and _pid_is_dead(segment['cpid'])
+                and _pid_is_dead(segment['lpid'])):
             return _mark_segment_for_removal(segment_id)
         if time.monotonic() >= deadline:
             return False
@@ -2785,7 +2802,7 @@ def reap_shared_memory() -> List[int]:
     for segment in _shm_segments():
         if segment['nattch'] != 0:
             continue
-        if psutil.pid_exists(segment['cpid']) or psutil.pid_exists(segment['lpid']):
+        if not _pid_is_dead(segment['cpid']) or not _pid_is_dead(segment['lpid']):
             continue
         if _mark_segment_for_removal(segment['id']):
             removed.append(segment['id'])

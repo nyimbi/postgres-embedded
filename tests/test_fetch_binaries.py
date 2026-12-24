@@ -124,8 +124,17 @@ def test_a_wheel_built_from_a_tree_without_binaries_contains_them(tmp_path):
     wheel = make_wheel(tmp_path / 'release.whl')
     env = {**os.environ, 'POSTGRES_EMBEDDED_BINARIES_URL': str(wheel)}
     out = tmp_path / 'out'
-    result = subprocess.run([sys.executable, 'setup.py', '-q', 'bdist_wheel', '-d', str(out)],
-                            cwd=tree, env=env, capture_output=True, text=True)
+    # Build the way a user would. Running setup.py directly needs setuptools
+    # in this venv, which a bare `uv venv` (and some CI venvs) does not have;
+    # an isolated build gets it from PyPI instead.
+    import importlib.util
+    if importlib.util.find_spec('pip') is not None:
+        command = [sys.executable, '-m', 'pip', 'wheel', '.', '--no-deps', '-w', str(out)]
+    elif importlib.util.find_spec('build') is not None:
+        command = [sys.executable, '-m', 'build', '--wheel', '--outdir', str(out)]
+    else:
+        pytest.skip('neither pip nor build is installed in this environment')
+    result = subprocess.run(command, cwd=tree, env=env, capture_output=True, text=True)
     assert result.returncode == 0, result.stdout + result.stderr
     built = next(out.glob('*.whl'))
     with zipfile.ZipFile(built) as archive:

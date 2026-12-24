@@ -46,6 +46,7 @@ def run(pg, database):
             commit;
         """)
         stdin.close()
+        holder.stdin = None   # so communicate() does not try to close it again
 
         # Step 4. Poll pgrowlocks until the holder's lock is visible. The holder
         # runs in parallel, so the lock may not exist yet on the first call. The
