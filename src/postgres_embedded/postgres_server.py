@@ -2454,10 +2454,19 @@ def move_pgdata(src : Union[Path, str], dst : Union[Path, str], *,
         return target
 
 
-def checksums_enabled(pgdata : Union[Path, str]) -> bool:
-    """Whether data page checksums are on for this cluster (read from pg_controldata)."""
+def checksums_enabled(pgdata : Union[Path, str],
+                      bindir : Optional[Union[Path, str]] = None) -> bool:
+    """Whether data page checksums are on for this cluster (read from pg_controldata).
+
+    ``bindir`` selects whose pg_controldata to use. Pass the old cluster's own
+    bin directory when it is not this wheel's major: a newer pg_controldata
+    misreads an older control file layout and reports garbage for this field
+    (verified PG19 reading a PG17 cluster: 3157759106 instead of 0).
+    """
+    tool = (Path(bindir) / ('pg_controldata.exe' if platform.system() == 'Windows'
+                             else 'pg_controldata')) if bindir else executable('pg_controldata')
     output = subprocess.check_output(
-        [str(executable('pg_controldata')), '-D', str(Path(pgdata))],
+        [str(tool), '-D', str(Path(pgdata))],
         text=True, stderr=subprocess.STDOUT)
     for line in output.splitlines():
         if 'checksum version' in line:
@@ -2556,7 +2565,7 @@ def upgrade_check(pgdata : Union[Path, str], *, old_bindir : Union[Path, str],
     pg_upgrade requires one.
     """
     old_path, old_bin, new_path = _upgrade_paths(pgdata, old_bindir, to)
-    _init_new_cluster(new_path, checksums=checksums_enabled(old_path))
+    _init_new_cluster(new_path, checksums=checksums_enabled(old_path, old_bin))
     with _short_socket_dir() as socket_dir:
         result = subprocess.run(
             [str(POSTGRES_BIN_PATH / 'pg_upgrade'), '--check',
@@ -2585,7 +2594,7 @@ def upgrade(pgdata : Union[Path, str], *, old_bindir : Union[Path, str],
     readable if the upgrade is abandoned. Returns the new data directory.
     """
     old_path, old_bin, new_path = _upgrade_paths(pgdata, old_bindir, to)
-    _init_new_cluster(new_path, checksums=checksums_enabled(old_path))
+    _init_new_cluster(new_path, checksums=checksums_enabled(old_path, old_bin))
     with _short_socket_dir() as socket_dir:
         args = [str(POSTGRES_BIN_PATH / 'pg_upgrade'),
                 '--old-bindir', str(old_bin), '--new-bindir', str(POSTGRES_BIN_PATH),
@@ -2759,27 +2768,30 @@ def _pid_is_dead(pid : int) -> bool:
         return True
 
 
-def _release_dead_segment(segment_id : Optional[int], *, timeout : float = 2.0) -> bool:
-    """Free one segment once nothing is attached and its owner is gone.
+def _release_dead_segment(segment_id : Optional[int], *, timeout : float = 5.0) -> bool:
+    """Mark a dead postmaster's segment for removal.
 
     Called after a postmaster that did not stop cleanly: it could not mark its
-    own segment for removal, and a few of those exhaust the machine's limit
-    (macOS allows 32). Waits briefly for children to detach, and only touches a
-    segment whose creating and last-acting pids are dead.
+    own segment, and a few of those exhaust the machine's limit (macOS allows
+    32). ``IPC_RMID`` is safe to issue while processes are still attached --
+    they keep working, no new attaches are possible, and the kernel frees the
+    segment when the last one detaches -- so the only condition is that the
+    creating pid is dead (a zombie counts). Waits briefly for the segment to
+    actually disappear, which needs the orphaned backends to exit.
     """
     if segment_id is None or platform.system() == 'Windows':
         return False
+    segment = next((entry for entry in _shm_segments() if entry['id'] == segment_id), None)
+    if segment is None or not _pid_is_dead(segment['cpid']):
+        return False
+    if not _mark_segment_for_removal(segment_id):
+        return False
     deadline = time.monotonic() + timeout
-    while True:
-        segment = next((entry for entry in _shm_segments() if entry['id'] == segment_id), None)
-        if segment is None:
-            return False
-        if (segment['nattch'] == 0 and _pid_is_dead(segment['cpid'])
-                and _pid_is_dead(segment['lpid'])):
-            return _mark_segment_for_removal(segment_id)
-        if time.monotonic() >= deadline:
-            return False
-        time.sleep(0.05)
+    while time.monotonic() < deadline:
+        if all(entry['id'] != segment_id for entry in _shm_segments()):
+            return True
+        time.sleep(0.1)
+    return True   # marked; the kernel frees it at the last detach
 
 
 def reap_shared_memory() -> List[int]:
@@ -2800,9 +2812,9 @@ def reap_shared_memory() -> List[int]:
     """
     removed = []
     for segment in _shm_segments():
-        if segment['nattch'] != 0:
-            continue
-        if not _pid_is_dead(segment['cpid']) or not _pid_is_dead(segment['lpid']):
+        # Creator dead is sufficient: marking is harmless to anything still
+        # attached, and nobody can attach by key once it is marked.
+        if not _pid_is_dead(segment['cpid']):
             continue
         if _mark_segment_for_removal(segment['id']):
             removed.append(segment['id'])

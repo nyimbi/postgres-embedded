@@ -149,7 +149,7 @@ jobs:
           path: |
             pgbuild
             src/postgres_embedded/pginstall
-          key: ${{ runner.os }}-${{ runner.arch }}-postgres-${{ hashFiles('Makefile', 'pgbuild/Makefile', 'pgbuild/prepare.sh', '.github/workflows/build-and-test.yml') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-postgres-${{ hashFiles('Makefile', 'pgbuild/Makefile', 'pgbuild/prepare.sh', 'pgbuild/prune_install.py', '.github/workflows/build-and-test.yml') }}
 
       - name: Build PostgreSQL and the extensions on the host
         if: runner.os != 'Linux' && steps.restore-postgres.outputs.cache-hit != 'true'
@@ -163,7 +163,7 @@ jobs:
           path: |
             pgbuild
             src/postgres_embedded/pginstall
-          key: ${{ runner.os }}-${{ runner.arch }}-postgres-${{ hashFiles('Makefile', 'pgbuild/Makefile', 'pgbuild/prepare.sh', '.github/workflows/build-and-test.yml') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-postgres-${{ hashFiles('Makefile', 'pgbuild/Makefile', 'pgbuild/prepare.sh', 'pgbuild/prune_install.py', '.github/workflows/build-and-test.yml') }}
 
       - name: Build wheels
         env:

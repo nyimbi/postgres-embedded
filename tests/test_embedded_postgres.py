@@ -2059,4 +2059,9 @@ def test_cleanup_after_a_killed_postmaster_releases_its_segment(tmp_path):
     os.kill(pg.get_pid(), signal.SIGKILL)
     time.sleep(0.5)
     pg.cleanup()
+    # Orphaned backends may take a moment to notice their postmaster is gone
+    # and detach; the segment is freed then, not before.
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline and segment in [e['id'] for e in module._shm_segments()]:
+        time.sleep(0.1)
     assert segment not in [entry['id'] for entry in module._shm_segments()]
