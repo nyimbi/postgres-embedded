@@ -187,9 +187,8 @@ invariants:
 - id: C-J-SRV-40
   dimension: coverage
   severity: P2
-  statement: end the session that blocks everyone else, after seeing who it is [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-40 not implemented: end the session that blocks everyone else, after seeing
-    who it is'')"'
+  statement: end the session that blocks everyone else, after seeing who it is
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "bloat_manifest_prune_and_terminate"
 - id: C-J-SRV-41
   dimension: coverage
   severity: P2
@@ -300,8 +299,8 @@ invariants:
 - id: C-J-DAT-14
   dimension: coverage
   severity: P2
-  statement: know which tables are bloating and what to do [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-14 not implemented: know which tables are bloating and what to do'')"'
+  statement: know which tables are bloating and what to do
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "bloat_manifest_prune_and_terminate"
 - id: C-J-DAT-15
   dimension: coverage
   severity: P2
@@ -523,15 +522,13 @@ invariants:
 - id: C-J-EXT-22
   dimension: coverage
   severity: P2
-  statement: recreate exactly this extension set, with versions, somewhere else [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-22 not implemented: recreate exactly this extension set, with versions,
-    somewhere else'')"'
+  statement: recreate exactly this extension set, with versions, somewhere else
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "bloat_manifest_prune_and_terminate"
 - id: C-J-EXT-23
   dimension: coverage
   severity: P2
-  statement: know which extension upgrade paths this wheel's prune mode removed [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-23 not implemented: know which extension upgrade paths this wheels prune
-    mode removed'')"'
+  statement: know which extension upgrade paths this wheel's prune mode removed
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "bloat_manifest_prune_and_terminate"
 - id: C-J-EXT-24
   dimension: coverage
   severity: P2

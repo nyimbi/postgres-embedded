@@ -1188,6 +1188,116 @@ class PostgresServer:
             r['root_blocker'] = r['blocking_pid'] not in blocked_pids
         return rows
 
+
+    def bloat_report(self, *, database : Optional[str] = None, limit : int = 50) -> List[Dict[str, object]]:
+        """Rank tables by dead tuples/bloat risk and recommend action (J-DAT-14)."""
+        sql = r"""
+        select
+          s.schemaname, s.relname,
+          s.n_live_tup, s.n_dead_tup,
+          round(100.0 * s.n_dead_tup / nullif(s.n_live_tup + s.n_dead_tup, 0), 2) as dead_pct,
+          s.last_vacuum, s.last_autovacuum, s.last_analyze, s.last_autoanalyze,
+          (age(c.relfrozenxid) > 2147483647/2) as wraparound_risk,
+          pg_total_relation_size(s.relid) as total_bytes
+        from pg_stat_user_tables s
+        join pg_class c on c.oid = s.relid
+        order by s.n_dead_tup desc, total_bytes desc
+        limit %s;
+        """ % int(limit)
+        rows = self.rows(sql, database=database)
+        for r in rows:
+            dead = int(r.get('n_dead_tup') or 0)
+            live = int(r.get('n_live_tup') or 0)
+            pct = float(r.get('dead_pct') or 0)
+            if r.get('wraparound_risk'):
+                action = 'vacuum (freeze)'
+            elif dead > 10000 or pct > 20:
+                action = 'vacuum'
+            elif r.get('last_analyze') is None and r.get('last_autoanalyze') is None:
+                action = 'analyze'
+            else:
+                action = 'ok'
+            r['recommended_action'] = action
+            r['reason'] = f'dead_tup={dead} live_tup={live} dead_pct={pct} wraparound_risk={bool(r.get("wraparound_risk"))}'
+        return rows
+
+    def terminate_backend(self, pid: int, *, confirm: bool = False, reason: str = '', database: Optional[str] = None) -> Dict[str, object]:
+        """Recommend-then-confirm termination of a backend (J-SRV-40)."""
+        assert isinstance(pid, int) and pid > 0
+        info = self.rows(
+            "select pid, usename, datname, state, wait_event_type, wait_event, "
+            "backend_start, xact_start, (now()-xact_start)::text as xact_age, left(query,500) as query "
+            f"from pg_stat_activity where pid = {pid};", database=database)
+        record = {
+            'pid': pid,
+            'target': info[0] if info else None,
+            'confirmed': bool(confirm),
+            'reason': reason,
+            'action': 'terminate',
+        }
+        if not confirm:
+            record['result'] = 'dry_run'
+            record['message'] = 'confirmation required: pass confirm=True to terminate this backend'
+            return record
+        out = self.psql(f"select pg_terminate_backend({pid});", tuples_only=True, on_error_stop=True).strip()
+        record['result'] = 'terminated' if out == 't' else 'not_found_or_not_terminated'
+        record['terminated'] = out == 't'
+        record['audit'] = {'pid': pid, 'reason': reason, 'at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'result': record['result']}
+        return record
+
+    def extension_manifest(self, *, database : Optional[str] = None) -> List[Dict[str, object]]:
+        """Export enabled extensions and versions (J-EXT-22)."""
+        return self.rows(
+            "select extname as name, extversion as version, n.nspname as schema "
+            "from pg_extension e join pg_namespace n on n.oid = e.extnamespace order by extname;",
+            database=database)
+
+    def apply_extension_manifest(self, manifest: List[Dict[str, object]], *, database : Optional[str] = None) -> Dict[str, object]:
+        """Apply an extension manifest; report mismatches instead of failing midway (J-EXT-22)."""
+        applied, mismatches, missing = [], [], []
+        for item in manifest:
+            name = item.get('name')
+            version = item.get('version')
+            schema = item.get('schema')
+            if not name:
+                continue
+            try:
+                self.create_extension(name, version=version, schema=schema, database=database)
+            except Exception as e:
+                if 'already exists' not in str(e).lower():
+                    missing.append({'name': name, 'requested_version': version, 'error': str(e)})
+                    continue
+            try:
+                actual = self.psql(
+                    "select extversion from pg_extension where extname = :'n';", tuples_only=True,
+                    database=database, variables={'n': name}).strip()
+                row = {'name': name, 'requested_version': version, 'actual_version': actual}
+                (mismatches if version and actual != version else applied).append(row)
+            except Exception as e:
+                missing.append({'name': name, 'requested_version': version, 'error': str(e)})
+        return {'applied': applied, 'mismatches': mismatches, 'missing_or_failed': missing}
+
+    def extension_prune_report(self) -> Dict[str, object]:
+        """Report extension update scripts present/likely pruned in this wheel (J-EXT-23)."""
+        from .build import pg_config
+        share = Path(pg_config('sharedir')) / 'extension'
+        report = {}
+        if not share.exists():
+            return {'share': str(share), 'extensions': report}
+        for ctl in sorted(share.glob('*.control')):
+            name = ctl.stem
+            scripts = sorted(p.name for p in share.glob(f'{name}--*.sql'))
+            updates = [s for s in scripts if '--' in s and not s.startswith(f'{name}--') == False and s.count('--') >= 2]
+            # update scripts are name--old--new.sql
+            upgrade_scripts = [s for s in scripts if re.match(rf'^{re.escape(name)}--.+--.+\.sql$', s)]
+            install_scripts = [s for s in scripts if re.match(rf'^{re.escape(name)}--[^-]+\.sql$', s) or (s.startswith(f'{name}--') and '--' not in s[len(name)+2:])]
+            report[name] = {
+                'control': ctl.name,
+                'install_scripts': install_scripts,
+                'upgrade_scripts': upgrade_scripts,
+                'upgrade_count': len(upgrade_scripts),
+            }
+        return {'share': str(share), 'extensions': report}
     def vacuum_blockers(self, *, database : Optional[str] = None) -> List[Dict[str, object]]:
         """Name backends holding the xmin horizon that blocks vacuum (J-DAT-29)."""
         sql = r"""

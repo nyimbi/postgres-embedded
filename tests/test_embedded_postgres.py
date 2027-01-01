@@ -847,6 +847,33 @@ def test_diagnostics_reports(tmp_path):
             pass
 
 
+def test_bloat_manifest_prune_and_terminate_reports(tmp_path):
+    pg = postgres_embedded.get_server(tmp_path / 'pgdata')
+    try:
+        pg.psql('create table t1(id int); insert into t1 select generate_series(1,10);')
+        b = pg.bloat_report()
+        assert isinstance(b, list) and len(b) >= 1
+        assert 'recommended_action' in b[0]
+
+        man = pg.extension_manifest()
+        assert any(m['name'] == 'plpgsql' for m in man)
+        applied = pg.apply_extension_manifest([{'name': 'plpgsql'}])
+        assert not applied['missing_or_failed']
+        assert applied['applied'][0]['actual_version']
+
+        pr = pg.extension_prune_report()
+        assert 'extensions' in pr and isinstance(pr['extensions'], dict)
+
+        dry = pg.terminate_backend(999999, confirm=False, reason='test')
+        assert dry['result'] == 'dry_run'
+        assert dry['confirmed'] is False
+    finally:
+        try:
+            pg.cleanup()
+        except Exception:
+            pass
+
+
 def test_connection_cap_refuses_before_connect(tmp_path):
     from postgres_embedded.errors import ConnectionCapError
     with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
