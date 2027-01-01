@@ -761,6 +761,41 @@ def test_backup_prunes_beyond_retention(tmp_postgres, tmp_path):
     assert len(list(root.glob('backup-*'))) == 2
 
 
+@pytest.mark.skipif(platform.system() == 'Windows', reason='SIGKILL/crash recovery test is POSIX')
+def test_recovery_report_after_unclean_shutdown(tmp_path):
+    import os, signal, time
+    pg = postgres_embedded.get_server(tmp_path / 'pgdata')
+    try:
+        pg.psql('create table t(x int); insert into t values (1);')
+        os.kill(pg.get_pid(), signal.SIGKILL)
+        time.sleep(0.5)
+    finally:
+        try:
+            pg.cleanup()
+        except Exception:
+            pass
+    pg2 = postgres_embedded.get_server(tmp_path / 'pgdata')
+    try:
+        report = pg2.recovery_report()
+        assert report['recovered'] is True
+        assert report['improper_shutdown_detected'] is True
+        assert report['ready'] is True
+        assert report['outcome'] == 'recovered'
+        assert report['redo_start']
+        assert report['redo_done']
+        assert pg2.psql('select * from t;', tuples_only=True).strip() == '1'
+    finally:
+        pg2.cleanup()
+
+
+def test_recovery_report_clean_start(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        report = pg.recovery_report()
+        assert report['recovered'] is False
+        assert report['ready'] is True
+        assert report['outcome'] == 'clean-start'
+
+
 def test_upgrade_refuses_the_same_major(tmp_path):
     data = tmp_path / 'pgdata'
     with postgres_embedded.get_server(data, cleanup_mode='stop'):

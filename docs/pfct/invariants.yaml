@@ -1,0 +1,721 @@
+# Generated from target.yaml + gap-audit.md (2027-01-01). Done/partial map to named evidence tests; missing are honest failing probes.
+invariants:
+- id: C-J-SRV-01
+  dimension: coverage
+  severity: P2
+  statement: run a real PostgreSQL with no server install and no container runtime
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_ephemeral_server or test_get_server"
+- id: C-J-SRV-02
+  dimension: coverage
+  severity: P2
+  statement: share one server across a process and stop it safely across processes
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_reentrant or test_multiprocess_shared"
+- id: C-J-SRV-03
+  dimension: coverage
+  severity: P2
+  statement: know why the server did not start, from the error, without reading logs [PARTIAL]
+  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-03 not implemented: know why the server did not start, from the error, without
+    reading logs'')"'
+- id: C-J-SRV-04
+  dimension: coverage
+  severity: P2
+  statement: make the database fail on purpose at a chosen moment and prove the app survives it [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-04 not implemented: make the database fail on purpose at a chosen moment
+    and prove the app survives '')"'
+- id: C-J-SRV-05
+  dimension: coverage
+  severity: P2
+  statement: 'watch the server''s health with the monitoring stack I already have [PARTIAL: no scrapeable endpoint; no WAL
+    bytes or checkpoint pressure counters]'
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_metrics_is_prometheus_text"
+- id: C-J-SRV-06
+  dimension: coverage
+  severity: P2
+  statement: know before the disk fills whether WAL growth will exhaust it [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-06 not implemented: know before the disk fills whether WAL growth will exhaust
+    it'')"'
+- id: C-J-SRV-07
+  dimension: coverage
+  severity: P2
+  statement: stop the server without cutting off work in flight [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-07 not implemented: stop the server without cutting off work in flight'')"'
+- id: C-J-SRV-08
+  dimension: coverage
+  severity: P2
+  statement: know my authentication setup is unsafe before someone else connects [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-08 not implemented: know my authentication setup is unsafe before someone
+    else connects'')"'
+- id: C-J-SRV-09
+  dimension: coverage
+  severity: P2
+  statement: 'know whether a locale or collation change will silently invalidate my text indexes [PARTIAL: no detector that
+    compares the cluster locale with the current default and names affected indexes]'
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_locale_inherit_uses_libc or test_default_cluster_uses_builtin_c_utf8"
+- id: C-J-SRV-10
+  dimension: coverage
+  severity: P2
+  statement: search case-insensitively without LOWER() indexes everywhere [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-10 not implemented: search case-insensitively without LOWER() indexes everywhere'')"'
+- id: C-J-SRV-12
+  dimension: coverage
+  severity: P2
+  statement: find which query is blocking which, and who holds the lock [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-12 not implemented: find which query is blocking which, and who holds the
+    lock'')"'
+- id: C-J-SRV-16
+  dimension: coverage
+  severity: P2
+  statement: 'keep each server''s sockets apart and clean up the ones nobody owns [PARTIAL: orphaned runtime socket directories
+    are not identified or removable (only pgdata dirs are)]'
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_stale_servers_and_reap"
+- id: C-J-SRV-17
+  dimension: coverage
+  severity: P2
+  statement: run clusters of different versions side by side and move data between them deliberately
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_upgrade_moves_a_cluster_to_this_major"
+- id: C-J-SRV-18
+  dimension: coverage
+  severity: P2
+  statement: 'find out which lock, pid or port is blocking me and what to do [PARTIAL: no single report naming the blocking
+    lock/pid/port with the exact safe action]'
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_doctor_reports_a_healthy_machine"
+- id: C-J-SRV-19
+  dimension: coverage
+  severity: P2
+  statement: 'change a setting, prove it took effect, and undo it if it did not [PARTIAL: no snapshot of the pre-change config
+    and no rollback when the new setting fails]'
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_reconfigure_applies_after_restart"
+- id: C-J-SRV-20
+  dimension: coverage
+  severity: P2
+  statement: 'recover from a half-initialised data directory instead of a confusing failure [PARTIAL: it refuses rather than
+    completing or re-initialising, and does not say which it chose]'
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_rejects_nonempty_dir_without_pg_version"
+- id: C-J-SRV-21
+  dimension: coverage
+  severity: P2
+  statement: 'restart a server exactly as it was last started [PARTIAL: the last start command is not read back from the cluster
+    and replayed; no staleness refusal]'
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_restart_and_reload"
+- id: C-J-SRV-22
+  dimension: coverage
+  severity: P2
+  statement: cap how many connections the server accepts and get a clear error past the cap [PARTIAL]
+  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-22 not implemented: cap how many connections the server accepts and get
+    a clear error past the cap'')"'
+- id: C-J-SRV-23
+  dimension: coverage
+  severity: P2
+  statement: keep the server supervised even when my Python process exits [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-23 not implemented: keep the server supervised even when my Python process
+    exits'')"'
+- id: C-J-SRV-24
+  dimension: coverage
+  severity: P2
+  statement: know the server recovered safely before I trust it again
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "recovery_report"
+- id: C-J-SRV-25
+  dimension: coverage
+  severity: P2
+  statement: 'keep the server log from filling the disk, without losing the window I need for diagnosis [PARTIAL: no retention:
+    rotated segments are never pruned]'
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_durable_profile_sets_what_a_long_run_needs"
+- id: C-J-SRV-26
+  dimension: coverage
+  severity: P2
+  statement: open a database read-only so nothing I type can change it [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-26 not implemented: open a database read-only so nothing I type can change
+    it'')"'
+- id: C-J-SRV-27
+  dimension: coverage
+  severity: P2
+  statement: 'create a role, set its password and let it connect [PARTIAL: no single test proving the conjunctive flow (role
+    + password + matching hba line + scram connection)]'
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_create_user_and_connect_as_them or test_add_hba_entry_is_written_and_reloaded"
+- id: C-J-SRV-28
+  dimension: coverage
+  severity: P2
+  statement: 'get a connection string that is correct for my driver, not just for psql [PARTIAL: no per-driver test that each
+    produced string is consumed by that driver]'
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_get_uri_driver"
+- id: C-J-SRV-29
+  dimension: coverage
+  severity: P2
+  statement: start the server when the default runtime directory is not writable [PARTIAL]
+  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-29 not implemented: start the server when the default runtime directory
+    is not writable'')"'
+- id: C-J-SRV-30
+  dimension: coverage
+  severity: P2
+  statement: choose the port, or let one be chosen, without collisions
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_port_is_honoured or test_busy_port_is_rejected_before_starting
+    or test_no_conflict"
+- id: C-J-SRV-31
+  dimension: coverage
+  severity: P2
+  statement: know before initdb whether this machine can run the server
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_doctor_reports_a_healthy_machine or test_cli_doctor_exits_zero_here"
+- id: C-J-SRV-32
+  dimension: coverage
+  severity: P2
+  statement: be sure no password appears in an error message or log line [PARTIAL]
+  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-32 not implemented: be sure no password appears in an error message or log
+    line'')"'
+- id: C-J-SRV-33
+  dimension: coverage
+  severity: P2
+  statement: run on the Python versions my app supports [PARTIAL]
+  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-33 not implemented: run on the Python versions my app supports'')"'
+- id: C-J-SRV-34
+  dimension: coverage
+  severity: P2
+  statement: start the server on my platform (macOS Intel, Windows), or get a clear unsupported-platform error
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_unknown_platform_is_refused or test_platform_table_names_every_release_asset"
+- id: C-J-SRV-36
+  dimension: coverage
+  severity: P2
+  statement: get UTF-8 for a new database by default instead of the platform encoding [PARTIAL]
+  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-36 not implemented: get UTF-8 for a new database by default instead of the
+    platform encoding'')"'
+- id: C-J-SRV-37
+  dimension: coverage
+  severity: P2
+  statement: start a server in milliseconds by cloning a pre-initialised cluster
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_throwaway_clusters_come_from_the_initdb_cache or test_initdb_cache_bypass
+    or test_test_profile_turns_off_durability"
+- id: C-J-SRV-39
+  dimension: coverage
+  severity: P2
+  statement: get a stable default locale so sort order cannot change under me
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_default_cluster_uses_builtin_c_utf8 or test_locale_args_table"
+- id: C-J-SRV-40
+  dimension: coverage
+  severity: P2
+  statement: end the session that blocks everyone else, after seeing who it is [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-40 not implemented: end the session that blocks everyone else, after seeing
+    who it is'')"'
+- id: C-J-SRV-41
+  dimension: coverage
+  severity: P2
+  statement: get line editing and history in the bundled psql [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-41 not implemented: get line editing and history in the bundled psql'')"'
+- id: C-J-SRV-42
+  dimension: coverage
+  severity: P2
+  statement: review what destructive actions the wrapper has taken [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-42 not implemented: review what destructive actions the wrapper has taken'')"'
+- id: C-J-SRV-43
+  dimension: coverage
+  severity: P2
+  statement: refuse to start a data directory that is not the one I think [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-43 not implemented: refuse to start a data directory that is not the one
+    I think'')"'
+- id: C-J-SRV-44
+  dimension: coverage
+  severity: P2
+  statement: stop a restart loop from hammering the machine [PARTIAL]
+  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-44 not implemented: stop a restart loop from hammering the machine'')"'
+- id: C-J-SRV-45
+  dimension: coverage
+  severity: P2
+  statement: ask the database a question in my own words and get SQL I can see and run read-only [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-45 not implemented: ask the database a question in my own words and get
+    SQL I can see and run read-o'')"'
+- id: C-J-SRV-46
+  dimension: coverage
+  severity: P2
+  statement: archive WAL somewhere other than the same disk [PARTIAL]
+  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-46 not implemented: archive WAL somewhere other than the same disk'')"'
+- id: C-J-SRV-47
+  dimension: coverage
+  severity: P2
+  statement: keep the prior art I found (products and patents) with the idea, so a later reader can check it [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-47 not implemented: keep the prior art I found (products and patents) with
+    the idea, so a later read'')"'
+- id: C-J-DAT-01
+  dimension: coverage
+  severity: P2
+  statement: run SQL and get rows back with the right types
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_rows_returns_dicts or test_rows_reports_sql_errors"
+- id: C-J-DAT-02
+  dimension: coverage
+  severity: P2
+  statement: dump and restore a database without surprises
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_dump_and_restore"
+- id: C-J-DAT-03
+  dimension: coverage
+  severity: P2
+  statement: take a backup I can prove restores
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_backup_and_verify_round_trip"
+- id: C-J-DAT-04
+  dimension: coverage
+  severity: P2
+  statement: 'restore to a point in time on Windows [PARTIAL: Windows is untested: archive_to writes a cmd-style command and
+    restore_to_point a copy one, neither exercised, and the l]'
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_point_in_time_recovery"
+- id: C-J-DAT-05
+  dimension: coverage
+  severity: P2
+  statement: read results whose column types have no JSON cast [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-05 not implemented: read results whose column types have no JSON cast'')"'
+- id: C-J-DAT-06
+  dimension: coverage
+  severity: P2
+  statement: stream a huge result without holding it in memory [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-06 not implemented: stream a huge result without holding it in memory'')"'
+- id: C-J-DAT-07
+  dimension: coverage
+  severity: P2
+  statement: dump and restore in parallel
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_parallel_dump_round_trip or test_parallel_dump_needs_directory_format
+    or test_parallel_restore_refuses_sql"
+- id: C-J-DAT-08
+  dimension: coverage
+  severity: P2
+  statement: restore only the objects I choose [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-08 not implemented: restore only the objects I choose'')"'
+- id: C-J-DAT-09
+  dimension: coverage
+  severity: P2
+  statement: 'prove the data files are checksum-clean before trusting them [PARTIAL: no verification pass (pg_checksums --check)
+    reporting bad blocks]'
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_enable_checksums_offline_and_idempotent"
+- id: C-J-DAT-10
+  dimension: coverage
+  severity: P2
+  statement: verify index and heap consistency while the server runs
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_amcheck_passes_on_a_healthy_database"
+- id: C-J-DAT-11
+  dimension: coverage
+  severity: P2
+  statement: retry a serialization failure correctly instead of crashing [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-11 not implemented: retry a serialization failure correctly instead of crashing'')"'
+- id: C-J-DAT-12
+  dimension: coverage
+  severity: P2
+  statement: take a named lock that my database releases for me [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-12 not implemented: take a named lock that my database releases for me'')"'
+- id: C-J-DAT-13
+  dimension: coverage
+  severity: P2
+  statement: restrict rows by role without hand-writing every WHERE clause [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-13 not implemented: restrict rows by role without hand-writing every WHERE
+    clause'')"'
+- id: C-J-DAT-14
+  dimension: coverage
+  severity: P2
+  statement: know which tables are bloating and what to do [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-14 not implemented: know which tables are bloating and what to do'')"'
+- id: C-J-DAT-15
+  dimension: coverage
+  severity: P2
+  statement: catch a query plan regression before it hurts [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-15 not implemented: catch a query plan regression before it hurts'')"'
+- id: C-J-DAT-16
+  dimension: coverage
+  severity: P2
+  statement: turn the slow-query log into a ranked list of what to fix [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-16 not implemented: turn the slow-query log into a ranked list of what to
+    fix'')"'
+- id: C-J-DAT-17
+  dimension: coverage
+  severity: P2
+  statement: manage replication slots so WAL does not grow without bound [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-17 not implemented: manage replication slots so WAL does not grow without
+    bound'')"'
+- id: C-J-DAT-18
+  dimension: coverage
+  severity: P2
+  statement: keep the database small by dropping old data cheaply [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-18 not implemented: keep the database small by dropping old data cheaply'')"'
+- id: C-J-DAT-19
+  dimension: coverage
+  severity: P2
+  statement: know a migration moved all the data and exactly the data [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-19 not implemented: know a migration moved all the data and exactly the
+    data'')"'
+- id: C-J-DAT-20
+  dimension: coverage
+  severity: P2
+  statement: load a CSV with the right column types without hand-writing a schema [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-20 not implemented: load a CSV with the right column types without hand-writing
+    a schema'')"'
+- id: C-J-DAT-21
+  dimension: coverage
+  severity: P2
+  statement: 'keep only the useful backups without breaking the chains that still restore [PARTIAL: retention is not chain-aware:
+    it keeps the newest N sets without checking that no retained incremental depends on a remo]'
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_backup_prunes_beyond_retention"
+- id: C-J-DAT-22
+  dimension: coverage
+  severity: P2
+  statement: clone a database quickly for an experiment or a test
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_branch_copies_and_isolates"
+- id: C-J-DAT-23
+  dimension: coverage
+  severity: P2
+  statement: export a query to CSV so a spreadsheet or pandas reads it unchanged
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_copy_out_returns_csv or test_copy_in_from_dicts_and_a_csv_file"
+- id: C-J-DAT-24
+  dimension: coverage
+  severity: P2
+  statement: nest transactions safely [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-24 not implemented: nest transactions safely'')"'
+- id: C-J-DAT-25
+  dimension: coverage
+  severity: P2
+  statement: consume database changes as a stream instead of polling [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-25 not implemented: consume database changes as a stream instead of polling'')"'
+- id: C-J-DAT-26
+  dimension: coverage
+  severity: P2
+  statement: run a warm standby of my local database for read queries [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-26 not implemented: run a warm standby of my local database for read queries'')"'
+- id: C-J-DAT-27
+  dimension: coverage
+  severity: P2
+  statement: know my archive_command cannot corrupt the archive before I rely on it [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-27 not implemented: know my archive_command cannot corrupt the archive before
+    I rely on it'')"'
+- id: C-J-DAT-28
+  dimension: coverage
+  severity: P2
+  statement: find the exact recovery target (time or LSN) just before the bad change [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-28 not implemented: find the exact recovery target (time or LSN) just before
+    the bad change'')"'
+- id: C-J-DAT-29
+  dimension: coverage
+  severity: P2
+  statement: find the transaction that blocks vacuum and space reclamation [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-29 not implemented: find the transaction that blocks vacuum and space reclamation'')"'
+- id: C-J-DAT-30
+  dimension: coverage
+  severity: P2
+  statement: upgrade a major version with my data
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_upgrade_moves_a_cluster_to_this_major"
+- id: C-J-DAT-31
+  dimension: coverage
+  severity: P2
+  statement: move the data directory to a new path or disk
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_move_pgdata_same_filesystem"
+- id: C-J-DAT-32
+  dimension: coverage
+  severity: P2
+  statement: know a point-in-time restore reached exactly the target, no more [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-32 not implemented: know a point-in-time restore reached exactly the target,
+    no more'')"'
+- id: C-J-DAT-35
+  dimension: coverage
+  severity: P2
+  statement: rehearse the upgrade on a copy before touching the real cluster [PARTIAL]
+  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-35 not implemented: rehearse the upgrade on a copy before touching the real
+    cluster'')"'
+- id: C-J-DAT-33
+  dimension: coverage
+  severity: P2
+  statement: know my WAL archive is continuous and readable before I need to restore [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-33 not implemented: know my WAL archive is continuous and readable before
+    I need to restore'')"'
+- id: C-J-DAT-34
+  dimension: coverage
+  severity: P2
+  statement: take an incremental backup and know the chain restores
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_incremental_backup_chain_combines_and_starts or test_combine_backups_validates_its_inputs"
+- id: C-J-EXT-01
+  dimension: coverage
+  severity: P2
+  statement: know which extensions this build carries and turn one on
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_create_extension_takes_the_project_name or test_the_shipped_wheel_bundles_what_the_readme_claims
+    or test_create_extensions_returns_the_resolved_names"
+- id: C-J-EXT-02
+  dimension: coverage
+  severity: P2
+  statement: 'store embeddings and search them well [PARTIAL: no test proves the ANN index is used (EXPLAIN), and no recall
+    comparison against exact search]'
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_semantic_search_orders_and_filters"
+- id: C-J-EXT-03
+  dimension: coverage
+  severity: P2
+  statement: enable an extension whose dependencies are missing, and understand the failure [PARTIAL]
+  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-03 not implemented: enable an extension whose dependencies are missing,
+    and understand the failure'')"'
+- id: C-J-EXT-04
+  dimension: coverage
+  severity: P2
+  statement: upgrade every enabled extension to the new scripts and know which cannot [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-04 not implemented: upgrade every enabled extension to the new scripts and
+    know which cannot'')"'
+- id: C-J-EXT-05
+  dimension: coverage
+  severity: P2
+  statement: know which extension costs me disk [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-05 not implemented: know which extension costs me disk'')"'
+- id: C-J-EXT-06
+  dimension: coverage
+  severity: P2
+  statement: choose the right vector index for my data size and query pattern [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-06 not implemented: choose the right vector index for my data size and query
+    pattern'')"'
+- id: C-J-EXT-07
+  dimension: coverage
+  severity: P2
+  statement: see an ANN index build progress and know whether it is stuck [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-07 not implemented: see an ANN index build progress and know whether it
+    is stuck'')"'
+- id: C-J-EXT-08
+  dimension: coverage
+  severity: P2
+  statement: migrate a vector column to a new dimension without losing the table [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-08 not implemented: migrate a vector column to a new dimension without losing
+    the table'')"'
+- id: C-J-EXT-09
+  dimension: coverage
+  severity: P2
+  statement: cut vector storage without destroying search quality [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-09 not implemented: cut vector storage without destroying search quality'')"'
+- id: C-J-EXT-10
+  dimension: coverage
+  severity: P2
+  statement: 'know whether my keyword or my vector side is winning, and tune the blend [PARTIAL: no report of each arm''s
+    rank contribution and no tuning surface]'
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_hybrid_search_fuses_both_arms"
+- id: C-J-EXT-11
+  dimension: coverage
+  severity: P2
+  statement: know which spatial index to build and whether it is being used [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-11 not implemented: know which spatial index to build and whether it is
+    being used'')"'
+- id: C-J-EXT-12
+  dimension: coverage
+  severity: P2
+  statement: find invalid geometries before they break spatial queries [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-12 not implemented: find invalid geometries before they break spatial queries'')"'
+- id: C-J-EXT-13
+  dimension: coverage
+  severity: P2
+  statement: get distances in the units I mean, not degrees [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-13 not implemented: get distances in the units I mean, not degrees'')"'
+- id: C-J-EXT-14
+  dimension: coverage
+  severity: P2
+  statement: 'discover the labels and properties my graph actually has [PARTIAL: property keys are not listed, only labels
+    and counts]'
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_graph_create_exists_labels_and_cypher"
+- id: C-J-EXT-15
+  dimension: coverage
+  severity: P2
+  statement: pass user values into cypher without injection [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-15 not implemented: pass user values into cypher without injection'')"'
+- id: C-J-EXT-16
+  dimension: coverage
+  severity: P2
+  statement: 'see whether my cron jobs ran, failed or overlapped [PARTIAL: no run history, outcomes, durations or overlap
+    flags (cron.job_run_details is unused)]'
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_schedule_routes_to_the_right_pg_cron_function"
+- id: C-J-EXT-17
+  dimension: coverage
+  severity: P2
+  statement: stop a cron job from running twice at once [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-17 not implemented: stop a cron job from running twice at once'')"'
+- id: C-J-EXT-18
+  dimension: coverage
+  severity: P2
+  statement: find rows despite typos [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-18 not implemented: find rows despite typos'')"'
+- id: C-J-EXT-19
+  dimension: coverage
+  severity: P2
+  statement: compare statement statistics before and after a change [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-19 not implemented: compare statement statistics before and after a change'')"'
+- id: C-J-EXT-20
+  dimension: coverage
+  severity: P2
+  statement: group points into hexagonal cells for aggregation and indexing [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-20 not implemented: group points into hexagonal cells for aggregation and
+    indexing'')"'
+- id: C-J-EXT-22
+  dimension: coverage
+  severity: P2
+  statement: recreate exactly this extension set, with versions, somewhere else [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-22 not implemented: recreate exactly this extension set, with versions,
+    somewhere else'')"'
+- id: C-J-EXT-23
+  dimension: coverage
+  severity: P2
+  statement: know which extension upgrade paths this wheel's prune mode removed [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-23 not implemented: know which extension upgrade paths this wheels prune
+    mode removed'')"'
+- id: C-J-EXT-24
+  dimension: coverage
+  severity: P2
+  statement: go back to the previous extension version when the new one breaks [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-24 not implemented: go back to the previous extension version when the new
+    one breaks'')"'
+- id: C-J-TST-01
+  dimension: coverage
+  severity: P2
+  statement: use PostgreSQL in pytest with no setup
+  run: uv run --extra test --extra connect pytest tests/ci -q
+- id: C-J-TST-03
+  dimension: coverage
+  severity: P2
+  statement: ship the app and have it work on a machine with no PostgreSQL
+  run: uv run --extra test --extra connect pytest tests/ci -q
+- id: C-J-TST-04
+  dimension: coverage
+  severity: P2
+  statement: give every xdist worker its own isolated server [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-TST-04 not implemented: give every xdist worker its own isolated server'')"'
+- id: C-J-TST-05
+  dimension: coverage
+  severity: P2
+  statement: roll every test back so each starts from the same state [PARTIAL]
+  run: 'python3 -c "raise SystemExit(''PFCT J-TST-05 not implemented: roll every test back so each starts from the same state'')"'
+- id: C-J-TST-06
+  dimension: coverage
+  severity: P2
+  statement: point Django's test database at the embedded server
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_django_recipe"
+- id: C-J-TST-07
+  dimension: coverage
+  severity: P2
+  statement: get an engine and session bound to the embedded server
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_sqlalchemy_recipe"
+- id: C-J-TST-08
+  dimension: coverage
+  severity: P2
+  statement: run my migrations up before a test and down after it, against a real database
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_alembic_recipe"
+- id: C-J-TST-09
+  dimension: coverage
+  severity: P2
+  statement: override the database dependency so an API test uses the embedded server
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_fastapi_recipe"
+- id: C-J-TST-12
+  dimension: coverage
+  severity: P2
+  statement: run the same tests with and without a system database service and know which path is exercised [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-TST-12 not implemented: run the same tests with and without a system database
+    service and know which pat'')"'
+- id: C-J-TST-13
+  dimension: coverage
+  severity: P2
+  statement: prove the built wheel works after install, not just the source checkout
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_a_wheel_built_from_a_tree_without_binaries_contains_them"
+- id: C-J-TST-14
+  dimension: coverage
+  severity: P2
+  statement: split the suite across workers by measured duration, not by file count [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-TST-14 not implemented: split the suite across workers by measured duration,
+    not by file count'')"'
+- id: C-J-TST-15
+  dimension: coverage
+  severity: P2
+  statement: quarantine a flaky test without hiding a real bug [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-TST-15 not implemented: quarantine a flaky test without hiding a real bug'')"'
+- id: C-J-TST-16
+  dimension: coverage
+  severity: P2
+  statement: catch an unintended change in a query's result shape or values [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-TST-16 not implemented: catch an unintended change in a querys result shape
+    or values'')"'
+- id: C-J-TST-19
+  dimension: coverage
+  severity: P2
+  statement: request exactly the extensions a test needs and get a database with them
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_pytest_plugin_template_extension"
+- id: C-J-TST-24
+  dimension: coverage
+  severity: P2
+  statement: generate edge-case data instead of hand-writing three examples [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-TST-24 not implemented: generate edge-case data instead of hand-writing three
+    examples'')"'
+- id: C-J-TST-25
+  dimension: coverage
+  severity: P2
+  statement: know whether my tests would catch a bug, not just that they pass [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-TST-25 not implemented: know whether my tests would catch a bug, not just that
+    they pass'')"'
+- id: C-J-TST-26
+  dimension: coverage
+  severity: P2
+  statement: find wrong results in my query layer by comparing against an oracle [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-TST-26 not implemented: find wrong results in my query layer by comparing against
+    an oracle'')"'
+- id: C-J-TST-27
+  dimension: coverage
+  severity: P2
+  statement: assert database behaviour from inside the database [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-TST-27 not implemented: assert database behaviour from inside the database'')"'
+- id: C-J-TST-28
+  dimension: coverage
+  severity: P2
+  statement: pin the clock so now() and timestamps are reproducible [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-TST-28 not implemented: pin the clock so now() and timestamps are reproducible'')"'
+- id: C-J-TST-29
+  dimension: coverage
+  severity: P2
+  statement: fail the build when a query gets slower, not when it is slow [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-TST-29 not implemented: fail the build when a query gets slower, not when it
+    is slow'')"'
+- id: C-J-TST-30
+  dimension: coverage
+  severity: P2
+  statement: stress the server at a realistic concurrent load and keep the result [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-TST-30 not implemented: stress the server at a realistic concurrent load and
+    keep the result'')"'
+- id: C-J-TST-31
+  dimension: coverage
+  severity: P2
+  statement: seed a database with plausible, referentially valid data [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-TST-31 not implemented: seed a database with plausible, referentially valid
+    data'')"'
+- id: C-J-TST-33
+  dimension: coverage
+  severity: P2
+  statement: reproduce a race between two connections deterministically [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-TST-33 not implemented: reproduce a race between two connections deterministically'')"'
+- id: C-J-TST-34
+  dimension: coverage
+  severity: P2
+  statement: prove an upgrade from the previous wheel keeps a user's data and tests green [PARTIAL]
+  run: 'python3 -c "raise SystemExit(''PFCT J-TST-34 not implemented: prove an upgrade from the previous wheel keeps a users
+    data and tests green'')"'
+- id: C-J-TST-35
+  dimension: coverage
+  severity: P2
+  statement: know the plugin does not leak processes, file descriptors or shared memory over a long run [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-TST-35 not implemented: know the plugin does not leak processes, file descriptors
+    or shared memory over '')"'
+- id: C-J-TST-36
+  dimension: coverage
+  severity: P2
+  statement: choose pooling that cannot leak state between tests [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-TST-36 not implemented: choose pooling that cannot leak state between tests'')"'
+- id: C-J-TST-37
+  dimension: coverage
+  severity: P2
+  statement: 'load a real dump into the test database before the suite [PARTIAL: no custom-format archive restore before the
+    suite]'
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_pytest_plugin_builds_the_template_from_migrations_and_sql"
+- id: C-J-TST-38
+  dimension: coverage
+  severity: P2
+  statement: notice a test that generates far more WAL than it should [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-TST-38 not implemented: notice a test that generates far more WAL than it should'')"'
+- id: C-J-TST-39
+  dimension: coverage
+  severity: P2
+  statement: 'get the database state that made a test fail, without re-running it [PARTIAL: filtering to touched tables]'
+  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_plugin"
+- id: C-J-TST-40
+  dimension: coverage
+  severity: P2
+  statement: prove inside the suite that a backup of the test database restores [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-TST-40 not implemented: prove inside the suite that a backup of the test database
+    restores'')"'
+- id: C-J-TST-42
+  dimension: coverage
+  severity: P2
+  statement: know the server settings in force for each test run [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-TST-42 not implemented: know the server settings in force for each test run'')"'

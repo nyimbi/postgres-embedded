@@ -740,6 +740,55 @@ class PostgresServer:
             'extensions': self.installed_extensions(),
         }
 
+    def recovery_report(self) -> Dict[str, object]:
+        """Verdict from the last start: did crash recovery run, and is the server ready.
+
+        Reads the server log and pg_controldata. It does not dump the log; it
+        reports the outcome a caller needs before trusting the server again.
+        """
+        log_path = Path(self.log)
+        lines = log_path.read_text(errors='replace').splitlines() if log_path.exists() else []
+        # Focus on the most recent start sequence.
+        start_indexes = [i for i, line in enumerate(lines) if ' starting PostgreSQL ' in line]
+        recent = lines[start_indexes[-1]:] if start_indexes else lines
+        recovered = any('automatic recovery in progress' in line for line in recent)
+        improper = any('database system was not properly shut down' in line for line in recent)
+        redo_start = next((line.split('redo starts at ', 1)[-1].strip()
+                           for line in recent if 'redo starts at ' in line), None)
+        redo_done = next((line.split('redo done at ', 1)[-1].strip()
+                          for line in recent if 'redo done at ' in line), None)
+        ready = any('database system is ready to accept connections' in line for line in recent)
+        checkpoint_end = next((line for line in reversed(recent)
+                               if 'checkpoint complete:' in line and 'end-of-recovery' in line), None)
+        outcome = 'recovered' if recovered else ('clean-start' if ready else 'unknown')
+        # controldata gives the checkpoint/redo location from the control file.
+        control = {}
+        try:
+            out = subprocess.check_output(
+                [str(executable('pg_controldata')), '-D', str(self.pgdata)],
+                text=True, stderr=subprocess.STDOUT)
+            for line in out.splitlines():
+                if ':' in line:
+                    key, value = line.split(':', 1)
+                    key = key.strip().lower()
+                    if key in ('latest checkpoint location', 'prior checkpoint location',
+                               "latest checkpoint's redo location", 'database cluster state',
+                               'redo location'):
+                        control[key] = value.strip()
+        except Exception:
+            control = {}
+        return {
+            'recovered': recovered,
+            'improper_shutdown_detected': improper,
+            'redo_start': redo_start,
+            'redo_done': redo_done,
+            'end_of_recovery_checkpoint': checkpoint_end,
+            'ready': ready,
+            'outcome': outcome,
+            'control': control,
+            'log': str(log_path),
+        }
+
     def _transport_info(self) -> PostmasterInfo:
         """Postmaster info, falling back to the last known one after a stop."""
         try:
