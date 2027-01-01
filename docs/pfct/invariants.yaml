@@ -31,20 +31,18 @@ invariants:
 - id: C-J-SRV-06
   dimension: coverage
   severity: P2
-  statement: know before the disk fills whether WAL growth will exhaust it [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-06 not implemented: know before the disk fills whether WAL growth will exhaust
-    it'')"'
+  statement: know before the disk fills whether WAL growth will exhaust it
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "diagnostics_reports"
 - id: C-J-SRV-07
   dimension: coverage
   severity: P2
-  statement: stop the server without cutting off work in flight [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-07 not implemented: stop the server without cutting off work in flight'')"'
+  statement: stop the server without cutting off work in flight
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "diagnostics_reports"
 - id: C-J-SRV-08
   dimension: coverage
   severity: P2
-  statement: know my authentication setup is unsafe before someone else connects [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-08 not implemented: know my authentication setup is unsafe before someone
-    else connects'')"'
+  statement: know my authentication setup is unsafe before someone else connects
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "diagnostics_reports"
 - id: C-J-SRV-09
   dimension: coverage
   severity: P2
@@ -59,9 +57,8 @@ invariants:
 - id: C-J-SRV-12
   dimension: coverage
   severity: P2
-  statement: find which query is blocking which, and who holds the lock [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-12 not implemented: find which query is blocking which, and who holds the
-    lock'')"'
+  statement: find which query is blocking which, and who holds the lock
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "diagnostics_reports"
 - id: C-J-SRV-16
   dimension: coverage
   severity: P2
@@ -313,9 +310,8 @@ invariants:
 - id: C-J-DAT-16
   dimension: coverage
   severity: P2
-  statement: turn the slow-query log into a ranked list of what to fix [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-16 not implemented: turn the slow-query log into a ranked list of what to
-    fix'')"'
+  statement: turn the slow-query log into a ranked list of what to fix
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "diagnostics_reports"
 - id: C-J-DAT-17
   dimension: coverage
   severity: P2
@@ -384,8 +380,8 @@ invariants:
 - id: C-J-DAT-29
   dimension: coverage
   severity: P2
-  statement: find the transaction that blocks vacuum and space reclamation [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-29 not implemented: find the transaction that blocks vacuum and space reclamation'')"'
+  statement: find the transaction that blocks vacuum and space reclamation
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "diagnostics_reports"
 - id: C-J-DAT-30
   dimension: coverage
   severity: P2

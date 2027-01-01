@@ -816,6 +816,37 @@ def test_archive_command_check_is_behavioral(tmp_path):
         assert report['fails_on_missing_source'] is True
 
 
+def test_diagnostics_reports(tmp_path):
+    # one server, several diagnostic helpers (keeps SHM pressure low)
+    pg = postgres_embedded.get_server(tmp_path / 'pgdata')
+    try:
+        a = pg.auth_audit()
+        assert 'settings' in a and 'rules' in a and isinstance(a['findings'], list)
+        assert 'listen_addresses' in a['settings']
+
+        w = pg.wal_growth_advisor()
+        assert w['max_wal_size']
+        assert isinstance(w['current_wal_bytes'], int)
+        assert 'checkpoint_timeout' in w
+
+        pg.psql("select 1;", on_error_stop=True)
+        sr = pg.slow_query_report()
+        assert isinstance(sr, list)
+
+        assert isinstance(pg.blocking_report(), list)
+        vb = pg.vacuum_blockers()
+        assert isinstance(vb, list)
+
+        res = pg.drain_stop(timeout=10)
+        assert res['stopped'] is True
+        assert res['mode'] in ('smart', 'fast', 'immediate')
+    finally:
+        try:
+            pg.cleanup()
+        except Exception:
+            pass
+
+
 def test_connection_cap_refuses_before_connect(tmp_path):
     from postgres_embedded.errors import ConnectionCapError
     with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:

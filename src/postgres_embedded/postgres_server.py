@@ -1130,6 +1130,194 @@ class PostgresServer:
             sql = "select count(*) from pg_stat_activity where backend_type = 'client backend';"
         return int(self.psql(sql, tuples_only=True, on_error_stop=True).strip())
 
+
+    def blocking_report(self, *, database : Optional[str] = None) -> List[Dict[str, object]]:
+        """Show blocked sessions, their blocker, wait/lock, and SQL of both (J-SRV-12)."""
+        sql = r"""
+        select
+          blocked.pid as blocked_pid,
+          blocked.query as blocked_query,
+          blocked.wait_event_type,
+          blocked.wait_event,
+          blocker.pid as blocking_pid,
+          blocker.query as blocking_query,
+          blocked_locks.locktype,
+          blocked_locks.mode as blocked_mode,
+          blocker_locks.mode as blocking_mode
+        from pg_catalog.pg_locks blocked_locks
+        join pg_catalog.pg_stat_activity blocked on blocked.pid = blocked_locks.pid
+        join pg_catalog.pg_locks blocker_locks
+          on blocker_locks.locktype = blocked_locks.locktype
+         and blocker_locks.database is not distinct from blocked_locks.database
+         and blocker_locks.relation is not distinct from blocked_locks.relation
+         and blocker_locks.page is not distinct from blocked_locks.page
+         and blocker_locks.tuple is not distinct from blocked_locks.tuple
+         and blocker_locks.virtualxid is not distinct from blocked_locks.virtualxid
+         and blocker_locks.transactionid is not distinct from blocked_locks.transactionid
+         and blocker_locks.classid is not distinct from blocked_locks.classid
+         and blocker_locks.objid is not distinct from blocked_locks.objid
+         and blocker_locks.objsubid is not distinct from blocked_locks.objsubid
+         and blocker_locks.pid != blocked_locks.pid
+        join pg_catalog.pg_stat_activity blocker on blocker.pid = blocker_locks.pid
+        where not blocked_locks.granted
+        order by blocked.pid, blocker.pid;
+        """
+        rows = self.rows(sql, database=database)
+        # annotate root blockers (blockers not themselves blocked)
+        blocked_pids = {r['blocked_pid'] for r in rows}
+        for r in rows:
+            r['root_blocker'] = r['blocking_pid'] not in blocked_pids
+        return rows
+
+    def vacuum_blockers(self, *, database : Optional[str] = None) -> List[Dict[str, object]]:
+        """Name backends holding the xmin horizon that blocks vacuum (J-DAT-29)."""
+        sql = r"""
+        select pid, usename, datname, state,
+               backend_xmin::text as backend_xmin,
+               xact_start,
+               (now() - xact_start)::text as xact_age,
+               left(query, 500) as query,
+               wait_event_type, wait_event
+        from pg_stat_activity
+        where backend_xmin is not null
+        order by age(backend_xmin) desc nulls last, xact_start nulls last;
+        """
+        rows = self.rows(sql, database=database)
+        for r in rows:
+            r['consequence'] = ('holds xmin horizon; prevents VACUUM from removing dead tuples '
+                                'and can drive bloat/transaction-id wraparound risk')
+        return rows
+
+    def auth_audit(self) -> Dict[str, object]:
+        """Audit auth/listener setup for unsafe exposure (J-SRV-08)."""
+        settings = {}
+        for name in ('listen_addresses', 'ssl', 'password_encryption', 'hba_file'):
+            settings[name] = self.psql(f'show {name};', tuples_only=True, on_error_stop=True).strip()
+        rules = []
+        try:
+            rules = self.rows(
+                "select line_number, type, database, user_name, address, netmask, auth_method, error "
+                "from pg_hba_file_rules order by line_number;")
+        except Exception:
+            rules = []
+        findings = []
+        listens_wide = settings.get('listen_addresses') not in ('', 'localhost', '127.0.0.1', '::1')
+        for r in rules:
+            method = (r.get('auth_method') or '').lower()
+            addr = (r.get('address') or '')
+            typ = (r.get('type') or '')
+            line = r.get('line_number')
+            if method == 'trust':
+                reachable = listens_wide or typ == 'local'
+                findings.append({
+                    'severity': 'high' if reachable else 'medium',
+                    'line': line,
+                    'rule': f"{typ} {r.get('database')} {r.get('user_name')} {addr} {method}",
+                    'issue': 'trust authentication allows connection without password',
+                    'reachable': reachable,
+                })
+            if method in ('md5', 'password'):
+                findings.append({
+                    'severity': 'medium',
+                    'line': line,
+                    'rule': f"{typ} {r.get('database')} {r.get('user_name')} {addr} {method}",
+                    'issue': f'weak/cleartext-capable auth method {method}; prefer scram-sha-256',
+                    'reachable': listens_wide or typ == 'local',
+                })
+        if listens_wide and settings.get('ssl') == 'off':
+            findings.append({'severity': 'medium', 'line': None, 'rule': None,
+                             'issue': 'server listens beyond loopback with ssl=off', 'reachable': True})
+        if settings.get('password_encryption', '').lower() not in ('scram-sha-256',):
+            findings.append({'severity': 'low', 'line': None, 'rule': None,
+                             'issue': f"password_encryption={settings.get('password_encryption')}; prefer scram-sha-256",
+                             'reachable': listens_wide})
+        return {'settings': settings, 'rules': rules, 'findings': findings}
+
+    def wal_growth_advisor(self) -> Dict[str, object]:
+        """Report WAL ceiling/usage and margin (J-SRV-06)."""
+        def _show(name):
+            return self.psql(f'show {name};', tuples_only=True, on_error_stop=True).strip()
+        max_wal = _show('max_wal_size')
+        current = self.psql("select pg_size_pretty(sum(size)) , sum(size) from pg_ls_waldir();",
+                            tuples_only=True, on_error_stop=True).strip()
+        pretty, raw = (current.split('|') + ['0'])[:2]
+        raw_bytes = int(raw.strip() or 0)
+        # parse max_wal_size (e.g. 1GB, 1024MB)
+        m = re.match(r'^\s*(\d+)\s*([kMGT]?B)?\s*$', max_wal, re.IGNORECASE)
+        max_bytes = None
+        if m:
+            n = int(m.group(1)); unit = (m.group(2) or 'MB').upper()
+            mult = {'KB':1024,'MB':1024**2,'GB':1024**3,'TB':1024**4,'B':1}.get(unit, 1024**2)
+            max_bytes = n * mult
+        margin = None if max_bytes is None else max_bytes - raw_bytes
+        warning = None
+        if max_bytes and raw_bytes > max_bytes * 0.8:
+            warning = f'WAL usage {pretty.strip()} is above 80% of max_wal_size {max_wal}'
+        return {
+            'max_wal_size': max_wal,
+            'current_wal_size': pretty.strip(),
+            'current_wal_bytes': raw_bytes,
+            'max_wal_bytes': max_bytes,
+            'margin_bytes': margin,
+            'checkpoint_timeout': _show('checkpoint_timeout'),
+            'warning': warning,
+        }
+
+    def slow_query_report(self, *, min_ms : float = 0.0, limit : int = 20) -> List[Dict[str, object]]:
+        """Rank slow statements from the server log (J-DAT-16)."""
+        log_path = Path(self.log)
+        if not log_path.exists():
+            return []
+        # Parse "duration: <ms> ms  statement: <sql>" lines (Postgres log_line_prefix may vary).
+        pat = re.compile(r'duration:\s*([0-9.]+)\s*ms(?:\s+(?:statement|execute [^:]*):\s*(.*))?')
+        groups = {}
+        pending = None
+        for line in log_path.read_text(errors='replace').splitlines():
+            m = pat.search(line)
+            if m:
+                dur = float(m.group(1))
+                stmt = (m.group(2) or '').strip()
+                key = re.sub(r"\b\d+\b", '?', stmt)
+                key = re.sub(r"'[^']*'", "'?'", key)
+                key = ' '.join(key.split())[:500] or '<no-statement>'
+                g = groups.setdefault(key, {'normalized': key, 'count': 0, 'total_ms': 0.0, 'max_ms': 0.0, 'example': stmt[:500]})
+                g['count'] += 1; g['total_ms'] += dur; g['max_ms'] = max(g['max_ms'], dur)
+                if stmt: g['example'] = stmt[:500]
+        items = [g for g in groups.values() if g['total_ms'] >= min_ms]
+        items.sort(key=lambda g: g['total_ms'], reverse=True)
+        for i, g in enumerate(items[:limit], 1):
+            g['rank'] = i
+            g['total_ms'] = round(g['total_ms'], 3)
+            g['max_ms'] = round(g['max_ms'], 3)
+        return items[:limit]
+
+    def drain_stop(self, timeout : float = 30.0) -> Dict[str, object]:
+        """Stop accepting new connections, let existing sessions finish, then stop (J-SRV-07).
+
+        Uses smart shutdown (refuses new connections, waits for clients), then escalates
+        to fast if timeout elapses. Reports the mode and wait.
+        """
+        start = time.time()
+        _logger.debug('drain_stop (smart then fast on timeout) %s', self.pgdata)
+        assert self.pgdata.exists()
+        # smart first (bounded by timeout)
+        try:
+            pg_ctl(['-w', '-t', str(int(max(1, timeout))), '-m', 'smart', 'stop'],
+                   pgdata=self.pgdata, user=self.system_user, timeout=timeout + 5)
+            mode = 'smart'
+        except Exception:
+            try:
+                pg_ctl(['-w', '-m', 'fast', 'stop'], pgdata=self.pgdata, user=self.system_user)
+                mode = 'fast'
+            except Exception:
+                pg_ctl(['-w', '-m', 'immediate', 'stop'], pgdata=self.pgdata, user=self.system_user)
+                mode = 'immediate'
+        with self._lock:
+            self.running = False
+            self._postmaster_info = None
+        waited = round(time.time() - start, 3)
+        return {'mode': mode, 'waited_seconds': waited, 'timeout': timeout, 'stopped': True}
+
     def check_connection_cap(self, cap : int, *, database : Optional[str] = None) -> int:
         """Raise ConnectionCapError if active connections are already at/above cap.
 
