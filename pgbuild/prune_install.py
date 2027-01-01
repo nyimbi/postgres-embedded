@@ -93,14 +93,30 @@ def check_invariant(versions, keep, drop):
             if ext in versions and f'{ext}--{versions[ext]}.sql' not in kept]
 
 
-def _strip_echo_lines(extension_dir, *, dry_run):
-    """Remove leading BOMs and psql \\echo lines from extension scripts.
+def _is_psql_echo_line(line : bytes) -> bool:
+    """A psql-only echo directive, which the server must never execute.
 
-    PostgreSQL blanks a leading \\echo itself (extension.c), but only when it
-    is at the very start of the text: a BOM, as some Windows builds emit, or a
-    CRLF defeats the match and CREATE EXTENSION then dies with a syntax error
-    at "echo". The lines are instructions for humans running the script by
-    hand, so dropping them changes nothing the server executes.
+    Handles ``\echo ...`` (the normal form) and the broken form seen on
+    Windows builds where the backslash is lost (``echo ... \quit``).
+    """
+    stripped = line.lstrip()
+    if stripped.startswith(b'\\echo'):
+        return True
+    # Broken form: a bare "echo ..." line that is clearly a psql directive
+    # (carries \quit or the stock "Use CREATE EXTENSION ..." wording).
+    lower = stripped.lower()
+    return lower.startswith(b'echo ') and (b'\\quit' in lower or b'create extension' in lower)
+
+
+def _strip_echo_lines(extension_dir, *, dry_run):
+    """Remove leading BOMs and psql echo lines from extension scripts.
+
+    PostgreSQL blanks a leading ``\echo`` itself (extension.c), but only when
+    it is at the very start of the text: a BOM, as some Windows builds emit, a
+    CRLF, or a lost backslash defeats the match and CREATE EXTENSION then dies
+    with a syntax error at "echo". The lines are instructions for humans
+    running the script by hand, so dropping them changes nothing the server
+    executes.
     """
     changed = 0
     for path in sorted(extension_dir.glob('*.sql')):
@@ -109,7 +125,7 @@ def _strip_echo_lines(extension_dir, *, dry_run):
         if cleaned.startswith(b'\xef\xbb\xbf'):
             cleaned = cleaned[3:]
         lines = cleaned.split(b'\n')
-        kept = [line for line in lines if not line.lstrip().startswith(b'\\echo')]
+        kept = [line for line in lines if not _is_psql_echo_line(line)]
         if len(kept) != len(lines):
             cleaned = b'\n'.join(kept)
         if cleaned != raw:

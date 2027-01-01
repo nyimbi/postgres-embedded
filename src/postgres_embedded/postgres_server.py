@@ -809,7 +809,7 @@ class PostgresServer:
             # cannot mark its shared-memory segment for removal; do it here,
             # or the slots fill up over a long test run (macOS allows 32).
             if info.shmget_id is not None and not (was_running and stopped_cleanly):
-                _release_dead_segment(info.shmget_id)
+                _release_dead_segment(info.shmget_id, pgdata=self.pgdata)
         self._postmaster_info = None
 
     def ensure_pgdata_inited(self) -> None:
@@ -2768,30 +2768,53 @@ def _pid_is_dead(pid : int) -> bool:
         return True
 
 
-def _release_dead_segment(segment_id : Optional[int], *, timeout : float = 5.0) -> bool:
-    """Mark a dead postmaster's segment for removal.
+def _kill_orphaned_backends(pgdata : Path) -> None:
+    """Kill leftover postgres processes for a dead postmaster's data dir.
+
+    A SIGKILLed postmaster leaves its backends running (reparented to init).
+    They hold the shared-memory segment attached, so the segment survives even
+    after IPC_RMID until they exit. They do exit on their own once they notice
+    the postmaster is gone, but not promptly enough for a tight test/CI loop.
+    """
+    marker = str(Path(pgdata))
+    for proc in psutil.process_iter(['pid', 'name', 'cmdline']):
+        try:
+            if not (proc.info.get('name') or '').startswith('postgres'):
+                continue
+            cmdline = proc.info.get('cmdline') or []
+            if marker in cmdline or any(marker in arg for arg in cmdline):
+                proc.kill()
+        except (psutil.NoSuchProcess, psutil.AccessDenied):
+            pass
+
+
+def _release_dead_segment(segment_id : Optional[int], *, pgdata : Optional[Path] = None,
+                          timeout : float = 5.0) -> bool:
+    """Mark a dead postmaster's segment for removal, and free it.
 
     Called after a postmaster that did not stop cleanly: it could not mark its
     own segment, and a few of those exhaust the machine's limit (macOS allows
     32). ``IPC_RMID`` is safe to issue while processes are still attached --
     they keep working, no new attaches are possible, and the kernel frees the
-    segment when the last one detaches -- so the only condition is that the
-    creating pid is dead (a zombie counts). Waits briefly for the segment to
-    actually disappear, which needs the orphaned backends to exit.
+    segment when the last one detaches. We also kill orphaned backends for this
+    data dir so the detach actually happens.
     """
     if segment_id is None or platform.system() == 'Windows':
         return False
     segment = next((entry for entry in _shm_segments() if entry['id'] == segment_id), None)
     if segment is None or not _pid_is_dead(segment['cpid']):
         return False
-    if not _mark_segment_for_removal(segment_id):
-        return False
+    _mark_segment_for_removal(segment_id)
+    if pgdata is not None:
+        _kill_orphaned_backends(Path(pgdata))
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         if all(entry['id'] != segment_id for entry in _shm_segments()):
             return True
         time.sleep(0.1)
-    return True   # marked; the kernel frees it at the last detach
+    # One more mark in case a late re-read raced; then report best effort.
+    _mark_segment_for_removal(segment_id)
+    return all(entry['id'] != segment_id for entry in _shm_segments())
 
 
 def reap_shared_memory() -> List[int]:

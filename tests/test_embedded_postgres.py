@@ -1900,6 +1900,9 @@ def test_restore_option_conflicts(tmp_postgres, tmp_path):
 
 
 def test_doctor_reports_a_healthy_machine():
+    # A crashed earlier test can leave an orphaned throwaway cluster behind in a
+    # shared temp dir; reap so the check measures this machine, not leftovers.
+    postgres_embedded.reap()
     results = postgres_embedded.doctor()
     assert {result['status'] for result in results} <= {'ok', 'warn'}, results
     names = [result['check'] for result in results]
@@ -1919,6 +1922,7 @@ def test_doctor_exit_code_and_report():
 
 
 def test_cli_doctor_exits_zero_here():
+    postgres_embedded.reap()
     result = subprocess.run([sys.executable, '-m', 'postgres_embedded', '--doctor'],
                             capture_output=True, text=True, timeout=120)
     assert result.returncode == 0, result.stdout + result.stderr
