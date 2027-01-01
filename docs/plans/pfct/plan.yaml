@@ -1,0 +1,5 @@
+name: pfct-finish-pass
+status: in_progress
+owner: builder
+verdict: not_yet
+summary: Close highest-value PFCT gaps with tested code changes; keep score moving toward green.
