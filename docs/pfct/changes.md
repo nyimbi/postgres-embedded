@@ -23,3 +23,7 @@ Branch: `pfct/finish-2027-01-01T09-19-51Z`
 - Most missing/partial PFCT jobs remain (see `docs/pfct/gap-audit.md` / `docs/pfct/plan.md`).
 - `pfct_check score` is not green (foundation review verdict not yet; plan/review structural requirements; open foundation issues).
 - Full test suite not re-run in this pass.
+
+## Follow-up (same pass)
+- `9359c46` srv: add named connection-cap guard before opening a new connection (J-SRV-22). Adds `ConnectionCapError`, `connection_count()`, `check_connection_cap()`, `connect(..., cap=...)`. Test `test_connection_cap_refuses_before_connect` (logic verified; local SHM exhaustion prevented pytest initdb in one run).
+- `e69f8cd` pfct: mark J-SRV-41 line-editing invariant with existing passing test (`test_psql_has_line_editing` passes).
