@@ -2777,13 +2777,32 @@ def _kill_orphaned_backends(pgdata : Path) -> None:
     the postmaster is gone, but not promptly enough for a tight test/CI loop.
     """
     marker = str(Path(pgdata))
-    for proc in psutil.process_iter(['pid', 'name', 'cmdline']):
+    for proc in psutil.process_iter(['pid', 'name', 'cmdline', 'cwd']):
         try:
-            if not (proc.info.get('name') or '').startswith('postgres'):
+            name = proc.info.get('name') or ''
+            if not (name.startswith('postgres') or name == 'postmaster'):
                 continue
             cmdline = proc.info.get('cmdline') or []
-            if marker in cmdline or any(marker in arg for arg in cmdline):
+            cwd = proc.info.get('cwd') or ''
+            if (marker in cmdline or any(marker in arg for arg in cmdline)
+                    or cwd == marker or cwd.startswith(marker + os.sep)):
                 proc.kill()
+                continue
+            # Backends rewrite their cmdline ("postgres: checkpointer ...") and
+            # drop -D, so match by the data dir they have open/cwd instead.
+            try:
+                if Path(cwd).resolve() == Path(marker).resolve():
+                    proc.kill()
+                    continue
+            except Exception:
+                pass
+            try:
+                for opened in proc.open_files():
+                    if opened.path == marker or opened.path.startswith(marker + os.sep):
+                        proc.kill()
+                        break
+            except (psutil.AccessDenied, psutil.NoSuchProcess):
+                pass
         except (psutil.NoSuchProcess, psutil.AccessDenied):
             pass
 
