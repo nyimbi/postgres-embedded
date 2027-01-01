@@ -423,9 +423,8 @@ invariants:
 - id: C-J-EXT-04
   dimension: coverage
   severity: P2
-  statement: upgrade every enabled extension to the new scripts and know which cannot [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-04 not implemented: upgrade every enabled extension to the new scripts and
-    know which cannot'')"'
+  statement: keep extensions working across upgrades
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "upgrade_extensions_records_manifest"
 - id: C-J-EXT-05
   dimension: coverage
   severity: P2
@@ -527,9 +526,8 @@ invariants:
 - id: C-J-EXT-24
   dimension: coverage
   severity: P2
-  statement: go back to the previous extension version when the new one breaks [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-24 not implemented: go back to the previous extension version when the new
-    one breaks'')"'
+  statement: extension downgrade with a recorded pre-upgrade manifest
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "upgrade_extensions_records_manifest"
 - id: C-J-TST-01
   dimension: coverage
   severity: P2

@@ -1483,6 +1483,20 @@ def test_find_recovery_targets_returns_commits(tmp_path):
         assert all('lsn' in tg and 'desc' in tg for tg in targets)
 
 
+def test_upgrade_extensions_records_manifest(tmp_path):
+    pg = postgres_embedded.get_server(tmp_path / 'pgdata')
+    try:
+        r = pg.upgrade_extensions(record_path=tmp_path / 'manifest.json')
+        assert (tmp_path / 'manifest.json').exists()
+        assert 'before_manifest' in r
+        assert isinstance(r['failed'], list)
+    finally:
+        try:
+            pg.cleanup()
+        except Exception:
+            pass
+
+
 def test_restore_selective_tables(tmp_path):
     with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         pg.psql('create table keepme(id int); insert into keepme values (1),(2);')

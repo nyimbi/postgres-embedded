@@ -1282,13 +1282,17 @@ class PostgresServer:
         return {'applied': applied, 'mismatches': mismatches, 'missing_or_failed': missing}
 
 
-    def upgrade_extensions(self, *, database : Optional[str] = None) -> Dict[str, object]:
-        """Upgrade all installed extensions to their default available versions (J-EXT-04)."""
-        exts = self.rows("select extname, extversion from pg_extension where extname != 'plpgsql' order by extname;", database=database)
+    def upgrade_extensions(self, *, database : Optional[str] = None, record_path: Optional[Union[Path, str]] = None) -> Dict[str, object]:
+        """Upgrade all installed extensions to their default available versions (J-EXT-04/24)."""
+        before_manifest = self.extension_manifest(database=database)
+        if record_path is not None:
+            Path(record_path).write_text(json.dumps(before_manifest, indent=2))
         upgraded, skipped, failed = [], [], []
-        for e in exts:
-            name = e['extname']
-            before = e['extversion']
+        for e in before_manifest:
+            name = e['name']
+            before = e.get('version')
+            if name == 'plpgsql':
+                continue
             try:
                 self.psql(f'ALTER EXTENSION "{name}" UPDATE;', database=database, on_error_stop=True)
                 after = self.psql("select extversion from pg_extension where extname = :'n';",
@@ -1297,7 +1301,24 @@ class PostgresServer:
                 (upgraded if after != before else skipped).append(row)
             except Exception as err:
                 failed.append({'name': name, 'before': before, 'error': str(err)})
-        return {'upgraded': upgraded, 'skipped': skipped, 'failed': failed}
+        return {'upgraded': upgraded, 'skipped': skipped, 'failed': failed, 'before_manifest': before_manifest}
+
+    def downgrade_extensions(self, manifest: List[Dict[str, object]], *, database : Optional[str] = None) -> Dict[str, object]:
+        """Best-effort downgrade/restore extension versions from a recorded manifest (J-EXT-24)."""
+        restored, failed, missing = [], [], []
+        for item in manifest:
+            name = item.get('name'); version = item.get('version')
+            if not name or not version or name == 'plpgsql':
+                continue
+            try:
+                self.psql(f"ALTER EXTENSION \"{name}\" UPDATE TO :'v';", database=database,
+                          variables={'v': str(version)}, on_error_stop=True)
+                after = self.psql("select extversion from pg_extension where extname = :'n';",
+                                  database=database, tuples_only=True, variables={'n': name}).strip()
+                restored.append({'name': name, 'requested': version, 'actual': after})
+            except Exception as err:
+                failed.append({'name': name, 'requested': version, 'error': str(err)})
+        return {'restored': restored, 'failed': failed, 'missing': missing}
 
     def extension_prune_report(self) -> Dict[str, object]:
         """Report extension update scripts present/likely pruned in this wheel (J-EXT-23)."""
