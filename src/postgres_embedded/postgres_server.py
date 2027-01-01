@@ -1121,12 +1121,38 @@ class PostgresServer:
                             result.stdout, result.stderr)
         return result.stdout
 
-    def connect(self, database : Optional[str] = None, *, driver : Optional[str] = None, **kwargs):
+    def connection_count(self, *, database : Optional[str] = None) -> int:
+        """Return the number of active backend connections (from pg_stat_activity)."""
+        if database:
+            safe = database.replace("'", "''")
+            sql = f"select count(*) from pg_stat_activity where datname = '{safe}';"
+        else:
+            sql = "select count(*) from pg_stat_activity where backend_type = 'client backend';"
+        return int(self.psql(sql, tuples_only=True, on_error_stop=True).strip())
+
+    def check_connection_cap(self, cap : int, *, database : Optional[str] = None) -> int:
+        """Raise ConnectionCapError if active connections are already at/above cap.
+
+        Returns the current count when under the cap. The check happens before
+        opening a new application connection.
+        """
+        assert isinstance(cap, int) and cap > 0
+        current = self.connection_count(database=database)
+        if current >= cap:
+            from postgres_embedded.errors import ConnectionCapError
+            raise ConnectionCapError(cap, current, database=database or 'postgres')
+        return current
+
+    def connect(self, database : Optional[str] = None, *, driver : Optional[str] = None, cap : Optional[int] = None, **kwargs):
         """Open a DBAPI connection to this server.
 
         Uses psycopg (3) when installed, otherwise psycopg2; ``driver`` forces
         one of them. Extra keyword arguments go to the driver's ``connect``.
+        ``cap`` (optional) refuses with ConnectionCapError when active
+        connections are already at/above the cap (checked before connect).
         """
+        if cap is not None:
+            self.check_connection_cap(cap, database=database)
         dsn = self.get_uri(database=database)
         errors = []
         for candidate in ([driver] if driver else ['psycopg', 'psycopg2']):

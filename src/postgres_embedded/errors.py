@@ -83,3 +83,15 @@ class ServerStartError(EmbeddedPostgresError, RuntimeError):
         if detail:
             message += f'\n{detail}'
         super().__init__(message)
+
+
+class ConnectionCapError(EmbeddedPostgresError, RuntimeError):
+    # A configured connection cap would be exceeded.
+
+    def __init__(self, cap: int, current: int, *, database: str = 'postgres'):
+        self.cap = cap
+        self.current = current
+        self.database = database
+        super().__init__(
+            f'connection cap exceeded: {current} active connection(s) >= cap {cap} '
+            f'(database={database}). Refusing before opening another connection.')

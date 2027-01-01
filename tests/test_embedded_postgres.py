@@ -816,6 +816,22 @@ def test_archive_command_check_is_behavioral(tmp_path):
         assert report['fails_on_missing_source'] is True
 
 
+def test_connection_cap_refuses_before_connect(tmp_path):
+    from postgres_embedded.errors import ConnectionCapError
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        current = pg.connection_count()
+        assert isinstance(current, int) and current >= 1
+        # cap above current is fine
+        assert pg.check_connection_cap(current + 10) == current
+        # cap at/below current is refused with a named error carrying the count
+        with pytest.raises(ConnectionCapError) as err:
+            pg.check_connection_cap(1)
+        assert err.value.current >= 1
+        assert err.value.cap == 1
+        # existing work continues
+        assert pg.psql('select 1;', tuples_only=True).strip() == '1'
+
+
 def test_wal_archive_continuity_reports_gaps_and_timelines(tmp_path):
     arc = tmp_path / 'arc'
     arc.mkdir()

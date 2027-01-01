@@ -100,9 +100,8 @@ invariants:
 - id: C-J-SRV-22
   dimension: coverage
   severity: P2
-  statement: cap how many connections the server accepts and get a clear error past the cap [PARTIAL]
-  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-22 not implemented: cap how many connections the server accepts and get
-    a clear error past the cap'')"'
+  statement: cap how many connections the server accepts and get a clear error past the cap
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "connection_cap"
 - id: C-J-SRV-23
   dimension: coverage
   severity: P2
