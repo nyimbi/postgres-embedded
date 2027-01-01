@@ -2824,6 +2824,11 @@ def _release_dead_segment(segment_id : Optional[int], *, pgdata : Optional[Path]
     if segment is None or not _pid_is_dead(segment['cpid']):
         return False
     _mark_segment_for_removal(segment_id)
+    # Kill the last-attaching pid recorded by the kernel (often an orphaned
+    # backend) in addition to any processes we can match to the data dir.
+    if segment.get('lpid') and not _pid_is_dead(segment['lpid']):
+        with contextlib.suppress(OSError, ProcessLookupError):
+            os.kill(segment['lpid'], signal.SIGKILL)
     if pgdata is not None:
         _kill_orphaned_backends(Path(pgdata))
     deadline = time.monotonic() + timeout
