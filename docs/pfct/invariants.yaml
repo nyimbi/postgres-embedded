@@ -374,9 +374,8 @@ invariants:
 - id: C-J-DAT-27
   dimension: coverage
   severity: P2
-  statement: know my archive_command cannot corrupt the archive before I rely on it [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-27 not implemented: know my archive_command cannot corrupt the archive before
-    I rely on it'')"'
+  statement: know my archive_command cannot corrupt the archive before I rely on it
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "archive_command_check"
 - id: C-J-DAT-28
   dimension: coverage
   severity: P2

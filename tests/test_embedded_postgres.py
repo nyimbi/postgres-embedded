@@ -807,6 +807,35 @@ def test_half_initialized_pgdata_refused_then_reinit(tmp_path):
         assert pg.psql('select 1;', tuples_only=True).strip() == '1'
 
 
+def test_archive_command_check_is_behavioral(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        report = pg.check_archive_command(tmp_path / 'archive')
+        assert report['safe'] is True
+        assert report['copies_fresh'] is True
+        assert report['refuses_overwrite'] is True
+        assert report['fails_on_missing_source'] is True
+
+
+def test_wal_archive_continuity_reports_gaps_and_timelines(tmp_path):
+    arc = tmp_path / 'arc'
+    arc.mkdir()
+    # continuous run: timeline 1, log 0, seg 0..2
+    for seg in (0, 1, 2):
+        (arc / f'00000001000000000000000{seg}').write_bytes(b'x')
+    report = postgres_embedded.check_wal_archive(arc)
+    assert report['continuous'] is True
+    assert report['gaps'] == []
+    assert report['timelines'] == [1]
+
+    # introduce a gap and a timeline switch
+    (arc / '000000010000000000000004').write_bytes(b'x')  # missing 00000003
+    (arc / '000000020000000000000001').write_bytes(b'x')  # timeline switch
+    report2 = postgres_embedded.check_wal_archive(arc)
+    assert report2['continuous'] is False
+    assert any(g['after'].endswith('00000002') and g['before'].endswith('00000004') for g in report2['gaps'])
+    assert report2['timeline_switches'] == [{'from': 1, 'to': 2}]
+
+
 def test_upgrade_refuses_the_same_major(tmp_path):
     data = tmp_path / 'pgdata'
     with postgres_embedded.get_server(data, cleanup_mode='stop'):

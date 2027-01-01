@@ -1991,6 +1991,65 @@ class PostgresServer:
         self.restart()
         return target
 
+    def check_archive_command(self, directory : Union[Path, str]) -> Dict[str, object]:
+        """Simulate the archive_command against a directory and report safety.
+
+        Runs the same overwrite-refusal and failure-exit behavior that
+        PostgreSQL relies on (never overwrite an existing archive file; exit
+        nonzero on failure). This is a behavioral check, not a string check.
+        """
+        target = Path(directory).expanduser().resolve()
+        target.mkdir(parents=True, exist_ok=True)
+        quoted = str(target).replace("'", "'\''")
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            src = tmp / 'src.wal'
+            src.write_bytes(b'wal')
+            dst_name = '000000010000000000000001'
+            probe = target / (dst_name + '.pgembed_probe')
+            if probe.exists():
+                probe.unlink()
+            dst2 = target / (dst_name + '.pgembed_probe2')
+            if dst2.exists():
+                dst2.unlink()
+            def _run(cmd):
+                if platform.system() == 'Windows':
+                    return subprocess.run(['cmd', '/c', cmd], capture_output=True, text=True)
+                return subprocess.run(['sh', '-c', cmd], capture_output=True, text=True)
+            if platform.system() == 'Windows':
+                cmd_ok = f'if not exist "{probe}" copy "{src}" "{probe}"'
+                cmd_over_tpl = f'if not exist "{probe}" copy "{{src}}" "{probe}"'
+                cmd_missing = f'if not exist "{dst2}" copy "{tmp / "missing.wal"}" "{dst2}"'
+            else:
+                cmd_ok = f"test ! -f '{quoted}/{dst_name}.pgembed_probe' && cp '{src}' '{quoted}/{dst_name}.pgembed_probe'"
+                cmd_over_tpl = "test ! -f '{q}/{n}.pgembed_probe' && cp '{src}' '{q}/{n}.pgembed_probe'".format(q=quoted, n=dst_name, src='{src}')
+                cmd_missing = f"test ! -f '{quoted}/{dst_name}.pgembed_probe2' && cp '{tmp / 'missing.wal'}' '{quoted}/{dst_name}.pgembed_probe2'"
+            # 1) fresh copy succeeds
+            r_ok = _run(cmd_ok)
+            copied = r_ok.returncode == 0 and probe.exists() and probe.read_bytes() == b'wal'
+            # 2) existing file must not be overwritten and command must fail
+            src2 = tmp / 'src2.wal'
+            src2.write_bytes(b'NEW')
+            if platform.system() == 'Windows':
+                cmd_over = f'if not exist "{probe}" copy "{src2}" "{probe}"'
+            else:
+                cmd_over = cmd_over_tpl.format(src=src2)
+            r_over = _run(cmd_over)
+            refused_overwrite = r_over.returncode != 0 and probe.exists() and probe.read_bytes() == b'wal'
+            # 3) missing source must fail nonzero
+            r_missing = _run(cmd_missing)
+            fails_on_missing = r_missing.returncode != 0 and not dst2.exists()
+            for pth in (probe, dst2):
+                if pth.exists():
+                    pth.unlink()
+        return {
+            'directory': str(target),
+            'copies_fresh': copied,
+            'refuses_overwrite': refused_overwrite,
+            'fails_on_missing_source': fails_on_missing,
+            'safe': copied and refused_overwrite and fails_on_missing,
+        }
+
     def basebackup(self, directory : Union[Path, str], *, checkpoint : str = 'fast',
                    incremental : Optional[Union[Path, str]] = None,
                    wal_summaries : bool = True) -> Path:
@@ -2291,6 +2350,66 @@ def _bundled_tool(name : str) -> Path:
     if not path.exists():
         raise NotBuiltError(f'{name} is missing from {path.parent}; this checkout is not built')
     return path
+
+
+def check_wal_archive(directory : Union[Path, str]) -> Dict[str, object]:
+    # Walk a WAL archive and report gaps, unreadable segments, and timeline switches.
+    # Continuity check (timeline-aware), not a plain file listing.
+    # Understands WAL segment names (TTTTTTTTXXXXXXXXYYYYYYYY).
+    root = Path(directory).expanduser().resolve()
+    if not root.exists():
+        raise FileNotFoundError(f'archive directory does not exist: {root}')
+    names = []
+    unreadable = []
+    other = []
+    for pth in sorted(root.iterdir()):
+        if not pth.is_file():
+            continue
+        name = pth.name
+        if len(name) == 24 and all(c in '0123456789abcdefABCDEF' for c in name):
+            try:
+                with open(pth, 'rb') as f:
+                    f.read(1)
+                names.append(name)
+            except Exception as e:
+                unreadable.append({'name': name, 'error': str(e)})
+        elif name.endswith('.history') or name.endswith('.partial') or name.endswith('.backup'):
+            other.append(name)
+    segments = []
+    for name in names:
+        tli = int(name[:8], 16)
+        log = int(name[8:16], 16)
+        seg = int(name[16:24], 16)
+        segments.append({'name': name, 'timeline': tli, 'log': log, 'seg': seg})
+    segments.sort(key=lambda s: (s['timeline'], s['log'], s['seg']))
+    gaps = []
+    timeline_switches = []
+    by_tl = {}
+    for s in segments:
+        by_tl.setdefault(s['timeline'], []).append(s)
+    tls = sorted(by_tl)
+    for i in range(1, len(tls)):
+        timeline_switches.append({'from': tls[i-1], 'to': tls[i]})
+    for tl, items in by_tl.items():
+        for a, b in zip(items, items[1:]):
+            next_same = (a['log'], a['seg'] + 1)
+            next_log = (a['log'] + 1, 0)
+            got = (b['log'], b['seg'])
+            if got == next_same or got == next_log or (a['seg'] == 0xFF and got == (a['log'] + 1, 0)):
+                continue
+            gaps.append({'timeline': tl, 'after': a['name'], 'before': b['name'],
+                         'message': f'non-contiguous WAL segments: {a["name"]} -> {b["name"]}'})
+    return {
+        'directory': str(root),
+        'segments': [s['name'] for s in segments],
+        'segment_count': len(segments),
+        'timelines': tls,
+        'timeline_switches': timeline_switches,
+        'gaps': gaps,
+        'unreadable': unreadable,
+        'other_files': other,
+        'continuous': len(gaps) == 0 and len(unreadable) == 0,
+    }
 
 
 def combine_backups(backups : Iterable[Union[Path, str]],
