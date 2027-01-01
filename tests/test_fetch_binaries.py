@@ -121,7 +121,7 @@ def test_a_wheel_built_from_a_tree_without_binaries_contains_them(tmp_path):
                  'README.md', 'LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md'):
         shutil.copy(ROOT / name, tree / name) if tree.exists() else (tree.mkdir(), shutil.copy(ROOT / name, tree / name))
     shutil.copytree(ROOT / 'src', tree / 'src', ignore=shutil.ignore_patterns('pginstall', '__pycache__', '*.egg-info'))
-    wheel = make_wheel(tmp_path / 'release.whl')
+    wheel = make_wheel(tmp_path / 'release.whl', version='19.0.0')
     env = {**os.environ, 'POSTGRES_EMBEDDED_BINARIES_URL': str(wheel)}
     out = tmp_path / 'out'
     # Build the way a user would. Running setup.py directly needs setuptools
