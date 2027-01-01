@@ -2768,7 +2768,28 @@ def _pid_is_dead(pid : int) -> bool:
         return True
 
 
-def _kill_orphaned_backends(pgdata : Path) -> None:
+def _pids_attached_to_shm(segment_id : int) -> list:
+    """Pids attached to a SysV shared-memory segment (Linux /proc scan)."""
+    needle = f' {segment_id} '
+    pids = []
+    for maps in Path('/proc').glob('[0-9]*/maps'):
+        try:
+            text = maps.read_text()
+        except OSError:
+            continue
+        # /proc/pid/maps shows SysV shm as: ... rw-s 00000000 00:01 <shmid>  /SYSV...
+        if f'/SYSV' in text:
+            for line in text.splitlines():
+                if '/SYSV' in line and needle in f' {line} ':
+                    try:
+                        pids.append(int(maps.parent.name))
+                    except ValueError:
+                        pass
+                    break
+    return pids
+
+
+def _kill_orphaned_backends(pgdata : Path, *, segment_id : Optional[int] = None) -> None:
     """Kill leftover postgres processes for a dead postmaster's data dir.
 
     A SIGKILLed postmaster leaves its backends running (reparented to init).
@@ -2805,6 +2826,11 @@ def _kill_orphaned_backends(pgdata : Path) -> None:
                 pass
         except (psutil.NoSuchProcess, psutil.AccessDenied):
             pass
+    # Last resort: kill whatever is still attached to the segment (Linux).
+    if segment_id is not None:
+        for pid in _pids_attached_to_shm(segment_id):
+            with contextlib.suppress(OSError, ProcessLookupError):
+                os.kill(pid, signal.SIGKILL)
 
 
 def _release_dead_segment(segment_id : Optional[int], *, pgdata : Optional[Path] = None,
@@ -2830,7 +2856,12 @@ def _release_dead_segment(segment_id : Optional[int], *, pgdata : Optional[Path]
         with contextlib.suppress(OSError, ProcessLookupError):
             os.kill(segment['lpid'], signal.SIGKILL)
     if pgdata is not None:
-        _kill_orphaned_backends(Path(pgdata))
+        _kill_orphaned_backends(Path(pgdata), segment_id=segment_id)
+    elif segment_id is not None:
+        # No pgdata to match by, but we can still kill by segment attachment.
+        for pid in _pids_attached_to_shm(segment_id):
+            with contextlib.suppress(OSError, ProcessLookupError):
+                os.kill(pid, signal.SIGKILL)
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         if all(entry['id'] != segment_id for entry in _shm_segments()):
