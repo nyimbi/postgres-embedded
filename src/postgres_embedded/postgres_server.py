@@ -1281,6 +1281,24 @@ class PostgresServer:
                 missing.append({'name': name, 'requested_version': version, 'error': str(e)})
         return {'applied': applied, 'mismatches': mismatches, 'missing_or_failed': missing}
 
+
+    def upgrade_extensions(self, *, database : Optional[str] = None) -> Dict[str, object]:
+        """Upgrade all installed extensions to their default available versions (J-EXT-04)."""
+        exts = self.rows("select extname, extversion from pg_extension where extname != 'plpgsql' order by extname;", database=database)
+        upgraded, skipped, failed = [], [], []
+        for e in exts:
+            name = e['extname']
+            before = e['extversion']
+            try:
+                self.psql(f'ALTER EXTENSION "{name}" UPDATE;', database=database, on_error_stop=True)
+                after = self.psql("select extversion from pg_extension where extname = :'n';",
+                                  database=database, tuples_only=True, variables={'n': name}).strip()
+                row = {'name': name, 'before': before, 'after': after}
+                (upgraded if after != before else skipped).append(row)
+            except Exception as err:
+                failed.append({'name': name, 'before': before, 'error': str(err)})
+        return {'upgraded': upgraded, 'skipped': skipped, 'failed': failed}
+
     def extension_prune_report(self) -> Dict[str, object]:
         """Report extension update scripts present/likely pruned in this wheel (J-EXT-23)."""
         from .build import pg_config
@@ -2549,7 +2567,8 @@ class PostgresServer:
             'parent_manifest': None if manifest is None else str(manifest),
             'parent_backup': None if manifest is None else str(manifest.parent),
         }
-        (target / '.pgembed_backup.json').write_text(json.dumps(meta, indent=2))
+        # sidecar (not inside backup dir, so pg_verifybackup stays happy)
+        (target.parent / (target.name + '.pgembed_backup.json')).write_text(json.dumps(meta, indent=2))
         return target
 
     def _ensure_wal_summaries(self, timeout : float = 10.0) -> None:
@@ -2829,12 +2848,14 @@ def prune_basebackups(root : Union[Path, str], *, keep : int = 2) -> Dict[str, o
     keep_set = set(dirs[:keep])
     meta = {}
     for pth in dirs:
-        mpath = pth / '.pgembed_backup.json'
-        if mpath.exists():
-            try:
-                meta[pth.resolve()] = json.loads(mpath.read_text())
-            except Exception:
-                meta[pth.resolve()] = {}
+        candidates = [pth.parent / (pth.name + '.pgembed_backup.json'), pth / '.pgembed_backup.json']
+        for mpath in candidates:
+            if mpath.exists():
+                try:
+                    meta[pth.resolve()] = json.loads(mpath.read_text())
+                except Exception:
+                    meta[pth.resolve()] = {}
+                break
     # mark ancestors required by kept incrementals
     def _mark_ancestors(pth: Path):
         m = meta.get(pth.resolve(), {})
@@ -3014,6 +3035,10 @@ def verify_basebackup(path : Union[Path, str]) -> None:
             name = entry.get('Path', '')
             if name.startswith('.s.PGSQL.') and not (source / name).exists():
                 command.append(f'--ignore={name}')
+    # metadata written by postgres-embedded (not part of PostgreSQL manifest)
+    for extra in ('.pgembed_backup.json',):
+        if (source / extra).exists():
+            command.append(f'--ignore={extra}')
     result = subprocess.run([*command, str(source)], text=True, capture_output=True)
     if result.returncode != 0:
         raise BackupVerificationError(
