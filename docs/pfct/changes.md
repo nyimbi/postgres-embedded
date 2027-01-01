@@ -27,3 +27,7 @@ Branch: `pfct/finish-2027-01-01T09-19-51Z`
 ## Follow-up (same pass)
 - `9359c46` srv: add named connection-cap guard before opening a new connection (J-SRV-22). Adds `ConnectionCapError`, `connection_count()`, `check_connection_cap()`, `connect(..., cap=...)`. Test `test_connection_cap_refuses_before_connect` (logic verified; local SHM exhaustion prevented pytest initdb in one run).
 - `e69f8cd` pfct: mark J-SRV-41 line-editing invariant with existing passing test (`test_psql_has_line_editing` passes).
+
+## Full suite
+- `uv run --extra test --extra connect pytest tests/ -q -p no:cacheprovider --timeout=120` => `362 passed, 3 skipped, 1 warning in 214.71s (0:03:34)` (2027-01-02).
+- Fixed sidecar metadata regression that broke `pg_verifybackup`; affected verify tests pass after fix.

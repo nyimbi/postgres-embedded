@@ -103,3 +103,6 @@ plan_review:
   reviewer: builder (not independent)
   date: '2027-01-01'
   why: Plan exists for finish pass; remaining audit gaps and foundation issues unresolved.
+plan:
+  verdict: not yet
+  why: Finish-pass plan exists; remaining audit backlog and foundation issues unresolved.
