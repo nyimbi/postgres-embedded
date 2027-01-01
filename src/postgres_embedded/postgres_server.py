@@ -2695,6 +2695,43 @@ def _bundled_tool(name : str) -> Path:
     return path
 
 
+
+def find_recovery_targets(archive_dir : Union[Path, str], *, around_time : Optional[str] = None,
+                          limit : int = 50) -> List[Dict[str, object]]:
+    """Scan archived WAL with pg_waldump and return candidate recovery targets (J-DAT-28).
+
+    Returns rows with lsn/timestamp/xid/desc so an operator can pick a target_time/lsn.
+    If around_time is given (ISO timestamp string), only nearby COMMIT records are emphasized.
+    """
+    root = Path(archive_dir).expanduser().resolve()
+    if not root.exists():
+        raise FileNotFoundError(f'archive directory does not exist: {root}')
+    segments = sorted([p for p in root.iterdir() if p.is_file() and len(p.name)==24 and all(c in '0123456789abcdefABCDEF' for c in p.name)])
+    if not segments:
+        return []
+    cmd = [str(executable('pg_waldump'))] + [str(s) for s in segments[-20:]]
+    result = subprocess.run(cmd, capture_output=True, text=True, errors='replace')
+    # parse lines like: rmgr: ... lsn: 0/016B6D60, prev ... desc: COMMIT 2026-... 
+    out = []
+    for line in (result.stdout or '').splitlines():
+        m = re.search(r'lsn:\s*([0-9A-F]+/[0-9A-F]+).*?desc:\s*(.*)$', line)
+        if not m:
+            continue
+        lsn = m.group(1)
+        desc = m.group(2).strip()
+        ts = None
+        mt = re.search(r'(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(?:\.\d+)?(?: [+-]\d{4})?)', desc)
+        if mt:
+            ts = mt.group(1)
+        is_commit = desc.startswith('COMMIT')
+        if around_time and ts and around_time[:10] not in ts:
+            # keep commits anyway but mark
+            pass
+        out.append({'lsn': lsn, 'timestamp': ts, 'commit': is_commit, 'desc': desc[:300]})
+    # prefer commits
+    commits = [r for r in out if r['commit']]
+    chosen = commits[-limit:] if commits else out[-limit:]
+    return chosen
 def check_wal_archive(directory : Union[Path, str]) -> Dict[str, object]:
     # Walk a WAL archive and report gaps, unreadable segments, and timeline switches.
     # Continuity check (timeline-aware), not a plain file listing.

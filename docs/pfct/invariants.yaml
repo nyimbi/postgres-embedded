@@ -373,9 +373,8 @@ invariants:
 - id: C-J-DAT-28
   dimension: coverage
   severity: P2
-  statement: find the exact recovery target (time or LSN) just before the bad change [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-28 not implemented: find the exact recovery target (time or LSN) just before
-    the bad change'')"'
+  statement: find the exact recovery target (time or LSN) just before the bad change
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "find_recovery_targets"
 - id: C-J-DAT-29
   dimension: coverage
   severity: P2

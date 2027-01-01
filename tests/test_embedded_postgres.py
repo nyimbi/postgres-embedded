@@ -1414,6 +1414,20 @@ def test_point_in_time_recovery(tmp_path):
         assert pg.psql('select id from t order by 1;', tuples_only=True).split() == ['1', '2']
 
 
+def test_find_recovery_targets_returns_commits(tmp_path):
+    import time
+    with postgres_embedded.get_server(tmp_path / 'pgdata', cleanup_mode='stop') as pg:
+        pg.psql('create table t(id int);')
+        arc = pg.archive_to(tmp_path / 'wal')
+        pg.psql('insert into t values (1);')
+        pg.psql("select pg_switch_wal();")
+        time.sleep(0.5)
+        targets = postgres_embedded.find_recovery_targets(arc, limit=20)
+        assert isinstance(targets, list)
+        assert any(tg['commit'] for tg in targets)
+        assert all('lsn' in tg and 'desc' in tg for tg in targets)
+
+
 def test_restore_to_point_rejects_a_non_backup(tmp_path):
     with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         (tmp_path / 'empty').mkdir()
