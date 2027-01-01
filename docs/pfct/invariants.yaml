@@ -264,8 +264,8 @@ invariants:
 - id: C-J-DAT-08
   dimension: coverage
   severity: P2
-  statement: restore only the objects I choose [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-08 not implemented: restore only the objects I choose'')"'
+  statement: restore only the tables or schemas I named, from a backup that holds more
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "restore_selective_tables"
 - id: C-J-DAT-09
   dimension: coverage
   severity: P2

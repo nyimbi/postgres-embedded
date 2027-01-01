@@ -2211,7 +2211,10 @@ class PostgresServer:
     def restore(self, path : Union[Path, str], *, database : Optional[str] = None,
                 clean : bool = True, extra_args : Optional[List[str]] = None,
                 jobs : Optional[int] = None, single_transaction : bool = False,
-                no_owner : bool = False) -> None:
+                no_owner : bool = False,
+                tables : Optional[List[str]] = None,
+                schemas : Optional[List[str]] = None,
+                restore_list : Optional[Union[Path, str]] = None) -> None:
         """Restore a dump made by :meth:`dump`.
 
         Args:
@@ -2224,6 +2227,9 @@ class PostgresServer:
             no_owner: skip the dump's ownership and privilege commands, so a
                 dump from a server with other roles restores here with every
                 object owned by the connecting user (pg_restore only).
+            tables: restore only these tables (pg_restore -t; custom/dir dumps).
+            schemas: restore only these schemas (pg_restore -n; custom/dir dumps).
+            restore_list: pg_restore -L filter file (custom/dir dumps).
 
         ``.sql`` files (a plain-text dump) are fed to psql; anything else goes
         through pg_restore. Without ``single_transaction``, pg_restore carries
@@ -2242,6 +2248,8 @@ class PostgresServer:
             if no_owner:
                 raise ValueError("no_owner needs a custom or directory dump: a .sql dump's "
                                  "ownership commands are plain SQL")
+            if tables or schemas or restore_list:
+                raise ValueError('selective restore (tables/schemas/restore_list) requires a custom or directory dump')
             script = source.read_text(encoding='utf-8')
             if single_transaction:
                 script = f'begin;\n{script}\n;\ncommit;\n'
@@ -2256,6 +2264,12 @@ class PostgresServer:
             args.extend(['--no-owner', '--no-privileges'])
         if clean:
             args.extend(['--clean', '--if-exists'])
+        for schema in (schemas or []):
+            args.extend(['-n', schema])
+        for table in (tables or []):
+            args.extend(['-t', table])
+        if restore_list is not None:
+            args.extend(['-L', str(restore_list)])
         args.extend(extra_args or [])
         args.append(str(source))
         pg_restore(args)

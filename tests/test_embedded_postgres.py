@@ -1483,6 +1483,18 @@ def test_find_recovery_targets_returns_commits(tmp_path):
         assert all('lsn' in tg and 'desc' in tg for tg in targets)
 
 
+def test_restore_selective_tables(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        pg.psql('create table keepme(id int); insert into keepme values (1),(2);')
+        pg.psql('create table skipme(id int); insert into skipme values (9);')
+        dump = pg.dump(tmp_path / 'all.dump', format='custom')
+        pg.psql('drop table keepme; drop table skipme;')
+        pg.restore(dump, clean=False, tables=['keepme'])
+        assert pg.psql('select count(*) from keepme;', tuples_only=True).strip() == '2'
+        with pytest.raises(Exception):
+            pg.psql('select count(*) from skipme;', tuples_only=True)
+
+
 def test_restore_to_point_rejects_a_non_backup(tmp_path):
     with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         (tmp_path / 'empty').mkdir()
