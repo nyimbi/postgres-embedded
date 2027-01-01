@@ -130,3 +130,20 @@ foundation:
     still carries a misclassified job, two benchmarks that do not do their
     jobs, a target/spec contradiction, sota claims their extracts do not
     support, unresolved module ownership, and stale count/prose references.
+
+
+finish_pass:
+  reviewer: builder review (this pass, not independent of the author)
+  date: 2027-01-01
+  verdict: not yet
+  why: |
+    This pass implemented and tested J-SRV-24 (recovery_report), J-SRV-20
+    (half-initialized pgdata refused by default; explicit reinit_partial),
+    J-DAT-27 (behavioral archive_command safety check), and J-DAT-33
+    (timeline-aware WAL archive continuity check). The matching invariants were
+    updated to real tests. A research sha256 record was repaired so the research
+    gate passes.
+
+    Not complete: most PFCT jobs remain missing/partial per docs/pfct/gap-audit.md
+    and docs/pfct/plan.md; the 2026-12-19 foundation issues remain open; full
+    suite was not re-run in this pass; and pfct_check score is not green.
