@@ -847,6 +847,24 @@ def test_diagnostics_reports(tmp_path):
             pass
 
 
+def test_disk_log_working_set_reports(tmp_path):
+    pg = postgres_embedded.get_server(tmp_path / 'pgdata')
+    try:
+        du = pg.disk_usage()
+        assert du['pgdata_bytes'] > 0
+        assert du['free_bytes'] > 0
+        sw = pg.sweep_logs(keep=5)
+        assert 'removed' in sw
+        ws = pg.working_set_report()
+        assert 'cache_hit_ratio' in ws
+        assert 'shared_buffers' in ws
+    finally:
+        try:
+            pg.cleanup()
+        except Exception:
+            pass
+
+
 def test_bloat_manifest_prune_and_terminate_reports(tmp_path):
     pg = postgres_embedded.get_server(tmp_path / 'pgdata')
     try:

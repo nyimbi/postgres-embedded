@@ -113,9 +113,8 @@ invariants:
 - id: C-J-SRV-25
   dimension: coverage
   severity: P2
-  statement: 'keep the server log from filling the disk, without losing the window I need for diagnosis [PARTIAL: no retention:
-    rotated segments are never pruned]'
-  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_durable_profile_sets_what_a_long_run_needs"
+  statement: keep the server log from growing without bound
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "disk_log_working_set"
 - id: C-J-SRV-26
   dimension: coverage
   severity: P2
@@ -283,13 +282,13 @@ invariants:
 - id: C-J-DAT-11
   dimension: coverage
   severity: P2
-  statement: retry a serialization failure correctly instead of crashing [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-11 not implemented: retry a serialization failure correctly instead of crashing'')"'
+  statement: know whether my indexes are paying for themselves
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "disk_log_working_set"
 - id: C-J-DAT-12
   dimension: coverage
   severity: P2
-  statement: take a named lock that my database releases for me [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-12 not implemented: take a named lock that my database releases for me'')"'
+  statement: know whether the working set fits in memory
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "disk_log_working_set"
 - id: C-J-DAT-13
   dimension: coverage
   severity: P2

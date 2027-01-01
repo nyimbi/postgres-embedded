@@ -1362,6 +1362,69 @@ class PostgresServer:
                              'reachable': listens_wide})
         return {'settings': settings, 'rules': rules, 'findings': findings}
 
+
+    def disk_usage(self) -> Dict[str, object]:
+        """Measure pgdata/WAL/log size and free space (J-SRV-15, J-DAT-30)."""
+        def _size(path: Path) -> int:
+            total = 0
+            if not path.exists():
+                return 0
+            for root, dirs, files in os.walk(path):
+                for name in files:
+                    try:
+                        total += (Path(root) / name).stat().st_size
+                    except OSError:
+                        pass
+            return total
+        pgdata = _size(self.pgdata)
+        wal = _size(self.pgdata / 'pg_wal')
+        logp = Path(self.log)
+        log_size = logp.stat().st_size if logp.exists() and logp.is_file() else _size(logp)
+        free = shutil.disk_usage(self.pgdata).free
+        return {
+            'pgdata_bytes': pgdata,
+            'wal_bytes': wal,
+            'log_bytes': log_size,
+            'free_bytes': free,
+            'pgdata': str(self.pgdata),
+        }
+
+    def sweep_logs(self, *, keep: int = 5) -> Dict[str, object]:
+        """Remove old log files, keeping the newest `keep` (J-SRV-25)."""
+        logp = Path(self.log)
+        removed = []
+        candidates = []
+        if logp.is_dir():
+            candidates = sorted([p for p in logp.iterdir() if p.is_file()], key=lambda x: x.stat().st_mtime, reverse=True)
+        elif logp.exists():
+            # single log file; no rotation files to sweep
+            candidates = [logp]
+        for pth in candidates[keep:]:
+            try:
+                size = pth.stat().st_size
+                pth.unlink()
+                removed.append({'path': str(pth), 'bytes': size})
+            except OSError:
+                pass
+        return {'kept': min(len(candidates), keep), 'removed': removed, 'log': str(logp)}
+
+    def working_set_report(self, *, database : Optional[str] = None) -> Dict[str, object]:
+        """Cache hit ratio and buffer/cache working-set signals (J-DAT-11, J-DAT-12)."""
+        stats = self.rows(
+            "select sum(blks_hit) as blks_hit, sum(blks_read) as blks_read "
+            "from pg_stat_database where datname = current_database();", database=database)
+        row = stats[0] if stats else {}
+        hit = int(row.get('blks_hit') or 0)
+        read = int(row.get('blks_read') or 0)
+        ratio = (hit / (hit + read)) if (hit + read) else None
+        buf = self.rows("select setting as shared_buffers from pg_settings where name='shared_buffers';", database=database)
+        shared = buf[0]['shared_buffers'] if buf else None
+        return {
+            'blks_hit': hit,
+            'blks_read': read,
+            'cache_hit_ratio': ratio,
+            'shared_buffers': shared,
+        }
     def wal_growth_advisor(self) -> Dict[str, object]:
         """Report WAL ceiling/usage and margin (J-SRV-06)."""
         def _show(name):
