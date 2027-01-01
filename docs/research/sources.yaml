@@ -56,8 +56,7 @@ sources:
   sha256: 06bb2df5d5da7442473850d74d911458dba77e0a289b4ebac73c55c4ded1229b
   used_in: []
   claims:
-  - Chaos engineering focuses on measurable steady-state output, with variables reflecting real-world
-    events.
+  - Chaos engineering focuses on measurable steady-state output, with variables reflecting real-world events.
   cited_by:
   - J-SRV-04
 - id: src-cibuildwheel
@@ -113,7 +112,7 @@ sources:
   archive: docs/research/sources/src-django-testing.md
   raw: docs/research/sources/raw/src-django-testing.html
   markdown: docs/research/sources/md/src-django-testing.md
-  sha256: c2bcfb3f681daf1144afcd5f487023eefdb47440c62e7e5f8b53422bd032db00
+  sha256: 4d29980c87359a6b8b980e4d57e71b5136802e310f67523a9a66a596e1a8d3b1
   used_in: []
   claims:
   - Django creates and tears down a test database per test run and supports transaction rollback per test.
@@ -330,8 +329,7 @@ sources:
   sha256: e3b11ae09d82298a61d07bcb9e8d6064c5a5942a9610e2607986e43d44a24c02
   used_in: []
   claims:
-  - GitHub Actions service containers provide backing services (such as databases) to jobs, with health
-    checks.
+  - GitHub Actions service containers provide backing services (such as databases) to jobs, with health checks.
   cited_by:
   - J-TST-12
 - id: src-h3-api
@@ -387,8 +385,7 @@ sources:
   sha256: 7b64ec90d4ead02d8ede38bfb3a61bf7d578429f734fb9796f2eae410c99d236
   used_in: []
   claims:
-  - Hypothesis generates inputs from strategies and shrinks a failing example, which is property-based
-    testing.
+  - Hypothesis generates inputs from strategies and shrinks a failing example, which is property-based testing.
   cited_by:
   - J-TST-24
 - id: src-isolationtester
@@ -407,8 +404,7 @@ sources:
   sha256: f13f7a1b0c933a27a7055a6b17a7da917ead5b047e0ca60106e72f006a5a1547
   used_in: []
   claims:
-  - The isolation tester runs concurrent SQL sessions against specific interleavings to test isolation
-    behaviour.
+  - The isolation tester runs concurrent SQL sessions against specific interleavings to test isolation behaviour.
   cited_by:
   - J-TST-33
 - id: src-issues-pgserver
@@ -427,8 +423,8 @@ sources:
   sha256: 1838420655a59e69e373aa1e933113c788f34db9a4d09b23ddecfd936c9e07e0
   used_in: []
   claims:
-  - pgserver users report start failures on macOS 14 and unprivileged RHEL 9, missing Python 3.13 support,
-    port choice, and a vector extension that does not create
+  - pgserver users report start failures on macOS 14 and unprivileged RHEL 9, missing Python 3.13 support, port choice, and
+    a vector extension that does not create
   - a pgserver user values not needing sudo
   cited_by:
   - J-SRV-29
@@ -451,8 +447,8 @@ sources:
   sha256: 57cf59570f522db44c52be202f0b8400942baaa0a6d18dbbc4b6fa4912eb1f9e
   used_in: []
   claims:
-  - The pytest-postgresql tracker shows platform gaps (Windows pg_ctl discovery) and connection-parameter
-    requests beside heavy maintenance traffic.
+  - The pytest-postgresql tracker shows platform gaps (Windows pg_ctl discovery) and connection-parameter requests beside
+    heavy maintenance traffic.
   cited_by: []
 - id: src-jepsen
   title: Jepsen analyses
@@ -470,8 +466,7 @@ sources:
   sha256: 9996f54b933989c5fa2a281e12624aeaf0004fb598252c0766d507c41679557d
   used_in: []
   claims:
-  - Jepsen analyses databases for replica divergence, data loss, stale reads and lock conflicts under
-    faults.
+  - Jepsen analyses databases for replica divergence, data loss, stale reads and lock conflicts under faults.
   cited_by:
   - J-SRV-04
 - id: src-man-logrotate
@@ -490,8 +485,7 @@ sources:
   sha256: ad0baa0395ec8a08010e40690e93d31652074b7d640db3c9e01bcbda782529e4
   used_in: []
   claims:
-  - logrotate rotates, compresses and removes log files according to a configuration, with a count of
-    retained rotations.
+  - logrotate rotates, compresses and removes log files according to a configuration, with a count of retained rotations.
   cited_by:
   - J-SRV-25
 - id: src-mcp-spec
@@ -568,8 +562,7 @@ sources:
   - See the claims ledger.
   cited_by: []
 - id: src-paper-2412.17596
-  title: Evaluating LLMs' Divergent Thinking Capabilities for Scientific Idea Generation with Minimal
-    Context
+  title: Evaluating LLMs' Divergent Thinking Capabilities for Scientific Idea Generation with Minimal Context
   publisher: the authors
   url: https://arxiv.org/abs/2412.17596
   fetched: '2026-12-21'
@@ -642,8 +635,7 @@ sources:
   - See the claims ledger.
   cited_by: []
 - id: src-paper-2510.20844
-  title: 'TrustResearcher: Automating Knowledge-Grounded and Transparent Research Ideation with Multi-Agent
-    Collaboration'
+  title: 'TrustResearcher: Automating Knowledge-Grounded and Transparent Research Ideation with Multi-Agent Collaboration'
   publisher: the authors
   url: https://arxiv.org/abs/2510.20844
   fetched: '2026-12-21'
@@ -715,8 +707,8 @@ sources:
   - See the claims ledger.
   cited_by: []
 - id: src-paper-2602.23656
-  title: 'TRIZ-RAGNER: A Retrieval-Augmented Large Language Model for TRIZ-Aware Named Entity Recognition
-    in Patent-Based Contradiction Mining'
+  title: 'TRIZ-RAGNER: A Retrieval-Augmented Large Language Model for TRIZ-Aware Named Entity Recognition in Patent-Based
+    Contradiction Mining'
   publisher: the authors
   url: https://arxiv.org/abs/2602.23656
   fetched: '2026-12-21'
@@ -752,8 +744,7 @@ sources:
   - ANN-Benchmarks evaluates approximate nearest-neighbour algorithms on recall against exact search.
   cited_by: []
 - id: src-paper-chasesql
-  title: CHASE-SQL - Multi-Path Reasoning and Preference Optimized Candidate Selection in Text-to-SQL
-    (arXiv 2410.01943)
+  title: CHASE-SQL - Multi-Path Reasoning and Preference Optimized Candidate Selection in Text-to-SQL (arXiv 2410.01943)
   publisher: Pourreza et al.
   url: https://arxiv.org/abs/2410.01943
   fetched: '2026-12-19'
@@ -768,12 +759,11 @@ sources:
   sha256: c4743e5bbe201f5396e4d41215ebcd2d20eb9cbc66491d9dfe12645706a170c5
   used_in: []
   claims:
-  - CHASE-SQL generates multiple SQL candidates and selects among them with preference optimization, improving
-    text-to-SQL accuracy.
+  - CHASE-SQL generates multiple SQL candidates and selects among them with preference optimization, improving text-to-SQL
+    accuracy.
   cited_by: []
 - id: src-paper-crashconsistency
-  title: 'All File Systems Are Not Created Equal: On the Complexity of Crafting Crash-Consistent Applications
-    (OSDI''14)'
+  title: 'All File Systems Are Not Created Equal: On the Complexity of Crafting Crash-Consistent Applications (OSDI''14)'
   publisher: the authors
   url: https://www.usenix.org/system/files/conference/osdi14/osdi14-paper-pillai.pdf
   fetched: '2026-12-18'
@@ -788,8 +778,8 @@ sources:
   sha256: 44dd92938871b09d3233a09ca1234313e920c451863eb85e5cc719b61ccfc18b
   used_in: []
   claims:
-  - Applications make assumptions about file-system crash behaviour that are often wrong, so crash consistency
-    must be tested empirically.
+  - Applications make assumptions about file-system crash behaviour that are often wrong, so crash consistency must be tested
+    empirically.
   cited_by:
   - J-SRV-20
   - J-SRV-24
@@ -809,12 +799,10 @@ sources:
   sha256: 1e322a6be62bc1a11c5bec5fc3972696a5a9a8ce3d5bb1b54f6387c162bc3738
   used_in: []
   claims:
-  - Text-to-SQL is decomposed into sub-problems with self-correction, improving accuracy over one-shot
-    generation.
+  - Text-to-SQL is decomposed into sub-problems with self-correction, improving accuracy over one-shot generation.
   cited_by: []
 - id: src-paper-hnsw
-  title: Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World
-    graphs (arXiv 1603.09320)
+  title: Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs (arXiv 1603.09320)
   publisher: the authors
   url: https://arxiv.org/abs/1603.09320
   fetched: '2026-12-18'
@@ -848,8 +836,7 @@ sources:
   sha256: 5c1f9f1fe0d80f67d82041bbe151ea17437bc7a7d9a920564cf122d1b09eafb5
   used_in: []
   claims:
-  - Reciprocal rank fusion combines ranked lists by summing 1/(k + rank), which outperforms individual
-    rank-learning methods.
+  - Reciprocal rank fusion combines ranked lists by summing 1/(k + rank), which outperforms individual rank-learning methods.
   cited_by:
   - J-EXT-10
 - id: src-paper-xiyansql
@@ -925,8 +912,8 @@ sources:
   sha256: c9f168ed4487a39bf0d24c8b9c5f964eedd02cf69ef5add8ada0ab5eada0949f
   used_in: []
   claims:
-  - ALTER EXTENSION ... UPDATE changes an installed extension to another version, and the target version
-    must have an update path from the current one.
+  - ALTER EXTENSION ... UPDATE changes an installed extension to another version, and the target version must have an update
+    path from the current one.
   cited_by:
   - J-EXT-04
   - J-EXT-23
@@ -985,8 +972,8 @@ sources:
   sha256: d119aaaf1f857df10ba1a58a88521fa7b840a6af1476f47ba9bbf6192ab9e841
   used_in: []
   claims:
-  - PostgreSQL supports SCRAM-SHA-256 password authentication, a challenge-response scheme that resists
-    password sniffing and stores hashed passwords.
+  - PostgreSQL supports SCRAM-SHA-256 password authentication, a challenge-response scheme that resists password sniffing
+    and stores hashed passwords.
   cited_by:
   - J-SRV-27
 - id: src-pg-basebackup
@@ -1063,8 +1050,7 @@ sources:
   sha256: fb7584385b98251f30ab701441004749c8e9e3063feab05ffaed8dcbde81dd72
   used_in: []
   claims:
-  - PostgreSQL collations may be deterministic or nondeterministic, affecting equality and sort order
-    of text.
+  - PostgreSQL collations may be deterministic or nondeterministic, affecting equality and sort order of text.
   cited_by:
   - J-SRV-09
   - J-SRV-10
@@ -1084,8 +1070,7 @@ sources:
   sha256: 2b0286c9655d9a1cd48ef2972c51cd4626292365d00a01c6af55e28c852faac0
   used_in: []
   claims:
-  - ALTER SYSTEM writes parameter changes to postgresql.auto.conf, and SIGHUP or pg_reload_conf applies
-    reloadable settings.
+  - ALTER SYSTEM writes parameter changes to postgresql.auto.conf, and SIGHUP or pg_reload_conf applies reloadable settings.
   cited_by:
   - J-SRV-19
   - J-SRV-26
@@ -1106,8 +1091,7 @@ sources:
   sha256: e53b7d94f01fb9540a7174dea21a854b2e6a08a1d27fc525e0415b2443b23db8
   used_in: []
   claims:
-  - pg_controldata prints the control file's contents, including the database cluster's system identifier
-    and state.
+  - pg_controldata prints the control file's contents, including the database cluster's system identifier and state.
   cited_by:
   - J-SRV-43
 - id: src-pg-copy
@@ -1126,8 +1110,7 @@ sources:
   sha256: 9544cf414a98babf7ed953468ff469736d91bbd444afe2ae34360e44fcd6a506
   used_in: []
   claims:
-  - COPY moves data between PostgreSQL tables and files in text, CSV and binary formats, server-side or
-    client-side.
+  - COPY moves data between PostgreSQL tables and files in text, CSV and binary formats, server-side or client-side.
   cited_by:
   - J-DAT-05
   - J-DAT-20
@@ -1148,8 +1131,8 @@ sources:
   sha256: 5a5e4778e3be4bfe6e39d2f699e0b1f0be9efd01035de91ebdb3413da22d50b1
   used_in: []
   claims:
-  - CREATE EXTENSION loads an extension into a database, with CASCADE resolving dependencies and VERSION/UPDATE
-    choosing the script.
+  - CREATE EXTENSION loads an extension into a database, with CASCADE resolving dependencies and VERSION/UPDATE choosing the
+    script.
   cited_by:
   - J-EXT-01
   - J-EXT-03
@@ -1172,8 +1155,7 @@ sources:
   sha256: 8eb07f567ec6f5849a84883a35a010d9dc1b5d46358146f5e1f0cd9d774560e0
   used_in: []
   claims:
-  - pg_ctl starts, stops, restarts and reports the status of a PostgreSQL server, with stop modes and
-    a wait option.
+  - pg_ctl starts, stops, restarts and reports the status of a PostgreSQL server, with stop modes and a wait option.
   cited_by:
   - J-DAT-31
   - J-SRV-03
@@ -1297,8 +1279,7 @@ sources:
   sha256: 8d296254a9e4850592b587a5598bbed42995f91dfbbc1c537af82659ffeff5a0
   used_in: []
   claims:
-  - Client authentication is controlled per connection by pg_hba.conf records (type, database, user, address,
-    method).
+  - Client authentication is controlled per connection by pg_hba.conf records (type, database, user, address, method).
   cited_by:
   - J-SRV-08
 - id: src-pg-initdb
@@ -1337,8 +1318,8 @@ sources:
   sha256: 5f49b3eff8ee1d5e54558072a94d26283bb0f1414d95b2d5098a92e2714aacdb
   used_in: []
   claims:
-  - The builtin locale provider with C.UTF-8 collates by code point with PostgreSQL's own tables, so sort
-    order does not depend on libc.
+  - The builtin locale provider with C.UTF-8 collates by code point with PostgreSQL's own tables, so sort order does not depend
+    on libc.
   cited_by:
   - J-SRV-39
 - id: src-pg-locks-view
@@ -1399,8 +1380,8 @@ sources:
   sha256: 0a28781b9216e4291b38ec8fe346224ba33dc8ee53d6fc75accc0e39794528a0
   used_in: []
   claims:
-  - Logical decoding consumes the WAL through replication slots and outputs logical changes, with slots
-    retaining WAL until consumed.
+  - Logical decoding consumes the WAL through replication slots and outputs logical changes, with slots retaining WAL until
+    consumed.
   cited_by:
   - J-DAT-17
   - J-DAT-25
@@ -1420,8 +1401,7 @@ sources:
   sha256: 41d38c4b0c9e9346c3c9aebbfcd695740b1923dba05c4a5b36366aeaff9f4b11
   used_in: []
   claims:
-  - PostgreSQL exposes live server activity (sessions, waits, I/O) through pg_stat_activity and related
-    statistics views.
+  - PostgreSQL exposes live server activity (sessions, waits, I/O) through pg_stat_activity and related statistics views.
   cited_by:
   - J-DAT-29
 - id: src-pg-partitioning
@@ -1440,8 +1420,7 @@ sources:
   sha256: f91eafd04131a44ad64ab760c32f681332febc0fb73a0fb50f7c6a4a2f4a9b50
   used_in: []
   claims:
-  - Declarative partitioning splits a table by range, list or hash, enabling partition pruning and cheap
-    bulk removal.
+  - Declarative partitioning splits a table by range, list or hash, enabling partition pruning and cheap bulk removal.
   cited_by:
   - J-DAT-18
 - id: src-pg-pgstattuple
@@ -1460,8 +1439,7 @@ sources:
   sha256: 97eecc5d741a2e51711e97b75c77092c68a204448ca79ad2016e9cdc3cc26300
   used_in: []
   claims:
-  - pgstattuple reports the fraction of dead tuples and free space in a table, the measurement a bloat
-    report needs.
+  - pgstattuple reports the fraction of dead tuples and free space in a table, the measurement a bloat report needs.
   cited_by:
   - J-DAT-14
 - id: src-pg-pitr
@@ -1526,8 +1504,8 @@ sources:
   sha256: 31be7f96ab4bc7596f92d6bfff573e0fa256dba46acf708f2759ef3d24408076
   used_in: []
   claims:
-  - pg_replication_slots shows each slot's active state and the LSNs (restart_lsn, confirmed_flush_lsn)
-    that determine retained WAL.
+  - pg_replication_slots shows each slot's active state and the LSNs (restart_lsn, confirmed_flush_lsn) that determine retained
+    WAL.
   cited_by:
   - J-DAT-17
 - id: src-pg-restore
@@ -1546,8 +1524,7 @@ sources:
   sha256: a7878d32c905520508306a0f3edf2d5ef9d0e1a41e2ec72ae9e21bb1ebbbdb25
   used_in: []
   claims:
-  - pg_restore restores a custom or directory archive, with parallel jobs and selective restore via list
-    filtering.
+  - pg_restore restores a custom or directory archive, with parallel jobs and selective restore via list filtering.
   cited_by:
   - J-DAT-08
   - J-TST-37
@@ -1567,8 +1544,7 @@ sources:
   sha256: 897da1fc71bb2d6e8cae9ec0340bc6ec1f41efc9a0db1f9fa83113e7958e9002
   used_in: []
   claims:
-  - Row-level security restricts rows per role with USING and WITH CHECK policies, enforced after policies
-    are enabled.
+  - Row-level security restricts rows per role with USING and WITH CHECK policies, enforced after policies are enabled.
   cited_by:
   - J-DAT-13
 - id: src-pg-runtime-config
@@ -1587,8 +1563,7 @@ sources:
   sha256: 0434d7ddb1c90af6c9992667e8a6b917f5af592ed06c690d9efd7981eecd00bc
   used_in: []
   claims:
-  - unix_socket_directories sets where the server creates its Unix-domain sockets, allowing several servers
-    to share a host.
+  - unix_socket_directories sets where the server creates its Unix-domain sockets, allowing several servers to share a host.
   cited_by:
   - J-SRV-16
   - J-SRV-22
@@ -1628,8 +1603,8 @@ sources:
   sha256: 1eb314ce76a99f584edd0b6798f40e9e458d23bae2f6e27474be8d3cd8fdb73e
   used_in: []
   claims:
-  - A smart shutdown refuses new connections and waits for existing sessions; fast and immediate modes
-    trade that patience for speed.
+  - A smart shutdown refuses new connections and waits for existing sessions; fast and immediate modes trade that patience
+    for speed.
   cited_by:
   - J-SRV-07
 - id: src-pg-stat-statements
@@ -1667,8 +1642,7 @@ sources:
   sha256: 89430ac143ac8d5864c3db0f60c31f2cd422c2d72be3a4f1d8ae41371f51a837
   used_in: []
   claims:
-  - CREATE DATABASE ... TEMPLATE copies an existing database quickly, which is why test harnesses clone
-    a template.
+  - CREATE DATABASE ... TEMPLATE copies an existing database quickly, which is why test harnesses clone a template.
   cited_by:
   - J-DAT-22
   - J-SRV-37
@@ -1688,8 +1662,8 @@ sources:
   sha256: fd699ddaab7fcd0bb6ed1f14d0a4574813b0239362030faec2193bdd0a749a30
   used_in: []
   claims:
-  - PostgreSQL implements serializable isolation via SSI, which may abort a transaction with a serialization
-    failure that clients must retry.
+  - PostgreSQL implements serializable isolation via SSI, which may abort a transaction with a serialization failure that
+    clients must retry.
   cited_by:
   - J-DAT-11
   - J-TST-33
@@ -1709,8 +1683,7 @@ sources:
   sha256: 1bb60599406778cddf7a6296edd6a840e67060ade75701cf717cfc9969ac67f4
   used_in: []
   claims:
-  - pg_trgm measures text similarity by trigrams and supports GIN/GiST indexes for fast similarity and
-    LIKE search.
+  - pg_trgm measures text similarity by trigrams and supports GIN/GiST indexes for fast similarity and LIKE search.
   cited_by:
   - J-EXT-18
 - id: src-pg-upgrade
@@ -1729,8 +1702,8 @@ sources:
   sha256: e6a7be4cc0439d38e0f639f07248caedddbb5bc8b8d3de225d74dd69c9a2ede0
   used_in: []
   claims:
-  - pg_upgrade migrates a cluster to a newer major version by running the new binaries against the old
-    data directory, with --old-bindir naming the old server.
+  - pg_upgrade migrates a cluster to a newer major version by running the new binaries against the old data directory, with
+    --old-bindir naming the old server.
   cited_by:
   - J-DAT-30
   - J-DAT-35
@@ -1772,8 +1745,8 @@ sources:
   sha256: ca67a22f10e37f6527898dd3b526cfb146c4089e64b5fe6a2b19408646460e75
   used_in: []
   claims:
-  - 'PostgreSQL''s checkpointer bounds WAL size: a checkpoint runs every checkpoint_timeout or when max_wal_size
-    is about to be exceeded.'
+  - 'PostgreSQL''s checkpointer bounds WAL size: a checkpoint runs every checkpoint_timeout or when max_wal_size is about
+    to be exceeded.'
   cited_by:
   - J-SRV-06
   - J-TST-38
@@ -1910,8 +1883,7 @@ sources:
   sha256: b03bce87b634df2661b1df5bb19761932914f5f47306df6d7766cecdd8040a97
   used_in: []
   claims:
-  - Prometheus scrapes targets that expose metrics in a documented exposition format with its content
-    type.
+  - Prometheus scrapes targets that expose metrics in a documented exposition format with its content type.
   cited_by:
   - J-SRV-05
 - id: src-psycopg-adapt
@@ -1989,8 +1961,7 @@ sources:
   sha256: a01a96529632508d05a4278b8203026211b5e0784d995d4d87dbfa43aaeed1b2
   used_in: []
   claims:
-  - pytest-benchmark times functions over repetitions and reports statistics, the basis of a performance
-    regression gate.
+  - pytest-benchmark times functions over repetitions and reports statistics, the basis of a performance regression gate.
   cited_by:
   - J-TST-29
 - id: src-pytest-fixtures
@@ -2009,8 +1980,8 @@ sources:
   sha256: 3d7c00411f5630f5974c2d009bdd18acb09161ea0b51d436603aa1117cca751a
   used_in: []
   claims:
-  - pytest fixtures are dependency-injected setup/teardown functions whose scopes and finalizers define
-    when resources start and stop.
+  - pytest fixtures are dependency-injected setup/teardown functions whose scopes and finalizers define when resources start
+    and stop.
   cited_by: []
 - id: src-pytest-postgresql-github
   title: dbfixtures/pytest-postgresql README
@@ -2161,8 +2132,7 @@ sources:
   sha256: be7e63d276d08e0e38983dae746b57543bed99725fa5d81359d2d21da0c25afa
   used_in: []
   claims:
-  - SQLAlchemy engines are created from a URL with pooling options, and are the connection factory for
-    the ORM.
+  - SQLAlchemy engines are created from a URL with pooling options, and are the connection factory for the ORM.
   cited_by:
   - J-SRV-28
   - J-TST-07
@@ -2183,8 +2153,7 @@ sources:
   sha256: df955e04fc14a374d1c0931773a948ef33d87d13b881c6dc9a56f98650000b92
   used_in: []
   claims:
-  - SQLancer generates SQL and uses test oracles (e.g. ternary logic, differential) to find bugs in database
-    systems.
+  - SQLancer generates SQL and uses test oracles (e.g. ternary logic, differential) to find bugs in database systems.
   cited_by:
   - J-TST-26
 - id: src-systemd-service
@@ -2261,8 +2230,7 @@ sources:
   sha256: 2e9392b70e78cd8779a5080f820119c2a885025a92326f6508c340950bc8d7b0
   used_in: []
   claims:
-  - Chaos Toolkit runs chaos experiments described as declarative JSON/YAML with probes and steady-state
-    checks.
+  - Chaos Toolkit runs chaos experiments described as declarative JSON/YAML with probes and steady-state checks.
   cited_by: []
 - id: src-tool-datadiff
   title: data-diff README
@@ -2355,8 +2323,7 @@ sources:
   sha256: 5d1fcbcbcadc076aeaa7d17f947b45afee044eba4fa4dbe659ed9760f3a683bd
   used_in: []
   claims:
-  - Patroni is a PostgreSQL HA template using a distributed configuration store for leader election and
-    failover.
+  - Patroni is a PostgreSQL HA template using a distributed configuration store for leader election and failover.
   cited_by: []
 - id: src-tool-pgactivity
   title: pg_activity README
@@ -2394,8 +2361,8 @@ sources:
   sha256: 965736461996b8b98a92e5069f50e4f62cebdccf31dce014e41c90fbe7145beb
   used_in: []
   claims:
-  - pgBackRest performs full, differential and incremental PostgreSQL backups with retention, archive
-    management and restore verification.
+  - pgBackRest performs full, differential and incremental PostgreSQL backups with retention, archive management and restore
+    verification.
   cited_by:
   - J-DAT-03
   - J-DAT-21
@@ -2516,8 +2483,7 @@ sources:
   sha256: b0c32fbb1afe5f0deb7a875f9aa6f37a31ac6d5556fe145494db4324928bd8df
   used_in: []
   claims:
-  - pgvectorscale adds StreamingDiskANN and statistical binary quantization to pgvector for larger vector
-    workloads.
+  - pgvectorscale adds StreamingDiskANN and statistical binary quantization to pgvector for larger vector workloads.
   cited_by:
   - J-EXT-02
   - J-EXT-06
@@ -2557,8 +2523,7 @@ sources:
   sha256: 493440e36be9849ffdbb1f73a3c97d2c7289eb79d7ab4ee972d3f4357c858528
   used_in: []
   claims:
-  - psycopg is the PostgreSQL driver for Python, with typed cursors, connection pooling and server-side
-    cursors.
+  - psycopg is the PostgreSQL driver for Python, with typed cursors, connection pooling and server-side cursors.
   cited_by: []
 - id: src-tool-pytest-leaks
   title: pytest-leaks README
@@ -2632,8 +2597,7 @@ sources:
   sha256: bb77d65afa1a98491a11c7eab1fb81cb397b1b9f7de2c63e4297b0aa013b1d0c
   used_in: []
   claims:
-  - Toxiproxy simulates network conditions and failures (latency, errors, timeouts) between an app and
-    its dependencies.
+  - Toxiproxy simulates network conditions and failures (latency, errors, timeouts) between an app and its dependencies.
   cited_by: []
 - id: src-tool-vanna
   title: Vanna README
@@ -2651,8 +2615,7 @@ sources:
   sha256: 8ccc42fcb10df37d4f15a92b1f4836d0f62ef205d974e51e948dbb1e9b2a78aa
   used_in: []
   claims:
-  - Vanna generates SQL from natural language over a database's schema and can run it, with RAG over documented
-    context.
+  - Vanna generates SQL from natural language over a database's schema and can run it, with RAG over documented context.
   cited_by:
   - J-SRV-45
 - id: src-vec-pgvector
@@ -2671,8 +2634,7 @@ sources:
   sha256: e83fdc5ade4b181bf6b9c78099fdac460eb73f858411c78fb87485c086a15784
   used_in: []
   claims:
-  - pgvector supports exact and approximate nearest-neighbour search with IVFFlat and HNSW indexes and
-    several vector types.
+  - pgvector supports exact and approximate nearest-neighbour search with IVFFlat and HNSW indexes and several vector types.
   cited_by:
   - J-EXT-07
   - J-EXT-08
