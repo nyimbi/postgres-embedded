@@ -1497,6 +1497,15 @@ def test_upgrade_extensions_records_manifest(tmp_path):
             pass
 
 
+def test_verify_checksums_reports_clean_cluster(tmp_path):
+    pg = postgres_embedded.get_server(tmp_path / 'pgdata', cleanup_mode='stop')
+    pg.psql('create table t(id int); insert into t values (1);')
+    pg.stop()
+    r = postgres_embedded.verify_checksums(tmp_path / 'pgdata')
+    assert r['ok'] is True
+    assert r['bad_blocks'] == []
+
+
 def test_restore_selective_tables(tmp_path):
     with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         pg.psql('create table keepme(id int); insert into keepme values (1),(2);')

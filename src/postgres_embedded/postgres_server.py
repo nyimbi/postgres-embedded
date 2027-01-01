@@ -1451,6 +1451,7 @@ class PostgresServer:
                 pass
         return {'kept': min(len(candidates), keep), 'removed': removed, 'log': str(logp)}
 
+
     def working_set_report(self, *, database : Optional[str] = None) -> Dict[str, object]:
         """Cache hit ratio and buffer/cache working-set signals (J-DAT-11, J-DAT-12)."""
         stats = self.rows(
@@ -3220,6 +3221,30 @@ def move_pgdata(src : Union[Path, str], dst : Union[Path, str], *,
             raise
         shutil.rmtree(source)
         return target
+
+
+
+def verify_checksums(pgdata : Union[Path, str], *, bindir : Optional[Union[Path, str]] = None) -> Dict[str, object]:
+    """Run pg_checksums --check and report whether data files are checksum-clean (J-DAT-09)."""
+    path = Path(pgdata).expanduser().resolve()
+    tool = (Path(bindir) / ('pg_checksums.exe' if platform.system() == 'Windows'
+                             else 'pg_checksums')) if bindir else executable('pg_checksums')
+    result = subprocess.run([str(tool), '--check', '-D', str(path)], text=True, capture_output=True)
+    out = (result.stdout or '') + (result.stderr or '')
+    bad = []
+    for line in out.splitlines():
+        low = line.lower().strip()
+        if low.startswith('bad checksums:'):
+            # summary line; non-zero means bad
+            try:
+                n = int(low.rsplit(':',1)[-1].strip())
+            except Exception:
+                n = 0
+            if n != 0:
+                bad.append(line.strip())
+        elif 'checksum mismatch' in low or ('bad checksum' in low and not low.startswith('bad checksums:')):
+            bad.append(line.strip())
+    return {'ok': result.returncode == 0 and not bad, 'returncode': result.returncode, 'bad_blocks': bad, 'output': out.strip()}
 
 
 def checksums_enabled(pgdata : Union[Path, str],

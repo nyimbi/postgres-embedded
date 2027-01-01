@@ -269,9 +269,8 @@ invariants:
 - id: C-J-DAT-09
   dimension: coverage
   severity: P2
-  statement: 'prove the data files are checksum-clean before trusting them [PARTIAL: no verification pass (pg_checksums --check)
-    reporting bad blocks]'
-  run: uv run --extra test --extra connect pytest tests -q -k "test_enable_checksums_offline_and_idempotent"
+  statement: prove the data files are checksum-clean before trusting them
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "verify_checksums_reports_clean_cluster"
 - id: C-J-DAT-10
   dimension: coverage
   severity: P2
