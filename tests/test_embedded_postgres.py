@@ -847,6 +847,22 @@ def test_diagnostics_reports(tmp_path):
             pass
 
 
+def test_read_only_psql_and_vacuum_reindex(tmp_path):
+    pg = postgres_embedded.get_server(tmp_path / 'pgdata')
+    try:
+        pg.psql('create table t(id int); insert into t values (1);')
+        with pytest.raises(Exception):
+            pg.psql('insert into t values (2);', read_only=True)
+        assert pg.psql('select count(*) from t;', tuples_only=True).strip() == '1'
+        pg.vacuum(database='postgres')
+        pg.reindex(database='postgres')
+    finally:
+        try:
+            pg.cleanup()
+        except Exception:
+            pass
+
+
 def test_disk_log_working_set_reports(tmp_path):
     pg = postgres_embedded.get_server(tmp_path / 'pgdata')
     try:

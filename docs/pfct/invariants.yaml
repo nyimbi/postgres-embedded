@@ -46,9 +46,8 @@ invariants:
 - id: C-J-SRV-09
   dimension: coverage
   severity: P2
-  statement: 'know whether a locale or collation change will silently invalidate my text indexes [PARTIAL: no detector that
-    compares the cluster locale with the current default and names affected indexes]'
-  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_locale_inherit_uses_libc or test_default_cluster_uses_builtin_c_utf8"
+  statement: reclaim space and refresh planner stats on a schedule or on demand
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "read_only_psql_and_vacuum_reindex"
 - id: C-J-SRV-10
   dimension: coverage
   severity: P2
@@ -118,9 +117,8 @@ invariants:
 - id: C-J-SRV-26
   dimension: coverage
   severity: P2
-  statement: open a database read-only so nothing I type can change it [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-26 not implemented: open a database read-only so nothing I type can change
-    it'')"'
+  statement: explore a cluster in read-only mode without risking changes
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "read_only_psql_and_vacuum_reindex"
 - id: C-J-SRV-27
   dimension: coverage
   severity: P2

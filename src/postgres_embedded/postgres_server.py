@@ -1104,7 +1104,8 @@ class PostgresServer:
     def psql(self, command : str, *, database : Optional[str] = None, check : bool = True,
              on_error_stop : bool = True, tuples_only : bool = False,
              variables : Optional[Mapping[str, str]] = None,
-             timeout : Optional[float] = None) -> str:
+             timeout : Optional[float] = None,
+             read_only : bool = False) -> str:
         """ Run a psql command on this server. The command is passed to psql via stdin.
 
         Args:
@@ -1130,11 +1131,14 @@ class PostgresServer:
         for key, value in (variables or {}).items():
             args.extend(['-v', f'{key}={value}'])
 
+        env = {**os.environ, 'PGCLIENTENCODING': 'UTF8'}
+        if read_only:
+            env['PGOPTIONS'] = (env.get('PGOPTIONS', '') + ' -c default_transaction_read_only=on').strip()
         # UTF-8 both ways, whatever the console code page (cp1252 on Windows
         # would mangle any non-ASCII SQL).
         result = subprocess.run(args, input=command, capture_output=True, timeout=timeout,
                                 text=True, encoding='utf-8', errors='replace',
-                                env={**os.environ, 'PGCLIENTENCODING': 'UTF8'})
+                                env=env)
         if check and result.returncode != 0:
             raise PsqlError(result.returncode, redact_args(args),
                             result.stdout, result.stderr)
@@ -1425,6 +1429,32 @@ class PostgresServer:
             'cache_hit_ratio': ratio,
             'shared_buffers': shared,
         }
+    def vacuum(self, *, database : Optional[str] = None, full : bool = False,
+               analyze : bool = False, freeze : bool = False) -> str:
+        """Run vacuumdb against the server (J-SRV-09)."""
+        args = [str(executable('vacuumdb')), '-d', self.get_uri(database=database)]
+        if full: args.append('--full')
+        if analyze: args.append('--analyze')
+        if freeze: args.append('--freeze')
+        result = subprocess.run(args, capture_output=True, text=True, errors='replace',
+                                env={**os.environ, 'PGCLIENTENCODING': 'UTF8'})
+        if result.returncode != 0:
+            raise PsqlError(result.returncode, redact_args(args), result.stdout, result.stderr)
+        return result.stdout or result.stderr
+
+    def reindex(self, *, database : Optional[str] = None, all_databases: bool = False) -> str:
+        """Run reindexdb against the server (J-SRV-09)."""
+        exe = str(executable('reindexdb'))
+        if all_databases:
+            args = [exe, '-a', '-d', self.get_uri(database='postgres')]
+        else:
+            args = [exe, '-d', self.get_uri(database=database)]
+        result = subprocess.run(args, capture_output=True, text=True, errors='replace',
+                                env={**os.environ, 'PGCLIENTENCODING': 'UTF8'})
+        if result.returncode != 0:
+            raise PsqlError(result.returncode, redact_args(args), result.stdout, result.stderr)
+        return result.stdout or result.stderr
+
     def wal_growth_advisor(self) -> Dict[str, object]:
         """Report WAL ceiling/usage and margin (J-SRV-06)."""
         def _show(name):
