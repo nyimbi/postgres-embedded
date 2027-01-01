@@ -1497,6 +1497,28 @@ def test_upgrade_extensions_records_manifest(tmp_path):
             pass
 
 
+def test_savepoint_rolls_back_inner_work(tmp_path):
+    pg = postgres_embedded.get_server(tmp_path / 'pgdata')
+    try:
+        pg.execute('create table t(id int)')
+        with pg.transaction() as cur:
+            cur.execute('insert into t values (1)')
+            try:
+                with pg.savepoint('inner'):
+                    cur.execute('insert into t values (2)')
+                    raise RuntimeError('boom')
+            except RuntimeError:
+                pass
+            cur.execute('insert into t values (3)')
+        rows = pg.execute('select id from t order by id')
+        assert [r['id'] for r in rows] == [1, 3]
+    finally:
+        try:
+            pg.cleanup()
+        except Exception:
+            pass
+
+
 def test_verify_checksums_reports_clean_cluster(tmp_path):
     pg = postgres_embedded.get_server(tmp_path / 'pgdata', cleanup_mode='stop')
     pg.psql('create table t(id int); insert into t values (1);')

@@ -348,8 +348,8 @@ invariants:
 - id: C-J-DAT-24
   dimension: coverage
   severity: P2
-  statement: nest transactions safely [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-24 not implemented: nest transactions safely'')"'
+  statement: nest transactions safely
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "savepoint_rolls_back_inner_work"
 - id: C-J-DAT-25
   dimension: coverage
   severity: P2

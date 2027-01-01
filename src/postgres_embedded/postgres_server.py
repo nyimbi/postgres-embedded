@@ -604,7 +604,7 @@ class PostgresServer:
         # Cached DBAPI connection for execute()/transaction(), created lazily.
         self._conn = None
         self._conn_pid : Optional[int] = None
-        self._conn_lock = threading.Lock()
+        self._conn_lock = threading.RLock()
         self._clone_ok : Optional[bool] = None
         self._initdb_cache = initdb_cache
         self.reinit_partial = reinit_partial
@@ -1696,6 +1696,32 @@ class PostgresServer:
             finally:
                 cursor.close()
                 connection.autocommit = previous
+
+    @contextlib.contextmanager
+    def savepoint(self, name: str = 'sp1') -> Iterator[Any]:
+        """Nested savepoint on the cached connection (J-DAT-24).
+
+        Use inside transaction() or on an autocommit connection: commits/rolls back
+        to the named savepoint without aborting the outer transaction.
+        """
+        if not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', name):
+            raise ValueError(f'invalid savepoint name: {name!r}')
+        with self._conn_lock:
+            connection = self._driver_connection()
+            cursor = connection.cursor()
+            try:
+                cursor.execute(f'SAVEPOINT "{name}"')
+                yield cursor
+                cursor.execute(f'RELEASE SAVEPOINT "{name}"')
+            except BaseException:
+                try:
+                    cursor.execute(f'ROLLBACK TO SAVEPOINT "{name}"')
+                    cursor.execute(f'RELEASE SAVEPOINT "{name}"')
+                except Exception:
+                    pass
+                raise
+            finally:
+                cursor.close()
 
     def metrics(self) -> str:
         """Health as Prometheus text exposition format, for a scrape endpoint."""
