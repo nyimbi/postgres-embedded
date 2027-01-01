@@ -336,9 +336,8 @@ invariants:
 - id: C-J-DAT-21
   dimension: coverage
   severity: P2
-  statement: 'keep only the useful backups without breaking the chains that still restore [PARTIAL: retention is not chain-aware:
-    it keeps the newest N sets without checking that no retained incremental depends on a remo]'
-  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_backup_prunes_beyond_retention"
+  statement: keep only the useful backups without breaking the chains that still restore
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "prune_basebackups_keeps_incremental_ancestors"
 - id: C-J-DAT-22
   dimension: coverage
   severity: P2

@@ -2499,6 +2499,13 @@ class PostgresServer:
         # The copied lock file names the source postmaster: a server started on
         # this backup would refuse with "lock file already exists".
         _remove_socket_files(target)
+        meta = {
+            'created_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
+            'incremental': manifest is not None,
+            'parent_manifest': None if manifest is None else str(manifest),
+            'parent_backup': None if manifest is None else str(manifest.parent),
+        }
+        (target / '.pgembed_backup.json').write_text(json.dumps(meta, indent=2))
         return target
 
     def _ensure_wal_summaries(self, timeout : float = 10.0) -> None:
@@ -2758,6 +2765,63 @@ def _bundled_tool(name : str) -> Path:
     return path
 
 
+
+
+def prune_basebackups(root : Union[Path, str], *, keep : int = 2) -> Dict[str, object]:
+    """Prune old base-backup dirs but keep any ancestor needed by a kept incremental (J-DAT-21).
+
+    A backup dir is recognized by .pgembed_backup.json or backup_manifest.
+    Conservative: if dependency metadata is missing, the dir is kept.
+    """
+    root = Path(root).expanduser().resolve()
+    if keep < 0:
+        raise ValueError('keep must be >= 0')
+    dirs = []
+    for pth in sorted(root.iterdir()) if root.exists() else []:
+        if pth.is_dir() and ((pth / 'backup_manifest').exists() or (pth / 'PG_VERSION').exists() or (pth / '.pgembed_backup.json').exists()):
+            dirs.append(pth)
+    # sort newest first by mtime
+    dirs.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+    keep_set = set(dirs[:keep])
+    meta = {}
+    for pth in dirs:
+        mpath = pth / '.pgembed_backup.json'
+        if mpath.exists():
+            try:
+                meta[pth.resolve()] = json.loads(mpath.read_text())
+            except Exception:
+                meta[pth.resolve()] = {}
+    # mark ancestors required by kept incrementals
+    def _mark_ancestors(pth: Path):
+        m = meta.get(pth.resolve(), {})
+        parent = m.get('parent_backup')
+        if not parent:
+            return
+        parent_path = Path(parent).resolve()
+        # find matching dir
+        for d in dirs:
+            if d.resolve() == parent_path:
+                if d not in keep_set:
+                    keep_set.add(d)
+                    _mark_ancestors(d)
+                return
+    for pth in list(keep_set):
+        _mark_ancestors(pth)
+    # also keep dirs with no metadata when any incremental might depend (conservative)
+    for pth in dirs:
+        if pth.resolve() not in meta and (pth / 'backup_manifest').exists():
+            # unknown; keep if any kept incremental exists
+            if any(meta.get(k.resolve(), {}).get('incremental') for k in keep_set):
+                keep_set.add(pth)
+    removed = []
+    kept = []
+    for pth in dirs:
+        if pth in keep_set:
+            kept.append(str(pth))
+        else:
+            shutil.rmtree(pth, ignore_errors=True)
+            removed.append(str(pth))
+    return {'kept': kept, 'removed': removed, 'root': str(root)}
 
 def find_recovery_targets(archive_dir : Union[Path, str], *, around_time : Optional[str] = None,
                           limit : int = 50) -> List[Dict[str, object]]:

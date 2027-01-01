@@ -1432,6 +1432,27 @@ def test_point_in_time_recovery(tmp_path):
         assert pg.psql('select id from t order by 1;', tuples_only=True).split() == ['1', '2']
 
 
+def test_prune_basebackups_keeps_incremental_ancestors(tmp_path):
+    import time
+    with postgres_embedded.get_server(tmp_path / 'pgdata', cleanup_mode='stop') as pg:
+        pg.psql('create table t(id int);')
+        root = tmp_path / 'bases'
+        root.mkdir()
+        full = pg.basebackup(root / 'b1-full')
+        pg.psql('insert into t values (1); select pg_switch_wal();')
+        inc = pg.basebackup(root / 'b2-inc', incremental=full)
+        # old unrelated full backup with metadata
+        old = root / 'b0-old'
+        old.mkdir()
+        (old / 'backup_manifest').write_text('{}')
+        (old / '.pgembed_backup.json').write_text('{"incremental": false}')
+        os.utime(old, (time.time()-1000, time.time()-1000))
+        res = postgres_embedded.prune_basebackups(root, keep=1)
+        assert str(root / 'b2-inc') in [str(Path(x)) for x in res['kept']]
+        assert str(root / 'b1-full') in [str(Path(x)) for x in res['kept']]  # ancestor kept
+        assert str(root / 'b0-old') in [str(Path(x)) for x in res['removed']]
+
+
 def test_find_recovery_targets_returns_commits(tmp_path):
     import time
     with postgres_embedded.get_server(tmp_path / 'pgdata', cleanup_mode='stop') as pg:
