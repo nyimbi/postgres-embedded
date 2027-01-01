@@ -196,8 +196,8 @@ invariants:
 - id: C-J-SRV-41
   dimension: coverage
   severity: P2
-  statement: get line editing and history in the bundled psql [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-41 not implemented: get line editing and history in the bundled psql'')"'
+  statement: get line editing and history in the bundled psql (or plainly state absence)
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "psql_has_line_editing"
 - id: C-J-SRV-42
   dimension: coverage
   severity: P2
