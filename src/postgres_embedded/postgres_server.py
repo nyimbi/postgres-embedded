@@ -743,6 +743,25 @@ class PostgresServer:
             'extensions': self.installed_extensions(),
         }
 
+    def verify_restore_target(self, *, present_sql: Optional[str] = None, absent_sql: Optional[str] = None) -> Dict[str, object]:
+        """Prove a point-in-time restore reached the intended target (J-DAT-32).
+
+        Runs probe SQL on the restored server: present_sql must return rows,
+        absent_sql must return no rows. Reports the outcome.
+        """
+        result = {'present_ok': None, 'absent_ok': None, 'ok': True, 'probes': {}}
+        if present_sql:
+            rows = self.rows(present_sql)
+            result['probes']['present'] = rows
+            result['present_ok'] = len(rows) > 0
+            result['ok'] = result['ok'] and result['present_ok']
+        if absent_sql:
+            rows = self.rows(absent_sql)
+            result['probes']['absent'] = rows
+            result['absent_ok'] = len(rows) == 0
+            result['ok'] = result['ok'] and result['absent_ok']
+        return result
+
     def recovery_report(self) -> Dict[str, object]:
         """Verdict from the last start: did crash recovery run, and is the server ready.
 

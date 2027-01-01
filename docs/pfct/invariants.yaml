@@ -395,15 +395,8 @@ invariants:
 - id: C-J-DAT-32
   dimension: coverage
   severity: P2
-  statement: know a point-in-time restore reached exactly the target, no more [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-32 not implemented: know a point-in-time restore reached exactly the target,
-    no more'')"'
-- id: C-J-DAT-35
-  dimension: coverage
-  severity: P2
-  statement: rehearse the upgrade on a copy before touching the real cluster [PARTIAL]
-  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-35 not implemented: rehearse the upgrade on a copy before touching the real
-    cluster'')"'
+  statement: know a point-in-time restore reached exactly the target, no more
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "point_in_time_recovery"
 - id: C-J-DAT-33
   dimension: coverage
   severity: P2

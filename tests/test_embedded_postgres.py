@@ -1375,6 +1375,12 @@ def test_point_in_time_recovery(tmp_path):
         try:
             assert restored.psql('select id from t order by 1;',
                                  tuples_only=True).split() == ['1']
+            probe = restored.verify_restore_target(
+                present_sql='select * from t where id = 1',
+                absent_sql='select * from t where id = 2')
+            assert probe['ok'] is True
+            assert probe['present_ok'] is True
+            assert probe['absent_ok'] is True
         finally:
             restored.cleanup()
         # the source is untouched by a restore
