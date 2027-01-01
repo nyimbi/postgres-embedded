@@ -796,6 +796,17 @@ def test_recovery_report_clean_start(tmp_path):
         assert report['outcome'] == 'clean-start'
 
 
+def test_half_initialized_pgdata_refused_then_reinit(tmp_path):
+    data = tmp_path / 'pgdata'
+    data.mkdir()
+    (data / 'junk.partial').write_text('oops')
+    with pytest.raises(ValueError, match='half-initialized'):
+        postgres_embedded.get_server(data)
+    # explicit opt-in re-initializes
+    with postgres_embedded.get_server(data, reinit_partial=True) as pg:
+        assert pg.psql('select 1;', tuples_only=True).strip() == '1'
+
+
 def test_upgrade_refuses_the_same_major(tmp_path):
     data = tmp_path / 'pgdata'
     with postgres_embedded.get_server(data, cleanup_mode='stop'):

@@ -88,9 +88,9 @@ invariants:
 - id: C-J-SRV-20
   dimension: coverage
   severity: P2
-  statement: 'recover from a half-initialised data directory instead of a confusing failure [PARTIAL: it refuses rather than
-    completing or re-initialising, and does not say which it chose]'
-  run: uv run --extra test --extra connect pytest tests/ci -q -k "test_rejects_nonempty_dir_without_pg_version"
+  statement: recover from a half-initialised data directory instead of a confusing failure (refuse by default; explicit reinit_partial re-inits)
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "half_initialized or rejects_nonempty_dir_without_pg_version"
+
 - id: C-J-SRV-21
   dimension: coverage
   severity: P2

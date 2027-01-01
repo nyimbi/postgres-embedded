@@ -362,9 +362,10 @@ def prepare_pgdata(pgdata : Union[Path, str], expected_major : Optional[int] = N
         if entries:
             shown = ', '.join(entries[:5]) + (f', ... (+{len(entries) - 5} more)' if len(entries) > 5 else '')
             raise ValueError(
-                f'pgdata directory {pgdata} exists, is not empty, and has no PG_VERSION '
-                f'file, so it is not a PostgreSQL data directory (contains: {shown}). '
-                f'Point pgdata at a new or empty directory.')
+                f'pgdata directory {pgdata} looks half-initialized or not a PostgreSQL data directory: '
+                f'it is not empty but has no PG_VERSION file (contains: {shown}). '
+                f'Refusing to guess. Point pgdata at a new/empty directory, or delete this directory '
+                f'yourself if it is a failed init and should be re-created.')
     return pgdata
 
 
@@ -548,7 +549,8 @@ class PostgresServer:
                  host : Optional[str] = None,
                  port : Optional[int] = None,
                  socket_dir : Optional[Union[Path, str]] = None,
-                 initdb_cache : bool = False):
+                 initdb_cache : bool = False,
+                 reinit_partial : bool = False):
         """ Initializes the postgresql server instance.
             Constructor is intended to be called directly, use get_server() instead.
         """
@@ -605,6 +607,7 @@ class PostgresServer:
         self._conn_lock = threading.Lock()
         self._clone_ok : Optional[bool] = None
         self._initdb_cache = initdb_cache
+        self.reinit_partial = reinit_partial
 
         atexit.register(self._cleanup)
         with self._lock:
@@ -3027,7 +3030,8 @@ def get_server(pgdata : Optional[Union[Path, str]] = None,
                encoding : Optional[str] = None,
                checksums : Optional[bool] = None,
                auth : Optional[str] = None,
-               password : Optional[str] = None) -> PostgresServer:
+               password : Optional[str] = None,
+               reinit_partial : bool = False) -> PostgresServer:
     """ Returns handle to postgresql server instance for the given pgdata directory.
 
     Args:
@@ -3145,6 +3149,14 @@ def get_server(pgdata : Optional[Union[Path, str]] = None,
             if _DEFAULT_PGDATA is None:
                 _DEFAULT_PGDATA = _new_ephemeral_pgdata()
             pgdata = _DEFAULT_PGDATA
+    if reinit_partial:
+        candidate = Path(pgdata).expanduser().resolve()
+        if candidate.exists() and candidate.is_dir() and not (candidate / 'PG_VERSION').exists():
+            entries = list(candidate.iterdir())
+            if entries:
+                _logger.warning('reinit_partial=True: removing half-initialized pgdata at %s (no PG_VERSION, %d entries)',
+                                candidate, len(entries))
+                shutil.rmtree(candidate)
     resolved = prepare_pgdata(pgdata)
     mode = _resolve_cleanup_mode(cleanup_mode, ephemeral=ephemeral)
 
@@ -3168,4 +3180,5 @@ def get_server(pgdata : Optional[Union[Path, str]] = None,
                           startup_timeout=startup_timeout, initdb_args=initdb_args,
                           password=password, host=host, port=port, socket_dir=socket_dir,
                           initdb_cache=(ephemeral and password is None
-                                        and os.environ.get('POSTGRES_EMBEDDED_INITDB_CACHE') != '0'))
+                                        and os.environ.get('POSTGRES_EMBEDDED_INITDB_CACHE') != '0'),
+                          reinit_partial=reinit_partial)
