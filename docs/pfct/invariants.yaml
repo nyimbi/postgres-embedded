@@ -1,4 +1,3 @@
-# Generated from target.yaml + gap-audit.md (2027-01-01). Done/partial map to named evidence tests; missing are honest failing probes.
 invariants:
 - id: C-J-SRV-01
   dimension: coverage
@@ -11,7 +10,7 @@ invariants:
   statement: share one server across a process and stop it safely across processes
   run: uv run --extra test --extra connect pytest tests -q -k "test_reentrant or test_multiprocess_shared"
 - id: C-J-SRV-03
-  dimension: coverage
+  dimension: correctness
   severity: P2
   statement: know why the server did not start, from the error, without reading logs [PARTIAL]
   run: 'python3 -c "raise SystemExit(''PFCT J-SRV-03 not implemented: know why the server did not start, from the error, without
@@ -83,9 +82,9 @@ invariants:
 - id: C-J-SRV-20
   dimension: coverage
   severity: P2
-  statement: recover from a half-initialised data directory instead of a confusing failure (refuse by default; explicit reinit_partial re-inits)
+  statement: recover from a half-initialised data directory instead of a confusing failure (refuse by default; explicit reinit_partial
+    re-inits)
   run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "half_initialized or rejects_nonempty_dir_without_pg_version"
-
 - id: C-J-SRV-21
   dimension: coverage
   severity: P2
@@ -266,7 +265,7 @@ invariants:
   statement: restore only the tables or schemas I named, from a backup that holds more
   run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "restore_selective_tables"
 - id: C-J-DAT-09
-  dimension: coverage
+  dimension: correctness
   severity: P2
   statement: prove the data files are checksum-clean before trusting them
   run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "verify_checksums_reports_clean_cluster"
@@ -693,3 +692,9 @@ invariants:
   severity: P2
   statement: know the server settings in force for each test run [MISSING]
   run: 'python3 -c "raise SystemExit(''PFCT J-TST-42 not implemented: know the server settings in force for each test run'')"'
+- id: C-J-DAT-35
+  dimension: coverage
+  severity: P2
+  statement: rehearse the upgrade on a copy before touching the real cluster [MISSING]
+  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-35 not implemented: rehearse the upgrade on a copy before touching the real
+    cluster'')"'
