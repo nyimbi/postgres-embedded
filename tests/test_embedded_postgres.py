@@ -1647,6 +1647,16 @@ def test_extension_missing_dependency_explains_error(tmp_path):
             assert 'no_such_extension_xyz' in msg.lower() or 'not available' in msg.lower() or 'could not open' in msg.lower()
 
 
+
+def test_pgvector_index_created(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        pg.psql("create extension if not exists vector;")
+        pg.psql("create table items(id int, embedding vector(3)); insert into items values (1,'[1,2,3]'),(2,'[4,5,6]');")
+        pg.psql("create index on items using hnsw (embedding vector_l2_ops);")
+        out = pg.psql("select id from items order by embedding <-> '[1,2,4]' limit 1;", tuples_only=True).strip()
+        assert out == '1'
+
+
 def test_pg_trgm_fuzzy_search(tmp_path):
     with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         pg.psql("create extension if not exists pg_trgm;")

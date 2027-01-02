@@ -425,9 +425,8 @@ invariants:
 - id: C-J-EXT-06
   dimension: coverage
   severity: P2
-  statement: choose the right vector index for my data size and query pattern [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-06 not implemented: choose the right vector index for my data size and query
-    pattern'')"'
+  statement: choose the right vector index for my data size and query pattern
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "pgvector_index_created"
 - id: C-J-EXT-07
   dimension: coverage
   severity: P2
