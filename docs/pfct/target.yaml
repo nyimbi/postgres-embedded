@@ -21,6 +21,17 @@ pain:
 domain_rationale:
   product: "one product, one domain - the embedded server, the data it manages, the extensions it carries and the ergonomics of testing with it. The cut was four, then two; the market test left enough genuinely new capabilities for one area only, and the brief requires each domain to carry 20."
 
+counts:
+  total: 130
+  by_kind: {new: 23, improve: 43, gap: 64}
+  by_domain: {product: 130}
+  new_by_north_star_input:
+    time_to_ready: 0
+    extensions_enabled: 4
+    restores_verified: 2
+    setup_failures_per_1000_starts: 12
+    test_sessions_without_setup: 5
+
 
 
 jobs:
@@ -365,8 +376,8 @@ jobs:
       source: docs/research/sources/src-systemd-service.md
     edge: zero-configuration single node with a stop command and a status file (distinct from J-SRV-07 - 23 keeps the server running detached, 07 drains before a stop)
     sota:
-      method: restart_after_crash makes the postmaster restart after a backend crash, which covers crashes inside the process; a supervisor is needed when the postmaster itself exits (this run's inference)
-      source: docs/research/sources/src-pg-ctl.md
+      method: "restart_after_crash makes the postmaster restart after a backend crash, which covers crashes inside the process; a detached supervisor is needed when the postmaster itself exits (unverified-provisional: this run's inference; components: detached process monitor, restart loop, stop/status file)"
+      source: docs/research/sources/src-pg-restart-after-crash.md
     checks: [C-SRV-23]
 
   - id: J-SRV-24
@@ -663,7 +674,7 @@ jobs:
     action: report
     provisional: [F-LAND-08]
     sota:
-      method: an append-only structured ledger with before/after records per destructive action
+      method: "append-only structured ledger with before/after records per destructive action (unverified-provisional: this run's design; components: append-only file, structured record, before/after summary, actor/command/confirmation; PostgreSQL logging is not a wrapper action ledger)"
       source: docs/research/sources/src-pg-logging.md
     checks: [C-SRV-42]
   - id: J-SRV-43
@@ -682,7 +693,7 @@ jobs:
     action: report
     provisional: [F-LAND-08]
     sota:
-      method: cluster identity from pg_controldata's system identifier plus an adoption step
+      method: "a UUID identity tag written at init and checked on start (unverified-provisional: this run's design; components: UUID tag, stored file, start-time comparison, explicit adoption step; not the pg_controldata system identifier)"
       source: docs/research/sources/src-pg-controldata.md
     checks: [C-SRV-43]
   - id: J-SRV-44
@@ -718,7 +729,7 @@ jobs:
     outcome: get correct rows and types back
     action: act
     sota:
-      method: a multi-generator ensemble produces SQL candidates and selects among them with preference optimization
+      method: "a multi-generator ensemble produces SQL candidates and selects a candidate (the archived extract confirms the ensemble; selection/ranking details are not fully quoted in the extract)"
       source: docs/research/sources/src-paper-xiyansql.md
     checks: [C-SRV-45]
   - id: J-SRV-46
@@ -990,7 +1001,7 @@ jobs:
     domain: product
     kind: new
     outcome: know the disk budget before it fills
-    action: act
+    action: report
     provisional: [F-LAND-08]
     who: operator
     job: know which tables are bloating and what to do
@@ -1000,9 +1011,9 @@ jobs:
       product: pgstattuple
       does: reports dead-tuple and free-space statistics per table, leaving ranking and action to the user
       source: docs/research/sources/src-pg-pgstattuple.md
-    edge: ranks by cost-recovery, names the action (vacuum, analyze, reindex) and explains it (distinct from J-DAT-29 - 14 ranks bloat, 29 finds the transaction blocking its reclamation)
+    edge: ranks by estimated cost-recovery and names the recommended action (vacuum, analyze, reindex) with explanation (distinct from J-DAT-29 - 14 ranks bloat, 29 finds the transaction blocking its reclamation)
     sota:
-      method: transaction and multixact IDs need aging management, storage cleanup and wraparound protection.
+      method: "transaction and multixact IDs need aging management, storage cleanup and wraparound protection (vacuum maintenance model)"
       source: docs/research/sources/src-pg-vacuum.md
     checks: [C-DAT-14]
   - id: J-DAT-15
@@ -1053,11 +1064,11 @@ jobs:
     done: a report lists slots with retained WAL, lag and active state, and can drop an abandoned slot after confirming it
     benchmark:
       product: PostgreSQL 18.6
-      does: replication slots retain WAL until a consumer advances
+      does: replication slots retain WAL until a consumer advances; pg_replication_slots exposes wal_status/safe_wal_size and max_slot_wal_keep_size bounds retained WAL
       source: docs/research/sources/src-pg-logical-decoding.md
-    edge: names the slot responsible for retained WAL before the disk fills, with the safe-drop confirmation (distinct from J-DAT-25 - this job manages slot retention; J-DAT-25 consumes the change stream)
+    edge: names the slot responsible for retained WAL before the disk fills (using wal_status/safe_wal_size and max_slot_wal_keep_size context), with the safe-drop confirmation (distinct from J-DAT-25 - this job manages slot retention; J-DAT-25 consumes the change stream)
     sota:
-      method: replication slots retain WAL until a consumer advances (logical decoding docs).
+      method: "pg_replication_slots reports active state, restart_lsn/confirmed_flush_lsn, wal_status, safe_wal_size and the max_slot_wal_keep_size bound on retained WAL"
       source: docs/research/sources/src-pg-replication-slots-view.md
     checks: [C-DAT-17]
   - id: J-DAT-18
@@ -1080,7 +1091,7 @@ jobs:
     checks: [C-DAT-18]
   - id: J-DAT-19
     domain: product
-    kind: gap
+    kind: new
     outcome: move data in and out safely
     action: report
     who: developer migrating between environments
@@ -1092,6 +1103,9 @@ jobs:
       does: exports a database; comparing two dumps is left to the user (diff, checksums)
       source: docs/research/sources/src-pg-dump.md
     edge: a full comparison (count plus per-table checksum) that names every differing table, not a spot check (distinct from J-DAT-08 - 19 verifies a whole restore, 8 restores a subset)
+    sota:
+      method: "per-table row-count and checksum comparison that names every differing table (unverified-provisional: this run's design; components: source/target row counts, per-table checksum, diff report)"
+      source: docs/research/sources/src-pg-dump.md
     checks: [C-DAT-19]
 
   - id: J-DAT-20
@@ -1727,7 +1741,7 @@ jobs:
       source: docs/research/sources/src-pg-stat-statements.md
     edge: a normalized diff (calls, total time, rows) that survives server restarts and parameter changes (distinct from J-EXT-10 - 19 diffs statement stats, 10 tunes a ranking)
     sota:
-      method: differential snapshots of cumulative counters, with counter-reset detection across restarts
+      method: "differential snapshots of cumulative counters, with counter-reset detection across restarts (unverified-provisional: this run's design; components: two snapshots, normalized delta, top-mover ranking, reset/restart detection)"
       source: docs/research/sources/src-pg-stat-statements.md
     checks: [C-EXT-19]
   - id: J-EXT-20
@@ -2190,13 +2204,13 @@ jobs:
     trigger: a demo or a test needs volume
     done: rows are generated per locale and inserted respecting foreign keys, with the seed recorded for reproducibility
     benchmark:
-      product: Faker
-      does: generates fake field values, leaving foreign keys to the user
-      source: docs/research/sources/src-faker.md
-    edge: referential integrity is enforced during generation, and the seed reproduces the dataset exactly (distinct from J-TST-37 - 31 generates data, 37 loads real data)
-    sota:
-      method: factory_boy builds objects from factories, with SubFactory for related rows and sequences
+      product: factory_boy
+      does: builds objects from factories with SubFactory for related rows and sequences, but does not generate locale-aware field values or insert through a database harness by itself
       source: docs/research/sources/src-tool-factoryboy.md
+    edge: combines relation-aware factory generation with locale-aware field values and database insertion, and the seed reproduces the dataset exactly (Faker is the field-value source; distinct from J-TST-37 - 31 generates data, 37 loads real data)
+    sota:
+      method: "factory_boy builds objects from factories, with SubFactory for related rows and sequences; Faker provides locale-aware field values"
+      source: docs/research/sources/src-faker.md
     checks: [C-TST-31]
   - id: J-TST-33
     domain: product
@@ -2361,7 +2375,7 @@ jobs:
     action: act
     provisional: [F-LAND-08]
     sota:
-      method: capture of non-default pg_settings with their source, diffed against the previous run
+      method: "capture of non-default pg_settings with their source, diffed against the previous run (unverified-provisional: this run's design; components: pg_settings snapshot, non-default filter, source column, per-run record, diff against previous run)"
       source: docs/research/sources/src-pg-config-setting.md
     checks: [C-TST-42]
 
@@ -2398,7 +2412,7 @@ architecture:
       - {from: postgres_server.py, to: server_upgrade.py, content: extension upgrade and downgrade}
       - {from: postgres_server.py, to: server_paths.py, content: socket directory ownership and collision diagnosis}
       - {from: postgres_server.py, to: server_supervisor.py, content: detached supervision and restart backoff}
-      - {from: postgres_server.py, to: server_runtime.py, content: postmaster.opts replay, partial-init detection, cluster template}
+      - {from: postgres_server.py, to: server_runtime.py, content: postmaster.opts replay and cluster template}
     acceptance: a pure move is behaviour-preserving (gate output and full suite identical before and after); a new capability changes the gate output only by its own new checks, with the existing suite green; one module per commit; postgres_server.py ends at lifecycle only and within its 799-line budget - the split is judged by the per-module budgets in line_budget, not by the number of files, so no module may absorb another's capability family
   api_surface:
     entry_points: [postgres_embedded.get_server, the Server methods, python -m postgres_embedded, the pytest fixtures pg/pg_uri/pg_database/pg_conn]
@@ -2474,13 +2488,13 @@ architecture:
     config snapshot and rollback, read-only mode: src/postgres_embedded/server_config.py
     graceful drain and partial-init recovery: src/postgres_embedded/postgres_server.py (named sections, lifecycle-owned)
     socket directory isolation and collision diagnosis: src/postgres_embedded/server_paths.py
-    postmaster.opts replay and partial-init detection: src/postgres_embedded/server_runtime.py
+    postmaster.opts replay and cluster template: src/postgres_embedded/server_runtime.py
     detached supervision: src/postgres_embedded/server_supervisor.py
     log rotation and retention: src/postgres_embedded/server_logs.py
     checksums, amcheck, bloat and slow-log ranking: src/postgres_embedded/server_diagnostics.py
     destructive-action trail and cluster identity: src/postgres_embedded/server_runtime.py
-    restart-loop backoff: src/postgres_embedded/server_runtime.py
+    restart-loop backoff: src/postgres_embedded/postgres_server.py (supervise; lifecycle-owned)
     restore-drill test fixture: tests/conftest.py
     driver-correct DSN forms: src/postgres_embedded/server_config.py
-    aggregated startup preflight: src/postgres_embedded/server_runtime.py
+    aggregated startup preflight: src/postgres_embedded/server_start.py
     pre-initialised cluster template: src/postgres_embedded/server_runtime.py

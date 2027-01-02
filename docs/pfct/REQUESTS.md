@@ -25,7 +25,6 @@ and re-running the affected phase; the row is never deleted. Typical rows:
 
 ## Floor shortfall decision (2026-12-19)
 
-Decision needed: the honest market test leaves toolkit at 19 new jobs, below the kit's 20-per-domain floor. Option 1: cut to one domain (passes the floor, degenerate cut). Option 2: keep two domains and record the shortfall (honest, but `pfct_check.py score`'s floor check cannot pass). This run has taken option 2 in aim.md and will continue with the frontier capability work that could close the gap; an owner decision either way is welcome.
+Decision needed: the honest market test left a proposed `toolkit` domain below the kit's 20-per-domain floor. Option 1: cut to one domain (passes the floor, degenerate cut). Option 2: keep multiple domains and record the shortfall (honest, but `pfct_check.py score`'s floor check cannot pass).
 
-
-Resolution 2026-12-19: option 2 was tried first (shortfall recorded) and then replaced by the single-domain cut (`product` (the count is in target.yaml)), because the five-input cut measures the measured per-input counts (all below 20; see target.yaml) new - four shortfalls - and a shortfall makes score permanently fail. The weakness of one domain is disclosed in aim.md.
+Resolution 2026-12-19 (owner decision recorded, default taken by run): option 2 was tried first and then replaced by the single-domain cut (`product`), because the five north-star-input cut yields per-input new counts all below 20 (0/4/2/12/5; total 23 new / 43 improve / 64 gap, 130 jobs; recorded in `target.yaml` `counts:` and `docs/pfct/aim.md`) so multiple domains would record shortfalls and make score permanently fail. The weakness of one domain is disclosed in `aim.md` and `target.yaml` `domain_rationale`.

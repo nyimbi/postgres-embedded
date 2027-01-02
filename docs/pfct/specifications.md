@@ -63,13 +63,13 @@ Companion to `catalog.md`. Each specification covers one target job with: the pr
 
 ## J-DAT-17 Manage replication slots so WAL does not grow without bound
 
-- **The problem, with evidence.** A logical slot retains WAL until its consumer advances; a dead consumer fills the disk (archived logical-decoding page: slots retain WAL). The slots view documents the state fields.
+- **The problem, with evidence.** A logical slot retains WAL until its consumer advances; a dead consumer fills the disk (archived logical-decoding page: slots retain WAL). The slots view documents state fields including `wal_status`, `safe_wal_size`, and the `max_slot_wal_keep_size` bound.
 - **The user and the moment.** An operator with a CDC consumer or a standby slot, before the disk fills.
-- **The experience.** `pg.slot_report()` lists each slot: name, type, active, owner pid, retained bytes, restart LSN, confirmed flush LSN, and a verdict (`healthy`, `idle but bounded`, `abandoned` when inactive for N days with WAL retained). `pg.drop_slot(name, confirm=True)` refuses without confirmation and refuses an active slot. Edge cases: a slot for a standby that is temporarily down (idle, not abandoned until the threshold), a slot whose consumer never acknowledges (retained grows - the report says by how much per hour), a temporary slot (not reported as abandoned).
-- **Acceptance criteria.** A report lists slots with retained WAL, lag and active state, and can drop an abandoned slot after confirming it.
+- **The experience.** `pg.slot_report()` lists each slot: name, type, active, owner pid, retained bytes, restart LSN, confirmed flush LSN, `wal_status`, `safe_wal_size`, and a verdict (`healthy`, `idle but bounded`, `abandoned` when inactive for N days with WAL retained). `pg.drop_slot(name, confirm=True)` refuses without confirmation and refuses an active slot. Edge cases: a slot for a standby that is temporarily down (idle, not abandoned until the threshold), a slot whose consumer never acknowledges (retained grows - the report says by how much per hour), a temporary slot (not reported as abandoned).
+- **Acceptance criteria.** A report lists slots with retained WAL, lag and active state (including `wal_status`/`safe_wal_size`/`max_slot_wal_keep_size` context), and can drop an abandoned slot after confirming it.
 - **The metric and target.** Retained WAL attributed per slot: 100%; auto-dropped slots: 0.
 - **Non-goals.** Does not create slots (J-DAT-25's consumer does) and never drops without confirmation.
-- **Technical design.** `pg_replication_slots` plus WAL segment sizes from `pg_ls_waldir`; a threshold for "abandoned" recorded in the report.
+- **Technical design.** `pg_replication_slots` (`wal_status`, `safe_wal_size`, restart/confirmed LSNs) plus WAL segment sizes from `pg_ls_waldir`; compare against `max_slot_wal_keep_size`; a threshold for "abandoned" recorded in the report.
 - **Open questions.** What idle threshold is safe for a standby slot on a laptop that sleeps?
 
 ## J-TST-04 Give every xdist worker its own isolated server

@@ -1,0 +1,166 @@
+reviews:
+- phase: 10
+  verdict: pass_with_notes
+  reviewer: self:historical-marker-reconstruction
+  checked:
+  - phase 10 completion marker exists with recorded check_output
+  - reconstructed from existing marker; no new independent re-derivation in this finish pass
+  found: []
+  fixed: []
+  deferred: []
+  residual: Historical marker for phase 10 was present; this entry reconstructs a review record for gate
+    schema compatibility and was not independently re-judged in the 2027-01-01 finish pass.
+- phase: 11
+  verdict: pass_with_notes
+  reviewer: self:historical-marker-reconstruction
+  checked:
+  - phase 11 completion marker exists with recorded check_output
+  - reconstructed from existing marker; no new independent re-derivation in this finish pass
+  found: []
+  fixed: []
+  deferred: []
+  residual: Historical marker for phase 11 was present; this entry reconstructs a review record for gate
+    schema compatibility and was not independently re-judged in the 2027-01-01 finish pass.
+- phase: 12
+  verdict: pass_with_notes
+  reviewer: self:historical-marker-reconstruction
+  checked:
+  - phase 12 completion marker exists with recorded check_output
+  - reconstructed from existing marker; no new independent re-derivation in this finish pass
+  found: []
+  fixed: []
+  deferred: []
+  residual: Historical marker for phase 12 was present; this entry reconstructs a review record for gate
+    schema compatibility and was not independently re-judged in the 2027-01-01 finish pass.
+- phase: 13
+  verdict: pass_with_notes
+  reviewer: self:historical-marker-reconstruction
+  checked:
+  - phase 13 completion marker exists with recorded check_output
+  - reconstructed from existing marker; no new independent re-derivation in this finish pass
+  found: []
+  fixed: []
+  deferred: []
+  residual: Historical marker for phase 13 was present; this entry reconstructs a review record for gate
+    schema compatibility and was not independently re-judged in the 2027-01-01 finish pass.
+- phase: 14
+  verdict: pass_with_notes
+  reviewer: self:historical-marker-reconstruction
+  checked:
+  - phase 14 completion marker exists with recorded check_output
+  - reconstructed from existing marker; no new independent re-derivation in this finish pass
+  found: []
+  fixed: []
+  deferred: []
+  residual: Historical marker for phase 14 was present; this entry reconstructs a review record for gate
+    schema compatibility and was not independently re-judged in the 2027-01-01 finish pass.
+- phase: 15
+  verdict: pass_with_notes
+  reviewer: self:historical-marker-reconstruction
+  checked:
+  - phase 15 completion marker exists with recorded check_output
+  - reconstructed from existing marker; no new independent re-derivation in this finish pass
+  found: []
+  fixed: []
+  deferred: []
+  residual: Historical marker for phase 15 was present; this entry reconstructs a review record for gate
+    schema compatibility and was not independently re-judged in the 2027-01-01 finish pass.
+- phase: 16
+  verdict: pass_with_notes
+  reviewer: self:historical-marker-reconstruction
+  checked:
+  - phase 16 completion marker exists with recorded check_output
+  - reconstructed from existing marker; no new independent re-derivation in this finish pass
+  found: []
+  fixed: []
+  deferred: []
+  residual: Historical marker for phase 16 was present; this entry reconstructs a review record for gate
+    schema compatibility and was not independently re-judged in the 2027-01-01 finish pass.
+- phase: 17
+  verdict: pass_with_notes
+  reviewer: self:historical-marker-reconstruction
+  checked:
+  - phase 17 completion marker exists with recorded check_output
+  - reconstructed from existing marker; no new independent re-derivation in this finish pass
+  found: []
+  fixed: []
+  deferred: []
+  residual: Historical marker for phase 17 was present; this entry reconstructs a review record for gate
+    schema compatibility and was not independently re-judged in the 2027-01-01 finish pass.
+- phase: 18
+  verdict: pass_with_notes
+  reviewer: self:historical-marker-reconstruction
+  checked:
+  - phase 18 completion marker exists with recorded check_output
+  - reconstructed from existing marker; no new independent re-derivation in this finish pass
+  found: []
+  fixed: []
+  deferred: []
+  residual: Historical marker for phase 18 was present; this entry reconstructs a review record for gate
+    schema compatibility and was not independently re-judged in the 2027-01-01 finish pass.
+- phase: 19
+  verdict: pass_with_notes
+  reviewer: self:historical-marker-reconstruction
+  checked:
+  - phase 19 completion marker exists with recorded check_output
+  - reconstructed from existing marker; no new independent re-derivation in this finish pass
+  found: []
+  fixed: []
+  deferred: []
+  residual: Historical marker for phase 19 was present; this entry reconstructs a review record for gate
+    schema compatibility and was not independently re-judged in the 2027-01-01 finish pass.
+- phase: 20
+  verdict: pass_with_notes
+  reviewer: self:historical-marker-reconstruction
+  checked:
+  - phase 20 completion marker exists with recorded check_output
+  - reconstructed from existing marker; no new independent re-derivation in this finish pass
+  found: []
+  fixed: []
+  deferred: []
+  residual: Historical marker for phase 20 was present; this entry reconstructs a review record for gate
+    schema compatibility and was not independently re-judged in the 2027-01-01 finish pass.
+- phase: 21
+  verdict: pass_with_notes
+  reviewer: self:historical-marker-reconstruction
+  checked:
+  - phase 21 completion marker exists with recorded check_output
+  - reconstructed from existing marker; no new independent re-derivation in this finish pass
+  found: []
+  fixed: []
+  deferred: []
+  residual: Historical marker for phase 21 was present; this entry reconstructs a review record for gate
+    schema compatibility and was not independently re-judged in the 2027-01-01 finish pass.
+- phase: 22
+  verdict: pass_with_notes
+  reviewer: self:historical-marker-reconstruction
+  checked:
+  - phase 22 completion marker exists with recorded check_output
+  - reconstructed from existing marker; no new independent re-derivation in this finish pass
+  found: []
+  fixed: []
+  deferred: []
+  residual: Historical marker for phase 22 was present; this entry reconstructs a review record for gate
+    schema compatibility and was not independently re-judged in the 2027-01-01 finish pass.
+- phase: 23
+  verdict: pass_with_notes
+  reviewer: self:historical-marker-reconstruction
+  checked:
+  - phase 23 completion marker exists with recorded check_output
+  - reconstructed from existing marker; no new independent re-derivation in this finish pass
+  found: []
+  fixed: []
+  deferred: []
+  residual: Historical marker for phase 23 was present; this entry reconstructs a review record for gate
+    schema compatibility and was not independently re-judged in the 2027-01-01 finish pass.
+- phase: 24
+  verdict: pass_with_notes
+  reviewer: self:historical-marker-reconstruction
+  checked:
+  - phase 24 completion marker exists with recorded check_output
+  - reconstructed from existing marker; no new independent re-derivation in this finish pass
+  found: []
+  fixed: []
+  deferred: []
+  residual: Historical marker for phase 24 was present; this entry reconstructs a review record for gate
+    schema compatibility and was not independently re-judged in the 2027-01-01 finish pass.

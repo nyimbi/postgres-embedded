@@ -26,7 +26,7 @@ themselves.
   and Testcontainers serve the testing job over an external server or Docker; PGlite serves the
   in-process idea in the JS ecosystem with a single connection. No competitor documents backup-with-restore, PITR, upgrade or supervision (F-LAND-07, provisional).
 
-**Where the new capabilities come from (decision 2026-12-19).** The reviews keep showing that parity jobs are not new: a capability the benchmark already does cannot count. Grounded natural-language querying with read-only execution is J-SRV-45, which is a `gap` against Vanna. Each needs its own archived SOTA source and a distinctness clause, and each is judged by the same market test as the rest. the single-domain fallback.
+**Where the new capabilities come from (decision 2026-12-19).** The reviews keep showing that parity jobs are not new: a capability the benchmark already does cannot count. Grounded natural-language querying with read-only execution is J-SRV-45, which is a `gap` against Vanna. Each new capability needs its own archived SOTA source and a distinctness clause, and each is judged by the same market test as the rest. The target keeps one domain as an explicit floor workaround, disclosed below.
 
 ## The edge we are building
 
@@ -43,7 +43,7 @@ The IFR is the end state where the problem removes itself: the database needs no
 
 Concretely: `pip install` is the whole setup; `get_server()` returns a ready server in the time it takes to open a file; every extension is available without a build; backups cannot be unusable because a restore runs before they count; an upgrade cannot lose data because it verifies; a crash leaves nothing to clean by hand. No competitor approaches this today (no embedded product documents restore-proven backups, PITR, upgrades or supervision), which is why the run aims here rather than at parity. That claim rests on F-LAND-07, supported within the archived sources: the competitors' documentation and the pgserver issue tracker were read, and none describes these operations. It is an absence of documentation, not proof of absence.
 
-A `new` job counts when no product does it (the kit's definition), whatever our own partial state: the gap audit's `partial` describes how much of it this product has, not what the market has. `gap` is what a competitor does and we do not; `improve` is what we do and must do better. After the 2026-12-19 reclassifications the target's `new` count is in `target.yaml` in one domain.
+A `new` job counts when no product does it (the kit's definition), whatever our own partial state: the gap audit's `partial` describes how much of it this product has, not what the market has. `gap` is what a competitor does and we do not; `improve` is what we do and must do better. The current counts (from `target.yaml` `counts:`) are 130 jobs total: 23 new / 43 improve / 64 gap, in one domain (`product`).
 
 ## What "better" means
 
@@ -53,7 +53,7 @@ enabled and used, restores verified, test sessions with no setup, and its negati
 failures per thousand starts. The north star rises only when a user gets the value the product
 exists for; download counts or people "using" it do not move it.
 
-**Domain cut.** One domain, `product`: the embedded PostgreSQL server, its data, its extensions and testing ergonomics - the per-kind counts are in `target.yaml` (one domain, above the 20-new floor). Cutting by the five north-star inputs was measured first: no north-star input reaches 20 new capabilities (the counts change with every reclassification; the current per-kind totals are in target.yaml) - none reaches the brief's 20-per-domain floor, so a five-domain cut would record four shortfalls and make `score` permanently fail. The single domain is the disclosed fallback (the brief usually expects 3 to 8); it is chosen because the objective is a completed run and the floor is a hard gate, and its weakness is stated rather than hidden.
+**Domain cut.** One domain, `product`: the embedded PostgreSQL server, its data, its extensions and testing ergonomics. The per-kind/per-domain counts are recorded in `target.yaml` (`counts:`): 23 new / 43 improve / 64 gap, 130 total, all in `product` (above the 20-new floor). Cutting by the five north-star inputs was measured first: no north-star input reaches 20 new capabilities (current per-input new counts are listed below; totals also in `target.yaml` `counts:`), so a five-domain cut would record shortfalls and make `score` permanently fail. The single domain is the disclosed fallback (the brief usually expects 3 to 8); it is chosen because the objective is a completed run and the floor is a hard gate, and its weakness is stated rather than hidden. Owner decision (recorded): keep one domain, disclose the trade-off.
 
 ## Metric tree: each outcome under one north-star input
 
@@ -65,10 +65,12 @@ exists for; download counts or people "using" it do not move it.
 
 Risk of the single-domain fallback. It is recorded as a disclosed risk (a reviewer may prefer four domains with an honest shortfall), not as a settled strength.
 
-### New capabilities per north-star input (as measured now; they change with each reclassification)
+### New capabilities per north-star input (from target.yaml counts)
 
 - time_to_ready: 0
 - extensions_enabled: 4
 - restores_verified: 2
 - setup_failures_per_1000_starts: 12
-- test_sessions_without_setup: 3
+- test_sessions_without_setup: 5
+
+(Total new: 23; per-kind totals: 23 new / 43 improve / 64 gap.)

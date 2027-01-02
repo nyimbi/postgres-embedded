@@ -50,7 +50,7 @@ findings:
   status: supported
 - id: F-LAND-07
   statement: no archived source documents backup-with-restore, PITR, major-version upgrade or supervision in any competing
-    embedded-PostgreSQL product (pgserver, embedded-postgres, PGlite and Testcontainers pages were read; absence of documentation,
+    embedded-PostgreSQL product (pgserver, embedded-postgres, pytest-postgresql, Testcontainers and PGlite pages were read; absence of documentation,
     not proof of absence)
   sources:
   - src-pgserver-pypi
