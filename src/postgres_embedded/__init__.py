@@ -20,5 +20,5 @@ from .vector import (
     set_default_embedding_model,
 )
 from .doctor import doctor
-from .text import chunk_text, html_to_text
+from .text import chunk_text, html_to_text, document_to_text, chunk_document
 from .web import FetchedPage, fetch_page, fetch_sitemap

@@ -1864,6 +1864,24 @@ def test_select_embedding_model_and_setup_store(tmp_path):
         postgres_embedded.set_default_embedding_model(old, quantization='q8_0')
 
 
+def test_ingest_document_chunks_and_embeds(tmp_path):
+    doc = tmp_path / 'doc.html'
+    doc.write_text('<html><body><h1>Hello</h1><p>This is a test document about embeddings.</p></body></html>')
+    def embedder(texts):
+        # deterministic tiny embedding of dim 384
+        out = []
+        for t in texts:
+            v = [float((sum(map(ord, t)) + i) % 10) / 10.0 for i in range(384)]
+            out.append(v)
+        return out
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        res = pg.ingest_document(doc, embedder=embedder, table='docs', model='granite-embedding-small-english-r2', chunker='simple', chunk_size=40, overlap=5)
+        assert res['chunks'] >= 1
+        assert res['stored'] >= 1
+        rows = pg.rows("select count(*) as n from docs;")
+        assert rows[0]['n'] >= 1
+
+
 def test_plan_regression_explain_capture(tmp_path):
     with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         pg.psql("create table t(id int primary key, v text); insert into t select g, 'x' from generate_series(1,100) g; analyze t;")

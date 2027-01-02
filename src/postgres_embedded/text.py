@@ -7,7 +7,9 @@ Semantica's ``semantica.split``.
 """
 
 from html.parser import HTMLParser
-from typing import List
+from pathlib import Path
+from typing import Any, List, Optional, Sequence
+import re
 
 
 class _TextExtractor(HTMLParser):
@@ -63,6 +65,144 @@ def html_to_text(html : str) -> str:
     parser.feed(html)
     parser.close()
     return parser.text()
+
+
+def _read_document_source(source: Any) -> str:
+    if isinstance(source, Path):
+        return source.read_text(encoding='utf-8', errors='replace')
+    if isinstance(source, str):
+        try:
+            pth = Path(source)
+            if pth.exists() and pth.is_file() and pth.suffix.lower() in {'.txt', '.rst', '.html', '.htm', '.md'}:
+                return pth.read_text(encoding='utf-8', errors='replace')
+        except OSError:
+            pass
+        return source
+    raise TypeError(f'source must be str or Path, got {type(source).__name__}')
+
+
+def _normalize_format(fmt: Optional[str], source: Any = None) -> str:
+    if fmt:
+        f = fmt.lower().lstrip('.')
+        if f in ('htm',): f = 'html'
+        if f in ('markdown',): f = 'md'
+        if f not in ('txt', 'rst', 'html', 'md'):
+            raise ValueError(f"format must be one of txt/rst/html/md, got {fmt!r}")
+        return f
+    if isinstance(source, Path):
+        ext = source.suffix.lower().lstrip('.')
+        if ext == 'htm': ext = 'html'
+        if ext in ('txt', 'rst', 'html', 'md'): return ext
+    if isinstance(source, str):
+        try:
+            pth = Path(source)
+            if pth.exists() and pth.is_file():
+                ext = pth.suffix.lower().lstrip('.')
+                if ext == 'htm': ext = 'html'
+                if ext in ('txt', 'rst', 'html', 'md'): return ext
+        except OSError:
+            pass
+    return 'txt'
+
+
+def document_to_text(source: Any, *, format: Optional[str] = None) -> str:
+    '''Read/normalize a document (txt/rst/html/md) into plain text.'''
+    raw = _read_document_source(source)
+    fmt = _normalize_format(format, source)
+    if fmt == 'html':
+        return html_to_text(raw)
+    if fmt == 'rst':
+        lines = []
+        for line in raw.splitlines():
+            if re.match(r'^\.\. ', line):
+                continue
+            line = re.sub(r':[a-zA-Z0-9_-]+:`([^`]+)`', r'\1', line)
+            line = re.sub(r'`([^`]+)`_', r'\1', line)
+            line = re.sub(r'`([^`]+)`', r'\1', line)
+            lines.append(line)
+        return '\n'.join(lines).strip()
+    return raw.strip()
+
+
+def _chunk_with_chonkie(text: str, *, size: int = 1000, overlap: int = 200) -> List[str]:
+    '''Chunk using chonkie when installed. Raises ImportError if unavailable.'''
+    # Try common chonkie APIs (versions vary)
+    try:
+        from chonkie import RecursiveChunker  # type: ignore
+        try:
+            chunker = RecursiveChunker(chunk_size=size, chunk_overlap=overlap)
+        except TypeError:
+            chunker = RecursiveChunker(chunk_size=size)
+        chunks = chunker.chunk(text)
+        out = []
+        for c in chunks:
+            val = getattr(c, 'text', None) or getattr(c, 'content', None) or str(c)
+            val = str(val).strip()
+            if val:
+                out.append(val)
+        if out:
+            return out
+    except ImportError:
+        raise
+    except Exception:
+        pass
+    try:
+        from chonkie import TokenChunker  # type: ignore
+        try:
+            chunker = TokenChunker(chunk_size=size, chunk_overlap=overlap)
+        except TypeError:
+            try:
+                chunker = TokenChunker(chunk_size=size)
+            except TypeError:
+                chunker = TokenChunker()
+        chunks = chunker.chunk(text)
+        out = []
+        for c in chunks:
+            val = getattr(c, 'text', None) or getattr(c, 'content', None) or str(c)
+            val = str(val).strip()
+            if val:
+                out.append(val)
+        if out:
+            return out
+    except Exception:
+        pass
+    from chonkie import SentenceChunker  # type: ignore
+    try:
+        chunker = SentenceChunker(chunk_size=size, chunk_overlap=overlap)
+    except TypeError:
+        chunker = SentenceChunker()
+    chunks = chunker.chunk(text)
+    out = []
+    for c in chunks:
+        val = getattr(c, 'text', None) or getattr(c, 'content', None) or str(c)
+        val = str(val).strip()
+        if val:
+            out.append(val)
+    return out
+
+
+def chunk_document(source: Any, *, format: Optional[str] = None, size: int = 1000,
+                   overlap: int = 200, unit: str = 'chars',
+                   chunker: str = 'auto') -> List[str]:
+    '''Chunk a txt/rst/html/md document.
+
+    ``chunker``: 'auto' (use chonkie if installed, else simple), 'chonkie', or 'simple'.
+    '''
+    text = document_to_text(source, format=format)
+    if not text:
+        return []
+    if chunker not in ('auto', 'chonkie', 'simple'):
+        raise ValueError(f"chunker must be 'auto', 'chonkie', or 'simple', got {chunker!r}")
+    if chunker in ('auto', 'chonkie'):
+        try:
+            return _chunk_with_chonkie(text, size=size, overlap=overlap)
+        except ImportError:
+            if chunker == 'chonkie':
+                raise
+        except Exception:
+            if chunker == 'chonkie':
+                raise
+    return chunk_text(text, size=size, overlap=overlap, unit=unit)
 
 
 def chunk_text(text : str, *, size : int = 1000, overlap : int = 200,

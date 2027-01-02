@@ -16,6 +16,7 @@ from text to vectors.
 """
 
 from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Union
+from pathlib import Path
 import hashlib
 import json
 import os
@@ -24,6 +25,7 @@ import subprocess
 import uuid
 
 from .postgres_server import PostgresServer, _quote_ident
+from .text import chunk_document, document_to_text, _normalize_format
 
 #: metric -> (operator, HNSW/IVFFlat opclass)
 _METRICS = {
@@ -655,6 +657,59 @@ def seen_urls(self : PostgresServer, urls : Iterable[str], *,
     return {line for line in out.splitlines() if line}
 
 
+def ingest_document(self : PostgresServer,
+                    source : Any,
+                    embedder : Callable[[List[str]], List[Sequence[float]]], *,
+                    table : str = 'documents',
+                    format : Optional[str] = None,
+                    chunker : str = 'auto',
+                    chunk_size : int = 1000,
+                    overlap : int = 200,
+                    metadata : Optional[Mapping[str, Any]] = None,
+                    model : Optional[str] = None,
+                    quantization : Optional[str] = None,
+                    create_store : bool = True,
+                    metric : str = 'cosine',
+                    index : str = 'hnsw') -> Dict[str, Any]:
+    '''Chunk a txt/rst/html/md document, embed chunks, and store them.
+
+    - Supports source as text content or file path.
+    - ``chunker='auto'`` uses chonkie when installed, otherwise built-in splitter.
+    - ``format`` can be txt/rst/html/md; inferred from path when possible.
+    - If ``create_store`` is True, ensures pgvector store exists (using ``model`` dims when provided).
+    '''
+    text = document_to_text(source, format=format)
+    chunks = chunk_document(text, format='txt', size=chunk_size, overlap=overlap, chunker=chunker)
+    spec = resolve_embedding_model(model, quantization=quantization) if (model or create_store) else None
+    if create_store:
+        setup_vector_store(self, table=table, model=(spec['name'] if spec else None),
+                           quantization=(spec['selected_quantization'] if spec else None),
+                           metric=metric, index=index, hybrid=True)
+    base_meta = dict(metadata or {})
+    base_meta.setdefault('format', _normalize_format(format, source))
+    if isinstance(source, (str, Path)):
+        try:
+            pth = Path(source)
+            if pth.exists() and pth.is_file():
+                base_meta.setdefault('source_path', str(pth))
+        except OSError:
+            pass
+    rows = []
+    for i, chunk in enumerate(chunks):
+        row_meta = dict(base_meta)
+        row_meta['chunk_index'] = i
+        row_meta['chunk_count'] = len(chunks)
+        rows.append({'content': chunk, 'metadata': row_meta})
+    written = embed_and_store(self, embedder, rows, table=table, column='content') if rows else 0
+    return {
+        'table': table,
+        'chunks': len(chunks),
+        'stored': written,
+        'model': spec,
+        'chunker': chunker,
+    }
+
+
 def embed_and_store(self : PostgresServer,
                     embedder : Callable[[List[str]], List[Sequence[float]]],
                     rows : Iterable[Mapping[str, Any]], *,
@@ -749,6 +804,6 @@ def schedule_maintenance(self : PostgresServer, table : str = 'documents', *,
 
 for _function in (create_vector_store, setup_vector_store, vector_store_info, semantic_search,
                   hybrid_search, search, store_document, store_documents,
-                  seen_urls, embed_and_store, reindex_vector, vacuum_vector,
+                  seen_urls, ingest_document, embed_and_store, reindex_vector, vacuum_vector,
                   schedule_maintenance):
     setattr(PostgresServer, _function.__name__, _function)
