@@ -2690,7 +2690,9 @@ class PostgresServer:
     def supervise(self, *, interval : float = 2.0, max_restarts : Optional[int] = None,
                   stop_event : Optional[threading.Event] = None,
                   on_event : Optional[Callable[[Dict[str, object]], None]] = None,
-                  disk_threshold : Optional[float] = None) -> Dict[str, object]:
+                  disk_threshold : Optional[float] = None,
+                  backoff_base : float = 0.0,
+                  backoff_max : float = 30.0) -> Dict[str, object]:
         """Watch the server and restart it if the postmaster dies.
 
         ``restart_after_crash`` covers backend crashes; it does not cover the
@@ -2737,9 +2739,15 @@ class PostgresServer:
                 if on_event is not None:
                     on_event(last_event)
                 if max_restarts is not None and restarts >= max_restarts:
+                    last_event = {'event': 'give_up', 'restarts': restarts, 'max_restarts': max_restarts}
+                    if on_event is not None:
+                        on_event(last_event)
                     break
+                if backoff_base > 0:
+                    delay = min(backoff_max, backoff_base * (2 ** (restarts - 1)))
+                    stop.wait(delay)
             stop.wait(interval)
-        return {'restarts': restarts, 'checks': checks, 'last_event': last_event}
+        return {'restarts': restarts, 'checks': checks, 'last_event': last_event, 'gave_up': max_restarts is not None and restarts >= max_restarts}
 
     def restore_to_point(self, basebackup : Union[Path, str], target_time : str,
                          *, pgdata : Union[Path, str], archive_dir : Union[Path, str],
