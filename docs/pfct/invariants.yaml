@@ -455,14 +455,13 @@ invariants:
 - id: C-J-EXT-11
   dimension: coverage
   severity: P2
-  statement: know which spatial index to build and whether it is being used [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-11 not implemented: know which spatial index to build and whether it is
-    being used'')"'
+  statement: know which spatial index to build and whether it is being used
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "postgis_gist_index_created"
 - id: C-J-EXT-12
   dimension: coverage
   severity: P2
-  statement: find invalid geometries before they break spatial queries [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-12 not implemented: find invalid geometries before they break spatial queries'')"'
+  statement: find invalid geometries before they break spatial queries
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "postgis_invalid_geometry_detected"
 - id: C-J-EXT-13
   dimension: coverage
   severity: P2

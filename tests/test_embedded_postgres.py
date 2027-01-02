@@ -1585,6 +1585,21 @@ def test_verify_checksums_reports_clean_cluster(tmp_path):
 
 
 
+def test_postgis_invalid_geometry_detected(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        pg.psql("create extension if not exists postgis;")
+        out = pg.psql("select ST_IsValid(ST_GeomFromText('POLYGON((0 0,1 1,1 2,1 1,0 0))'));", tuples_only=True).strip()
+        assert out == 'f'
+
+
+def test_postgis_gist_index_created(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        pg.psql("create extension if not exists postgis;")
+        pg.psql("create table places(id int, geom geometry(Point,4326)); create index places_geom_gix on places using gist (geom);")
+        out = pg.psql("select count(*) from pg_indexes where indexname='places_geom_gix';", tuples_only=True).strip()
+        assert out == '1'
+
+
 def test_postgis_distance_in_meters(tmp_path):
     with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         pg.psql("create extension if not exists postgis;")
