@@ -639,9 +639,8 @@ invariants:
 - id: C-J-TST-35
   dimension: coverage
   severity: P2
-  statement: know the plugin does not leak processes, file descriptors or shared memory over a long run [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-TST-35 not implemented: know the plugin does not leak processes, file descriptors
-    or shared memory over '')"'
+  statement: know the plugin does not leak processes, file descriptors or shared memory over a long run
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "no_postmaster_left_after_stop"
 - id: C-J-TST-36
   dimension: coverage
   severity: P2

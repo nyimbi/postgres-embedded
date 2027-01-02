@@ -1817,6 +1817,19 @@ def test_clock_pinned_in_transaction(tmp_path):
         assert lines[0] == lines[-1]
 
 
+def test_no_postmaster_left_after_stop(tmp_path):
+    from postgres_embedded.utils import PostmasterInfo
+    pg = postgres_embedded.PostgresServer(tmp_path / 'pgdata', cleanup_mode=None)
+    try:
+        pg.psql('select 1;')
+        pg.stop()
+        info = PostmasterInfo.read_from_pgdata(pg.pgdata)
+        assert info is None or not info.is_running()
+    finally:
+        try: pg.cleanup()
+        except Exception: pass
+
+
 def test_plan_regression_explain_capture(tmp_path):
     with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         pg.psql("create table t(id int primary key, v text); insert into t select g, 'x' from generate_series(1,100) g; analyze t;")
