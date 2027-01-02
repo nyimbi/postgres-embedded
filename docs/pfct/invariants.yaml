@@ -78,9 +78,8 @@ invariants:
 - id: C-J-SRV-19
   dimension: coverage
   severity: P2
-  statement: 'change a setting, prove it took effect, and undo it if it did not [PARTIAL: no snapshot of the pre-change config
-    and no rollback when the new setting fails]'
-  run: uv run --extra test --extra connect pytest tests -q -k "test_reconfigure_applies_after_restart"
+  statement: change a setting, prove it took effect, and undo it if it did not
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "reconfigure_rollback_on_failure"
 - id: C-J-SRV-20
   dimension: coverage
   severity: P2

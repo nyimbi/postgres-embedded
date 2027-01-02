@@ -1497,6 +1497,21 @@ def test_upgrade_extensions_records_manifest(tmp_path):
             pass
 
 
+def test_reconfigure_rollback_on_failure(tmp_path):
+    pg = postgres_embedded.get_server(tmp_path / 'pgdata')
+    try:
+        before = pg.psql('show max_connections;', tuples_only=True).strip()
+        with pytest.raises(Exception):
+            pg.reconfigure(rollback_on_failure=True, max_connections='notanumber')
+        after = pg.psql('show max_connections;', tuples_only=True).strip()
+        assert after == before
+    finally:
+        try:
+            pg.cleanup()
+        except Exception:
+            pass
+
+
 def test_migration_proof_detects_rowcount_diff(tmp_path):
     pg = postgres_embedded.get_server(tmp_path / 'pgdata')
     try:

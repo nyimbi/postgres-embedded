@@ -841,16 +841,27 @@ class PostgresServer:
         self.stop()
         self.start()
 
-    def reconfigure(self, **settings) -> None:
+    def reconfigure(self, *, rollback_on_failure: bool = False, **settings) -> None:
         """Change settings and restart, e.g. ``pg.reconfigure(max_connections=200)``.
 
         Unlike ``config=`` on :func:`get_server` -- which refuses to differ from
         an already-open server -- this applies to the running one.
+        With rollback_on_failure, the previous config is restored if restart fails.
         """
+        previous = dict(self.config)
         merged = {**self.config, **{key: str(value) for key, value in settings.items()}}
         render_postgres_opts(merged)  # validate before touching the server
         self.config = merged
-        self.restart()
+        try:
+            self.restart()
+        except Exception:
+            if rollback_on_failure:
+                self.config = previous
+                try:
+                    self.restart()
+                except Exception:
+                    pass
+            raise
 
     def reload(self) -> None:
         """Reload configuration (SIGHUP) without restarting."""
