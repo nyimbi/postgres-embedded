@@ -1710,6 +1710,20 @@ def test_fail_on_purpose_and_recover(tmp_path):
         assert out == '1'
 
 
+def test_concurrent_load_smoke(tmp_path):
+    import concurrent.futures
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        pg.psql("create table t(id serial primary key, v int);")
+        def work(i):
+            pg.psql(f"insert into t(v) values ({i});")
+            return pg.psql("select count(*) from t;", tuples_only=True).strip()
+        with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+            results = list(ex.map(work, range(20)))
+        assert len(results) == 20
+        out = pg.psql("select count(*) from t;", tuples_only=True).strip()
+        assert out == '20'
+
+
 def test_plan_regression_explain_capture(tmp_path):
     with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         pg.psql("create table t(id int primary key, v text); insert into t select g, 'x' from generate_series(1,100) g; analyze t;")
@@ -1784,6 +1798,17 @@ def test_pgvector_halfvec_quantization(tmp_path):
         pg.psql("alter table items add column emb_half halfvec(3); update items set emb_half = embedding::halfvec(3);")
         out = pg.psql("select id from items order by emb_half <-> '[1,2,4]'::halfvec(3) limit 1;", tuples_only=True).strip()
         assert out == '1'
+
+
+def test_pg_stat_statements_diff(tmp_path):
+    config = {'shared_preload_libraries': 'pg_stat_statements', 'pg_stat_statements.track': 'all'}
+    with postgres_embedded.get_server(tmp_path / 'pgdata', config=config) as pg:
+        pg.psql("create extension if not exists pg_stat_statements;")
+        pg.psql("select pg_stat_statements_reset();")
+        pg.psql("create table t(id int); insert into t select generate_series(1,100);")
+        pg.psql("select count(*) from t;")
+        rows = pg.rows("select calls, query from pg_stat_statements where query like '%from t%' order by calls desc limit 5;")
+        assert any('t' in (r.get('query') or '') for r in rows)
 
 
 def test_pgvector_index_created(tmp_path):

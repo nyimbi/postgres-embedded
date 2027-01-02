@@ -489,8 +489,8 @@ invariants:
 - id: C-J-EXT-19
   dimension: coverage
   severity: P2
-  statement: compare statement statistics before and after a change [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-19 not implemented: compare statement statistics before and after a change'')"'
+  statement: compare statement statistics before and after a change
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "pg_stat_statements_diff"
 - id: C-J-EXT-20
   dimension: coverage
   severity: P2
@@ -619,9 +619,8 @@ invariants:
 - id: C-J-TST-30
   dimension: coverage
   severity: P2
-  statement: stress the server at a realistic concurrent load and keep the result [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-TST-30 not implemented: stress the server at a realistic concurrent load and
-    keep the result'')"'
+  statement: stress the server at a realistic concurrent load and keep the result
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "concurrent_load_smoke"
 - id: C-J-TST-31
   dimension: coverage
   severity: P2
