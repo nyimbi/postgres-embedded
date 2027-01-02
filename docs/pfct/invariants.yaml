@@ -611,9 +611,8 @@ invariants:
 - id: C-J-TST-29
   dimension: coverage
   severity: P2
-  statement: fail the build when a query gets slower, not when it is slow [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-TST-29 not implemented: fail the build when a query gets slower, not when it
-    is slow'')"'
+  statement: fail the build when a query gets slower, not when it is slow
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "query_timing_regression_guard"
 - id: C-J-TST-30
   dimension: coverage
   severity: P2
@@ -622,14 +621,13 @@ invariants:
 - id: C-J-TST-31
   dimension: coverage
   severity: P2
-  statement: seed a database with plausible, referentially valid data [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-TST-31 not implemented: seed a database with plausible, referentially valid
-    data'')"'
+  statement: seed a database with plausible, referentially valid data
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "seed_referentially_valid_data"
 - id: C-J-TST-33
   dimension: coverage
   severity: P2
-  statement: reproduce a race between two connections deterministically [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-TST-33 not implemented: reproduce a race between two connections deterministically'')"'
+  statement: reproduce a race between two connections deterministically
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "deterministic_race_two_connections"
 - id: C-J-TST-34
   dimension: coverage
   severity: P2

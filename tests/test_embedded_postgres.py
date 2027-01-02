@@ -1893,6 +1893,67 @@ def test_cypher_params_bound_not_interpolated(tmp_path):
         assert any(payload in r for r in rows)
 
 
+def test_seed_referentially_valid_data(tmp_path):
+    import random
+    random.seed(42)
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        pg.psql("create table users(id int primary key, name text not null);")
+        pg.psql("create table orders(id int primary key, user_id int not null references users(id), amount int not null);")
+        for i in range(1, 21):
+            pg.execute("insert into users(id,name) values (%s,%s);", [i, f'user{i}'])
+        for i in range(1, 51):
+            pg.execute("insert into orders(id,user_id,amount) values (%s,%s,%s);", [i, random.randint(1,20), random.randint(1,100)])
+        bad = pg.rows("select o.id from orders o left join users u on u.id=o.user_id where u.id is null;")
+        assert bad == []
+        counts = pg.rows("select (select count(*) from users) as u, (select count(*) from orders) as o;")[0]
+        assert counts['u'] == 20 and counts['o'] == 50
+
+
+def test_query_timing_regression_guard(tmp_path):
+    import time
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        pg.psql("create table t(id int primary key, v text); insert into t select g, repeat('x',100) from generate_series(1,5000) g; analyze t;")
+        t0 = time.perf_counter()
+        pg.psql("select count(*) from t where id = 42;", tuples_only=True)
+        dt = time.perf_counter() - t0
+        assert dt < 2.0  # regression guard: simple indexed lookup must stay fast
+
+
+def test_deterministic_race_two_connections(tmp_path):
+    import threading, time
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        pg.psql("create table t(id int primary key, v int); insert into t values (1,0);")
+        c1 = pg.connect(); c2 = pg.connect()
+        try:
+            c1.autocommit = True; c2.autocommit = True
+            cur1 = c1.cursor()
+            cur1.execute("select pg_advisory_lock(42)")
+            cur1.execute("update t set v = v + 1 where id=1")
+            done = {}
+            def worker():
+                cur2 = c2.cursor()
+                cur2.execute("begin")
+                cur2.execute("select pg_advisory_lock(42)")
+                cur2.execute("update t set v = v + 10 where id=1")
+                cur2.execute("commit")
+                cur2.close()
+                done['ok'] = True
+            t = threading.Thread(target=worker)
+            t.start()
+            time.sleep(0.3)
+            assert 'ok' not in done  # still blocked
+            cur1.execute("select pg_advisory_unlock(42)")
+            t.join(timeout=10)
+            assert done.get('ok') is True
+            rows = pg.rows("select v from t where id=1;")
+            assert rows[0]['v'] == 11
+        finally:
+            try: c1.close()
+            except Exception: pass
+            try: c2.close()
+            except Exception: pass
+
+
 def test_plan_regression_explain_capture(tmp_path):
     with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         pg.psql("create table t(id int primary key, v text); insert into t select g, 'x' from generate_series(1,100) g; analyze t;")
