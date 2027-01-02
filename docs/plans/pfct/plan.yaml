@@ -2,4 +2,45 @@ name: pfct-finish-pass
 status: in_progress
 owner: builder
 verdict: not_yet
-summary: Close highest-value PFCT gaps with tested code changes; keep score moving toward green.
+summary: Close PFCT foundation issues and highest-value product gaps with tested, committed tranches; move score toward green honestly.
+items:
+  - id: I-01
+    title: Foundation evidence baseline (embedded competitors)
+    workstream: ws-foundation
+    effort: medium
+    owner: builder
+    exit_test: "python3 ~/src/pjs/tooling/pfct/bin/pfct_check.py --root . research"
+    findings: [F-LAND-01, F-LAND-02, F-LAND-03, F-LAND-04]
+    depends_on: []
+  - id: I-02
+    title: Foundation evidence baseline (PGlite/PITR/gap claims)
+    workstream: ws-foundation
+    effort: medium
+    owner: builder
+    exit_test: "python3 ~/src/pjs/tooling/pfct/bin/pfct_check.py --root . research"
+    findings: [F-LAND-05, F-LAND-06, F-LAND-07, F-LAND-08]
+    depends_on: [I-01]
+  - id: I-03
+    title: Innovation-method evidence baseline
+    workstream: ws-foundation
+    effort: low
+    owner: builder
+    exit_test: "python3 ~/src/pjs/tooling/pfct/bin/pfct_check.py --root . research"
+    findings: [F-INNO-01, F-INNO-02, F-INNO-03, F-INNO-04]
+    depends_on: [I-01]
+  - id: I-04
+    title: Innovation-method evidence baseline (TRIZ/patents)
+    workstream: ws-delivery
+    effort: low
+    owner: builder
+    exit_test: "python3 ~/src/pjs/tooling/pfct/bin/pfct_check.py --root . research"
+    findings: [F-INNO-05, F-INNO-06, F-INNO-07, F-INNO-08]
+    depends_on: [I-03]
+  - id: I-05
+    title: Delivery and proof closure
+    workstream: ws-delivery
+    effort: high
+    owner: builder
+    exit_test: "uv run --extra test --extra connect pytest tests/ -q -p no:cacheprovider --timeout=120"
+    findings: [F-INNO-09]
+    depends_on: [I-02, I-04]
