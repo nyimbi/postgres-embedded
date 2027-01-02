@@ -1584,6 +1584,14 @@ def test_verify_checksums_reports_clean_cluster(tmp_path):
     assert r['bad_blocks'] == []
 
 
+
+def test_postgis_distance_in_meters(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        pg.psql("create extension if not exists postgis;")
+        out = pg.psql("select round(ST_Distance('SRID=4326;POINT(-122.0 37.0)'::geography, 'SRID=4326;POINT(-122.001 37.0)'::geography)::numeric,0);", tuples_only=True).strip()
+        assert float(out) > 80 and float(out) < 120
+
+
 def test_h3_hexagonal_grouping(tmp_path):
     with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         pg.psql("create extension if not exists h3;")

@@ -466,8 +466,8 @@ invariants:
 - id: C-J-EXT-13
   dimension: coverage
   severity: P2
-  statement: get distances in the units I mean, not degrees [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-13 not implemented: get distances in the units I mean, not degrees'')"'
+  statement: get distances in the units I mean, not degrees
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "postgis_distance_in_meters"
 - id: C-J-EXT-14
   dimension: coverage
   severity: P2
