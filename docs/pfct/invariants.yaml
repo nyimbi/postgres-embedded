@@ -534,7 +534,7 @@ invariants:
   dimension: coverage
   severity: P2
   statement: roll every test back so each starts from the same state [PARTIAL]
-  run: 'python3 -c "raise SystemExit(''PFCT J-TST-05 not implemented: roll every test back so each starts from the same state'')"'
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "savepoint"
 - id: C-J-TST-06
   dimension: coverage
   severity: P2
