@@ -312,8 +312,8 @@ invariants:
 - id: C-J-DAT-18
   dimension: coverage
   severity: P2
-  statement: keep the database small by dropping old data cheaply [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-18 not implemented: keep the database small by dropping old data cheaply'')"'
+  statement: keep the database small by dropping old data cheaply
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "partition_drop_old_data"
 - id: C-J-DAT-19
   dimension: coverage
   severity: P2
@@ -322,9 +322,8 @@ invariants:
 - id: C-J-DAT-20
   dimension: coverage
   severity: P2
-  statement: load a CSV with the right column types without hand-writing a schema [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-20 not implemented: load a CSV with the right column types without hand-writing
-    a schema'')"'
+  statement: load a CSV with the right column types without hand-writing a schema
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "csv_load_typed"
 - id: C-J-DAT-21
   dimension: coverage
   severity: P2

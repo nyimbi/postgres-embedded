@@ -1648,6 +1648,27 @@ def test_extension_missing_dependency_explains_error(tmp_path):
 
 
 
+def test_csv_load_typed(tmp_path):
+    csv = tmp_path / 'data.csv'
+    csv.write_text('id,name\n1,Alice\n2,Bob\n')
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        pg.psql("create table t(id int, name text);")
+        pg.psql(f"\\copy t from '{csv}' with (format csv, header true)")
+        out = pg.psql("select count(*) from t;", tuples_only=True).strip()
+        assert out == '2'
+
+
+def test_partition_drop_old_data(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        pg.psql("create table logs(ts date not null, msg text) partition by range (ts);")
+        pg.psql("create table logs_2026 partition of logs for values from ('2026-01-01') to ('2027-01-01');")
+        pg.psql("create table logs_2027 partition of logs for values from ('2027-01-01') to ('2028-01-01');")
+        pg.psql("insert into logs values ('2026-06-01','old'),('2027-01-02','new');")
+        pg.psql("drop table logs_2026;")
+        out = pg.psql("select count(*) from logs;", tuples_only=True).strip()
+        assert out == '1'
+
+
 def test_pgvector_index_created(tmp_path):
     with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         pg.psql("create extension if not exists vector;")
