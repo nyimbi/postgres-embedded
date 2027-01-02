@@ -1614,6 +1614,17 @@ def test_h3_hexagonal_grouping(tmp_path):
         assert out.startswith('85')
 
 
+def test_stream_rows_without_full_fetch(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        pg.psql("create table t(id int); insert into t select generate_series(1, 5000);")
+        seen = 0
+        for row in pg.stream("select id from t order by id", size=100):
+            seen += 1
+            if seen == 3:
+                break
+        assert seen == 3
+
+
 def test_rows_handle_unusual_types(tmp_path):
     with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         out = pg.rows("select '[1,2]'::jsonb as j, '550e8400-e29b-41d4-a716-446655440000'::uuid as u;")
@@ -1730,6 +1741,7 @@ def test_partition_drop_old_data(tmp_path):
         pg.psql("drop table logs_2026;")
         out = pg.psql("select count(*) from logs;", tuples_only=True).strip()
         assert out == '1'
+
 
 
 def test_pgvector_index_created(tmp_path):

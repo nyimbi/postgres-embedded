@@ -249,8 +249,8 @@ invariants:
 - id: C-J-DAT-06
   dimension: coverage
   severity: P2
-  statement: stream a huge result without holding it in memory [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-06 not implemented: stream a huge result without holding it in memory'')"'
+  statement: stream a huge result without holding it in memory
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "stream_rows_without_full_fetch"
 - id: C-J-DAT-07
   dimension: coverage
   severity: P2

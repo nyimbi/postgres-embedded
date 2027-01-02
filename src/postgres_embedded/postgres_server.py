@@ -1724,6 +1724,35 @@ class PostgresServer:
             finally:
                 cursor.close()
 
+    def stream(self, sql : str, params : Optional[Sequence[object]] = None, *,
+               size : int = 1000, database : Optional[str] = None) -> Iterator[Dict[str, object]]:
+        """Stream SELECT rows as dicts without holding the full result (J-DAT-06).
+
+        Uses a server-side named cursor on a dedicated DBAPI connection.
+        """
+        connection = self.connect(database=database)
+        name = f"pe_stream_{uuid.uuid4().hex[:8]}"
+        cursor = connection.cursor(name=name)
+        try:
+            cursor.itersize = size
+            cursor.execute(sql, params)
+            columns = [c[0] for c in (cursor.description or [])]
+            for row in cursor:
+                yield dict(zip(columns, row))
+        finally:
+            try:
+                cursor.close()
+            except Exception:
+                pass
+            try:
+                connection.rollback()
+            except Exception:
+                pass
+            try:
+                connection.close()
+            except Exception:
+                pass
+
     @contextlib.contextmanager
     def transaction(self) -> Iterator[Any]:
         """A transaction on the cached connection: commit, or roll back on error.
