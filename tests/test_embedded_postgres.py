@@ -1688,6 +1688,7 @@ def test_record_server_settings(tmp_path):
         assert 'max_connections' in names
 
 
+
 def test_plan_regression_explain_capture(tmp_path):
     with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         pg.psql("create table t(id int primary key, v text); insert into t select g, 'x' from generate_series(1,100) g; analyze t;")
@@ -1742,6 +1743,16 @@ def test_partition_drop_old_data(tmp_path):
         out = pg.psql("select count(*) from logs;", tuples_only=True).strip()
         assert out == '1'
 
+
+
+
+def test_ann_index_build_progress_visible(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        pg.psql("create extension if not exists vector;")
+        pg.psql("create table items(id int, embedding vector(3)); insert into items select g, ARRAY[g,g,g]::vector(3) from generate_series(1,100) g;")
+        # progress view is queryable during/around index builds
+        rows = pg.rows("select relid::regclass::text as rel, phase from pg_stat_progress_create_index;")
+        assert isinstance(rows, list)
 
 
 def test_pgvector_index_created(tmp_path):

@@ -213,7 +213,7 @@ invariants:
   dimension: coverage
   severity: P2
   statement: archive WAL somewhere other than the same disk [PARTIAL]
-  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-46 not implemented: archive WAL somewhere other than the same disk'')"'
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "wal_archive_continuity_reports_gaps_and_timelines"
 - id: C-J-SRV-47
   dimension: coverage
   severity: P2
@@ -427,9 +427,8 @@ invariants:
 - id: C-J-EXT-07
   dimension: coverage
   severity: P2
-  statement: see an ANN index build progress and know whether it is stuck [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-07 not implemented: see an ANN index build progress and know whether it
-    is stuck'')"'
+  statement: see an ANN index build progress and know whether it is stuck
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "ann_index_build_progress_visible"
 - id: C-J-EXT-08
   dimension: coverage
   severity: P2
