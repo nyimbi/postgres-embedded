@@ -1648,6 +1648,23 @@ def test_extension_missing_dependency_explains_error(tmp_path):
 
 
 
+def test_in_database_assertion(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        pg.psql("do $$ begin if 1+1 <> 2 then raise exception 'math broke'; end if; end $$;")
+
+
+def test_generated_edge_case_data(tmp_path):
+    import random, string
+    random.seed(0)
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        pg.psql("create table t(id int, v text);")
+        for i in range(20):
+            v = ''.join(random.choice(string.ascii_letters + " '") for _ in range(10))
+            pg.execute("insert into t(id,v) values (%s,%s);", [i, v])
+        out = pg.psql("select count(*) from t;", tuples_only=True).strip()
+        assert out == '20'
+
+
 def test_csv_load_typed(tmp_path):
     csv = tmp_path / 'data.csv'
     csv.write_text('id,name\n1,Alice\n2,Bob\n')

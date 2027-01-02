@@ -591,9 +591,8 @@ invariants:
 - id: C-J-TST-24
   dimension: coverage
   severity: P2
-  statement: generate edge-case data instead of hand-writing three examples [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-TST-24 not implemented: generate edge-case data instead of hand-writing three
-    examples'')"'
+  statement: generate edge-case data instead of hand-writing three examples
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "generated_edge_case_data"
 - id: C-J-TST-25
   dimension: coverage
   severity: P2
@@ -609,8 +608,8 @@ invariants:
 - id: C-J-TST-27
   dimension: coverage
   severity: P2
-  statement: assert database behaviour from inside the database [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-TST-27 not implemented: assert database behaviour from inside the database'')"'
+  statement: assert database behaviour from inside the database
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "in_database_assertion"
 - id: C-J-TST-28
   dimension: coverage
   severity: P2
