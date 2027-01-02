@@ -1880,6 +1880,21 @@ def test_pg_stat_statements_diff(tmp_path):
         assert any('t' in (r.get('query') or '') for r in rows)
 
 
+def test_pgvector_dimension_migration(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        pg.psql("create extension if not exists vector;")
+        pg.psql("create table items(id int, embedding vector(2)); insert into items values (1,'[1,2]'),(2,'[3,4]');")
+        # migrate: add new dim column, backfill, swap (table preserved)
+        pg.psql("alter table items add column embedding_new vector(3);")
+        pg.psql("update items set embedding_new = ('[' || trim(both '[]' from embedding::text) || ',0]')::vector;")
+        pg.psql("alter table items drop column embedding;")
+        pg.psql("alter table items rename column embedding_new to embedding;")
+        dims = pg.psql("select vector_dims(embedding) from items order by id limit 1;", tuples_only=True).strip()
+        cnt = pg.psql("select count(*) from items;", tuples_only=True).strip()
+        assert dims == '3'
+        assert cnt == '2'
+
+
 def test_pgvector_index_created(tmp_path):
     with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         pg.psql("create extension if not exists vector;")

@@ -430,9 +430,8 @@ invariants:
 - id: C-J-EXT-08
   dimension: coverage
   severity: P2
-  statement: migrate a vector column to a new dimension without losing the table [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-08 not implemented: migrate a vector column to a new dimension without losing
-    the table'')"'
+  statement: migrate a vector column to a new dimension without losing the table
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "pgvector_dimension_migration"
 - id: C-J-EXT-09
   dimension: coverage
   severity: P2
