@@ -193,9 +193,8 @@ invariants:
 - id: C-J-SRV-43
   dimension: coverage
   severity: P2
-  statement: refuse to start a data directory that is not the one I think [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-43 not implemented: refuse to start a data directory that is not the one
-    I think'')"'
+  statement: refuse to start a data directory that is not the one I think
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "refuses_wrong_cluster_identity"
 - id: C-J-SRV-44
   dimension: coverage
   severity: P2

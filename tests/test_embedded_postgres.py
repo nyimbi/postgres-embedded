@@ -1667,6 +1667,21 @@ def test_replication_slot_visibility(tmp_path):
         pg.psql("select pg_drop_replication_slot('s1');")
 
 
+def test_refuses_wrong_cluster_identity(tmp_path):
+    with postgres_embedded.PostgresServer(tmp_path / 'pgdata') as pg:
+        sid = pg.system_identifier()
+        assert sid
+    # wrong expected id should refuse
+    try:
+        postgres_embedded.PostgresServer(tmp_path / 'pgdata', expected_system_identifier='999999')
+        assert False, 'expected mismatch'
+    except ValueError as e:
+        assert 'not the expected cluster' in str(e)
+    # correct id should open
+    with postgres_embedded.PostgresServer(tmp_path / 'pgdata', expected_system_identifier=sid) as pg2:
+        assert pg2.system_identifier() == sid
+
+
 def test_start_with_explicit_runtime_path(tmp_path):
     runtime = tmp_path / 'rt'
     runtime.mkdir()

@@ -550,7 +550,8 @@ class PostgresServer:
                  port : Optional[int] = None,
                  socket_dir : Optional[Union[Path, str]] = None,
                  initdb_cache : bool = False,
-                 reinit_partial : bool = False):
+                 reinit_partial : bool = False,
+                 expected_system_identifier : Optional[str] = None):
         """ Initializes the postgresql server instance.
             Constructor is intended to be called directly, use get_server() instead.
         """
@@ -609,6 +610,7 @@ class PostgresServer:
         self._clone_ok : Optional[bool] = None
         self._initdb_cache = initdb_cache
         self.reinit_partial = reinit_partial
+        self.expected_system_identifier = expected_system_identifier
 
         atexit.register(self._cleanup)
         with self._lock:
@@ -822,6 +824,21 @@ class PostgresServer:
             'log': str(log_path),
         }
 
+    def system_identifier(self) -> Optional[str]:
+        """Return the cluster Database system identifier, or None."""
+        try:
+            out = subprocess.check_output(
+                [str(executable('pg_controldata')), '-D', str(self.pgdata)],
+                text=True, stderr=subprocess.STDOUT)
+        except Exception:
+            return None
+        for line in out.splitlines():
+            if ':' in line:
+                k, v = line.split(':', 1)
+                if k.strip() == 'Database system identifier':
+                    return v.strip()
+        return None
+
     def _transport_info(self) -> PostmasterInfo:
         """Postmaster info, falling back to the last known one after a stop."""
         try:
@@ -908,6 +925,13 @@ class PostgresServer:
     def ensure_pgdata_inited(self) -> None:
         """ Initializes the pgdata directory if it is not already initialized.
         """
+        if self.expected_system_identifier is not None and (self.pgdata / 'PG_VERSION').exists():
+            actual = self.system_identifier()
+            if actual is None or str(actual) != str(self.expected_system_identifier):
+                raise ValueError(
+                    f'{self.pgdata} is not the expected cluster '
+                    f'(expected system identifier {self.expected_system_identifier}, found {actual})')
+
         if platform.system() != 'Windows' and os.geteuid() == 0:
             import stat
             assert self.system_user is not None
