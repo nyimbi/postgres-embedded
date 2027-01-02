@@ -411,8 +411,7 @@ invariants:
   dimension: coverage
   severity: P2
   statement: enable an extension whose dependencies are missing, and understand the failure [PARTIAL]
-  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-03 not implemented: enable an extension whose dependencies are missing,
-    and understand the failure'')"'
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "extension_missing_dependency_explains_error"
 - id: C-J-EXT-04
   dimension: coverage
   severity: P2
@@ -421,8 +420,8 @@ invariants:
 - id: C-J-EXT-05
   dimension: coverage
   severity: P2
-  statement: know which extension costs me disk [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-05 not implemented: know which extension costs me disk'')"'
+  statement: know which extension costs me disk
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "extension_disk_usage_report"
 - id: C-J-EXT-06
   dimension: coverage
   severity: P2

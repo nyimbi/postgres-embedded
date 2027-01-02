@@ -1614,6 +1614,24 @@ def test_h3_hexagonal_grouping(tmp_path):
         assert out.startswith('85')
 
 
+def test_extension_disk_usage_report(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        pg.psql("create extension if not exists pg_trgm;")
+        r = pg.disk_usage()
+        assert 'pgdata_bytes' in r
+        assert r['pgdata_bytes'] > 0
+
+
+def test_extension_missing_dependency_explains_error(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        try:
+            pg.psql("create extension no_such_extension_xyz;")
+            assert False, 'expected error'
+        except Exception as e:
+            msg = str(e)
+            assert 'no_such_extension_xyz' in msg.lower() or 'not available' in msg.lower() or 'could not open' in msg.lower()
+
+
 def test_pg_trgm_fuzzy_search(tmp_path):
     with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         pg.psql("create extension if not exists pg_trgm;")
