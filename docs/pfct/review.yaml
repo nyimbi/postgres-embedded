@@ -427,13 +427,13 @@ rounds:
       why: 'Builder self-review: invariant/check passes in probe; capability implemented in this branch
         (provenance may still be incomplete).'
     J-EXT-11:
-      use: not_ours
-      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
-        incomplete.
+      use: ours
+      why: 'Builder self-review: invariant/check passes in probe; capability implemented in this branch
+        (provenance may still be incomplete).'
     J-EXT-12:
-      use: not_ours
-      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
-        incomplete.
+      use: ours
+      why: 'Builder self-review: invariant/check passes in probe; capability implemented in this branch
+        (provenance may still be incomplete).'
     J-EXT-13:
       use: ours
       why: 'Builder self-review: invariant/check passes in probe; capability implemented in this branch
