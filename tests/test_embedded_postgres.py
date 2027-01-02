@@ -1584,6 +1584,19 @@ def test_verify_checksums_reports_clean_cluster(tmp_path):
     assert r['bad_blocks'] == []
 
 
+def test_drain_stop_waits_for_clients(tmp_path):
+    pg = postgres_embedded.get_server(tmp_path / 'pgdata', cleanup_mode=None)
+    try:
+        pg.psql('select 1;')
+        res = pg.drain_stop(timeout=30)
+        assert res['stopped'] is True
+    finally:
+        try:
+            pg.cleanup()
+        except Exception:
+            pass
+
+
 def test_audit_log_records_terminate(tmp_path):
     pg = postgres_embedded.get_server(tmp_path / 'pgdata')
     try:

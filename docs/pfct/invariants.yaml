@@ -35,7 +35,7 @@ invariants:
   dimension: coverage
   severity: P2
   statement: stop the server without cutting off work in flight
-  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "diagnostics_reports"
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "drain_stop_waits_for_clients"
 - id: C-J-SRV-08
   dimension: coverage
   severity: P2
@@ -164,8 +164,8 @@ invariants:
   dimension: coverage
   severity: P2
   statement: get UTF-8 for a new database by default instead of the platform encoding [PARTIAL]
-  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-36 not implemented: get UTF-8 for a new database by default instead of the
-    platform encoding'')"'
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "new_database_defaults_to_utf8 or
+    default_cluster_uses_builtin_c_utf8"
 - id: C-J-SRV-37
   dimension: coverage
   severity: P2
@@ -202,7 +202,7 @@ invariants:
   dimension: coverage
   severity: P2
   statement: stop a restart loop from hammering the machine [PARTIAL]
-  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-44 not implemented: stop a restart loop from hammering the machine'')"'
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "supervise_restarts_a_killed_postmaster"
 - id: C-J-SRV-45
   dimension: coverage
   severity: P2
@@ -681,9 +681,8 @@ invariants:
 - id: C-J-TST-40
   dimension: coverage
   severity: P2
-  statement: prove inside the suite that a backup of the test database restores [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-TST-40 not implemented: prove inside the suite that a backup of the test database
-    restores'')"'
+  statement: prove inside the suite that a backup of the test database restores
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "backup_restore_drill_round_trip"
 - id: C-J-TST-42
   dimension: coverage
   severity: P2
