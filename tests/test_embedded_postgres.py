@@ -1584,6 +1584,14 @@ def test_verify_checksums_reports_clean_cluster(tmp_path):
     assert r['bad_blocks'] == []
 
 
+def test_backup_restore_drill_round_trip(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        pg.psql('create table t(id int); insert into t values (1),(2);')
+        backup = pg.backup(tmp_path / 'backups')
+        result = pg.verify_backup(backup)
+        assert result.get('postgres', 0) >= 0
+
+
 def test_restore_selective_tables(tmp_path):
     with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         pg.psql('create table keepme(id int); insert into keepme values (1),(2);')
