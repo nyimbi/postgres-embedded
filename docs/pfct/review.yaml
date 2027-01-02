@@ -179,9 +179,9 @@ rounds:
       why: 'Builder self-review: invariant/check passes in probe; capability implemented in this branch
         (provenance may still be incomplete).'
     J-SRV-29:
-      use: not_ours
-      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
-        incomplete.
+      use: ours
+      why: 'Builder self-review: invariant/check passes in probe; capability implemented in this branch
+        (provenance may still be incomplete).'
     J-SRV-30:
       use: ours
       why: 'Builder self-review: invariant/check passes in probe; capability implemented in this branch
@@ -419,9 +419,9 @@ rounds:
       why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
         incomplete.
     J-EXT-09:
-      use: not_ours
-      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
-        incomplete.
+      use: ours
+      why: 'Builder self-review: invariant/check passes in probe; capability implemented in this branch
+        (provenance may still be incomplete).'
     J-EXT-10:
       use: ours
       why: 'Builder self-review: invariant/check passes in probe; capability implemented in this branch
