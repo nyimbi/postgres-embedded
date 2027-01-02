@@ -73,8 +73,8 @@ def graph_labels(self : PostgresServer, name : str) -> Dict[str, int]:
 
 
 def cypher(self : PostgresServer, graph : str, query : str,
-           columns : str = '(v agtype)') -> List[str]:
-    """Run one Cypher query and return its rows as text.
+           columns : str = '(v agtype)', *, params: Optional[dict] = None) -> List[str]:
+    '''Run one Cypher query and return its rows as text.
 
     Args:
         graph: graph name, as created by :meth:`create_graph`.
@@ -82,24 +82,38 @@ def cypher(self : PostgresServer, graph : str, query : str,
         columns: the column definition AGE requires, e.g. ``'(name agtype)'``.
             One column keeps each row on one line; with several, rows come back
             as the raw psql table.
+        params: optional dict passed as AGE cypher parameters (3rd arg). When
+            provided, values are bound by the DB driver (no string interpolation).
 
     Returns:
         One string per row (``tuples_only`` output).
-    """
+    '''
     graph = _graph_name(graph)
     if not graph_exists(self, graph):
         raise ValueError(f'graph {graph!r} does not exist')
-    # AGE installs a parser hook, and hooks only exist once the library is
-    # loaded in the backend: in a fresh session the cypher() call itself would
-    # be parsed before that happens and fail with "unhandled
-    # cypher(cstring) function call". LOAD first. The query is dollar-quoted
-    # because AGE wants it as a literal in the statement text; the tag is
-    # chosen so the query cannot close it.
     tag = '$cy$'
     counter = 0
     while tag in query:
         counter += 1
         tag = f'$cy{counter}$'
+    if params is not None:
+        # AGE requires LOAD in session; execute() uses cached connection.
+        self.execute("load 'age';")
+        self.execute("set search_path = ag_catalog, \"$user\", public;")
+        import json as _json
+        rows = self.execute(
+            f"select * from cypher('{graph}', {tag}{query}{tag}, %s) as {columns};",
+            [_json.dumps(params)])
+        out_lines = []
+        for row in rows:
+            if isinstance(row, dict):
+                if len(row) == 1:
+                    out_lines.append(str(next(iter(row.values()))))
+                else:
+                    out_lines.append('|'.join(str(v) for v in row.values()))
+            else:
+                out_lines.append(str(row))
+        return [line for line in out_lines if line.strip()]
     out = self.psql(
         "\\set QUIET on\n"
         "load 'age';\n"

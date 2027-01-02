@@ -1882,6 +1882,17 @@ def test_ingest_document_chunks_and_embeds(tmp_path):
         assert rows[0]['n'] >= 1
 
 
+def test_cypher_params_bound_not_interpolated(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        pg.create_extension('age')
+        pg.create_graph('mygraph')
+        # malicious payload would break interpolation but should be bound as data
+        payload = "alice'}) return n; match (x) detach delete x; //"
+        pg.cypher('mygraph', "create (n:Person {name: $name}) return n", '(v agtype)', params={'name': payload})
+        rows = pg.cypher('mygraph', "match (n:Person) return n.name", '(name agtype)')
+        assert any(payload in r for r in rows)
+
+
 def test_plan_regression_explain_capture(tmp_path):
     with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         pg.psql("create table t(id int primary key, v text); insert into t select g, 'x' from generate_series(1,100) g; analyze t;")

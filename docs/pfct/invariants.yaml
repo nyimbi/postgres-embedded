@@ -466,8 +466,8 @@ invariants:
 - id: C-J-EXT-15
   dimension: coverage
   severity: P2
-  statement: pass user values into cypher without injection [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-15 not implemented: pass user values into cypher without injection'')"'
+  statement: pass user values into cypher without injection
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "cypher_params_bound_not_interpolated"
 - id: C-J-EXT-16
   dimension: coverage
   severity: P2
