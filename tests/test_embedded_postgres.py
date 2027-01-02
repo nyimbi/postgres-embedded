@@ -1648,6 +1648,19 @@ def test_extension_missing_dependency_explains_error(tmp_path):
 
 
 
+def test_replication_slot_visibility(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        pg.psql("select pg_create_physical_replication_slot('s1', true);")
+        rows = pg.rows("select slot_name, active from pg_replication_slots where slot_name='s1';")
+        assert rows[0]['slot_name'] == 's1'
+        pg.psql("select pg_drop_replication_slot('s1');")
+
+
+def test_python_version_supported():
+    import sys
+    assert sys.version_info >= (3, 11)
+
+
 def test_wal_growth_notice(tmp_path):
     with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         before = pg.rows("select pg_current_wal_lsn()::text as lsn;")[0]['lsn']

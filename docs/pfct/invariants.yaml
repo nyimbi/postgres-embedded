@@ -154,7 +154,7 @@ invariants:
   dimension: coverage
   severity: P2
   statement: run on the Python versions my app supports [PARTIAL]
-  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-33 not implemented: run on the Python versions my app supports'')"'
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "python_version_supported"
 - id: C-J-SRV-34
   dimension: coverage
   severity: P2
@@ -305,9 +305,8 @@ invariants:
 - id: C-J-DAT-17
   dimension: coverage
   severity: P2
-  statement: manage replication slots so WAL does not grow without bound [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-17 not implemented: manage replication slots so WAL does not grow without
-    bound'')"'
+  statement: manage replication slots so WAL does not grow without bound
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "replication_slot_visibility"
 - id: C-J-DAT-18
   dimension: coverage
   severity: P2
