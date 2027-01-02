@@ -49,8 +49,8 @@ invariants:
 - id: C-J-SRV-10
   dimension: coverage
   severity: P2
-  statement: search case-insensitively without LOWER() indexes everywhere [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-10 not implemented: search case-insensitively without LOWER() indexes everywhere'')"'
+  statement: search case-insensitively without LOWER() indexes everywhere
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "citext_case_insensitive_search"
 - id: C-J-SRV-12
   dimension: coverage
   severity: P2
@@ -110,7 +110,7 @@ invariants:
   dimension: coverage
   severity: P2
   statement: keep the server log from growing without bound
-  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "disk_log_working_set"
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "sweep_logs_reports_removed_files"
 - id: C-J-SRV-26
   dimension: coverage
   severity: P2

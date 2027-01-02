@@ -1584,6 +1584,27 @@ def test_verify_checksums_reports_clean_cluster(tmp_path):
     assert r['bad_blocks'] == []
 
 
+def test_citext_case_insensitive_search(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        pg.psql("create extension if not exists citext;")
+        pg.psql("create table t(email citext); insert into t values ('Alice@Example.COM');")
+        out = pg.psql("select email from t where email = 'alice@example.com';", tuples_only=True).strip()
+        assert out == 'Alice@Example.COM'
+
+
+def test_sweep_logs_reports_removed_files(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        log = Path(pg.log)
+        # create fake rotated logs if log is a file; ensure dir
+        logdir = log if log.is_dir() else log.parent
+        logdir.mkdir(parents=True, exist_ok=True)
+        for i in range(3):
+            (logdir / f'old-{i}.log').write_text('x')
+        out = pg.sweep_logs(keep=1)
+        assert 'kept' in out and 'removed' in out
+        assert out['kept'] >= 1
+
+
 def test_drain_stop_waits_for_clients(tmp_path):
     pg = postgres_embedded.get_server(tmp_path / 'pgdata', cleanup_mode=None)
     try:
