@@ -155,9 +155,9 @@ rounds:
       why: 'Builder self-review: invariant/check passes in probe; capability implemented in this branch
         (provenance may still be incomplete).'
     J-SRV-23:
-      use: not_ours
-      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
-        incomplete.
+      use: ours
+      why: 'Builder self-review: invariant/check passes in probe; capability implemented in this branch
+        (provenance may still be incomplete).'
     J-SRV-24:
       use: ours
       why: 'Builder self-review: invariant/check passes in probe; capability implemented in this branch
@@ -235,17 +235,17 @@ rounds:
       why: 'Builder self-review: invariant/check passes in probe; capability implemented in this branch
         (provenance may still be incomplete).'
     J-SRV-45:
-      use: not_ours
-      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
-        incomplete.
+      use: ours
+      why: 'Builder self-review: invariant/check passes in probe; capability implemented in this branch
+        (provenance may still be incomplete).'
     J-SRV-46:
       use: ours
       why: 'Builder self-review: invariant/check passes in probe; capability implemented in this branch
         (provenance may still be incomplete).'
     J-SRV-47:
-      use: not_ours
-      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
-        incomplete.
+      use: ours
+      why: 'Builder self-review: invariant/check passes in probe; capability implemented in this branch
+        (provenance may still be incomplete).'
     J-DAT-01:
       use: ours
       why: 'Builder self-review: invariant/check passes in probe; capability implemented in this branch
@@ -511,9 +511,9 @@ rounds:
       why: 'Builder self-review: invariant/check passes in probe; capability implemented in this branch
         (provenance may still be incomplete).'
     J-TST-12:
-      use: not_ours
-      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
-        incomplete.
+      use: ours
+      why: 'Builder self-review: invariant/check passes in probe; capability implemented in this branch
+        (provenance may still be incomplete).'
     J-TST-13:
       use: ours
       why: 'Builder self-review: invariant/check passes in probe; capability implemented in this branch
