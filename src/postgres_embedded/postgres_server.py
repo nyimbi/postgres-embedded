@@ -1193,6 +1193,33 @@ class PostgresServer:
         return rows
 
 
+
+    def migration_proof(self, *, source_database: str, target_database: str,
+                        tables: Optional[List[str]] = None) -> Dict[str, object]:
+        """Compare table row counts between source and target databases (J-DAT-19)."""
+        def _counts(db):
+            rows = self.rows(
+                "select table_schema, table_name from information_schema.tables "
+                "where table_schema not in ('pg_catalog','information_schema') and table_type='BASE TABLE' "
+                "order by 1,2;", database=db)
+            out = {}
+            for r in rows:
+                name = f"{r['table_schema']}.{r['table_name']}"
+                if tables and name not in tables and r['table_name'] not in tables:
+                    continue
+                cnt = self.rows(f'SELECT count(*) AS n FROM "{r["table_schema"]}"."{r["table_name"]}"', database=db)
+                out[name] = int(cnt[0]['n'])
+            return out
+        src = _counts(source_database)
+        dst = _counts(target_database)
+        names = sorted(set(src) | set(dst))
+        diffs = []
+        for n in names:
+            s = src.get(n); d = dst.get(n)
+            if s != d:
+                diffs.append({'table': n, 'source': s, 'target': d})
+        return {'ok': not diffs, 'tables': names, 'diffs': diffs, 'source': src, 'target': dst}
+
     def bloat_report(self, *, database : Optional[str] = None, limit : int = 50) -> List[Dict[str, object]]:
         """Rank tables by dead tuples/bloat risk and recommend action (J-DAT-14)."""
         sql = r"""

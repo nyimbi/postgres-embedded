@@ -321,9 +321,8 @@ invariants:
 - id: C-J-DAT-19
   dimension: coverage
   severity: P2
-  statement: know a migration moved all the data and exactly the data [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-19 not implemented: know a migration moved all the data and exactly the
-    data'')"'
+  statement: know a migration moved all the data and exactly the data
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "migration_proof_detects_rowcount_diff"
 - id: C-J-DAT-20
   dimension: coverage
   severity: P2

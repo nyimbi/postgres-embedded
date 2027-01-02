@@ -1497,6 +1497,24 @@ def test_upgrade_extensions_records_manifest(tmp_path):
             pass
 
 
+def test_migration_proof_detects_rowcount_diff(tmp_path):
+    pg = postgres_embedded.get_server(tmp_path / 'pgdata')
+    try:
+        pg.create_database('a'); pg.create_database('b')
+        pg.psql('create table t(id int); insert into t values (1),(2);', database='a')
+        pg.psql('create table t(id int); insert into t values (1),(2);', database='b')
+        assert pg.migration_proof(source_database='a', target_database='b')['ok'] is True
+        pg.psql('insert into t values (3);', database='b')
+        r = pg.migration_proof(source_database='a', target_database='b')
+        assert r['ok'] is False
+        assert r['diffs'][0]['table'] == 'public.t'
+    finally:
+        try:
+            pg.cleanup()
+        except Exception:
+            pass
+
+
 def test_new_database_defaults_to_utf8(tmp_postgres):
     with tmp_postgres.new_database() as db:
         enc = tmp_postgres.psql("show server_encoding;", database=db.name, tuples_only=True).strip()
