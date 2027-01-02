@@ -1536,6 +1536,23 @@ def test_new_database_defaults_to_utf8(tmp_postgres):
         assert enc == 'UTF8'
 
 
+def test_transaction_rolls_back_on_error(tmp_path):
+    pg = postgres_embedded.get_server(tmp_path / 'pgdata')
+    try:
+        pg.execute('create table t(id int)')
+        with pytest.raises(RuntimeError):
+            with pg.transaction() as cur:
+                cur.execute('insert into t values (1)')
+                raise RuntimeError('boom')
+        rows = pg.execute('select count(*) as n from t')
+        assert rows[0]['n'] == 0
+    finally:
+        try:
+            pg.cleanup()
+        except Exception:
+            pass
+
+
 def test_savepoint_rolls_back_inner_work(tmp_path):
     pg = postgres_embedded.get_server(tmp_path / 'pgdata')
     try:
