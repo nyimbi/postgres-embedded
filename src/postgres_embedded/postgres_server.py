@@ -1750,6 +1750,40 @@ class PostgresServer:
             on_error_stop=True)
         return json.loads(out.strip() or '[]')
 
+    @contextlib.contextmanager
+    def pooled_connection(self, *, database: Optional[str] = None, autocommit: bool = False):
+        '''DBAPI connection that resets state on exit (safe for tests/pooling).
+
+        Uses DISCARD ALL to avoid leaked session state between users/tests.
+        '''
+        conn = self.connect(database=database)
+        try:
+            if hasattr(conn, 'autocommit'):
+                conn.autocommit = autocommit
+            yield conn
+        finally:
+            try:
+                if not getattr(conn, 'autocommit', False):
+                    try:
+                        conn.rollback()
+                    except Exception:
+                        pass
+                cur = conn.cursor()
+                try:
+                    cur.execute('DISCARD ALL')
+                finally:
+                    cur.close()
+                try:
+                    conn.commit()
+                except Exception:
+                    pass
+            except Exception:
+                pass
+            try:
+                conn.close()
+            except Exception:
+                pass
+
     def _driver_connection(self):
         """The cached DBAPI connection, created on first use.
 

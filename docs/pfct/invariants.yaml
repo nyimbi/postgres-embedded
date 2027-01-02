@@ -638,8 +638,8 @@ invariants:
 - id: C-J-TST-36
   dimension: coverage
   severity: P2
-  statement: choose pooling that cannot leak state between tests [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-TST-36 not implemented: choose pooling that cannot leak state between tests'')"'
+  statement: choose pooling that cannot leak state between tests
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "pooled_connection_discards_state"
 - id: C-J-TST-37
   dimension: coverage
   severity: P2

@@ -1982,6 +1982,20 @@ def test_ask_sql_returns_visible_read_only_sql(tmp_path):
         assert out['rows'][0]['count'] == 2
 
 
+def test_pooled_connection_discards_state(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        with pg.pooled_connection() as c1:
+            cur = c1.cursor()
+            cur.execute("set application_name = 'leaky';")
+            cur.execute("select current_setting('application_name');")
+            assert cur.fetchone()[0] == 'leaky'
+        with pg.pooled_connection() as c2:
+            cur = c2.cursor()
+            cur.execute("select current_setting('application_name');")
+            name = cur.fetchone()[0]
+            assert name != 'leaky'
+
+
 def test_plan_regression_explain_capture(tmp_path):
     with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         pg.psql("create table t(id int primary key, v text); insert into t select g, 'x' from generate_series(1,100) g; analyze t;")
