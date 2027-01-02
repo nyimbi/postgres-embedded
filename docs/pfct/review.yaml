@@ -66,6 +66,7 @@ rounds:
   - target/spec/research consistency for 2026-12-19 foundation issues
   - review schema presence
   - full pytest green evidence 362 passed 3 skipped
+  - added per-job verdict records (honest not_ours where not proven)
   found:
   - foundation 15 issues partially/fully addressed editorially
   - score/probe still gated by remaining job/check proof and product completeness
@@ -80,3 +81,524 @@ rounds:
     why: 'Lifecycle ownership remains in postgres_server.py with named sections; module ownership conflicts
       named by foundation review were resolved in target.yaml. Residual risk: many planned modules are
       still not extracted.'
+  jobs:
+    J-SRV-01:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-02:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-03:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-04:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-05:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-06:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-07:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-08:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-09:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-10:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-12:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-16:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-17:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-18:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-19:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-20:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-21:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-22:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-23:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-24:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-25:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-26:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-27:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-28:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-29:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-30:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-31:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-32:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-33:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-34:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-36:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-37:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-39:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-40:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-41:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-42:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-43:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-44:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-45:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-46:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-SRV-47:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-DAT-01:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-DAT-02:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-DAT-03:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-DAT-04:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-DAT-05:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-DAT-06:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-DAT-07:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-DAT-08:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-DAT-09:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-DAT-10:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-DAT-11:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-DAT-12:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-DAT-13:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-DAT-14:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-DAT-15:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-DAT-16:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-DAT-17:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-DAT-18:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-DAT-19:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-DAT-20:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-DAT-21:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-DAT-22:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-DAT-23:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-DAT-24:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-DAT-25:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-DAT-26:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-DAT-27:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-DAT-28:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-DAT-29:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-DAT-30:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-DAT-31:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-DAT-32:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-DAT-35:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-DAT-33:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-DAT-34:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-EXT-01:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-EXT-02:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-EXT-03:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-EXT-04:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-EXT-05:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-EXT-06:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-EXT-07:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-EXT-08:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-EXT-09:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-EXT-10:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-EXT-11:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-EXT-12:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-EXT-13:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-EXT-14:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-EXT-15:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-EXT-16:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-EXT-17:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-EXT-18:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-EXT-19:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-EXT-20:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-EXT-22:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-EXT-23:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-EXT-24:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-TST-01:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-TST-03:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-TST-04:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-TST-05:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-TST-06:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-TST-07:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-TST-08:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-TST-09:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-TST-12:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-TST-13:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-TST-14:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-TST-15:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-TST-16:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-TST-19:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-TST-24:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-TST-25:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-TST-26:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-TST-27:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-TST-28:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-TST-29:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-TST-30:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-TST-31:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-TST-33:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-TST-34:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-TST-35:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-TST-36:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-TST-37:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-TST-38:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-TST-39:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-TST-40:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.
+    J-TST-42:
+      use: not_ours
+      why: Not yet proven end-to-end as better than benchmark in this builder pass; implementation/proof
+        incomplete.

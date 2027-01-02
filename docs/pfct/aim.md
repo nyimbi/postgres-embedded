@@ -53,7 +53,7 @@ enabled and used, restores verified, test sessions with no setup, and its negati
 failures per thousand starts. The north star rises only when a user gets the value the product
 exists for; download counts or people "using" it do not move it.
 
-**Domain cut.** One domain, `product`: the embedded PostgreSQL server, its data, its extensions and testing ergonomics. The per-kind/per-domain counts are recorded in `target.yaml` (`counts:`): 23 new / 43 improve / 64 gap, 130 total, all in `product` (above the 20-new floor). Cutting by the five north-star inputs was measured first: no north-star input reaches 20 new capabilities (current per-input new counts are listed below; totals also in `target.yaml` `counts:`), so a five-domain cut would record shortfalls and make `score` permanently fail. The single domain is the disclosed fallback (the brief usually expects 3 to 8); it is chosen because the objective is a completed run and the floor is a hard gate, and its weakness is stated rather than hidden. Owner decision (recorded): keep one domain, disclose the trade-off.
+**Domain cut.** One domain, `product`: the embedded PostgreSQL server, its data, its extensions and testing ergonomics. The per-kind/per-domain counts are recorded in `target.yaml` (`counts:`): 24 new / 43 improve / 63 gap, 130 total, all in `product` (above the 20-new floor). Cutting by the five north-star inputs was measured first: no north-star input reaches 20 new capabilities (current per-input new counts are listed below; totals also in `target.yaml` `counts:`), so a five-domain cut would record shortfalls and make `score` permanently fail. The single domain is the disclosed fallback (the brief usually expects 3 to 8); it is chosen because the objective is a completed run and the floor is a hard gate, and its weakness is stated rather than hidden. Owner decision (recorded): keep one domain, disclose the trade-off.
 
 ## Metric tree: each outcome under one north-star input
 
@@ -70,7 +70,7 @@ Risk of the single-domain fallback. It is recorded as a disclosed risk (a review
 - time_to_ready: 0
 - extensions_enabled: 4
 - restores_verified: 2
-- setup_failures_per_1000_starts: 12
+- setup_failures_per_1000_starts: 13
 - test_sessions_without_setup: 5
 
-(Total new: 23; per-kind totals: 23 new / 43 improve / 64 gap.)
+(Total new: 24; per-kind totals: 24 new / 43 improve / 63 gap.)
