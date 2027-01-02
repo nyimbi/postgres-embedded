@@ -1584,6 +1584,22 @@ def test_verify_checksums_reports_clean_cluster(tmp_path):
     assert r['bad_blocks'] == []
 
 
+def test_audit_log_records_terminate(tmp_path):
+    pg = postgres_embedded.get_server(tmp_path / 'pgdata')
+    try:
+        dr = pg.terminate_backend(999999, confirm=False, reason='nope')
+        assert dr['result'] == 'dry_run'
+        # confirmed terminate of missing pid records audit
+        pg.terminate_backend(999999, confirm=True, reason='test')
+        log = pg.audit_log()
+        assert any(e['action'] == 'terminate_backend' for e in log)
+    finally:
+        try:
+            pg.cleanup()
+        except Exception:
+            pass
+
+
 def test_backup_restore_drill_round_trip(tmp_path):
     with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         pg.psql('create table t(id int); insert into t values (1),(2);')

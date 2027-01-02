@@ -605,6 +605,7 @@ class PostgresServer:
         self._conn = None
         self._conn_pid : Optional[int] = None
         self._conn_lock = threading.RLock()
+        self._audit: List[Dict[str, object]] = []
         self._clone_ok : Optional[bool] = None
         self._initdb_cache = initdb_cache
         self.reinit_partial = reinit_partial
@@ -721,6 +722,16 @@ class PostgresServer:
         if info.port is not None:
             env['PGPORT'] = str(info.port)
         return env
+
+    def _record_audit(self, action: str, **details) -> Dict[str, object]:
+        rec = {'action': action, 'at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
+               'pid': os.getpid(), 'user': os.environ.get('USER') or os.environ.get('USERNAME') or '', **details}
+        self._audit.append(rec)
+        return rec
+
+    def audit_log(self) -> List[Dict[str, object]]:
+        """Return recorded mutating actions (J-SRV-42)."""
+        return list(self._audit)
 
     def info(self) -> Dict[str, object]:
         """One dict describing the running server.
@@ -1285,6 +1296,7 @@ class PostgresServer:
         record['result'] = 'terminated' if out == 't' else 'not_found_or_not_terminated'
         record['terminated'] = out == 't'
         record['audit'] = {'pid': pid, 'reason': reason, 'at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'result': record['result']}
+        self._record_audit('terminate_backend', **record['audit'])
         return record
 
     def extension_manifest(self, *, database : Optional[str] = None) -> List[Dict[str, object]]:
