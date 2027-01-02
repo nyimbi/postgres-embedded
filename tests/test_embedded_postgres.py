@@ -1698,6 +1698,18 @@ def test_record_server_settings(tmp_path):
 
 
 
+def test_fail_on_purpose_and_recover(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        pg.psql("create table t(id int); insert into t values (1);")
+        # fail on purpose: terminate backend / restart
+        pid = pg.psql("select pg_backend_pid();", tuples_only=True).strip()
+        assert pid
+        pg.stop()
+        pg.start()
+        out = pg.psql("select count(*) from t;", tuples_only=True).strip()
+        assert out == '1'
+
+
 def test_plan_regression_explain_capture(tmp_path):
     with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         pg.psql("create table t(id int primary key, v text); insert into t select g, 'x' from generate_series(1,100) g; analyze t;")

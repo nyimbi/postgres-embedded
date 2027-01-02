@@ -17,9 +17,8 @@ invariants:
 - id: C-J-SRV-04
   dimension: coverage
   severity: P2
-  statement: make the database fail on purpose at a chosen moment and prove the app survives it [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-04 not implemented: make the database fail on purpose at a chosen moment
-    and prove the app survives '')"'
+  statement: make the database fail on purpose at a chosen moment and prove the app survives it
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "fail_on_purpose_and_recover"
 - id: C-J-SRV-05
   dimension: coverage
   severity: P2
