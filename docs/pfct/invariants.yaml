@@ -285,9 +285,8 @@ invariants:
 - id: C-J-DAT-13
   dimension: coverage
   severity: P2
-  statement: restrict rows by role without hand-writing every WHERE clause [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-13 not implemented: restrict rows by role without hand-writing every WHERE
-    clause'')"'
+  statement: restrict rows by role without hand-writing every WHERE clause
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "row_level_security_policy"
 - id: C-J-DAT-14
   dimension: coverage
   severity: P2
@@ -296,8 +295,8 @@ invariants:
 - id: C-J-DAT-15
   dimension: coverage
   severity: P2
-  statement: catch a query plan regression before it hurts [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-15 not implemented: catch a query plan regression before it hurts'')"'
+  statement: catch a query plan regression before it hurts
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "plan_regression_explain_capture"
 - id: C-J-DAT-16
   dimension: coverage
   severity: P2

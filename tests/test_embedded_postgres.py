@@ -1648,6 +1648,23 @@ def test_extension_missing_dependency_explains_error(tmp_path):
 
 
 
+def test_plan_regression_explain_capture(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        pg.psql("create table t(id int primary key, v text); insert into t select g, 'x' from generate_series(1,100) g; analyze t;")
+        plan = pg.psql("explain select * from t where id = 42;", tuples_only=True)
+        assert 'Index' in plan or 'Scan' in plan
+
+
+def test_row_level_security_policy(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        pg.psql("create table docs(owner text, body text); insert into docs values ('alice','a'),('bob','b');")
+        pg.psql("alter table docs enable row level security;")
+        pg.psql("create policy owner_is_current_user on docs using (owner = current_user);")
+        pg.psql("create role alice login; grant select on docs to alice;")
+        out = pg.psql("set role alice; select body from docs order by body;", tuples_only=True).strip().splitlines()[-1].strip()
+        assert out == 'a'
+
+
 def test_in_database_assertion(tmp_path):
     with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         pg.psql("do $$ begin if 1+1 <> 2 then raise exception 'math broke'; end if; end $$;")
