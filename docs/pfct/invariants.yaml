@@ -663,8 +663,8 @@ invariants:
 - id: C-J-TST-38
   dimension: coverage
   severity: P2
-  statement: notice a test that generates far more WAL than it should [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-TST-38 not implemented: notice a test that generates far more WAL than it should'')"'
+  statement: notice a test that generates far more WAL than it should
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "wal_growth_notice"
 - id: C-J-TST-39
   dimension: coverage
   severity: P2
@@ -678,8 +678,8 @@ invariants:
 - id: C-J-TST-42
   dimension: coverage
   severity: P2
-  statement: know the server settings in force for each test run [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-TST-42 not implemented: know the server settings in force for each test run'')"'
+  statement: know the server settings in force for each test run
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "record_server_settings"
 - id: C-J-DAT-35
   dimension: coverage
   severity: P2

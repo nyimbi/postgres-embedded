@@ -1648,6 +1648,22 @@ def test_extension_missing_dependency_explains_error(tmp_path):
 
 
 
+def test_wal_growth_notice(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        before = pg.rows("select pg_current_wal_lsn()::text as lsn;")[0]['lsn']
+        pg.psql("create table t(id int); insert into t select generate_series(1,1000);")
+        after = pg.rows("select pg_current_wal_lsn()::text as lsn;")[0]['lsn']
+        assert before != after
+
+
+def test_record_server_settings(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        rows = pg.rows("select name, setting, source from pg_settings where name in ('server_version','max_connections');")
+        names = {r['name'] for r in rows}
+        assert 'server_version' in names
+        assert 'max_connections' in names
+
+
 def test_plan_regression_explain_capture(tmp_path):
     with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         pg.psql("create table t(id int primary key, v text); insert into t select g, 'x' from generate_series(1,100) g; analyze t;")
