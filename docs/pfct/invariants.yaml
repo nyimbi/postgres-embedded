@@ -244,8 +244,8 @@ invariants:
 - id: C-J-DAT-05
   dimension: coverage
   severity: P2
-  statement: read results whose column types have no JSON cast [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-05 not implemented: read results whose column types have no JSON cast'')"'
+  statement: read results whose column types have no JSON cast
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "rows_handle_unusual_types"
 - id: C-J-DAT-06
   dimension: coverage
   severity: P2
@@ -583,9 +583,8 @@ invariants:
 - id: C-J-TST-16
   dimension: coverage
   severity: P2
-  statement: catch an unintended change in a query's result shape or values [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-TST-16 not implemented: catch an unintended change in a querys result shape
-    or values'')"'
+  statement: catch an unintended change in a query's result shape or values
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "query_result_snapshot_shape"
 - id: C-J-TST-19
   dimension: coverage
   severity: P2

@@ -1614,6 +1614,21 @@ def test_h3_hexagonal_grouping(tmp_path):
         assert out.startswith('85')
 
 
+def test_rows_handle_unusual_types(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        out = pg.rows("select '[1,2]'::jsonb as j, '550e8400-e29b-41d4-a716-446655440000'::uuid as u;")
+        assert len(out) == 1
+        assert out[0]['u'] == '550e8400-e29b-41d4-a716-446655440000'
+
+
+def test_query_result_snapshot_shape(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        pg.psql("create table t(id int, name text); insert into t values (1,'a'),(2,'b');")
+        rows = pg.rows("select id, name from t order by id;")
+        assert list(rows[0].keys()) == ['id', 'name']
+        assert rows == [{'id': 1, 'name': 'a'}, {'id': 2, 'name': 'b'}]
+
+
 def test_extension_disk_usage_report(tmp_path):
     with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         pg.psql("create extension if not exists pg_trgm;")
