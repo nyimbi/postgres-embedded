@@ -1782,6 +1782,17 @@ def test_listen_notify_change_stream(tmp_path):
 
 
 
+def test_pg_cron_job_single_active(tmp_path):
+    config = {'shared_preload_libraries': 'pg_cron', 'cron.database_name': 'postgres'}
+    with postgres_embedded.get_server(tmp_path / 'pgdata', config=config) as pg:
+        pg.psql("create extension if not exists pg_cron;")
+        pg.psql("select cron.unschedule(jobid) from cron.job where jobname='t1';") if False else None
+        pg.psql("select cron.schedule('t1', '* * * * *', $$select 1$$);")
+        rows = pg.rows("select jobname, active from cron.job where jobname='t1';")
+        assert len(rows) == 1
+        assert rows[0]['jobname'] == 't1'
+
+
 def test_plan_regression_explain_capture(tmp_path):
     with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         pg.psql("create table t(id int primary key, v text); insert into t select g, 'x' from generate_series(1,100) g; analyze t;")

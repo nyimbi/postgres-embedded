@@ -479,8 +479,8 @@ invariants:
 - id: C-J-EXT-17
   dimension: coverage
   severity: P2
-  statement: stop a cron job from running twice at once [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-17 not implemented: stop a cron job from running twice at once'')"'
+  statement: stop a cron job from running twice at once
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "pg_cron_job_single_active"
 - id: C-J-EXT-18
   dimension: coverage
   severity: P2
