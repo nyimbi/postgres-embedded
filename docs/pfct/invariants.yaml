@@ -12,9 +12,8 @@ invariants:
 - id: C-J-SRV-03
   dimension: correctness
   severity: P2
-  statement: know why the server did not start, from the error, without reading logs [PARTIAL]
-  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-03 not implemented: know why the server did not start, from the error, without
-    reading logs'')"'
+  statement: know why the server did not start, from the error, without reading logs
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "start_failure_names_phase_cause_and_action"
 - id: C-J-SRV-04
   dimension: coverage
   severity: P2
