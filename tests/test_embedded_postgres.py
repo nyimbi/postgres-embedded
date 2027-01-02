@@ -1497,6 +1497,12 @@ def test_upgrade_extensions_records_manifest(tmp_path):
             pass
 
 
+def test_new_database_defaults_to_utf8(tmp_postgres):
+    with tmp_postgres.new_database() as db:
+        enc = tmp_postgres.psql("show server_encoding;", database=db.name, tuples_only=True).strip()
+        assert enc == 'UTF8'
+
+
 def test_savepoint_rolls_back_inner_work(tmp_path):
     pg = postgres_embedded.get_server(tmp_path / 'pgdata')
     try:
