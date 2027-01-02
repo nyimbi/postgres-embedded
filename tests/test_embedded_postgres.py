@@ -1830,6 +1830,40 @@ def test_no_postmaster_left_after_stop(tmp_path):
         except Exception: pass
 
 
+def test_embedding_model_catalog_defaults_to_q8_0():
+    models = postgres_embedded.embedding_models()
+    names = {m['name'] for m in models}
+    assert 'granite-embedding-small-english-r2' in names
+    assert 'granite-embedding-english-r2' in names
+    assert 'embeddinggemma-2' in names
+    assert 'qwen3-embedding-0.6b' in names
+    d = postgres_embedded.default_embedding_model()
+    assert d['name'] == 'granite-embedding-small-english-r2'
+    assert d['selected_quantization'] == 'q8_0'
+    assert d['selected_disk_size_mb'] == 52
+    # disk size clear for all models
+    by = {m['name']: m for m in models}
+    assert by['granite-embedding-english-r2']['selected_disk_size_mb'] == 160
+    assert by['embeddinggemma-2']['selected_disk_size_mb'] == 800  # q8_0 all
+    assert by['qwen3-embedding-0.6b']['selected_disk_size_mb'] == 639
+
+
+def test_select_embedding_model_and_setup_store(tmp_path):
+    old = postgres_embedded.default_embedding_model_name()
+    try:
+        spec = postgres_embedded.set_default_embedding_model('qwen3-embedding-0.6b', quantization='q8_0')
+        assert spec['name'] == 'qwen3-embedding-0.6b'
+        assert spec['selected_quantization'] == 'q8_0'
+        assert spec['selected_disk_size_mb'] == 639
+        with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+            out = pg.setup_vector_store(table='docs', model='qwen3-embedding-0.6b', quantization='q8_0')
+            assert out['disk_size_mb'] == 639
+            assert out['model']['dimensions'] == 1024
+            assert out['store']['dimensions'] == 'vector(1024)'
+    finally:
+        postgres_embedded.set_default_embedding_model(old, quantization='q8_0')
+
+
 def test_plan_regression_explain_capture(tmp_path):
     with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         pg.psql("create table t(id int primary key, v text); insert into t select g, 'x' from generate_series(1,100) g; analyze t;")

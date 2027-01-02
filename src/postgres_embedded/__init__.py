@@ -14,6 +14,11 @@ from .postgres_server import (
 )
 # Importing these attaches their methods to PostgresServer.
 from . import graph, vector
+from .vector import (
+    DEFAULT_EMBEDDING_MODEL, DEFAULT_EMBEDDING_QUANTIZATION, EMBEDDING_MODELS, EMBEDDING_MODEL_RECOMMENDATIONS,
+    default_embedding_model, default_embedding_model_name, embedding_models, resolve_embedding_model,
+    set_default_embedding_model,
+)
 from .doctor import doctor
 from .text import chunk_text, html_to_text
 from .web import FetchedPage, fetch_page, fetch_sitemap

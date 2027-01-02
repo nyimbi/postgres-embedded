@@ -18,6 +18,7 @@ from text to vectors.
 from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Union
 import hashlib
 import json
+import os
 import re
 import subprocess
 import uuid
@@ -35,6 +36,170 @@ _INDEX_TYPES = ('hnsw', 'ivfflat', 'none')
 
 #: HNSW/IVFFlat index on vector(n) caps the dimension at 2000.
 _MAX_INDEXED_DIMS = 2000
+
+# Embedding model catalog. Sizes are on-disk download/weight sizes (approx) as
+# provided by model cards; shown to users so storage impact is explicit.
+EMBEDDING_MODELS : Dict[str, Dict[str, Any]] = {
+    'granite-embedding-small-english-r2': {
+        'name': 'granite-embedding-small-english-r2',
+        'params': '47M',
+        'native_precision': 'bf16/fp16',
+        'disk_size': {'native_bf16_fp16_mb': 95, 'q8_0_gguf_mb': 52, 'q4_k_m_gguf_mb': 32, 'int8_mixed_onnx_mb': 48},
+        'default_quantization': 'q8_0',
+        'context_tokens': 8192,
+        'dimensions': 384,
+        'mrl': False,
+    },
+    'granite-embedding-english-r2': {
+        'name': 'granite-embedding-english-r2',
+        'params': '149M',
+        'native_precision': 'bf16/fp16',
+        'disk_size': {'native_bf16_fp16_mb': 300, 'q8_0_gguf_mb': 160, 'q4_k_m_gguf_mb': 95, 'int8_mixed_onnx_mb': 150},
+        'default_quantization': 'q8_0',
+        'context_tokens': 8192,
+        'dimensions': 768,
+        'mrl': False,
+    },
+    'embeddinggemma-2': {
+        'name': 'embeddinggemma-2',
+        'params': '740M total (270M text)',
+        'native_precision': 'bf16',
+        'disk_size': {
+            'native_bf16_text_img_mb': 878,
+            'native_bf16_all_modalities_mb': 1536,
+            'q8_0_gguf_all_mb': 800,
+            'q8_0_gguf_text_mb': 290,
+            'q4_k_m_gguf_official_int4_int8_text_img_mb': 388,
+            'int8_mixed_onnx_official_int4_int8_mb': 388,
+            'text_only_runtime_ram_mb_approx': 191,
+        },
+        'default_quantization': 'q8_0',
+        'context_tokens': 8192,
+        'dimensions': 768,
+        'mrl': True,
+        'notes': (
+            'Full/multimodal. Official int4/int8 mixed-precision compresses text+vision towers to ~388 MB '
+            '(vs ~878 MB bf16 text+img). Text-only stripped 270M backbone uses roughly ~183-191 MB anonymous RAM '
+            '(plus mapped pages). Aggressive quantization degrades multimodal MMEB-V2 Hit@1 from 57.3 (bf16) to 51.1 (int4/int8), '
+            'and official quantized release caps visual tokens at 140 (vs 280). '
+            'If executing unquantized layers, keep activation accumulation in bf16/fp32 (not fp16) to avoid numerical overflow.'
+        ),
+        'refs': ['https://github.com/Yazeedx0/embeddinggemma-cpu-max/blob/main/cpu-max/reports/optimization_log.md'],
+    },
+    'qwen3-embedding-0.6b': {
+        'name': 'qwen3-embedding-0.6b',
+        'params': '595M',
+        'native_precision': 'bf16/fp16',
+        'disk_size': {'native_bf16_fp16_mb': 1229, 'q8_0_gguf_mb': 639, 'q4_k_m_gguf_mb': 378, 'int8_mixed_onnx_mb': 600},
+        'default_quantization': 'q8_0',
+        'context_tokens': 32768,
+        'dimensions': 1024,
+        'mrl': True,
+    },
+}
+
+DEFAULT_EMBEDDING_MODEL = 'granite-embedding-small-english-r2'
+DEFAULT_EMBEDDING_QUANTIZATION = 'q8_0'
+
+EMBEDDING_MODEL_RECOMMENDATIONS = [
+    {
+        'use_case': 'Minimum disk size / maximum CPU throughput (English)',
+        'model': 'granite-embedding-small-english-r2',
+        'quantization': 'int8_mixed_onnx',
+        'disk_size_mb': 48,
+        'notes': 'Smallest practical option; good English throughput on CPU.',
+    },
+    {
+        'use_case': 'Better English quality with small footprint',
+        'model': 'granite-embedding-english-r2',
+        'quantization': 'int8_mixed_onnx',
+        'disk_size_mb': 150,
+        'notes': 'Higher quality than small Granite at modest disk cost.',
+    },
+    {
+        'use_case': 'High-accuracy multilingual retrieval + long 32K context (macOS Apple Silicon / Ubuntu)',
+        'model': 'qwen3-embedding-0.6b',
+        'quantization': 'q8_0_gguf',
+        'disk_size_mb': 639,
+        'notes': 'Use via llama.cpp or MLX; consider Matryoshka truncation to 256/512 dims for pgvector indexing.',
+    },
+]
+
+
+def _selected_embedding_quantization() -> str:
+    q = os.environ.get('POSTGRES_EMBEDDED_EMBEDDING_QUANTIZATION', DEFAULT_EMBEDDING_QUANTIZATION).strip().lower()
+    return q or DEFAULT_EMBEDDING_QUANTIZATION
+
+
+def _model_disk_size_mb(model: str, quantization: Optional[str] = None) -> Optional[int]:
+    spec = EMBEDDING_MODELS.get(model)
+    if spec is None:
+        return None
+    q = (quantization or spec.get('default_quantization') or DEFAULT_EMBEDDING_QUANTIZATION).lower()
+    sizes = spec.get('disk_size', {})
+    aliases = {
+        'q8_0': ['q8_0_gguf_mb', 'q8_0_gguf_all_mb', 'q8_0_gguf_text_mb'],
+        'q4_k_m': ['q4_k_m_gguf_mb', 'q4_k_m_gguf_official_int4_int8_text_img_mb'],
+        'int8': ['int8_mixed_onnx_mb', 'int8_mixed_onnx_official_int4_int8_mb'],
+        'native': ['native_bf16_fp16_mb', 'native_bf16_text_img_mb', 'native_bf16_all_modalities_mb'],
+    }
+    for key in aliases.get(q, []):
+        if key in sizes:
+            return int(sizes[key])
+    for k, v in sizes.items():
+        if q in k:
+            return int(v)
+    return None
+
+
+def default_embedding_model_name() -> str:
+    """Return selected default embedding model name (env overridable)."""
+    name = os.environ.get('POSTGRES_EMBEDDED_EMBEDDING_MODEL', DEFAULT_EMBEDDING_MODEL).strip()
+    if name in EMBEDDING_MODELS:
+        return name
+    lowered = name.lower()
+    for key in EMBEDDING_MODELS:
+        if key.lower() == lowered:
+            return key
+    return DEFAULT_EMBEDDING_MODEL
+
+
+def resolve_embedding_model(model: Optional[str] = None, *, quantization: Optional[str] = None) -> Dict[str, Any]:
+    """Resolve a model name to its spec; unknown names raise ValueError."""
+    name = (model or default_embedding_model_name()).strip()
+    if name not in EMBEDDING_MODELS:
+        raise ValueError(f'unknown embedding model {name!r}; choose one of {sorted(EMBEDDING_MODELS)}')
+    spec = dict(EMBEDDING_MODELS[name])
+    q = (quantization or _selected_embedding_quantization() or spec['default_quantization']).lower()
+    spec['selected_quantization'] = q
+    spec['selected_disk_size_mb'] = _model_disk_size_mb(name, q)
+    spec['default'] = (name == default_embedding_model_name())
+    return spec
+
+
+def set_default_embedding_model(model: str, *, quantization: str = DEFAULT_EMBEDDING_QUANTIZATION) -> Dict[str, Any]:
+    '''Set process default embedding model/quantization (also readable via env).'''
+    spec = resolve_embedding_model(model, quantization=quantization)
+    os.environ['POSTGRES_EMBEDDED_EMBEDDING_MODEL'] = spec['name']
+    os.environ['POSTGRES_EMBEDDED_EMBEDDING_QUANTIZATION'] = spec['selected_quantization']
+    return default_embedding_model()
+
+
+def default_embedding_model() -> Dict[str, Any]:
+    """Return the default embedding model spec (default quantization: Q8_0)."""
+    return resolve_embedding_model(None)
+
+
+def embedding_models() -> List[Dict[str, Any]]:
+    """Return supported embedding models with on-disk size metadata.
+
+    The default quantization is Q8_0 (good quality/size tradeoff). Disk sizes are
+    explicit so users can see storage impact before downloading/using a model.
+    """
+    out = []
+    for name in EMBEDDING_MODELS:
+        out.append(resolve_embedding_model(name))
+    return out
 
 _EMBEDDING_RE = re.compile(r'^\[\s*-?[0-9.eE+]+(\s*,\s*-?[0-9.eE+]+)*\s*\]$')
 
@@ -87,8 +252,9 @@ def _where_clause(where : Optional[Mapping[str, Any]], variables : Dict[str, str
 
 
 def create_vector_store(self : PostgresServer, table : str = 'documents', *,
-                        dimensions : int = 384, metric : str = 'cosine',
-                        index : str = 'hnsw', hybrid : bool = True) -> str:
+                        dimensions : Optional[int] = None, metric : str = 'cosine',
+                        index : str = 'hnsw', hybrid : bool = True,
+                        model : Optional[str] = None) -> str:
     """Create (or check) a document table with a vector column and indexes.
 
     Idempotent: an existing table is checked for a matching dimension and left
@@ -96,11 +262,15 @@ def create_vector_store(self : PostgresServer, table : str = 'documents', *,
 
     Args:
         table: table name.
-        dimensions: vector size; must match the embedding model.
+        dimensions: vector size; must match the embedding model. If omitted and
+            ``model`` is given (or default model is selected), the model's
+            dimensions are used.
         metric: 'cosine', 'l2' or 'inner_product' -- chooses the index opclass.
         index: 'hnsw', 'ivfflat' or 'none'.
         hybrid: also add a generated ``tsv`` column and its GIN index, for
             :meth:`hybrid_search`.
+        model: embedding model name from :func:`embedding_models`. When given,
+            dimensions default to the model's native dimension.
 
     Returns:
         The table name.
@@ -109,6 +279,9 @@ def create_vector_store(self : PostgresServer, table : str = 'documents', *,
         ValueError: for a bad dimension, metric or index type, or when the
             existing table has a different vector size.
     """
+    model_spec = resolve_embedding_model(model) if model is not None else None
+    if dimensions is None:
+        dimensions = int(model_spec['dimensions']) if model_spec is not None else 384
     if not isinstance(dimensions, int) or dimensions <= 0:
         raise ValueError(f'dimensions must be a positive int, got {dimensions!r}')
     if index in ('hnsw', 'ivfflat') and dimensions > _MAX_INDEXED_DIMS:
@@ -154,6 +327,32 @@ def create_vector_store(self : PostgresServer, table : str = 'documents', *,
         self.psql(f"create index if not exists {_quote_ident(table + '_tsv_idx')} "
                   f"on {ident} using gin (tsv);", on_error_stop=True)
     return table
+
+
+def setup_vector_store(self : PostgresServer, table : str = 'documents', *,
+                       model : Optional[str] = None,
+                       quantization : Optional[str] = None,
+                       metric : str = 'cosine',
+                       index : str = 'hnsw',
+                       hybrid : bool = True) -> Dict[str, Any]:
+    """Create extension + vector store using a selected embedding model.
+
+    Default model selection uses ``POSTGRES_EMBEDDED_EMBEDDING_MODEL`` (or the
+    built-in default) and defaults quantization to Q8_0. Returns resolved model
+    metadata including explicit on-disk size.
+    """
+    spec = resolve_embedding_model(model, quantization=quantization)
+    self.create_extension('pgvector')
+    create_vector_store(self, table=table, dimensions=int(spec['dimensions']), metric=metric,
+                        index=index, hybrid=hybrid, model=spec['name'])
+    info = vector_store_info(self, table)
+    return {
+        'table': table,
+        'model': spec,
+        'disk_size_mb': spec.get('selected_disk_size_mb'),
+        'disk_size_note': 'Disk size is model weight/download size (approx). Q8_0 is the default quantization.',
+        'store': info,
+    }
 
 
 def vector_store_info(self : PostgresServer, table : str = 'documents') -> Dict[str, Any]:
@@ -548,7 +747,7 @@ def schedule_maintenance(self : PostgresServer, table : str = 'documents', *,
     return self.schedule(name or f'maintain_{table}', cron, f'analyze {ident};')
 
 
-for _function in (create_vector_store, vector_store_info, semantic_search,
+for _function in (create_vector_store, setup_vector_store, vector_store_info, semantic_search,
                   hybrid_search, search, store_document, store_documents,
                   seen_urls, embed_and_store, reindex_vector, vacuum_vector,
                   schedule_maintenance):
