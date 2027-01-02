@@ -493,8 +493,8 @@ invariants:
 - id: C-J-EXT-18
   dimension: coverage
   severity: P2
-  statement: find rows despite typos [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-18 not implemented: find rows despite typos'')"'
+  statement: find rows despite typos
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "pg_trgm_fuzzy_search"
 - id: C-J-EXT-19
   dimension: coverage
   severity: P2
@@ -503,9 +503,8 @@ invariants:
 - id: C-J-EXT-20
   dimension: coverage
   severity: P2
-  statement: group points into hexagonal cells for aggregation and indexing [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-20 not implemented: group points into hexagonal cells for aggregation and
-    indexing'')"'
+  statement: group points into hexagonal cells for aggregation and indexing
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "h3_hexagonal_grouping"
 - id: C-J-EXT-22
   dimension: coverage
   severity: P2

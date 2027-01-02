@@ -1584,6 +1584,21 @@ def test_verify_checksums_reports_clean_cluster(tmp_path):
     assert r['bad_blocks'] == []
 
 
+def test_h3_hexagonal_grouping(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        pg.psql("create extension if not exists h3;")
+        out = pg.psql("select h3_lat_lng_to_cell(point(37.3615593, -122.0553238), 5)::text;", tuples_only=True).strip()
+        assert out.startswith('85')
+
+
+def test_pg_trgm_fuzzy_search(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        pg.psql("create extension if not exists pg_trgm;")
+        pg.psql("create table t(name text); insert into t values ('postgres'),('postgrest'),('sqlite');")
+        out = pg.psql("select name from t where name % 'postgras' order by similarity(name,'postgras') desc limit 1;", tuples_only=True).strip()
+        assert out == 'postgres'
+
+
 def test_citext_case_insensitive_search(tmp_path):
     with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         pg.psql("create extension if not exists citext;")
