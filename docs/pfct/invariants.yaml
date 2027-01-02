@@ -150,8 +150,7 @@ invariants:
   dimension: coverage
   severity: P2
   statement: be sure no password appears in an error message or log line [PARTIAL]
-  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-32 not implemented: be sure no password appears in an error message or log
-    line'')"'
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "a_failed_command_does_not_expose_the_password"
 - id: C-J-SRV-33
   dimension: coverage
   severity: P2
@@ -192,8 +191,8 @@ invariants:
 - id: C-J-SRV-42
   dimension: coverage
   severity: P2
-  statement: review what destructive actions the wrapper has taken [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-42 not implemented: review what destructive actions the wrapper has taken'')"'
+  statement: review what destructive actions the wrapper has taken
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "audit_log_records_terminate"
 - id: C-J-SRV-43
   dimension: coverage
   severity: P2
@@ -390,9 +389,8 @@ invariants:
 - id: C-J-DAT-33
   dimension: coverage
   severity: P2
-  statement: know my WAL archive is continuous and readable before I need to restore [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-33 not implemented: know my WAL archive is continuous and readable before
-    I need to restore'')"'
+  statement: know my WAL archive is continuous and readable before I need to restore
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "wal_archive_continuity_reports_gaps_and_timelines"
 - id: C-J-DAT-34
   dimension: coverage
   severity: P2
