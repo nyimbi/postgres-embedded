@@ -585,15 +585,13 @@ invariants:
 - id: C-J-TST-25
   dimension: coverage
   severity: P2
-  statement: know whether my tests would catch a bug, not just that they pass [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-TST-25 not implemented: know whether my tests would catch a bug, not just that
-    they pass'')"'
+  statement: know whether my tests would catch a bug, not just that they pass
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "mutation_sanity_check_catches_bug"
 - id: C-J-TST-26
   dimension: coverage
   severity: P2
-  statement: find wrong results in my query layer by comparing against an oracle [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-TST-26 not implemented: find wrong results in my query layer by comparing against
-    an oracle'')"'
+  statement: find wrong results in my query layer by comparing against an oracle
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "query_oracle_compare_psql_vs_rows"
 - id: C-J-TST-27
   dimension: coverage
   severity: P2

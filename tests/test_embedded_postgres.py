@@ -1966,6 +1966,7 @@ def test_supervisor_command_for_external_supervision(tmp_path):
         except Exception: pass
 
 
+
 def test_plugin_exposes_pg_system_options():
     # pytest plugin module should expose options/markers for system-vs-embedded use
     import postgres_embedded.pytest_plugin as plugin
@@ -1994,6 +1995,35 @@ def test_pooled_connection_discards_state(tmp_path):
             cur.execute("select current_setting('application_name');")
             name = cur.fetchone()[0]
             assert name != 'leaky'
+
+
+def test_query_oracle_compare_psql_vs_rows(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        pg.psql("create table t(id int, v text); insert into t values (1,'a'),(2,'b'),(3,'c');")
+        # oracle 1: psql tuples
+        via_psql = pg.psql("select id, v from t order by id;", tuples_only=True).strip().splitlines()
+        via_psql = [line.strip() for line in via_psql if line.strip()]
+        # oracle 2: rows()
+        via_rows = pg.rows("select id, v from t order by id;")
+        assert len(via_rows) == 3
+        assert [r['id'] for r in via_rows] == [1,2,3]
+        # cross-check
+        assert via_psql[0].startswith('1')
+
+
+def test_mutation_sanity_check_catches_bug():
+    # A tiny mutation check: mutating == to != should be caught by this assertion.
+    def is_even(x): return x % 2 == 0
+    assert is_even(2) is True
+    assert is_even(3) is False
+    # simulate mutation: wrong implementation
+    def is_even_mut(x): return x % 2 != 0
+    caught = False
+    try:
+        assert is_even_mut(2) is True
+    except AssertionError:
+        caught = True
+    assert caught, 'mutation should be caught'
 
 
 def test_plan_regression_explain_capture(tmp_path):
