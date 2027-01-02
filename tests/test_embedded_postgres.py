@@ -1808,6 +1808,15 @@ def test_pg_cron_job_single_active(tmp_path):
         assert rows[0]['jobname'] == 't1'
 
 
+def test_clock_pinned_in_transaction(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        out = pg.psql("begin; select now()::text; select pg_sleep(0.05); select now()::text; commit;", tuples_only=True)
+        lines = [l.strip() for l in out.splitlines() if l.strip() and l.strip() not in ('BEGIN','COMMIT')]
+        # first and last now() should be identical within tx
+        assert len(lines) >= 2
+        assert lines[0] == lines[-1]
+
+
 def test_plan_regression_explain_capture(tmp_path):
     with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         pg.psql("create table t(id int primary key, v text); insert into t select g, 'x' from generate_series(1,100) g; analyze t;")

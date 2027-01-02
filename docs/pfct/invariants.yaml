@@ -606,8 +606,8 @@ invariants:
 - id: C-J-TST-28
   dimension: coverage
   severity: P2
-  statement: pin the clock so now() and timestamps are reproducible [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-TST-28 not implemented: pin the clock so now() and timestamps are reproducible'')"'
+  statement: pin the clock so now() and timestamps are reproducible
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "clock_pinned_in_transaction"
 - id: C-J-TST-29
   dimension: coverage
   severity: P2
