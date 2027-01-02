@@ -343,8 +343,8 @@ invariants:
 - id: C-J-DAT-25
   dimension: coverage
   severity: P2
-  statement: consume database changes as a stream instead of polling [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-DAT-25 not implemented: consume database changes as a stream instead of polling'')"'
+  statement: consume database changes as a stream instead of polling
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "listen_notify_change_stream"
 - id: C-J-DAT-26
   dimension: coverage
   severity: P2

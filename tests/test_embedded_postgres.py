@@ -1724,6 +1724,64 @@ def test_concurrent_load_smoke(tmp_path):
         assert out == '20'
 
 
+def test_listen_notify_change_stream(tmp_path):
+    import time
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        listener = pg.connect()
+        # psycopg3 has autocommit attr; psycopg2 uses set_isolation_level(0)
+        if 'autocommit' in getattr(listener.__class__, '__dict__', {}) or hasattr(type(listener), 'autocommit'):
+            try:
+                listener.autocommit = True
+            except Exception:
+                listener.set_isolation_level(0)
+        else:
+            listener.set_isolation_level(0)
+        cur = listener.cursor()
+        cur.execute("LISTEN changes;")
+        try:
+            listener.commit()
+        except Exception:
+            pass
+        notifier = pg.connect()
+        if hasattr(type(notifier), 'autocommit'):
+            try:
+                notifier.autocommit = True
+            except Exception:
+                pass
+        nc = notifier.cursor()
+        nc.execute("NOTIFY changes, 'hello';")
+        try:
+            notifier.commit()
+        except Exception:
+            pass
+        payload = None
+        deadline = time.time() + 5
+        while time.time() < deadline and payload is None:
+            notifies = getattr(listener, 'notifies', None)
+            # psycopg2: notifies is a list
+            if isinstance(notifies, list):
+                if hasattr(listener, 'poll'):
+                    listener.poll()
+                if notifies:
+                    n = notifies.pop(0)
+                    payload = getattr(n, 'payload', None) or (n[2] if isinstance(n, (tuple, list)) and len(n) > 2 else None)
+                    break
+            else:
+                # psycopg3: notifies() method/generator
+                try:
+                    for n in listener.notifies(timeout=0.2, stop_after=1):
+                        payload = getattr(n, 'payload', None)
+                        break
+                    if payload is not None:
+                        break
+                except Exception:
+                    pass
+            time.sleep(0.1)
+        listener.close(); notifier.close()
+        assert payload == 'hello'
+
+
+
 def test_plan_regression_explain_capture(tmp_path):
     with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         pg.psql("create table t(id int primary key, v text); insert into t select g, 'x' from generate_series(1,100) g; analyze t;")
