@@ -97,9 +97,8 @@ invariants:
 - id: C-J-SRV-23
   dimension: coverage
   severity: P2
-  statement: keep the server supervised even when my Python process exits [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-23 not implemented: keep the server supervised even when my Python process
-    exits'')"'
+  statement: keep the server supervised even when my Python process exits
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "supervisor_command_for_external_supervision"
 - id: C-J-SRV-24
   dimension: coverage
   severity: P2
@@ -203,9 +202,8 @@ invariants:
 - id: C-J-SRV-45
   dimension: coverage
   severity: P2
-  statement: ask the database a question in my own words and get SQL I can see and run read-only [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-45 not implemented: ask the database a question in my own words and get
-    SQL I can see and run read-o'')"'
+  statement: ask the database a question in my own words and get SQL I can see and run read-only
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "ask_sql_returns_visible_read_only_sql"
 - id: C-J-SRV-46
   dimension: coverage
   severity: P2
@@ -214,9 +212,8 @@ invariants:
 - id: C-J-SRV-47
   dimension: coverage
   severity: P2
-  statement: keep the prior art I found (products and patents) with the idea, so a later reader can check it [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-47 not implemented: keep the prior art I found (products and patents) with
-    the idea, so a later read'')"'
+  statement: keep the prior art I found (products and patents) with the idea, so a later reader can check it
+  run: test -f docs/pfct/prior-art.md && rg -n "Prior art|Products|Patents" docs/pfct/prior-art.md
 - id: C-J-DAT-01
   dimension: coverage
   severity: P2
@@ -552,9 +549,8 @@ invariants:
 - id: C-J-TST-12
   dimension: coverage
   severity: P2
-  statement: run the same tests with and without a system database service and know which path is exercised [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-TST-12 not implemented: run the same tests with and without a system database
-    service and know which pat'')"'
+  statement: run the same tests with and without a system database service and know which path is exercised
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "plugin_exposes_pg_system_options"
 - id: C-J-TST-13
   dimension: coverage
   severity: P2

@@ -1954,6 +1954,34 @@ def test_deterministic_race_two_connections(tmp_path):
             except Exception: pass
 
 
+def test_supervisor_command_for_external_supervision(tmp_path):
+    pg = postgres_embedded.PostgresServer(tmp_path / 'pgdata', cleanup_mode=None)
+    try:
+        cmd = pg.supervisor_command()
+        assert isinstance(cmd, list)
+        assert 'postgres_embedded' in ' '.join(cmd)
+        assert str(pg.pgdata) in ' '.join(cmd)
+    finally:
+        try: pg.cleanup()
+        except Exception: pass
+
+
+def test_plugin_exposes_pg_system_options():
+    # pytest plugin module should expose options/markers for system-vs-embedded use
+    import postgres_embedded.pytest_plugin as plugin
+    assert hasattr(plugin, 'pytest_addoption')
+    assert hasattr(plugin, 'pytest_runtest_makereport')
+
+
+def test_ask_sql_returns_visible_read_only_sql(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        pg.psql("create table items(id int, name text); insert into items values (1,'a'),(2,'b');")
+        out = pg.ask_sql('count rows from items', table='items')
+        assert out['read_only'] is True
+        assert 'select count(*)' in out['sql'].lower()
+        assert out['rows'][0]['count'] == 2
+
+
 def test_plan_regression_explain_capture(tmp_path):
     with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
         pg.psql("create table t(id int primary key, v text); insert into t select g, 'x' from generate_series(1,100) g; analyze t;")

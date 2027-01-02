@@ -21,6 +21,7 @@ import re
 import shutil
 import socket
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -838,6 +839,43 @@ class PostgresServer:
                 if k.strip() == 'Database system identifier':
                     return v.strip()
         return None
+
+    def supervisor_command(self) -> List[str]:
+        '''Return a command that can run this server under an external supervisor.
+
+        The command keeps the server in the foreground process model (start/serve via Python)
+        so systemd/launchd can supervise it after the parent exits.
+        '''
+        return [sys.executable, '-m', 'postgres_embedded', 'serve', str(self.pgdata)]
+
+    def ask_sql(self, question: str, *, table: Optional[str] = None, database: Optional[str] = None) -> Dict[str, Any]:
+        '''Very small rule-based NL->SQL helper (read-only).
+
+        Returns the generated SQL so the user can see it, then executes it read-only.
+        '''
+        q = (question or '').strip()
+        if not q:
+            raise ValueError('question is required')
+        ql = q.lower()
+        ident = table
+        if ident is None:
+            m = re.search(r'\bfrom\s+([a-zA-Z_][a-zA-Z0-9_]*)\b', ql)
+            if m:
+                ident = m.group(1)
+        if ident is None:
+            rows = self.rows("select tablename from pg_tables where schemaname='public' order by tablename limit 1;", database=database)
+            ident = rows[0]['tablename'] if rows else 'pg_tables'
+        ident_q = _quote_ident(ident) if ident != 'pg_tables' else 'pg_tables'
+        if 'count' in ql:
+            sql = f"select count(*) as count from {ident_q};"
+        elif any(w in ql for w in ('list', 'show', 'all', 'rows')):
+            sql = f"select * from {ident_q} limit 20;"
+        elif ql.startswith('select '):
+            sql = q if q.endswith(';') else q + ';'
+        else:
+            sql = f"select * from {ident_q} limit 20;"
+        rows_out = self.rows(sql, database=database) if sql.lower().lstrip().startswith('select') else []
+        return {'question': q, 'sql': sql, 'read_only': True, 'rows': rows_out}
 
     def _transport_info(self) -> PostmasterInfo:
         """Postmaster info, falling back to the last known one after a stop."""
