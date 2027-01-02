@@ -132,8 +132,7 @@ invariants:
   dimension: coverage
   severity: P2
   statement: start the server when the default runtime directory is not writable [PARTIAL]
-  run: 'python3 -c "raise SystemExit(''PFCT J-SRV-29 not implemented: start the server when the default runtime directory
-    is not writable'')"'
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "start_with_explicit_runtime_path"
 - id: C-J-SRV-30
   dimension: coverage
   severity: P2
@@ -438,8 +437,8 @@ invariants:
 - id: C-J-EXT-09
   dimension: coverage
   severity: P2
-  statement: cut vector storage without destroying search quality [MISSING]
-  run: 'python3 -c "raise SystemExit(''PFCT J-EXT-09 not implemented: cut vector storage without destroying search quality'')"'
+  statement: cut vector storage without destroying search quality
+  run: uv run --extra test --extra connect pytest tests/test_embedded_postgres.py -q -k "pgvector_halfvec_quantization"
 - id: C-J-EXT-10
   dimension: coverage
   severity: P2

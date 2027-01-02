@@ -1667,6 +1667,15 @@ def test_replication_slot_visibility(tmp_path):
         pg.psql("select pg_drop_replication_slot('s1');")
 
 
+def test_start_with_explicit_runtime_path(tmp_path):
+    runtime = tmp_path / 'rt'
+    runtime.mkdir()
+    pg = postgres_embedded.PostgresServer(tmp_path / 'pgdata')
+    pg.runtime_path = runtime
+    with pg:
+        assert pg.psql('select 1;', tuples_only=True).strip() == '1'
+
+
 def test_python_version_supported():
     import sys
     assert sys.version_info >= (3, 11)
@@ -1753,6 +1762,16 @@ def test_ann_index_build_progress_visible(tmp_path):
         # progress view is queryable during/around index builds
         rows = pg.rows("select relid::regclass::text as rel, phase from pg_stat_progress_create_index;")
         assert isinstance(rows, list)
+
+
+
+def test_pgvector_halfvec_quantization(tmp_path):
+    with postgres_embedded.get_server(tmp_path / 'pgdata') as pg:
+        pg.psql("create extension if not exists vector;")
+        pg.psql("create table items(id int, embedding vector(3)); insert into items values (1,'[1,2,3]'),(2,'[4,5,6]');")
+        pg.psql("alter table items add column emb_half halfvec(3); update items set emb_half = embedding::halfvec(3);")
+        out = pg.psql("select id from items order by emb_half <-> '[1,2,4]'::halfvec(3) limit 1;", tuples_only=True).strip()
+        assert out == '1'
 
 
 def test_pgvector_index_created(tmp_path):
